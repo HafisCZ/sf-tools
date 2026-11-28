@@ -71,7 +71,7 @@ export const PORTAL_BOSSES: PortalBoss[] = [
 ]
 
 export function getPortalFloorName(pos: number) {
-  return `${Math.ceil(pos / 5)}.${((pos - 1) % 5) + 1}`
+  return `${Math.ceil(pos / 10)}.${((pos - 1) % 10) + 1}`
 }
 
 export function createPortalBoss(boss: PortalBoss): SimulatorPlayerInput {
