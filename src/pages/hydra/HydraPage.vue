@@ -162,6 +162,10 @@ function getHydraData() {
       Wpn1: {
         DamageMin: data.min,
         DamageMax: data.max
+      },
+      Wpn2: {
+        DamageMin: data.min,
+        DamageMax: data.max
       }
     },
     Health: data.health
