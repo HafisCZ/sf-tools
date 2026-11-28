@@ -61,7 +61,7 @@ export const ANNOUNCEMENTS: Announcement[] = [
 ]
 
 export const CHANGELOG: Record<string, ChangelogRelease> = {
-  'v8.XXXX': {
+  'v8.5298': {
     'Hell Raid Planner': [
       'Added new tool that allows you to efficiently allocate your guild members to different Hell Attacks'
     ],
