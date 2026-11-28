@@ -30,7 +30,7 @@
         <img src="/res/rewards/xp.webp" :alt="localize('experience')" class="h-[13px]" />
       </span>
     </div>
-    <div v-if="props.boss" class="row-start-4 flex flex-col gap-2.5 px-3.5 pt-3 pb-3.5 [contain-intrinsic-size:auto_330px] [content-visibility:auto]">
+    <div v-if="props.boss" class="flex flex-col gap-2.5 px-3.5 pt-3 pb-3.5 [contain-intrinsic-size:auto_330px] [content-visibility:auto]" :class="hasRewards ? 'row-start-4' : 'row-start-3'">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <img :src="getClassImageUrl(props.boss.class)" alt="" class="size-[22px] object-contain" />
@@ -125,12 +125,14 @@ function copy() {
 }
 
 // An empty grid row would still take half of the grid's row gap
+const hasRewards = computed(() => Boolean(props.rewards || props.experience))
+
 const rowSpan = computed(() => {
   if (props.boss) {
-    return 'row-span-4'
+    return hasRewards.value ? 'row-span-4' : 'row-span-3'
   }
 
-  return props.rewards || props.experience ? 'row-span-3' : 'row-span-2'
+  return hasRewards.value ? 'row-span-3' : 'row-span-2'
 })
 
 const rows = computed(() => {

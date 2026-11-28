@@ -669,6 +669,10 @@
     "name": "Burza Piaskowa",
     "description": "Nie dość, że poniesie Cię trąba powietrza z tysiącem potworów, to jeszcze w oczy wlecą Ci grube ziarna piachu."
   },
+  "205": {
+    "name": "Portal do piekieł",
+    "description": "Raz dziennie rzuć wyzwanie przepotężnemu demonowi w portalu."
+  },
   "300": {
     "name": "Niezłomna Gildia Wojowników",
     "description": "Miecze i tarcze definiują tę dumną gildię.",

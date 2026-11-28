@@ -669,6 +669,10 @@
     "name": "Písečná bouře",
     "description": "Nejen, že s tebou víří ve vzduchu s tisícovkou příšer, ale také ti do očí fouká velká zrnka písku."
   },
+  "205": {
+    "name": "Démonický portál",
+    "description": "Jednou denně se postav nesmyslně silnému démonovi v portálu."
+  },
   "300": {
     "name": "Neochvějný cech válečníků",
     "description": "Meče a štíty definují tento hrdý cech.",

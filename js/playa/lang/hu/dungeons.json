@@ -669,6 +669,10 @@
     "name": "Homokvihar",
     "description": "Nem egyszerűen csak felkap a levegőbe 1000 szörnnyel együtt, de még a szemed is telefújja homokkal."
   },
+  "205": {
+    "name": "Démonkapu",
+    "description": "Hívd ki a hatalmas erejű démont a portálban naponta egyszer!"
+  },
   "300": {
     "name": "Rendíthetetlen harcosok céhe",
     "description": "Kardok és pajzsok fémjelzik ezt a büszke céhet.",

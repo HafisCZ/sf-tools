@@ -669,6 +669,10 @@
     "name": "Tormenta de arena",
     "description": "No solo te lleva por los aires con 1000 monstruos, sino que los gruesos granos de arena se te meten en los ojos."
   },
+  "205": {
+    "name": "Portal del demonio",
+    "description": "Reta al demonio increíblemente poderoso en el portal una vez al día."
+  },
   "300": {
     "name": "Gremio Inquebrantable de Guerreros",
     "description": "Espadas y Escudos definen a este orgulloso Gremio.",

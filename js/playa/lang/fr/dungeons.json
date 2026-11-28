@@ -669,6 +669,10 @@
     "name": "Tempête de sable",
     "description": "Non seulement elle te fait tourbillonner dans les airs avec 1000 monstres, mais elle t'envoie aussi de gros grains de sable dans les yeux."
   },
+  "205": {
+    "name": "Portail des démons",
+    "description": "Défie le démon surpuissant du portail une fois par jour."
+  },
   "300": {
     "name": "Guilde des guerriers inébranlables",
     "description": "Épées et boucliers définissent cette fière guilde.",

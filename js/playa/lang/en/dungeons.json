@@ -669,6 +669,10 @@
     "name": "Sandstorm",
     "description": "Not only whirls you through the air with 1,000 monsters, but also blows thick grains of sand into your eyes."
   },
+  "205": {
+    "name": "Demon's Portal",
+    "description": "Challenge the overly powerful demon in the portal once per day."
+  },
   "300": {
     "name": "Unwavering Warrior Guild",
     "description": "Swords and shields define this proud guild.",

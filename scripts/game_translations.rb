@@ -211,6 +211,11 @@ module Synchronize
         description: strings['twister_overview_description'].gsub(/(?:<br>)+/, ' ')
       }
 
+      dungeons[205] = {
+        name: strings['lists_fight_type_6'],
+        description: strings['single_portal_overview_description'].gsub(/(?:<br>)+/, ' ')
+      }
+
       strings.each do |key, text|
         next unless (match = key.match(REGEXP_DUNGEON_FLOOR))
 

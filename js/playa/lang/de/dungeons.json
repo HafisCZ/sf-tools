@@ -669,6 +669,10 @@
     "name": "Sandsturm",
     "description": "Wirbelt dich nicht nur mit 1.000 Monstern durch die Luft, sondern bläst dir auch dicke Sandkörner in deine Augen."
   },
+  "205": {
+    "name": "Dämonenportal",
+    "description": "Stelle dich einmal pro Tag dem übermächtigen Dämon in dem Portal."
+  },
   "300": {
     "name": "Unerschütterliche Krieger-Gilde",
     "description": "Schwerter und Schilde definieren diese stolze Gilde.",

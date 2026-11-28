@@ -669,6 +669,10 @@
     "name": "Tempesta di Sabbia",
     "description": "Non solo ti fa volare in aria con 1000 mostri, ma ti soffia anche grossi granelli di sabbia negli occhi."
   },
+  "205": {
+    "name": "Portale demoniaco",
+    "description": "Una volta al giorno, sfida il demone straordinariamente potente nel portale."
+  },
   "300": {
     "name": "Gilda dei Guerrieri Incrollabili",
     "description": "Spade e Scudi definiscono questa orgogliosa Gilda.",

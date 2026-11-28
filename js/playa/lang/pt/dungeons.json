@@ -669,6 +669,10 @@
     "name": "Tempestade de Areia",
     "description": "Não só te faz girar pelo ar com 1000 monstros, como também te sopra grãos espessos de areia para os olhos."
   },
+  "205": {
+    "name": "Portal do Demónio",
+    "description": "Desafia o demónio ultrapoderoso no portal uma vez por dia."
+  },
   "300": {
     "name": "Clã dos Guerreiros Inabaláveis",
     "description": "Espadas e escudos definem este orgulhoso clã.",

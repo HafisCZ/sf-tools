@@ -16,6 +16,7 @@
           <div class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3.5">
             <BestiaryDungeonCard v-for="entry in group.dungeons" :key="entry.id" :image="`/res/dungeons/cards/${entry.id}.webp`" :name="getDungeonName(entry)" @select="open({ type: 'dungeon', dungeon: entry })" />
             <BestiaryDungeonCard v-if="group.key === 'class'" image="/res/dungeons/cards/304.webp" :name="localize.global('dungeons.304.name')" @select="open({ type: 'class_world_portal' })" />
+            <BestiaryDungeonCard v-if="group.key === 'portal'" image="/res/dungeons/cards/205.webp" :name="localize.global('dungeons.205.name')" @select="open({ type: 'portal' })" />
           </div>
         </section>
       </div>
@@ -45,7 +46,7 @@
         </div>
       </div>
       <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3.5">
-        <BestiaryEnemyCard v-for="enemy in enemies" :key="enemy.key" :background="background" :monster="enemy.monster" :name="enemy.name" :description="enemy.description" :boss="enemy.boss" :armor="enemy.armor" :rewards="enemy.rewards" :experience="enemy.experience" @copy="copyEnemy" />
+        <BestiaryEnemyCard v-for="enemy in enemies" :key="enemy.key" :background="enemy.background ?? background" :monster="enemy.monster" :name="enemy.name" :description="enemy.description" :boss="enemy.boss" :armor="enemy.armor" :rewards="enemy.rewards" :experience="enemy.experience" @copy="copyEnemy" />
       </div>
     </div>
 
@@ -74,6 +75,7 @@ import { PlayerModel } from '~/core/models/player'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
 import { CLASS_DUNGEONS, createSimulatorBoss, DUNGEON_DATA, getBossName, getDungeonExperience, getDungeonName, REWARD_GOLD, REWARD_ITEM_EPIC, SANDSTORM, TOWER, TWISTER, YOUTUBE, type Dungeon, type DungeonBossReward, type DungeonClassBoss } from '~/sim/data/dungeons'
+import { createPortalBoss, PORTAL_BOSSES } from '~/sim/data/portal'
 import { CONFIG } from '~/sim/workers/base'
 import BestiaryDungeonCard from './components/BestiaryDungeonCard.vue'
 import BestiaryEnemyCard from './components/BestiaryEnemyCard.vue'
@@ -86,17 +88,18 @@ const localize = useLocalize('bestiary')
 
 const DUNGEONS = Object.values(DUNGEON_DATA).sort((a, b) => a.pos - b.pos)
 
-const GROUPS: { key: 'light' | 'shadow' | 'tower' | 'idols' | 'twister' | 'sandstorm' | 'class'; dungeons: Dungeon[] }[] = [
+const GROUPS: { key: 'light' | 'shadow' | 'tower' | 'idols' | 'twister' | 'sandstorm' | 'portal' | 'class'; dungeons: Dungeon[] }[] = [
   { key: 'light', dungeons: DUNGEONS.filter((entry) => entry.id < 100) },
   { key: 'shadow', dungeons: DUNGEONS.filter((entry) => entry.id > 100 && entry.id < TOWER) },
   { key: 'tower', dungeons: [DUNGEON_DATA[TOWER]] },
   { key: 'idols', dungeons: [DUNGEON_DATA[YOUTUBE]] },
   { key: 'twister', dungeons: [DUNGEON_DATA[TWISTER]] },
   { key: 'sandstorm', dungeons: [DUNGEON_DATA[SANDSTORM]] },
+  { key: 'portal', dungeons: [] },
   { key: 'class', dungeons: DUNGEONS.filter((entry) => entry.id >= CLASS_DUNGEONS) }
 ]
 
-const GROUP_ROWS = [[GROUPS[0]], [GROUPS[1]], GROUPS.slice(2, 6), [GROUPS[6]]]
+const GROUP_ROWS = [[GROUPS[0]], [GROUPS[1]], GROUPS.slice(2, 7), [GROUPS[7]]]
 
 const EXPEDITIONS = [
   { location: 1, monsters: [34, 126, 120, 127, 65, 145] },
@@ -113,7 +116,7 @@ const EXPEDITIONS = [
   { location: 21, monsters: [142, 74, 83, 32, 5, 4, 115] }
 ]
 
-type Selection = { type: 'dungeon'; dungeon: Dungeon } | { type: 'expedition'; expedition: (typeof EXPEDITIONS)[number] } | { type: 'class_world_portal' }
+type Selection = { type: 'dungeon'; dungeon: Dungeon } | { type: 'expedition'; expedition: (typeof EXPEDITIONS)[number] } | { type: 'class_world_portal' } | { type: 'portal' }
 
 const selected = shallowRef<Selection | null>(null)
 const search = ref('')
@@ -141,6 +144,8 @@ const groupKey = computed(() => {
       return 'expeditions'
     case 'class_world_portal':
       return 'class'
+    case 'portal':
+      return 'portal'
     default:
       return undefined
   }
@@ -156,6 +161,8 @@ const image = computed(() => {
       return `/res/expeditions/${current.expedition.location}.webp`
     case 'class_world_portal':
       return '/res/dungeons/cards/304.webp'
+    case 'portal':
+      return '/res/dungeons/cards/205.webp'
     default:
       return undefined
   }
@@ -171,6 +178,8 @@ const name = computed(() => {
       return localize.global(`general.location_${current.expedition.location}`)
     case 'class_world_portal':
       return localize.global('dungeons.304.name')
+    case 'portal':
+      return localize.global('dungeons.205.name')
     default:
       return ''
   }
@@ -240,6 +249,9 @@ const description = computed(() => {
     case 'class_world_portal':
       key = 'dungeons.304.description'
       break
+    case 'portal':
+      key = 'dungeons.205.description'
+      break
     default:
       return undefined
   }
@@ -258,7 +270,7 @@ const enemies = computed(() => {
   const current = selected.value
   const query = search.value.trim().toLowerCase()
 
-  let list: { key: number; monster: number; name: string; description?: string; boss?: DungeonClassBoss; armor?: number; rewards?: DungeonBossReward[]; experience?: number }[] = []
+  let list: { key: number; monster: number; name: string; description?: string; boss?: DungeonClassBoss; armor?: number; rewards?: DungeonBossReward[]; experience?: number; background?: string }[] = []
 
   switch (current?.type) {
     case 'dungeon': {
@@ -285,6 +297,9 @@ const enemies = computed(() => {
         return { key: entry.pos, monster: entry.monster, name: localize.global(`monsters.${entry.monster}`), description: hasTranslation(key) ? localize.global(key) : undefined, rewards: entry.rewards }
       })
       break
+    case 'portal':
+      list = PORTAL_BOSSES.map((boss) => ({ key: boss.pos, monster: boss.id, name: localize.global(`monsters.${boss.id}`), boss, armor: boss.armor, background: `/res/monsters/backgrounds/portal${Math.ceil(boss.pos / 5)}.webp` }))
+      break
   }
 
   return list.filter((enemy) => !query || enemy.name.toLowerCase().includes(query) || enemy.description?.toLowerCase().includes(query))
@@ -295,6 +310,8 @@ function copyEnemy(boss: DungeonClassBoss) {
 
   if (current?.type === 'dungeon') {
     void copyJson(createSimulatorBoss({ dungeon: current.dungeon, boss }, new PlayerModel()))
+  } else if (current?.type === 'portal') {
+    void copyJson(createPortalBoss(PORTAL_BOSSES[boss.pos - 1]))
   }
 }
 </script>
