@@ -9,6 +9,7 @@ export type RawDungeonProgress = {
   light?: number[]
   shadow?: number[]
   class?: number[]
+  portal?: number[]
 }
 
 type RawEntry = {

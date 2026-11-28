@@ -240,7 +240,8 @@ export class PlayaResponse {
           data.dungeons = {
             light: r.dungeonprogresslight?.numbers(),
             shadow: r.dungeonprogressshadow?.numbers(),
-            class: r.dungeonprogressclass?.numbers()
+            class: r.dungeonprogressclass?.numbers(),
+            portal: r.portalprogress?.numbers()
           }
 
           if (r.gtsave) {

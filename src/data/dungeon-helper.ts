@@ -18,10 +18,16 @@ export type LegacyDungeons = {
   Sandstorm: number
 }
 
+export type PlayerPortalState = {
+  Health: number
+  Day: number
+}
+
 export type PlayerDungeons = Omit<LegacyDungeons, 'Normal' | 'Shadow' | 'Class'> & {
   Normal: DungeonList
   Shadow: DungeonList
   Class: DungeonList
+  PlayerState?: PlayerPortalState
 }
 
 export class DungeonHelper {
@@ -100,6 +106,13 @@ export class DungeonHelper {
       const classCount = Math.min(DungeonHelper.CLASS_DUNGEON_COUNT, dungeonData.class.length)
       for (let dungeonIndex = 0; dungeonIndex < classCount; dungeonIndex++) {
         dungeons.Class[dungeonIndex] = dungeonData.class[dungeonIndex]
+      }
+    }
+
+    if (dungeonData?.portal) {
+      dungeons.PlayerState = {
+        Health: dungeonData.portal[1],
+        Day: dungeonData.portal[2]
       }
     }
 

@@ -33,6 +33,7 @@ const VITE_PAGES = [
   'build-planner',
   'bestiary',
   'hell-raids',
+  'portal',
   'privacy',
   'terms'
 ]
