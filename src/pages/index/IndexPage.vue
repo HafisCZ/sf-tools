@@ -134,6 +134,7 @@ const TOOLS = [
   { key: 'enfants_du_chaos', href: 'https://www.enfantsduchaos.fr/', author: 'Demetra', icon: '/res/tools/enfants-du-chaos.webp', group: 'community' },
   { key: 'sfsimulator', href: 'https://sfsimulator.xyz/', author: 'Abus3r', icon: '/res/tools/sfsimulator.webp', group: 'community' },
   { key: 'aura_calculator', href: 'https://nachbarsf.github.io/Aura-Calculator/', author: 'Deinnachbar', icon: '/res/tools/aura-calculator.webp', group: 'community' },
+  { key: 'guide_hub', href: 'https://docs.google.com/spreadsheets/d/1xYTdmUvjcJXAjCE9BCPIPwMnsqXGcJf2jW6o9Z3b8gY', author: 'Vaaz & Darth Monk', icon: '/res/tools/guide-hub.webp', group: 'community' },
   { key: 'bestiary', href: 'bestiary.html', group: 'info' },
   { key: 'wiki', href: 'https://github.com/HafisCZ/sf-tools/wiki', group: 'info' },
   { key: 'analyzer', href: 'analyzer.html', group: 'planning' },

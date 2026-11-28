@@ -350,6 +350,10 @@
         "aura_calculator": {
             "title": "Aura Calculator",
             "desc": "Calculate the mana and days you need to reach Aura 400"
+        },
+        "guide_hub": {
+            "title": "S&F Guide Hub",
+            "desc": "Guides, calculators and infographics"
         }
     },
     "404": {
