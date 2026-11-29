@@ -3234,12 +3234,12 @@ export const DUNGEON_DATA: Record<string, Dungeon> = {
     companions: true,
     floors: {
       '1': { pos: 1, id: 101, class: 3, level: 352, str: 1708, dex: 6765, int: 1691, con: 34562, lck: 2489, health: 48801544, min: 4707, max: 9413, armor: 5125, reward: REWARD_ITEM_EPIC_UNIVERSAL },
-      '2': { pos: 2, id: 115, class: 1, level: 354, str: 6810, dex: 2393, int: 2351, con: 34859, lck: 1702, health: 61874724, min: 3787, max: 7573, armor: 10500, reward: REWARD_ITEM_EPIC_UNIVERSAL },
-      '3': { pos: 3, id: 159, class: 1, level: 356, str: 6855, dex: 2409, int: 2367, con: 35150, lck: 1705, health: 62742752, min: 3808, max: 7616, armor: 10750, reward: REWARD_ITEM_EPIC_UNIVERSAL },
+      '2': { pos: 2, id: 2, class: 1, level: 354, str: 6810, dex: 2393, int: 2351, con: 34859, lck: 1702, health: 61874724, min: 3787, max: 7573, armor: 10500, reward: REWARD_ITEM_EPIC_UNIVERSAL },
+      '3': { pos: 3, id: 43, class: 1, level: 356, str: 6855, dex: 2409, int: 2367, con: 35150, lck: 1705, health: 62742752, min: 3808, max: 7616, armor: 10750, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '4': { pos: 4, id: 21, class: 1, level: 358, str: 6899, dex: 2424, int: 2383, con: 35442, lck: 1708, health: 63618392, min: 3829, max: 7659, armor: 11000, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '5': { pos: 5, id: 61, class: 3, level: 360, str: 1752, dex: 6944, int: 1736, con: 35728, lck: 2544, health: 51591232, min: 4813, max: 9627, armor: 5625, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '6': { pos: 6, id: 163, class: 3, level: 362, str: 1762, dex: 6988, int: 1747, con: 36008, lck: 2557, health: 52283616, min: 4840, max: 9680, armor: 5750, reward: REWARD_ITEM_EPIC_UNIVERSAL },
-      '7': { pos: 7, id: 161, class: 2, level: 364, str: 1742, dex: 1773, int: 7156, con: 35607, lck: 2563, health: 25993110, min: 8760, max: 17520, armor: 2350, reward: REWARD_ITEM_EPIC_UNIVERSAL },
+      '7': { pos: 7, id: 139, class: 2, level: 364, str: 1742, dex: 1773, int: 7156, con: 35607, lck: 2563, health: 25993110, min: 8760, max: 17520, armor: 2350, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '8': { pos: 8, id: 159, class: 1, level: 366, str: 7076, dex: 2485, int: 2447, con: 36570, lck: 1723, health: 67105952, min: 3915, max: 7829, armor: 12000, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '9': { pos: 9, id: 158, class: 1, level: 368, str: 7119, dex: 2500, int: 2463, con: 36844, lck: 1727, health: 67977184, min: 3936, max: 7872, armor: 12250, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '10': { pos: 10, id: 165, class: 1, level: 370, str: 7163, dex: 2516, int: 2479, con: 37114, lck: 1731, health: 68846472, min: 3957, max: 7915, armor: 12500, reward: REWARD_ITEM_EPIC_UNIVERSAL }
