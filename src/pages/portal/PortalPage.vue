@@ -167,8 +167,8 @@ const isValid = useComponentValidation(editor, useTemplateRef('floor-ref'), useT
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(async () => {
   if (!settings.value) return
 
-  const instances = Math.max(1, settings.value.threads || 4)
-  const iterations = Math.max(1, settings.value.iterations || 10000)
+  const instances = Math.max(1, settings.value.threads)
+  const iterations = Math.max(1, settings.value.iterations)
 
   await runSimulation(instances, iterations)
 })

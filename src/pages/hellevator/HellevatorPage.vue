@@ -17,7 +17,7 @@
 
       <div>
         <div class="grid grid-cols-3 gap-[14px]">
-          <SimulatorSettings ref="settings-ref" storage-key="hellevator_sim" :default-threads="4" :default-iterations="5000" class="col-span-2" />
+          <SimulatorSettings ref="settings-ref" storage-key="hellevator_sim" :default-threads="4" :default-iterations="10000" class="col-span-2" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : isLogging || !isValid" @click="simulate">
             {{ localize.global('simulator.simulate') }}
           </SFButton>
@@ -147,8 +147,8 @@ const isValid = useComponentValidation(editor, useTemplateRef('range-start-ref')
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(async () => {
   if (!settings.value) return
 
-  const instances = Math.max(1, settings.value.threads || 4)
-  const iterations = Math.max(1, settings.value.iterations || 5000)
+  const instances = Math.max(1, settings.value.threads)
+  const iterations = Math.max(1, settings.value.iterations)
 
   await runSimulation(instances, iterations)
 })

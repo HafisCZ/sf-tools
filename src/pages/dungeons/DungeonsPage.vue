@@ -576,9 +576,11 @@ function prepareFights(entries: DungeonEntry[]) {
 }
 
 function readSettings() {
+  if (!settings.value) return null
+
   return {
-    instances: Math.max(1, settings.value?.threads || 4),
-    iterations: Math.max(1, settings.value?.iterations || 5000)
+    instances: Math.max(1, settings.value.threads),
+    iterations: Math.max(1, settings.value.iterations)
   }
 }
 
@@ -657,7 +659,10 @@ async function runBoss(instances: number, iterations: number, log?: SimulatorLog
 }
 
 async function runBosses(entries: DungeonEntry[]) {
-  const bosses = await dungeonSimulator.simulateBosses(prepareFights(entries), readSettings())
+  const run = readSettings()
+  if (!run) return null
+
+  const bosses = await dungeonSimulator.simulateBosses(prepareFights(entries), run)
 
   return bosses ? bosses.results : null
 }
@@ -672,9 +677,10 @@ function getLimitedRemainingBosses(entry: DungeonEntry) {
 }
 
 async function runSelected() {
-  const { instances, iterations } = readSettings()
+  const run = readSettings()
+  if (!run) return
 
-  await runBoss(instances, iterations)
+  await runBoss(run.instances, run.iterations)
 }
 
 function getThreshold() {
@@ -704,7 +710,10 @@ async function findNextResults() {
     .filter(({ dungeon }) => (dungeon.id !== TWISTER || options.include_twister) && (dungeon.id !== SANDSTORM || options.include_sandstorm) && (dungeon.id !== TOWER || options.include_tower) && (dungeon.id < CLASS_DUNGEONS || options.include_class_dungeons))
     .flatMap(getLimitedRemainingBosses)
 
-  const next = await dungeonSimulator.simulateNext(prepareFights(entries), getThreshold(), readSettings())
+  const run = readSettings()
+  if (!run) return null
+
+  const next = await dungeonSimulator.simulateNext(prepareFights(entries), getThreshold(), run)
   return next ? sortByDungeonOrder(next.results) : null
 }
 

@@ -33,7 +33,7 @@
               </SFButton>
             </SFTooltip>
           </div>
-          <SimulatorSettings ref="settings-ref" storage-key="fortress_sim" :default-threads="4" :default-iterations="2500" class="col-span-7" />
+          <SimulatorSettings ref="settings-ref" storage-key="fortress_sim" :default-threads="4" :default-iterations="10000" class="col-span-7" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : setups.length === 0 || !isSettingsValid" class="col-span-5" @click="simulate">
             {{ localize.global('simulator.simulate') }}
           </SFButton>
@@ -223,8 +223,8 @@ function handleRowKeydown(event: KeyboardEvent, setup: Setup) {
 async function runSimulation() {
   if (!settings.value) return
 
-  const instances = Math.max(1, settings.value.threads || 4)
-  const iterations = Math.max(1, settings.value.iterations || 2500)
+  const instances = Math.max(1, settings.value.threads)
+  const iterations = Math.max(1, settings.value.iterations)
 
   const result = await fortressSimulator.simulate(setups.value, { instances, iterations })
 

@@ -21,7 +21,7 @@
               {{ localize.global('simulator.save') }}
             </SFButton>
           </div>
-          <SimulatorSettings ref="settings-ref" storage-key="guild_sim" :default-threads="4" :default-iterations="2500" class="col-span-6" />
+          <SimulatorSettings ref="settings-ref" storage-key="guild_sim" :default-threads="4" :default-iterations="10000" class="col-span-6" />
           <div class="col-span-2 flex justify-end">
             <SFTooltip :content="localize.global('guilds.gladiator_mode')">
               <SFButton variant="outline" icon :aria-label="localize.global('guilds.gladiator_mode')" :aria-pressed="gladiatorMode" :class="{ 'bg-accent text-black': gladiatorMode }" @click="toggleGladiatorMode">
@@ -182,8 +182,8 @@ const canSimulate = computed(() => isSimulationValid.value && players.value.leng
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(async () => {
   if (!settings.value) return
 
-  const instances = Math.max(1, settings.value.threads || 4)
-  const iterations = Math.max(1, settings.value.iterations || 2500)
+  const instances = Math.max(1, settings.value.threads)
+  const iterations = Math.max(1, settings.value.iterations)
 
   await runSimulation(instances, iterations)
 })

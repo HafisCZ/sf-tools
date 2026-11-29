@@ -369,11 +369,14 @@ const organizeSubmit = useSubmit(async () => {
     floorLimit = climbing === entries ? raidLimit.value : Math.min(floorLimit, raidLimit.value)
   }
 
+  const run = getRun()
+  if (!run) return
+
   const result = await planner.organize(
     entries.map((entry) => entry.player),
     entries.map((entry) => floors.value.get(entry.index) ?? 0),
     { raidChance: raidChance.value ?? 100, floorChance: floorChance.value ?? 10, raidLimit: raidLimit.value },
-    getRun()
+    run
   )
 
   if (!result) return
@@ -404,9 +407,12 @@ const raidSubmit = useSubmit(async () => {
 
   const groups = raidGroups.value.filter((group) => group.members.length > 0)
 
+  const run = getRun()
+  if (!run) return
+
   const chances = await planner.simulateGroups(
     groups.map((group) => ({ raid: group.raid, players: group.members.map((entry) => entry.player) })),
-    getRun()
+    run
   )
 
   if (!chances) return
@@ -452,16 +458,21 @@ const isSetupSaved = computed(() => {
 })
 
 function getRun() {
-  return { instances: Math.max(1, settings.value?.threads || 4), iterations: Math.max(1, settings.value?.iterations || 25000) }
+  if (!settings.value) return null
+
+  return { instances: Math.max(1, settings.value.threads), iterations: Math.max(1, settings.value.iterations) }
 }
 
 // False when cancelled
 async function climbMembers(entries: ListPlayer[]) {
+  const run = getRun()
+  if (!run) return false
+
   const climbed = await planner.climb(
     entries.map((entry) => entry.player),
     floorChance.value ?? 10,
     raidLimit.value,
-    getRun()
+    run
   )
 
   if (climbed === null) return false

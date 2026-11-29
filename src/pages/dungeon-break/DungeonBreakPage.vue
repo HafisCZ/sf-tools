@@ -448,11 +448,11 @@ function getGroupSubtitle(group: BreakGroup, list: BreakDungeon[]) {
 async function runPlan() {
   const player = character.value
 
-  if (!canPlan.value || !player) return
+  if (!canPlan.value || !player || !settings.value) return
 
   const run = {
-    instances: Math.max(1, settings.value?.threads || 4),
-    iterations: Math.max(1, settings.value?.iterations || 5000)
+    instances: Math.max(1, settings.value.threads),
+    iterations: Math.max(1, settings.value.iterations)
   }
 
   const collected = new Map<string, DungeonResult>()

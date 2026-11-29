@@ -256,8 +256,8 @@ function fillFromPaste(value: unknown) {
 async function runSimulation() {
   if (!settings.value) return
 
-  const instances = Math.max(1, settings.value.threads || 4)
-  const iterations = Math.max(1, settings.value.iterations || 2500)
+  const instances = Math.max(1, settings.value.threads)
+  const iterations = Math.max(1, settings.value.iterations)
 
   const hydraData = getHydraData()
   const pets = ([1, 2, 3] as const).map((classId) => getPlayerData(classId))

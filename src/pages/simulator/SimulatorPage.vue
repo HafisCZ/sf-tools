@@ -61,7 +61,7 @@
               </SFButton>
             </SFTooltip>
           </div>
-          <SimulatorSettings ref="settings-ref" storage-key="player_sim" :default-threads="4" :default-iterations="2500" class="col-span-7" />
+          <SimulatorSettings ref="settings-ref" storage-key="player_sim" :default-threads="4" :default-iterations="5000" class="col-span-7" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : isLogging || !canSimulate" class="col-span-5" @click="simulate">
             {{ localize('simulate') }}
           </SFButton>
@@ -263,8 +263,8 @@ const canSimulate = computed(() => isSettingsValid.value && players.value.length
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(async () => {
   if (!settings.value) return
 
-  const instances = Math.max(1, settings.value.threads || 4)
-  const iterations = Math.max(1, settings.value.iterations || 2500)
+  const instances = Math.max(1, settings.value.threads)
+  const iterations = Math.max(1, settings.value.iterations)
 
   await runSimulation(instances, iterations)
 })

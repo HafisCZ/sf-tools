@@ -138,8 +138,8 @@ const canSimulateDungeons = computed(() => isSettingsValid.value && hasDungeonsL
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(async () => {
   if (!settings.value) return
 
-  const instances = Math.max(1, settings.value.threads || 4)
-  const iterations = Math.max(1, settings.value.iterations || 2.5e6)
+  const instances = Math.max(1, settings.value.threads)
+  const iterations = Math.max(1, settings.value.iterations)
 
   await runSimulation(instances, iterations)
 })
@@ -265,7 +265,7 @@ async function generateMaps(count: number) {
 
   if (!settings.value || !canGenerate.value || !a || !b) return
 
-  const instances = Math.max(1, settings.value.threads || 4)
+  const instances = Math.max(1, settings.value.threads)
   const iterations = Math.max(1, mapIterations.value || 1e5)
 
   const generated = await petSimulator.generateMaps(a, b, count, { instances, iterations })
@@ -280,8 +280,8 @@ async function runDungeonSimulation() {
 
   if (!settings.value || !entry || !hasDungeonsLeft(entry)) return
 
-  const instances = Math.max(1, settings.value.threads || 4)
-  const iterations = Math.max(1, settings.value.iterations || 2.5e6)
+  const instances = Math.max(1, settings.value.threads)
+  const iterations = Math.max(1, settings.value.iterations)
 
   const matches = sequence(5).flatMap((type) => {
     const [pet, boss] = getPetsFor(entry, type)
