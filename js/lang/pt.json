@@ -2,7 +2,7 @@
     "general": {
         "no": "Não",
         "yes": "Sim",
-        "none": "None",
+        "none": "Nenhum",
         "min": "Mín.",
         "max": "Máx.",
         "class1": "Guerreiro",
@@ -14,10 +14,10 @@
         "class7": "Caçador de Demónios",
         "class8": "Druida",
         "class9": "Bardo",
-        "class10": "Necromancer",
-        "class11": "Paladin",
-        "class12": "Plague Doctor",
-        "class13": "Blood Weaver",
+        "class10": "Necromante",
+        "class11": "Paladino",
+        "class12": "Médico da Peste",
+        "class13": "Tecelão de Sangue",
         "mask0": "Águia",
         "mask1": "Urso",
         "mask2": "Tigre",
@@ -59,7 +59,7 @@
             "lure_count": "Engodos",
             "lure_bonus": "Bónus de Engodo",
             "knights": "Salão de Cavaleiros",
-            "goblins": "Goblins",
+            "goblins": "Duendes",
             "trolls": "Trolls",
             "warriors": "Guerreiros",
             "archers": "Arqueiros",
@@ -88,7 +88,7 @@
             "underworld6": "Câmara de Tortura",
             "underworld7": "Treinador de Gladiadores",
             "underworld8": "Bloco de Trols",
-            "underworld9": "Adventuromatic",
+            "underworld9": "Adventuromático",
             "underworld10": "Guardião"
         },
         "reduction": "Redução",
@@ -103,43 +103,43 @@
         "gender1": "Homem",
         "gender2": "Mulher",
         "attack0": "Normal",
-        "attack1": "Critical",
-        "attack2": "Catapult",
-        "attack10": "Fireball",
-        "attack11": "Minion Summon",
-        "attack12": "Minion",
-        "attack13": "Swoop",
-        "attack14": "Revive",
-        "attack15": "Minion Critical",
-        "attack16": "Swoop Critical",
-        "attack17": "Tincture Throw",
-        "attack18": "Tincture Throw Critical",
-        "attack19": "Poison",
-        "attack20": "Poison Critical",
-        "attack21": "Ritual Dagger",
-        "attack22": "Ritual Dagger Critical",
-        "attack23": "Seal of Death",
-        "attack24": "Blood Scythe",
-        "attack25": "Blood Scythe Critical",
+        "attack1": "Crítico",
+        "attack2": "Catapulta",
+        "attack10": "Bola de Fogo",
+        "attack11": "Invocar Lacaios",
+        "attack12": "Lacaio",
+        "attack13": "Investida",
+        "attack14": "Reviver",
+        "attack15": "Lacaio Crítico",
+        "attack16": "Investida Crítico",
+        "attack17": "Lançamento de Tintura",
+        "attack18": "Lançamento de Tintura Crítico",
+        "attack19": "Veneno",
+        "attack20": "Envenenamento Crítico",
+        "attack21": "Adaga Ritual",
+        "attack22": "Adaga Ritual Crítico",
+        "attack23": "Selo da Morte",
+        "attack24": "Foice de Sangue",
+        "attack25": "Foice de Sangue Crítico",
         "attack100": "Normal",
-        "attack101": "Critical",
-        "defense3": "Block",
-        "defense4": "Evade",
-        "defense5": "Magic block",
-        "defense6": "Block & Heal",
-        "gt_background1": "Gold",
-        "gt_background2": "Silver",
+        "attack101": "Crítico",
+        "defense3": "Bloquear",
+        "defense4": "Fugiu",
+        "defense5": "Bloqueio mágico",
+        "defense6": "Bloqueio & Cura",
+        "gt_background1": "Ouro",
+        "gt_background2": "Prata",
         "gt_background3": "Bronze",
-        "item1": "Weapon",
-        "item2": "Shield",
-        "item3": "Armor",
-        "item4": "Shoes",
-        "item5": "Gloves",
-        "item6": "Helmet",
-        "item7": "Belt",
-        "item8": "Necklace",
+        "item1": "Arma",
+        "item2": "Escudo",
+        "item3": "Armadura",
+        "item4": "Sapatos",
+        "item5": "Luvas",
+        "item6": "Capacete",
+        "item7": "Cinturão",
+        "item8": "Colar",
         "item9": "Anel",
-        "item10": "Talisman",
+        "item10": "Talismã",
         "item11": "Chave",
         "item12": "Poção",
         "item13": "Álbum de Recortes",
@@ -148,49 +148,49 @@
         "item16": "Ovo",
         "item17": "Ampulheta",
         "item18": "Coração",
-        "item19": "Wheel",
+        "item19": "Roda",
         "rune1": "Ouro",
         "rune2": "Probabilidade de Épicos",
         "rune3": "Qualidade de Itens",
         "rune4": "XP",
-        "rune5": "Health",
-        "rune6": "Fire Resist",
-        "rune7": "Cold Resist",
-        "rune8": "Lightning Resist",
-        "rune9": "Total Resist",
-        "rune10": "Fire Damage",
-        "rune11": "Cold Damage",
-        "rune12": "Lightning Damage",
-        "action0": "Idle",
-        "action1": "Working",
-        "action2": "Questing",
-        "action3": "Dungeon",
-        "gem1": "Strength",
-        "gem2": "Dexterity",
-        "gem3": "Intelligence",
-        "gem4": "Constitution",
-        "gem5": "Luck",
-        "gem6": "Black",
-        "gem7": "Legendary",
-        "companion1": "Bert",
-        "companion2": "Mark",
-        "companion3": "Kunigunde",
-        "companion1_full": "#{player}'s Bert",
-        "companion2_full": "#{player}'s Mark",
-        "companion3_full": "#{player}'s Kunigunde",
-        "dungeon_shadow": "Shadow",
-        "dungeon_yourself": "Yourself"
+        "rune5": "Vida",
+        "rune6": "Resistência ao fogo",
+        "rune7": "Resistência ao Frio",
+        "rune8": "Resistência aos Raios",
+        "rune9": "Resistência total",
+        "rune10": "Dano de Fogo",
+        "rune11": "Dano de Frio",
+        "rune12": "Danos de Raios",
+        "action0": "Inativo",
+        "action1": "A trabalhar",
+        "action2": "Aventurando",
+        "action3": "Masmorra",
+        "gem1": "Força",
+        "gem2": "Reflexos",
+        "gem3": "Inteligência",
+        "gem4": "Constituição",
+        "gem5": "Sorte",
+        "gem6": "Preto",
+        "gem7": "Lendário",
+        "companion1": "Berto",
+        "companion2": "Marco",
+        "companion3": "Segismundo",
+        "companion1_full": "Berto de #{player}",
+        "companion2_full": "Marco de #{player}",
+        "companion3_full": "Segismundo de #{player}",
+        "dungeon_shadow": "Sombra",
+        "dungeon_yourself": "Tu mesmo"
     },
     "index": {
         "toggle": "Alternar Créditos",
-        "manage": "Manage favorites",
-        "manage_done": "Done managing favorites",
-        "author": "#{author}'s",
+        "manage": "Gerir favoritos",
+        "manage_done": "Gestão de favoritos concluída",
+        "author": "De #{author}",
         "groups": {
-            "simulators": "Game simulators",
-            "planning": "Planning & management",
-            "community": "Community tools",
-            "info": "Info"
+            "simulators": "Simuladores de jogo",
+            "planning": "Planeamento & gestão",
+            "community": "Ferramentas da comunidade",
+            "info": "Informação"
         },
         "roles": {
             "admin": "Alguém com muito tempo livre",
@@ -201,155 +201,163 @@
             "mention": "Outras Menções"
         },
         "footer": {
-            "beta": "Check out public beta",
-            "kofi": "Give mar some shrooms",
-            "crowdin": "Help with translations",
-            "webshop#": "Use code <b class=\"text-white\">SFTOOLS</b> in the Webshop",
-            "notice#": "Distributed <b>AS IS</b>. This site is not affiliated with <b>Playa Games</b> in any way."
+            "beta": "Verifique a versão beta pública",
+            "kofi": "Dá cogumelos ao mar",
+            "crowdin": "Ajuda nas traduções",
+            "webshop#": "Usa o código <b class=\"text-white\">SFTOOLS</b> na Loja Virtual",
+            "notice#": "O <b>Distribuído COMO</b>. Este site não é afiliado ao <b>Playa Games</b> de qualquer forma."
         },
         "stats": {
             "title": "Estatísticas",
-            "desc": "Track and visualise progress through your character scans"
+            "desc": "Acompanha e visualiza o progresso através das tuas verificações de personagem."
         },
         "wiki": {
             "title": "Wiki",
-            "desc": "Learn how to build your own Statistics tables and more"
+            "desc": "Aprende como criar as tuas próprias tabelas de estatísticas e mais"
         },
         "inventory": {
             "title": "Gestor de Inventário",
-            "desc": "Compare items from your backpack and the shops with your gear"
+            "desc": "Compare os itens da sua mochila e das lojas com o seu equipamento"
         },
         "scrapbook": {
-            "title": "Scrapbook",
-            "desc": "See what is missing from your Scrapbook"
+            "title": "Álbum de Recortes",
+            "desc": "Vê o que falta no Álbum de Recortes"
         },
         "dungeon_break": {
-            "title": "Dungeon Break",
-            "desc": "See what you can reach after ending your dungeon pause"
+            "title": "Pausa de Masmorras",
+            "desc": "Vê o que podes alcançar depois de terminares a tua pausa de masmorras"
         },
         "build_planner": {
-            "title": "Build Planner",
-            "desc": "Plan your Fortress and Underworld builds step by step"
+            "title": "Planeador de Construções",
+            "desc": "Planeia as construções da tua Fortaleza e Submundo passo a passo"
         },
         "bestiary": {
-            "title": "Bestiary",
-            "desc": "Browse through all dungeon and expedition enemies"
+            "title": "Bestiário",
+            "desc": "Navega por todas as masmorras e inimigos das expedições"
         },
         "hell_raids": {
-            "title": "Hell Raid Planner",
-            "desc": "Split your guild to defeat as many Hellevator raids as possible"
+            "title": "Planeador do Hellevador",
+            "desc": "Divide o teu clã para derrotar a maioria de Ataques Infernais possíveis"
+        },
+        "portal": {
+            "title": "Solo Portal Simulator",
+            "desc": "See how many days you need to beat a portal"
         },
         "idle": {
             "title": "Gestor de Arena",
-            "desc": "See how to optimize your Arena Manager progress"
+            "desc": "Vê como otimizar o progresso do Gestor de Arena"
         },
         "calendar": {
             "title": "Calendário de Pets",
-            "desc": "See which pets you can catch and on which days"
+            "desc": "Vê quais Mascotes consegues encontrar e em que dias"
         },
         "simulator": {
-            "title": "Fight Simulator",
-            "desc": "See what chances players have against each other"
+            "title": "Simulador de Luta",
+            "desc": "Vê que hipóteses os jogadores têm um contra o outro"
         },
         "guilds": {
-            "title": "Guild Simulator",
-            "desc": "Simulate attacks between two guilds"
+            "title": "Simulador de Luta de Clãs",
+            "desc": "Simular ataques entre dois Clãs"
         },
         "pets": {
-            "title": "Simulador de Pets",
-            "desc": "See what chances your pets have against habitats"
+            "title": "Simulador de Mascotes",
+            "desc": "Vê que chances as tuas Mascotes têm contra os habitats"
         },
         "dungeons": {
             "title": "Simulador de Masmorra",
-            "desc": "See what your chances are to defeat dungeons"
+            "desc": "Vê quais são as tuas chances de derrotar Masmorras"
         },
         "underworld": {
-            "title": "Underworld Simulator",
-            "desc": "See chances of your Underworld units against another player"
+            "title": "Simulador do Submundo",
+            "desc": "Vê as chances das tuas unidades do Submundo contra outro jogador"
         },
         "analyzer": {
-            "title": "Fight Analyzer",
-            "desc": "Load fights from a file and see every hit in detail"
+            "title": "Analisador de Combates",
+            "desc": "Carrega lutas de um ficheiro e vê cada ataque em detalhe"
         },
         "attributes": {
-            "title": "Gold & Experience",
-            "desc": "Look up gold and XP rewards and costs at any level"
+            "title": "Ouro & Experiência",
+            "desc": "Procura recompensas de Ouro e XP e custos a qualquer nível"
         },
         "blacksmith": {
-            "title": "Blacksmith Upgrades",
-            "desc": "Find out what upgrading an item costs and what you get back"
+            "title": "Melhorias do Ferreiro",
+            "desc": "Descobre quanto custa melhorar um item e quanto recuperas"
         },
         "hydra": {
             "title": "Simulador de Hidra",
-            "desc": "Find the best guild pet class against Hydra"
+            "desc": "Descobre a melhor classe da Mascote do Clã contra a Hidra"
         },
         "fortress": {
             "title": "Simulador de Fortaleza",
-            "desc": "See what chances units have to raid a fortress"
+            "desc": "Vê que chance as tuas unidades têm de invadir uma fortaleza"
         },
         "changelog": {
             "title": "Diário de Alterações",
-            "desc": "See what changed in each SFTools update"
+            "desc": "Vê o que mudou em cada atualização do SFTools"
         },
         "sf_discord": {
-            "title": "Official Discord",
-            "desc": "Join the official Shakes & Fidget Discord server"
+            "title": "Discord Oficial",
+            "desc": "Junta-te ao Discord oficial do Shakes and Fidget"
         },
         "sf_tavern": {
             "title": "S&F's Tavern",
-            "desc": "See a huge library of guides and chat with other players"
+            "desc": "Vê uma enorme biblioteca de guias e conversa com outros jogadores"
         },
         "hellevator": {
             "title": "Simulador de Hellevador",
-            "desc": "Check how many Hellevator floors you can beat"
+            "desc": "Verifica quantos níveis do Hellevador consegues vencer"
         },
         "raids": {
-            "title": "Raid Simulator",
-            "desc": "Simulate your guild's chance to beat a raid"
+            "title": "Simulador de Raids do Clã",
+            "desc": "Simula a probabilidade do teu Clã vencer uma Raid"
         },
         "hellevator_rewards": {
-            "title": "Hellevator",
-            "desc": "See the rewards and enemy stats of every Hellevator floor"
+            "title": "Hellevador",
+            "desc": "Vê as recompensas e estatísticas de cada nível do Hellevador"
         },
         "smith_simulator": {
-            "title": "Smith Simulator",
-            "desc": "Simulate dismantling and upgrading items at the Blacksmith"
+            "title": "Simulador do Ferreiro",
+            "desc": "Simula o desmantelamento e melhoramento no Ferreiro"
         },
         "portrait_maker": {
-            "title": "Portrait Maker",
-            "desc": "Design a custom portrait for your character"
+            "title": "Criador de Retrato",
+            "desc": "Cria um Retrato personalizado do teu personagem"
         },
         "top_list": {
-            "title": "Top List",
-            "desc": "Browse Hall of Fame scans and compare players over time"
+            "title": "Lista de Melhores",
+            "desc": "Procura pelo Quadro de Honra e compara jogadores ao longo do tempo"
         },
         "sf_poradnik": {
-            "title": "SF Poradnik",
-            "desc": "Read guides and tips for every part of the game"
+            "title": "SF Poradnik",
+            "desc": "Lê guias e dicas para cada parte do jogo"
         },
         "rune_bonuses": {
-            "title": "Rune Bonuses",
-            "desc": "See how many runes you need for each rune bonus"
+            "title": "Bónus de Runas",
+            "desc": "Vê quantas runas precisas para cada runa bónus"
         },
         "gold_pit": {
-            "title": "Gold Pit",
-            "desc": "Calculate Gold Pit production and plan for the gold event"
+            "title": "Mina de Ouro",
+            "desc": "Calcula a produção da Mina de Ouro e o plano para o Evento de Ouro"
         },
         "ld_gadget": {
-            "title": "LD Gadget",
-            "desc": "Calculate the damage you can take in the Legendary Dungeon"
+            "title": "Utilitário para a Masmorra Lendária",
+            "desc": "Calcula o dano que podes sofrer na Masmorra Lendária"
         },
         "enfants_du_chaos": {
-            "title": "Enfants du Chaos",
-            "desc": "Read French guides, enemy sheets and item lists"
+            "title": "Filhos do Caos",
+            "desc": "Lê guias franceses, folhas de inimigos e listas de itens"
         },
         "sfsimulator": {
-            "title": "SFSimulator",
-            "desc": "Simulate how your character progresses over time"
+            "title": "Simulador SF",
+            "desc": "Simula como o teu personagem avança ao longo do tempo"
         },
         "aura_calculator": {
-            "title": "Aura Calculator",
-            "desc": "Calculate the mana and days you need to reach Aura 400"
+            "title": "Calculadora de Aura",
+            "desc": "Calcula a mana e os dias que precisas para chegar a Aura 400"
+        },
+        "guide_hub": {
+            "title": "S&F Guide Hub",
+            "desc": "Guides, calculators and infographics"
         }
     },
     "404": {
@@ -357,24 +365,24 @@
         "text": "Não tenho a certeza do que estás à procura mas não existe"
     },
     "terms": {
-        "title": "Terms and Conditions",
+        "title": "Termos e Condições",
         "button": {
-            "accept_full": "I understand & accept these terms"
+            "accept_full": "Compreendo e aceito estes termos"
         }
     },
     "stats": {
         "topbar": {
             "temporary_flag": "Temporário",
-            "players_grid": "Players",
-            "players": "Browse",
-            "groups_grid": "Guilds",
-            "groups": "Browse (Guilds)",
+            "players_grid": "Jogadores",
+            "players": "Procurar",
+            "groups_grid": "Clãs",
+            "groups": "Procurar (Clãs)",
             "scripts": "Scripts",
             "files": "Ficheiros",
             "settings": "Definições",
             "temporary": "Sessão Temporária",
             "changelog": "Diário de Alterações",
-            "profile": "Profiles"
+            "profile": "Perfis"
         },
         "files": {
             "titles": {
@@ -393,14 +401,14 @@
             "import": {
                 "file": "Importar de Ficheiro",
                 "shared": "Importar de Partilha",
-                "game": "Importar de Jogo"
+                "game": "Importar do Jogo"
             },
             "export": {
                 "all": "Exportar Todos",
                 "selected": "Exportar Selecionados"
             },
             "selected": {
-                "text": "Itens Selecionados",
+                "text": "item(s) Selecionados",
                 "no": "Não"
             },
             "hide": {
@@ -418,12 +426,12 @@
             "options": {
                 "title": "Opções de Ficheiro",
                 "advanced": "Mostrar lista de ficheiros avançada",
-                "advanced_title": "Manage players and groups individually",
+                "advanced_title": "Gerir jogadores e grupos individualmente",
                 "hidden": "Mostrar entradas ocultas",
                 "export_public_only": "Exportar apenas dados públicos",
-                "export_public_only_title": "All exports from this site will contain only public data (no private data will be included)",
+                "export_public_only_title": "Todas as exportações deste site incluirão apenas dados públicos (não serão incluídos dados privados)",
                 "export_bundle_groups": "Grupo de pacotes com jogadores",
-                "export_bundle_groups_title": "Includes groups for every player selected when exporting via advanced file list"
+                "export_bundle_groups_title": "Inclui os grupos de cada jogador selecionado ao exportar através da lista avançada de ficheiros"
             },
             "tags": {
                 "single": "Etiqueta",
@@ -452,31 +460,31 @@
             "online": {
                 "title": "Partilha de Ficheiros",
                 "prompt": "Introduz o teu código:",
-                "invalid": "Código inválido ou expirado",
+                "invalid": "Código inválido ou expirado!",
                 "cancel": "Cancelar",
                 "ok": "Ok"
             }
         },
         "copy": {
             "image": "Guardar como imagem",
-            "csv": "Save as CSV",
+            "csv": "Guardar em CSV",
             "basic": "Copiar tabela",
             "fight": "Copiar tabela para simulador de luta",
             "player": "Copiar",
             "player_companions": "Copiar com companheiros"
         },
         "context": {
-            "title": "Apply action to selected items",
+            "title": "Aplicar ação aos itens selecionados",
             "hide": "Mostrar / Esconder",
             "remove": "Remover Permanentemente",
-            "remove_current": "Remove current entry permanently",
-            "link_players": "Merge / split characters",
-            "link_groups": "Merge / split guilds",
-            "unselect": "Deselect all"
+            "remove_current": "Remover a entrada atual permanentemente",
+            "link_players": "Fundir / dividir personagens",
+            "link_groups": "Fundir / dividir clãs",
+            "unselect": "Desmarcar todos"
         },
         "profiles": {
             "players": "Jogadores",
-            "groups": "Guildas",
+            "groups": "Clãs",
             "primary": "Filtro Primário",
             "secondary": "Filtro Secundário",
             "none": "Nenhum",
@@ -486,105 +494,105 @@
         },
         "filters": {
             "types": {
-                "players": "Filtrar jogadores por servidor, classe, guilda e/ou nome de utilizador",
-                "groups": "Filter groups by server or name"
+                "players": "Filtrar jogadores por servidor, classe, clã e/ou nome de utilizador",
+                "groups": "Filtrar grupos por servidor ou nome"
             }
         },
         "query": {
-            "clear": "Clear the filter",
-            "history": "Starred and recent filters",
-            "info": "Filter syntax",
-            "shortcut": "Ctrl + Space",
-            "starred": "Starred",
-            "recent": "Recent",
-            "starred_empty": "Star a recent filter to keep it here.",
-            "recent_empty": "Press Enter in the field to keep a filter here.",
-            "star": "Star this filter",
-            "unstar": "Remove the star",
+            "clear": "Limpar o filtro",
+            "history": "Filtros com favorito e recente",
+            "info": "Filtrar sintaxe",
+            "shortcut": "Ctrl + Espaço",
+            "starred": "Favorito",
+            "recent": "Recente",
+            "starred_empty": "Marcar um filtro recente como favorito para mantê-lo aqui.",
+            "recent_empty": "Pressiona Enter no campo para manter um filtro aqui.",
+            "star": "Marcar este filtro",
+            "unstar": "Remover estrela",
             "keys": {
-                "class": "Class is one of these, separated by commas",
-                "name": "Name contains one of these, \"Name\" is exact",
-                "guild": "Guild name contains one of these, \"Name\" is exact",
-                "server": "Server contains one of these, \"Server\" is exact",
-                "tag": "Has one of these tags",
-                "eval": "One of these table script expressions is true",
-                "sort": "Sort by a header or table script expression, - for highest first",
-                "first": "Only the first n entries",
-                "latest": "Only entries from the selected snapshot",
-                "hidden": "Show hidden entries too",
-                "own": "Only your own entries",
-                "recalculate": "Force recalculation of global variables",
-                "columns": "Show these headers instead of the table script",
-                "template": "Show an online template by its code",
-                "others": "Show entries of other characters too",
-                "all": "Show hidden entries and other characters too"
+                "class": "A classe é uma destas, separadas por vírgulas",
+                "name": "O nome contém um destes: \"Nome\" é exato",
+                "guild": "O nome do cla contém um destes: \"Nome\" é exato",
+                "server": "O servidor contém um destes, \"Servidor\" é exato",
+                "tag": "Contém alguma destas etiquetas",
+                "eval": "Uma destas das expressões de tabelas de script é verdadeira",
+                "sort": "Ordenar por cabeçalho ou uma expressão de script de tabela, - para o mais alto primeiro",
+                "first": "Somente as primeiras n entradas",
+                "latest": "Apenas entradas da snapshot selecionada",
+                "hidden": "Mostrar também as entradas ocultas",
+                "own": "Apenas as tuas entradas",
+                "recalculate": "Forçar recálculo das variáveis globais",
+                "columns": "Mostrar estes cabeçalhos ao invés do script da tabela",
+                "template": "Mostrar um template online pelo seu código",
+                "others": "Mostrar também entradas de outros personagens",
+                "all": "Mostrar também entradas ocultas e outros personagens"
             }
         },
         "scripts": {
             "settings": "Definições",
-            "name": "Currently edited script",
-            "list": "Select script",
-            "list_add": "Add new script",
-            "list_search": "Search available scripts ...",
-            "target": "Current table",
-            "script": "Current script",
-            "quick_swap": "Quick swap script",
+            "name": "Script atualmente em edição",
+            "list": "Selecionar script",
+            "list_add": "Adicionar novo script",
+            "list_search": "Pesquisar scripts disponíveis...",
+            "target": "Tabela atual",
+            "script": "Script atual",
+            "quick_swap": "Troca rápida de script",
             "targets": {
-                "none": "None"
+                "none": "Nenhum"
             },
             "targets_category": {
-                "default": "Defaults",
-                "existing": "Assigned tables"
+                "default": "Predefinições",
+                "existing": "Tabelas atribuídas"
             },
             "tooltip": {
-                "pin": "Pin script to the top of the list",
-                "unpin": "Unpin script",
-                "assigned": "This script is assigned to current table",
-                "remote": "This script is published",
-                "remote_verified": "This script is published and verified",
-                "remote_copy": "Click here to copy the code"
+                "pin": "Fixar o script no topo da lista",
+                "unpin": "Desafixar script",
+                "assigned": "Este script é atribuído à tabela atual",
+                "remote": "Este script está publicado",
+                "remote_verified": "Este script está publicado e verificado",
+                "remote_copy": "Clica aqui para copiar o código"
             },
             "sidebar": {
                 "wiki": "Wiki",
                 "manual": "Manual",
-                "scripts": "Online scripts",
-                "assign": "Assign selected script to current table",
-                "unassign": "Unassign script from current table",
+                "scripts": "Scripts online",
+                "assign": "Atribuir o script selecionado à tabela atual",
+                "unassign": "Desatribuir script da tabela atual",
                 "save": "Guardar",
                 "copy": "Copiar",
-                "archive": "Archived scripts",
-                "recover": "Load version v#{version}",
-                "edit": "Edit name or description",
-                "remote_add": "Publish selected script",
-                "remote_update": "Publish new version of selected script",
-                "remote_refresh": "Refresh status of selected script",
-                "remote_mark_public": "Mark script as public",
-                "remote_mark_private": "Mark script as private",
-                "remote_remove": "Unpublish selected script",
-                "close": "Return back",
-                "shortcuts": "Shortcuts",
+                "archive": "Scripts arquivados",
+                "recover": "Carregar a versão v#{version}",
+                "edit": "Editar nome ou descrição",
+                "remote_add": "Publicar o script selecionado",
+                "remote_update": "Publicar a nova versão do script selecionado",
+                "remote_refresh": "Atualizar o estado do script selecionado",
+                "remote_mark_public": "Marcar o script como público",
+                "remote_mark_private": "Marcar o script como privado",
+                "remote_remove": "Remover publicação do script selecionado",
+                "close": "Voltar",
+                "shortcuts": "Atalhos",
                 "remove": "Remover",
-                "reset": "Discard changes",
-                "export": "Export",
-                "import": "Import",
+                "reset": "Descartar alterações",
+                "export": "Exportar",
+                "import": "Importar",
                 "header": {
-                    "actions": "Actions",
+                    "actions": "Ações",
                     "modify": "Script",
-                    "library": "Libraries",
-                    "help": "Help"
+                    "library": "Bibliotecas",
+                    "help": "Ajuda"
                 }
             },
             "info": {
-                "deprecated": "Use of <b>#{name1}</b> is deprecated; use <b>#{name2}</b> instead"
+                "deprecated": "O uso de <b>#{name1}</b> está obsoleto; em vez disso, usa <b>#{name2}</b>"
             },
-            "remote_action_error": "Action was not successful",
+            "remote_action_error": "A ação não foi bem sucedida",
             "remote_copy_toast": {
-                "title": "Copy",
-                "message": "Code has been copied"
+                "title": "Copiar",
+                "message": "O código foi copiado"
             },
             "remote_author_missing": {
-                "title": "You must set your user name before you can publish scripts",
-                "message": "Please head over to Settings and set your 'author name for published scripts'"
+                "title": "Deves definir o teu nome de usuário antes de publicar scripts",
+                "message": "Por favor, vai às configurações e define o teu 'nome do autor para scripts publicados'"
             }
         },
         "players": {
@@ -596,35 +604,35 @@
             "hidden": "Mostrar Escondido",
             "empty": "Mostrar Grupos Vazios",
             "missing": "Dados de jogador em falta para os seguintes membros:",
-            "browse": "View guilds in a table"
+            "browse": "Ver clãs numa tabela"
         },
         "browse": {
-            "hidden": "Mostrar Escondido"
+            "hidden": "Mostrar escondido"
         },
         "share": {
-            "title": "File export",
-            "title_short": "Export",
+            "title": "Exportar arquivo",
+            "title_short": "Exportar",
             "options": "Opções",
             "code": "O teu código",
-            "file": "Selection",
-            "format": "Format",
-            "get": "Export",
+            "file": "Seleção",
+            "format": "Formato",
+            "get": "Exportar",
             "ok": "Ok",
-            "public": "Export only public data (regardless of your current global setting)",
+            "public": "Exportar somente dados públicos (independentemente da configuração global atual)",
             "expire": "O código irá automaticamente expirar após 2 dias.",
             "single_use": "Uso único apenas",
             "single_use_notice": "Por favor considera manter esta opção ativada a não ser que tenciones partilhar o ficheiro com várias pessoas.",
             "files": {
-                "all": "All",
-                "last": "Latest",
-                "last5": "Latest 5",
-                "current": "Selected",
-                "currentWithReference": "Selected & Reference"
+                "all": "Tudo",
+                "last": "Últimos",
+                "last5": "Últimos 5",
+                "current": "Selecionado",
+                "currentWithReference": "Selecionado e Referência"
             },
             "formats": {
-                "json": "JSON file",
-                "code": "Online code (1 use or 2 days)",
-                "code_reusable": "Online code (2 days)"
+                "json": "Arquivo JSON",
+                "code": "Código online (1 uso ou 2 dias)",
+                "code_reusable": "Código online (2 dias)"
             }
         },
         "player": {
@@ -646,72 +654,72 @@
             "heath_bonus": "Bónus de vida",
             "damage_bonus": "Bónus de dano",
             "treasure": "Tesouro",
-            "gladiator": "Gladiator",
+            "gladiator": "Gladiador",
             "instructor": "Instrutor",
             "pet": "Mascote",
             "knights": "Hall de Cavaleiros",
-            "level": "Level #{level}",
+            "level": "Nível {level}",
             "xp": "#{xp} / #{next} XP",
-            "potion": "#{name} Potion",
-            "rank": "Rank",
-            "honor": "Honor",
-            "hall_of_fame": "Hall of Fame",
-            "underworld": "Underworld",
-            "guild_rank": "Guild Rank",
+            "potion": "Poção #{name}",
+            "rank": "Classificação",
+            "honor": "Honra",
+            "hall_of_fame": "Quadro de Honra",
+            "underworld": "Submundo",
+            "guild_rank": "Rank do Clã",
             "chart_title": "#{name} #{column}",
             "tabs": {
-                "overview": "Overview",
-                "attributes": "Attributes",
-                "items": "Items",
-                "deeds": "Deeds & Titles"
+                "overview": "Visão geral",
+                "attributes": "Atributos",
+                "items": "Itens",
+                "deeds": "Ações e Títulos"
             },
             "columns": {
-                "attribute": "Attribute",
+                "attribute": "Atributo",
                 "total": "Total",
                 "base": "Base",
-                "items": "Items",
-                "upgrades": "Upgrades",
-                "gems": "Gems",
-                "class": "Class",
-                "potion": "Potion",
-                "pets": "Pets"
+                "items": "Itens",
+                "upgrades": "Melhorias",
+                "gems": "Pedras preciosas",
+                "class": "Classe",
+                "potion": "Poção",
+                "pets": "Mascotes"
             },
             "items": {
-                "empty": "Empty",
-                "empty_socket": "Empty Socket",
-                "enchanted": "Enchanted",
-                "block_chance": "Block Chance",
-                "all_attributes": "All Attributes",
-                "upgrades": "Upgrades",
-                "gem": "#{name} Gem"
+                "empty": "Vazio",
+                "empty_socket": "Encaixe vazio",
+                "enchanted": "Encantado",
+                "block_chance": "Chance de bloqueio",
+                "all_attributes": "Todos os Atributos",
+                "upgrades": "Melhorias",
+                "gem": "Pedra preciosa de #{name}"
             },
             "pets": {
-                "title": "Pets",
-                "collected": "Collected",
-                "total_level": "Total Level",
-                "rank": "Pet Rank",
-                "honor": "Pet Honor"
+                "title": "Mascotes",
+                "collected": "Recolhido",
+                "total_level": "Nível Total",
+                "rank": "Classificação de Mascote",
+                "honor": "Honra de Mascote"
             },
             "toilet": {
-                "title": "Toilet",
+                "title": "Sanita",
                 "aura": "Aura",
-                "fill": "Fill"
+                "fill": "Preencher"
             },
             "deeds": {
-                "glory": "Glory",
-                "points": "Points",
-                "trophies": "Trophies",
-                "titles": "Hero Titles",
-                "title": "Title",
-                "unlocked": "Unlocked",
-                "shelf": "Glory Shelf",
-                "required": "Required: #{value}"
+                "glory": "Glória",
+                "points": "Pontos",
+                "trophies": "Troféus",
+                "titles": "Títulos do Herói",
+                "title": "Título",
+                "unlocked": "Desbloqueado",
+                "shelf": "Estante da Glória",
+                "required": "Necessário: #{value}"
             },
             "extras": {
                 "title": "Extras",
                 "registered": "Registado",
-                "webshopid": "Webshop ID",
-                "webshopid_placeholder": "Hover to display"
+                "webshopid": "ID da loja online",
+                "webshopid_placeholder": "Passa o rato para mostrar"
             },
             "runes": {
                 "title": "Runas"
@@ -740,13 +748,13 @@
             "title": "Configuração global",
             "always_prev": "Comparar anteriores (clãs)",
             "empty_groups": "Mostrar grupos vazios",
-            "unsafe_delete": "Saltar confirmação quando excluir ficheiros",
-            "backup_reminder_frequency": "Remind me about a backup",
-            "script_author": "Author name for published scripts",
-            "table_sticky_header": "Enable sticky table headers",
-            "skip_grid_if_single_entry_present": "Skip to player/group detail if alone in grid",
+            "unsafe_delete": "Saltar confirmação ao excluir ficheiros",
+            "backup_reminder_frequency": "Lembrar-me sobre um backup",
+            "script_author": "Nome do autor para scripts publicados",
+            "table_sticky_header": "Ativar cabeçalhos de tabela fixos",
+            "skip_grid_if_single_entry_present": "Pular para o detalhe do jogador/grupo se isolado na grade",
             "terms": "Aceitar os termos de serviço",
-            "players_portraits": "Show character portraits on player cards",
+            "players_portraits": "Mostrar retratos dos personagens em cartões de jogador",
             "tab": "Separador padrão",
             "preload": "Pré-Carregar linhas da tabela",
             "actions": {
@@ -755,25 +763,25 @@
                 "save": "Salvar ações"
             },
             "backup_reminder_frequency_values": {
-                "0": "Never",
-                "1": "Monthly",
-                "2": "Weekly"
+                "0": "Nunca",
+                "1": "Mensalmente",
+                "2": "Semanalmente"
             },
             "recovery": {
                 "title": "Recuperação",
                 "import": "Importar dados",
                 "export": "Descarregar dados",
-                "description#": "Com as opções abaixo, você pode exportar e importar todos os dados armazenados no site.<br>É recomendável exportar os seus dados pelo menos uma vez por mês para evitar a perda acidental de dados.",
-                "toast": "Processo de recuperação iniciado. Por favor, tenha em mente que pode levar um longo tempo, dependendo do tamanho do seu ficheiro de recuperação.",
-                "notice": "Tem a certeza de que deseja recuperar Ferramentas SFTools deste ficheiro?<br><br>Esta operação apagará todos os seus dados existentes para prosseguir!"
+                "description#": "Com as opções abaixo, podes exportar e importar todos os dados armazenados no site.<br>É recomendável exportar os teus dados pelo menos uma vez por mês para evitar a perda acidental de dados.",
+                "toast": "Processo de recuperação iniciado. Por favor, tem em mente que pode levar um longo tempo, dependendo do tamanho do teu ficheiro de recuperação.",
+                "notice": "Tens a certeza de que desejas recuperar as Ferramentas SFTools deste ficheiro?<br><br>Esta operação apagará todos os teus dados existentes para prosseguir!"
             },
             "links": {
-                "title": "Player / guild merges",
-                "export": "Export",
-                "import": "Import",
-                "import_title": "Are you sure you want to import all merges?",
-                "reset": "Reset",
-                "reset_title": "Are you sure you want to reset all merges?"
+                "title": "Jogador / Combinações de Clãs",
+                "export": "Exportar",
+                "import": "Importar",
+                "import_title": "Tens a certeza que desejas importar todas as combinações?",
+                "reset": "Restaurar",
+                "reset_title": "Tens a certeza que desejas redefinir todas as combinações?"
             }
         }
     },
@@ -788,40 +796,40 @@
         "simulate": "Simular",
         "simulate_dungeons": "Simular todas as masmorras restantes",
         "results": "Resultados",
-        "win_chance": "Win chance",
-        "copy_image": "Copy as image",
+        "win_chance": "Probabilidade de ganhar:",
+        "copy_image": "Copiar como imagem",
         "copy_image_toast": {
-            "title": "Copy",
-            "message": "Image has been copied"
+            "title": "Copiar",
+            "message": "A imagem foi copiada"
         },
         "details": {
-            "level": "Level #{level}",
+            "level": "Nível {level}",
             "boss": "Habitat boss #{position}"
         },
         "csv": {
-            "position": "Position",
-            "win_rate": "Win rate %"
+            "position": "Posição",
+            "win_rate": "% de vitórias"
         },
         "picker": {
-            "search": "Search pets",
-            "empty": "No pets found"
+            "search": "Pesquisar mascotes",
+            "empty": "Nenhuma mascote encontrada"
         },
         "calendar": {
-            "collected": "Collected",
-            "available": "Available",
-            "locked": "Locked",
-            "footer#": "Event times might not be accurate. Please verify within the game."
+            "collected": "Recolhido",
+            "available": "Disponível",
+            "locked": "Bloqueado",
+            "footer#": "Os tempos do evento podem não ser precisos. Por favor, verifica dentro do jogo."
         },
         "map": {
             "gladiator": "Gladiador",
-            "description": "#{pet}, Level #{level}",
+            "description": "#{pet}, Nível #{level}",
             "versus": "vs",
             "legend": {
                 "zero": "0%",
-                "low": "Under 5%",
+                "low": "Menos de 5%",
                 "medium": "5 - 10%",
                 "high": "10 - 25%",
-                "top": "25% and more"
+                "top": "25% e mais"
             }
         },
         "types": {
@@ -871,30 +879,30 @@
     },
     "hellevator": {
         "range": {
-            "start": "Start at floor",
-            "end": "End at floor",
-            "theme": "Theme"
+            "start": "Começar no piso",
+            "end": "Terminar no piso",
+            "theme": "Tema"
         },
-        "element": "Element",
+        "element": "Elemento",
         "theme": {
-            "0": "Lust",
+            "0": "Luxúria",
             "1": "Treachery",
-            "2": "Fraud",
-            "3": "Gluttony",
-            "4": "Greed",
-            "5": "Heresy",
+            "2": "Fraude",
+            "3": "Gula",
+            "4": "Ganância",
+            "5": "Heresia",
             "6": "Limbo",
-            "7": "Violence",
-            "8": "Wrath"
+            "7": "Violência",
+            "8": "Fúria"
         },
         "win": {
-            "all": "All #{count} floors were defeated with 100% chance",
-            "none": "All #{count} floors are impossible to defeat",
-            "first": "First #{count} floors were defeated with 100% chance",
-            "last": "Last #{count} floors are impossible to defeat",
-            "title": "Individual chances"
+            "all": "Todos os #{count} pisos foram derrotados com 100% de probabilidade",
+            "none": "É impossível derrotar todos os #{count} pisos",
+            "first": "Os primeiros #{count} pisos foram derrotados com 100% de probabilidade",
+            "last": "É impossível derrotar os últimos #{count} pisos",
+            "title": "Probabilidade individuais"
         },
-        "footer#": "Based on <a target=\"_blank\" class=\"pointer-events-all\" href=\"https://hellevatorrewards.12hp.de/\">Hellevator Floor Rewards &amp; Monster Stats</a> from ÐonMuErte."
+        "footer#": "Baseado em <a target=\"_blank\" class=\"pointer-events-all\" href=\"https://hellevatorrewards.12hp.de/\">Recompensas do Hellevator Floor &amp; Estatísticas do Monstro</a> de ÐonMuErte."
     },
     "dungeons": {
         "simulate_one": "Simular",
@@ -903,45 +911,46 @@
         "simulate_next": "Mais",
         "player": "Jogador",
         "enemy": "Inimigo",
-        "find_boss": "Find boss",
-        "find_boss_search": "Search by boss or dungeon",
-        "find_boss_empty": "No boss matches the search",
+        "find_boss": "Encontrar boss",
+        "find_boss_search": "Busca por boss ou masmorra",
+        "find_boss_empty": "Nenhum boss corresponde à pesquisa",
         "open": "Masmorras disponíveis",
+        "sync_waiting": "Waiting",
         "graph": {
-            "y": "HP Left",
+            "y": "HP em falta",
             "x": "- Distribuição para o número de tentativas -",
             "winrate": "Taxa de vitória: #{rate}% (#{score} de #{tries})",
-            "player": "Player & Companions"
+            "player": "Jogador e companheiros"
         },
         "results": "Resultados",
         "experience": "Total: #{experience} EXP",
-        "win_chance": "Win chance",
-        "mushrooms": "Mushrooms",
+        "win_chance": "Probabilidade de ganhar:",
+        "mushrooms": "Cogumelos",
         "mushrooms_info": {
-            "average": "Left: mushrooms needed on average.",
-            "certain": "Right: mushrooms for a 90% chance to win."
+            "average": "Esquerda: cogumelos necessários em média.",
+            "certain": "Direita: cogumelos para uma probabilidade de ganhar de 90%."
         },
-        "show_mushrooms": "Show estimated mushroom cost",
-        "copy_image": "Copy as image",
+        "show_mushrooms": "Mostrar custo estimado de cogumelos",
+        "copy_image": "Copiar como imagem",
         "copy_image_toast": {
-            "title": "Copy",
-            "message": "Image has been copied"
+            "title": "Copiar",
+            "message": "A imagem foi copiada"
         },
         "csv": {
-            "dungeon": "Dungeon",
-            "position": "Position",
-            "enemy": "Enemy",
-            "level": "Level",
-            "class": "Class",
-            "companions": "With companions",
-            "damage_rune": "Damage rune",
-            "damage_rune_value": "Damage rune %",
-            "win_rate": "Win rate %",
-            "wins": "Wins",
-            "tries": "Tries",
-            "experience": "Experience",
-            "mushrooms_average": "Mushrooms (average)",
-            "mushrooms_certain": "Mushrooms (90%)"
+            "dungeon": "Masmorra",
+            "position": "Posição",
+            "enemy": "Inimigo",
+            "level": "Nível",
+            "class": "Classe",
+            "companions": "Com companheiros",
+            "damage_rune": "Runa de dano",
+            "damage_rune_value": "% de runa de dano",
+            "win_rate": "% de vitórias",
+            "wins": "Vitórias",
+            "tries": "Tentativas",
+            "experience": "Experiência",
+            "mushrooms_average": "Cogumelos (média)",
+            "mushrooms_certain": "Cogumelos (90%)"
         },
         "cheats": {
             "title": "Menu de cheats",
@@ -961,126 +970,126 @@
         }
     },
     "dungeon_break": {
-        "setup": "Setup",
-        "summary": "Summary",
-        "groups_label": "Dungeon groups",
-        "mushrooms": "Mushrooms to spend",
-        "mushrooms_all": "All",
-        "threshold": "Minimum chance",
-        "simulation": "Threads & Iterations",
-        "simulate": "Simulate",
+        "setup": "Configuração",
+        "summary": "Resumo",
+        "groups_label": "Grupos de Masmorras",
+        "mushrooms": "Cogumelos para gastar",
+        "mushrooms_all": "Tudo",
+        "threshold": "Chance Mínima",
+        "simulation": "Tópicos e Iterações",
+        "simulate": "Simular",
         "modifiers": {
-            "enchantments": "Apply enchantments & potions",
-            "equipment": "Apply your equipment to companions",
-            "levels": "Level",
-            "attributes": "Base attributes"
+            "enchantments": "Aplicar encantamentos e poções",
+            "equipment": "Aplicar o equipamento aos companheiros",
+            "levels": "Nível",
+            "attributes": "Atributos base"
         },
         "zones": {
             "current": {
-                "title": "Current",
-                "description": "Your character and companions as they are now. Edit any value or swap items in the Character tab."
+                "title": "Atual",
+                "description": "O teu personagem e companheiros como eles estão agora. Edita qualquer valor ou troca itens na aba Personagem."
             },
             "future": {
-                "title": "Future",
-                "description#": "Changes added on top when you simulate, to see what more levels or gear would get you. Leave as is if you are planning to stop your dungeon pause now. Best used with <a target=\"_blank\" class=\"text-accent hover:underline\" href=\"https://sfsimulator.xyz/\">SFSimulator</a>."
+                "title": "Futuro",
+                "description#": "Alterações adicionais aplicadas durante a simulação, para veres o que conseguirias alcançar com mais níveis ou melhores equipamentos. Deixa como está se pretendes terminar agora a tua pausa de masmorras. Recomenda-se a utilização em conjunto com <a target=\"_blank\" class=\"text-accent hover:underline\" href=\"https://sfsimulator.xyz/\">SFSimulator</a>."
             },
             "budget": {
-                "title": "Budget",
-                "description": "How many mushrooms to spend and how likely a fight has to be won to count."
+                "title": "Orçamento",
+                "description": "Quantos cogumelos gastar e até que ponto uma luta tem de ser ganha para contar."
             },
             "outcome": {
-                "title": "Outcome",
-                "description": "Remaining counts every floor you have not beaten yet, Beatable only the ones won at or above the minimum chance and paid for by your mushrooms. Untick a world or dungeon to leave it out, open a world card to see its floors, and follow the fight order from the top for the most levels per mushroom."
+                "title": "Resultado",
+                "description": "Restantes contabiliza todos os pisos que ainda não derrotaste, enquanto Derrotáveis contabiliza apenas aqueles cuja probabilidade de vitória é igual ou superior à probabilidade mínima definida e para os quais tens cogumelos suficientes. Desmarca um mundo ou uma masmorra para os excluir, abre o cartão de um mundo para veres os seus pisos e segue a ordem dos combates de cima para baixo para conseguires o máximo de níveis por cogumelo."
             }
         },
         "cost": {
-            "label": "Mushroom cost",
-            "average": "On average",
-            "certain": "90% sure"
+            "label": "Custo dos cogumelos",
+            "average": "Em média",
+            "certain": "90% de certeza"
         },
         "tiles": {
-            "remaining": "Remaining levels",
-            "remaining_xp": "Remaining XP",
-            "beatable": "Beatable levels",
-            "beatable_xp": "Beatable XP",
-            "mushrooms": "Mushrooms needed"
+            "remaining": "Níveis restantes",
+            "remaining_xp": "XP Restante",
+            "beatable": "Níveis passáveis",
+            "beatable_xp": "XP batível",
+            "mushrooms": "Cogumelos necessários"
         },
         "groups": {
-            "light": "Light World",
-            "shadow": "Shadow World",
-            "idols": "Loop of Idols",
-            "twister": "Twister",
-            "sandstorm": "Sandstorm"
+            "light": "Mundo da Luz",
+            "shadow": "Mundo das Sombras",
+            "idols": "Ciclo contínuo de Ídolos",
+            "twister": "Tornado",
+            "sandstorm": "Tempestade de areia"
         },
         "card": {
-            "open": "#{count} dungeons open",
-            "open_locked": "#{count} open · #{locked} locked",
-            "floor": "Floor #{position} of #{total}",
-            "done": "All done",
-            "levels": "lvl",
-            "remaining": "Remaining",
-            "beatable": "Beatable",
-            "mushrooms": "mushrooms",
-            "for": "for #{won} out of #{total} floors",
-            "left": "#{count} floors left"
+            "open": "#{count} Masmorras abertas",
+            "open_locked": "#{count} abre · #{locked} bloqueado",
+            "floor": "Piso #{position} de #{total}",
+            "done": "Tudo feito",
+            "levels": "nvl",
+            "remaining": "Restante",
+            "beatable": "Derrotável",
+            "mushrooms": "cogumelos",
+            "for": "para #{won} de pisos #{total}",
+            "left": "#{count} pisos remanescentes"
         },
         "table": {
-            "include": "Include #{name} in the plan",
-            "dungeon": "Dungeon",
-            "next": "Next floor",
-            "floors": "Floors",
-            "remaining": "Remaining XP",
-            "beatable": "Beatable XP",
-            "levels": "Lvl",
-            "mushrooms": "Mushrooms",
+            "include": "Incluir #{name} no plano",
+            "dungeon": "Masmorra",
+            "next": "Próximo Piso",
+            "floors": "Pisos",
+            "remaining": "XP Restante",
+            "beatable": "XP Derrotável",
+            "levels": "Nvl",
+            "mushrooms": "Cogumelos",
             "boss": "##{position} #{name}",
-            "level": "lvl #{level}",
-            "progress": "#{done} done, #{won} of #{total} left beatable",
-            "progress_pending": "#{done} done, #{total} left"
+            "level": "nvl #{level}",
+            "progress": "#{done} concluído, #{won} de #{total} restam derrotáveis",
+            "progress_pending": "#{done} concluído, #{total} restante"
         },
         "status": {
-            "win": "Beatable",
-            "budget": "Over budget",
-            "blocked": "Below minimum chance",
-            "never": "Never won",
-            "none": "Not simulated",
-            "locked": "Locked",
-            "rest": "Not possible or not simulated",
-            "pending": "Not simulated yet"
+            "win": "Derrotável",
+            "budget": "Acima do orçamento",
+            "blocked": "Abaixo da chance mínima",
+            "never": "Nunca ganhou",
+            "none": "Não simulado",
+            "locked": "Bloqueado",
+            "rest": "Não é possível ou não simulado",
+            "pending": "Ainda não simulado"
         },
         "unlock": {
-            "level": "Level #{level}",
-            "after": "After #{name}",
-            "after_range": "After dungeons #{from}-#{to}",
-            "floors": "#{count} floors of #{name}",
-            "open": "#{name} open",
-            "level_after": "Level #{level}, after #{name}",
-            "level_open": "Level #{level}, #{name} open"
+            "level": "Nível #{level}",
+            "after": "Depois de #{name}",
+            "after_range": "Após masmorras #{from}-#{to}",
+            "floors": "#{count} pisos de #{name}",
+            "open": "#{name} aberto",
+            "level_after": "Nível #{level}, após #{name}",
+            "level_open": "Nível #{level}, #{name} aberto"
         },
         "floors": {
-            "include": "Include in the plan",
-            "floor": "Floor",
-            "level": "Level",
-            "chance": "Win chance",
+            "include": "Incluir no plano",
+            "floor": "Piso",
+            "level": "Nível",
+            "chance": "Probabilidade de ganhar:",
             "experience": "XP"
         },
         "chart": {
-            "title": "Levels per mushroom",
-            "levels": "levels gained",
-            "mushrooms": "mushrooms spent",
-            "marker": "#{mushrooms} mushrooms · +#{levels} lvl",
-            "description": "Levels gained against mushrooms spent, #{levels} levels for all #{mushrooms} mushrooms",
-            "empty": "Shows up when the simulation finishes.",
-            "nothing": "No floor reaches the minimum chance."
+            "title": "Níveis por cogumelo",
+            "levels": "níveis ganhos",
+            "mushrooms": "cogumelos gastos",
+            "marker": "#{mushrooms} cogumelos · +#{levels} Nvl",
+            "description": "Níveis ganhos em função dos cogumelos gastos, #{levels} níveis pelo total de #{mushrooms} cogumelos",
+            "empty": "Mostra quando a simulação terminar.",
+            "nothing": "Nenhum piso atinge a chance mínima."
         },
         "order": {
-            "title": "Fight order",
-            "subtitle": "#{count} fights, cheapest levels first",
-            "empty": "Shows up when the simulation finishes.",
-            "nothing": "No floor reaches the minimum chance.",
+            "title": "Ordem da luta",
+            "subtitle": "Lutas #{count} e níveis mais baratos primeiro",
+            "empty": "Mostra quando a simulação terminar.",
+            "nothing": "Nenhum piso atinge a chance mínima.",
             "number": "#",
-            "floor": "Floor",
-            "spent": "Mushrooms spent"
+            "floor": "Piso",
+            "spent": "Cogumelos gastos"
         }
     },
     "underworld": {
@@ -1104,121 +1113,121 @@
     },
     "analyzer": {
         "topbar": {
-            "import": "Import",
-            "clear": "Clear",
-            "export": "Export",
-            "options": "Options"
+            "import": "Importar",
+            "clear": "Limpar",
+            "export": "Exportar",
+            "options": "Opções"
         },
         "form": {
-            "fight_group": "Select group",
-            "fight_list": "Select fight",
-            "editable_data": "Editable data"
+            "fight_group": "Seleciona o grupo",
+            "fight_list": "Seleciona o combate",
+            "editable_data": "Dados editáveis"
         },
         "group_card": {
-            "fight": "1 fight",
-            "fights": "#{count} fights"
+            "fight": "1 luta",
+            "fights": "#{count} lutas"
         },
-        "players": "Players",
-        "damages_and_chances": "Damage & chances",
-        "preview": "Fight preview",
-        "export": "Export fights",
-        "autofill": "Fill editable data in from predefined list",
-        "analyze": "Statistical analysis",
-        "gladiator": "Gladiator not reduced",
-        "armor": "Force armor to maximum value",
-        "clear_changes": "Reset to original state",
-        "simulate": "Open simulator with current data",
+        "players": "Jogadores",
+        "damages_and_chances": "Dano e oportunidades",
+        "preview": "Pré-visualização do combate",
+        "export": "Exportar lutas",
+        "autofill": "Preencher dados editáveis a partir da lista predefinida",
+        "analyze": "Análise estatística",
+        "gladiator": "Gladiador não reduzido",
+        "armor": "Forçar armadura ao valor máximo",
+        "clear_changes": "Redefinir ao estado original",
+        "simulate": "Abrir simulador com dados atuais",
         "table": {
-            "select": "#{index} - #{rounds} rounds - #{nameA} - #{nameB} - Winner: #{winner}",
-            "select_terminated": "Terminated",
-            "rage": "Rage",
-            "attacker": "Attacker",
-            "target": "Target",
-            "type": "Type",
-            "health": "Health left",
-            "damage": "Damage",
-            "damage_base": "Base damage",
-            "terminated": "Fight terminated"
+            "select": "#{index} - #{rounds} rondas - #{nameA} - #{nameB} - Vencedor: #{winner}",
+            "select_terminated": "Terminado",
+            "rage": "Fúria",
+            "attacker": "Atacante",
+            "target": "Alvo",
+            "type": "Tipo",
+            "health": "Vida restante",
+            "damage": "Dano",
+            "damage_base": "Dano base",
+            "terminated": "Combate terminado"
         },
         "toast_import_error": {
-            "title": "Import failed",
-            "message": "Ensure that you are importing a valid HAR or fight JSON"
+            "title": "Falha na importação",
+            "message": "Certifica-te que estás a importar um HAR válido ou luta JSON"
         },
         "special_state": {
-            "druid_rage": "Druid is enraged",
-            "berserker_rage": "Berserker is enraged",
-            "bard_song": "Bard has played a song",
-            "necromancer_minion_1": "Summoned Skeleton is affecting the player",
-            "necromancer_minion_2": "Summoned Hound is affecting the player",
-            "necromancer_minion_3": "Summoned Golem is affecting the player",
-            "paladin_stance_1": "Neutral",
-            "paladin_stance_2": "Defensive",
-            "paladin_stance_3": "Offensive",
-            "plague_doctor_tincture": "Tincture is affecting the player",
-            "blood_weaver_pact": "Blood Pact applied",
-            "blood_weaver_revived": "Seal of Death"
+            "druid_rage": "Druida está enfurecido",
+            "berserker_rage": "Berserker está enfurecido",
+            "bard_song": "Bard tocou uma música",
+            "necromancer_minion_1": "Esqueleto Invocado está afetando o jogador",
+            "necromancer_minion_2": "Machado Invocado está afetando o jogador",
+            "necromancer_minion_3": "Golem Invocado está afetando o jogador",
+            "paladin_stance_1": "Neutro",
+            "paladin_stance_2": "Defensivo",
+            "paladin_stance_3": "Ofensivo",
+            "plague_doctor_tincture": "A tintura está a afetar o jogador",
+            "blood_weaver_pact": "Pacto de sangue aplicado",
+            "blood_weaver_revived": "Selo da Morte"
         },
         "sidebar": {
             "toggles": {
-                "damages": "Show damage ranges"
+                "damages": "Mostrar intervalo de dano"
             },
             "damages": {
-                "weapon1_range_base": "Input range",
-                "weapon2_range_base": "Input range (secondary)",
-                "weapon1_range": "Normal range",
-                "weapon2_range": "Normal range (secondary)",
-                "weapon1_range_critical": "Critical range",
-                "weapon2_range_critical": "Critical range (secondary)",
-                "weapon1_range_swoop": "Swoop range",
-                "weapon1_range_swoop_critical": "Critical swoop range",
-                "weapon1_fist_damage": "Fist damage",
-                "weapon2_fist_damage": "Fist damage (secondary)"
+                "weapon1_range_base": "Intervalo de entrada",
+                "weapon2_range_base": "Intervalo de entrada (secundário)",
+                "weapon1_range": "Intervalo normal",
+                "weapon2_range": "Intervalo normal (secundário)",
+                "weapon1_range_critical": "Probabilidade de crítico",
+                "weapon2_range_critical": "Intervalo crítico (secundário)",
+                "weapon1_range_swoop": "Intervalo do Swoop",
+                "weapon1_range_swoop_critical": "Intervalo do swoop crítico",
+                "weapon1_fist_damage": "Dano do punho",
+                "weapon2_fist_damage": "Dano do punho (secundário)"
             },
             "states": {
-                "druid_rage": "Rage",
-                "paladin_stance_1": "Neutral stance",
-                "paladin_stance_2": "Defensive stance",
-                "paladin_stance_3": "Offensive stance",
-                "bard_song_1": "Song 1",
-                "bard_song_2": "Song 2",
-                "bard_song_3": "Song 3",
-                "necromancer_minion_1": "Skeleton",
-                "necromancer_minion_2": "Hound",
+                "druid_rage": "Fúria",
+                "paladin_stance_1": "Posição neutra",
+                "paladin_stance_2": "Posição defensiva",
+                "paladin_stance_3": "Posição ofensiva",
+                "bard_song_1": "Música 1",
+                "bard_song_2": "Música 2",
+                "bard_song_3": "Música 3",
+                "necromancer_minion_1": "Esqueleto",
+                "necromancer_minion_2": "Cão",
                 "necromancer_minion_3": "Golem",
-                "plague_doctor_throw": "Tincture throw",
-                "plague_doctor_tincture_1": "Tincture round 1",
-                "plague_doctor_tincture_2": "Tincture round 2",
-                "plague_doctor_tincture_3": "Tincture round 3",
-                "blood_weaver_dagger": "Ritual Dagger",
-                "blood_weaver_scythe": "Blood Scythe",
-                "blood_weaver_revived": "Seal of Death"
+                "plague_doctor_throw": "Lançamento de Tintura",
+                "plague_doctor_tincture_1": "Tintura ronda 1",
+                "plague_doctor_tincture_2": "Tintura ronda 2",
+                "plague_doctor_tincture_3": "Tintura ronda 3",
+                "blood_weaver_dagger": "Adaga Ritual",
+                "blood_weaver_scythe": "Foice de Sangue",
+                "blood_weaver_revived": "Selo da Morte"
             },
             "chances": {
-                "first_strike": "First strike",
-                "critical": "Critical chance",
-                "skip": "Block / evade chance",
-                "chain": "Extra attack chance",
-                "revive": "Revive chance",
-                "swoop": "Swoop chance",
-                "stance_change": "Stance change chance",
-                "song_1": "Song level 1",
-                "song_2": "Song level 2",
-                "song_3": "Song level 3",
-                "summon": "Summon chance",
-                "minion_1": "Skeleton summoned",
-                "minion_2": "Hound summoned",
-                "minion_3": "Golem summoned",
-                "minion_revive": "Skeleton revive chance",
-                "tincture": "Tincture throw chance",
-                "dagger": "Ritual Dagger chance",
-                "scythe": "Blood Scythe chance"
+                "first_strike": "Primeiro Ataque",
+                "critical": "Probabilidade de crítico",
+                "skip": "Probabilidade de Bloquear / fugir",
+                "chain": "Chance extra de ataque",
+                "revive": "Chance de reviver",
+                "swoop": "Chance de Swoop",
+                "stance_change": "Chance de mudança de posição",
+                "song_1": "Nível da música 1",
+                "song_2": "Nível da música 2",
+                "song_3": "Nível da música 3",
+                "summon": "Probabilidade de invocar",
+                "minion_1": "Esqueleto invocado",
+                "minion_2": "Cão invocado",
+                "minion_3": "Golem invocado",
+                "minion_revive": "Chance de reviver do esqueleto",
+                "tincture": "Chance de lançar tintura",
+                "dagger": "Chance de Adaga Ritual",
+                "scythe": "Chance da Foice de Sangue"
             },
-            "longest_chain": "Longest chain",
-            "longest_chain_fight": "Fight #{index}"
+            "longest_chain": "Maior cadeia",
+            "longest_chain_fight": "Luta #{index}"
         }
     },
     "players": {
-        "gladiator_mode": "O Gladiador será definido como 15 independente das suas configurações",
+        "gladiator_mode": "O Gladiador será definido como 15 independente das tuas configurações",
         "ihof_mode": "Modo IHOF: Gladiador não está reduzido!",
         "fireball_mode": "Aplica correção de bolas de fogo para Guerreiro Nórdico, Caçador de Demónios, Druida e Bardo",
         "no_attribute_reduction_mode": "O atributo principal não será reduzido pela defesa do oponente",
@@ -1311,33 +1320,33 @@
         }
     },
     "integration": {
-        "file": "File",
-        "game": "Log in to the game",
-        "search": "Search player...",
-        "search_guild": "Search guild...",
-        "search_world": "Search in #{world}...",
-        "choose": "Choose your character",
-        "login": "Log in to the game",
-        "import": "Import a file",
+        "file": "Ficheiro",
+        "game": "Entrar no jogo",
+        "search": "Procurar jogador...",
+        "search_guild": "Procurar clã...",
+        "search_world": "Pesquisar em #{world}...",
+        "choose": "Escolhe o teu personagem",
+        "login": "Entrar no jogo",
+        "import": "Importar um ficheiro",
         "load": {
-            "character": "Load character",
-            "player": "Load player",
-            "guild": "Load guild"
+            "character": "Carregar personagem",
+            "player": "Carregar jogador",
+            "guild": "Carregar clã"
         },
-        "member": "#{count} member",
-        "members": "#{count} members",
-        "empty": "Nothing imported yet. Log in to the game or import a file to add some.",
-        "no_match": "Nothing matches your search.",
-        "modify": "Modify",
-        "modify_title": "Modify what you load",
+        "member": "Membro #{count}",
+        "members": "#{count} membros",
+        "empty": "Nada foi importado ainda. Faz login no jogo ou importa um arquivo para adicionar alguns.",
+        "no_match": "Nada corresponde à tua pesquisa.",
+        "modify": "Modificar",
+        "modify_title": "Modifica o que carregas",
         "tooltip": {
-            "cheats": "Apply modifications to characters",
-            "options": "Configure integration"
+            "cheats": "Aplicar modificações aos personagens",
+            "options": "Configurar integração"
         },
         "hide": {
-            "label": "Hide from this list",
-            "title": "Are you sure you want to hide this character?",
-            "message": "You will be able to display it again by clicking on the cog icon and removing it from the ignored players and guilds list"
+            "label": "Ocultar desta lista",
+            "title": "Tens a certeza de que desejas esconder este personagem?",
+            "message": "Vais poder exibi-lo novamente clicando no ícone da engrenagem e removendo-o dos jogadores ignorados e da lista de clãs"
         }
     },
     "simulator": {
@@ -1347,30 +1356,30 @@
         "add": "Adicionar",
         "save": "Salvar",
         "simulate": "Simular",
-        "fight_as_player": "Fight as this player",
+        "fight_as_player": "Luta sendo este jogador",
         "configure": "Configure o simulador",
-        "information": "Important notice!",
+        "information": "Aviso importante!",
         "configure_copy": "Copie todos, incluindo a configuração atual",
-        "configure_insert": "Insert sample data",
-        "configure_insert_custom": "Specify values manually",
-        "configure_log": "Run simulation with logging enabled",
-        "configure_log_file": "Save to file",
-        "configure_log_broadcast": "Open with analyzer",
-        "debug_enable": "Enable debug mode",
-        "debug_disable": "Disable debug mode",
+        "configure_insert": "Inserir dados de amostra",
+        "configure_insert_custom": "Especifica os valores manualmente",
+        "configure_log": "Executar simulação com o registo habilitado",
+        "configure_log_file": "Gravar num ficheiro",
+        "configure_log_broadcast": "Abrir com analisador",
+        "debug_enable": "Ativar modo debug",
+        "debug_disable": "Desativar modo debug",
         "clipboard": {
             "copy_all": "Copiar todos",
             "paste_mode": "Alterne Adicionar/Substituir modo de inserção"
         },
-        "snack_apply_all": "Apply current snack to all players",
-        "snack_apply_all_toast_title": "Snack copy",
-        "snack_apply_all_toast_message": "Snack and snack strength was applied to all player",
+        "snack_apply_all": "Aplicar snack atual a todos os jogadores",
+        "snack_apply_all_toast_title": "Copiar snack",
+        "snack_apply_all_toast_message": "Snack e snack de força foi aplicado a todos os jogadores",
         "win_chance": "Vitória %",
         "min_chance": "Mín %",
         "max_chance": "Máx %",
-        "avg_chance": "Avg %",
-        "player": "Player",
-        "player_level": "Level #{level}",
+        "avg_chance": "% Média",
+        "player": "Jogador",
+        "player_level": "Nível #{level}",
         "toast": {
             "title": "Simulação finalizada",
             "message": "A simulação levou #{duration}"
@@ -1383,24 +1392,24 @@
         "mask": "Máscara",
         "instrument": "Instrumento",
         "armor": "Armadura",
-        "health": "Health",
+        "health": "Vida",
         "snack": "Snack",
-        "snack_potency": "Snack Strength",
+        "snack_potency": "Snack de Força",
         "snacks": {
-            "1": "Chocolate Chili Peppers",
-            "2": "Peppermint Chocolate",
-            "3": "Electroshock",
-            "4": "Chili Ice Cream",
-            "5": "Crackling Chewing Gum",
-            "6": "Peppermint Chewing Gum",
-            "7": "Beer Biscuit",
-            "8": "Gingerbread Heart",
-            "9": "Fortune Cookie",
-            "10": "Canned Spinach",
-            "11": "Stone Biscuit",
-            "12": "Organic Granola Bar",
-            "13": "Chocolate Gold Coin",
-            "14": "Protein Shake"
+            "1": "Pepitas de Chocolate Pimenta",
+            "2": "Chocolate Hortelã-Pimenta",
+            "3": "Eletrochoque",
+            "4": "Gelado de Pimenta",
+            "5": "Pastilha Elástica Estaladiça",
+            "6": "Pastilha Elástica de Hortelã-Pimenta",
+            "7": "Biscoito de Cerveja",
+            "8": "Coração de Gengibre",
+            "9": "Biscoito da Sorte ",
+            "10": "Espinafres em Lata",
+            "11": "Biscoito de Pedra",
+            "12": "Barra de Granola Orgânica",
+            "13": "Moeda de Ouro Chocolate",
+            "14": "Shake de proteína"
         },
         "armor_placeholder": "Pontos de armadura",
         "min": "Mín",
@@ -1416,62 +1425,62 @@
         "fire": "Fogo",
         "cold": "Frio",
         "lightning": "Raios",
-        "auto": "Auto",
-        "gladiator": "Gladiator",
+        "auto": "Automático",
+        "gladiator": "Gladiador",
         "life_potion": "Poção de Vida Eterna",
         "hand_enchant": "Sombra do Cowboy",
         "smart_change": "Mudar de Classe",
-        "smart_change_unavailable": "Not available in Character mode",
-        "fighters": "Fighters",
+        "smart_change_unavailable": "Não disponível no modo de personagem",
+        "fighters": "Lutadores",
         "mode": {
-            "raw": "Raw",
-            "character": "Character"
+            "raw": "Original",
+            "character": "Personagem"
         },
         "copy": "Copiar",
         "none": "Nenhuma",
         "equipment": {
-            "equipment": "Equipment",
-            "swap_mannequin": "Swap with Mannequin",
-            "empty": "Empty",
-            "none": "None",
-            "reset_to": "Change back to #{item}",
-            "details": "Rune, gem and enchantment",
-            "extras_from": "Extras from",
-            "extras_from_description": "Copies its upgrades, gem, rune and enchantment. Fields you change below win over it.",
-            "own_extras": "Its own extras",
-            "no_extras": "No upgrades, gem, rune or enchantment",
-            "enchanted": "Enchanted",
-            "all_attributes": "All attributes",
-            "rune": "Rune",
-            "gem": "Gem",
-            "enchantment": "Enchantment",
-            "upgrades": "Upgrades",
-            "rune_value": "Rune value",
-            "gem_value": "Gem value",
-            "potions": "Potions",
-            "pets": "Pet bonus",
+            "equipment": "Equipamento",
+            "swap_mannequin": "Trocar com o Manequim",
+            "empty": "Vazio",
+            "none": "Nenhum",
+            "reset_to": "Mudar de volta para #{item}",
+            "details": "Runa, pedra preciosa e encantamento",
+            "extras_from": "Extras de",
+            "extras_from_description": "Copia as melhorias, pedras preciosas, runas e encantamento. Campos que mudes abaixo terão prioridade sobre os valores copiados.",
+            "own_extras": "Seus próprios extras",
+            "no_extras": "Nenhuma atualização, pedra preciosa, runa ou encantamento",
+            "enchanted": "Encantado",
+            "all_attributes": "Todos os atributos",
+            "rune": "Runa",
+            "gem": "Pedra preciosa",
+            "enchantment": "Encantamento",
+            "upgrades": "Melhorias",
+            "rune_value": "Valor de runa",
+            "gem_value": "Valor da pedra preciosa",
+            "potions": "Poções",
+            "pets": "Bónus de Mascote",
             "slot": {
-                "Head": "Helmet",
-                "Body": "Breastplate",
-                "Hand": "Gloves",
-                "Feet": "Boots",
-                "Neck": "Amulet",
-                "Belt": "Belt",
-                "Ring": "Ring",
-                "Misc": "Talisman",
-                "Wpn1": "Weapon",
-                "Wpn2": "Off-hand"
+                "Head": "Capacete",
+                "Body": "Armadura",
+                "Hand": "Luvas",
+                "Feet": "Botas",
+                "Neck": "Amuleto",
+                "Belt": "Cinturão",
+                "Ring": "Anel",
+                "Misc": "Talismã",
+                "Wpn1": "Arma",
+                "Wpn2": "Fora"
             },
             "pool": {
-                "equipped": "Equipped",
-                "backpack": "Backpack",
-                "shop": "Weapon & Magic shop",
-                "dummy": "Mannequin"
+                "equipped": "Equipado",
+                "backpack": "Mochila",
+                "shop": "Loja de Armas e Loja de Magia",
+                "dummy": "Manequim"
             }
         }
     },
     "endpoint": {
-        "login": "Log in to your S&F Account",
+        "login": "Entrar com a tua S&F Account",
         "username": "Nome de utilizador",
         "password": "Palavra-chave",
         "mode": {
@@ -1480,11 +1489,11 @@
             "guild": "Capturar os próprios personagens + membros do clã",
             "friends": "Capturar os próprios personagens + amigos",
             "hall_of_fame": "Capturar os próprios personagens + top 50 HoF",
-            "guild_friends": "Capture own + guild + friend characters"
+            "guild_friends": "Capturar os próprios personagens + clã + amigos"
         },
         "temporary": "Descartar captura quando a página é fechada",
-        "remember": "Remember me",
-        "another_account": "Use another account",
+        "remember": "Lembrar-me",
+        "another_account": "Usar outra conta",
         "cancel": "Cancelar",
         "continue": "Continuar",
         "step2": {
@@ -1495,37 +1504,37 @@
             "message": "Obter dados"
         },
         "step7": {
-            "title": "Select your character",
-            "search": "Search by name or server"
+            "title": "Escolhe o teu personagem",
+            "search": "Pesquisar por nome ou servidor"
         },
         "warnings": {
-            "title": "Some characters could not be fully captured",
+            "title": "Alguns personagens não puderam ser capturados",
             "entry": "#{player} (#{server}): #{error}",
             "entry_target": "#{player} (#{server}), #{target}: #{error}"
         },
         "user_error": {
-            "title": "Nome de utilizador ou palavra-chave inválidos!",
-            "message": "Please check your username and password and try again."
+            "title": "Nome de utilizador ou palavra-passe inválidos",
+            "message": "Por favor, verifica o teu utilizador e palavra-passe e tenta novamente."
         },
         "remember_expired": {
-            "title": "Remembered login expired",
-            "message": "Please log in to your S&F Account again."
+            "title": "Login lembrado expirou",
+            "message": "Por favor, entra na tua S&F Account novamente."
         },
         "errors": {
-            "error_unreachable": "Server cannot be reached",
-            "error_malformed_url": "Server URL is not valid",
-            "error_wrong_pass": "Incorrect password",
-            "error_player_not_found": "Character was not found on the server",
-            "error_sessionid_invalid": "Session expired or interrupted by another device",
-            "error_login_only_with_sf_account_allowed": "You need to login with your account in order to access this character",
-            "error_server_has_been_merged": "You need to login into appropriate fusion server as this server has been merged and is no longer available",
-            "playa_account_login_no_credentials_set": "You need to add an email address to your account in order to log in on other platforms",
-            "playa_account_login_unknown_or_wrong_credentials": "Wrong account name or password",
-            "playa_account_not_active": "Your account is not active",
-            "playa_account_empty": "Your account has no characters",
-            "playa_account_blocked": "Your account has been permanently locked",
-            "playa_account_blocked_temporary": "Your account has been temporarily locked",
-            "an_error_occurred": "Server is not available, please try again later"
+            "error_unreachable": "Servidor não pode ser alcançado",
+            "error_malformed_url": "O URL do servidor não é válido",
+            "error_wrong_pass": "Palavra-passe incorreta",
+            "error_player_not_found": "O personagem não foi encontrado no servidor",
+            "error_sessionid_invalid": "Sessão expirada ou interrompida por outro dispositivo",
+            "error_login_only_with_sf_account_allowed": "Precisas de entrar com a tua conta para acessar este personagem",
+            "error_server_has_been_merged": "Tens de iniciar sessão no servidor de fusão correspondente, pois este servidor foi fundido e já não está disponível.",
+            "playa_account_login_no_credentials_set": "Tens de adicionar um endereço de e-mail à tua conta para poderes iniciar sessão noutras plataformas.",
+            "playa_account_login_unknown_or_wrong_credentials": "Nome de conta ou palavra-passe incorretos.",
+            "playa_account_not_active": "A tua conta não está ativa.",
+            "playa_account_empty": "A tua conta não tem personagens.",
+            "playa_account_blocked": "A tua conta foi permanentemente bloqueada.",
+            "playa_account_blocked_temporary": "A tua conta foi temporariamente bloqueada.",
+            "an_error_occurred": "O servidor não está disponível. Tenta novamente mais tarde."
         }
     },
     "database": {
@@ -1534,248 +1543,248 @@
             "message": "Por favor, verifique se você não está no modo anónimo e se o seu navegador suporta Indexed DB"
         },
         "import_error": "Ocorreu um erro ao importar o ficheiro",
-        "fatal_error#": "O seu navegador não suporta todos os recursos necessários para esta página!</br>Também pode ser causado por uso do modo privado.",
+        "fatal_error#": "O teu navegador não suporta todos os recursos necessários para esta página!</br>Este problema também pode ser causado pelo uso do modo privado.",
         "update_info": {
             "title": "Uma atualização de base de dados está em progresso",
             "message": "Por favor não saia da página até que o carregamento termine. Isto pode demorar um pouco, dependendo do tamanho da sua base de dados."
         }
     },
     "request": {
-        "title": "is requesting your character data",
-        "notice#": "Please select a character that you wish to share with the website.<br>No personal data will be shared!",
-        "access": "Click here to grant this domain access to your characters",
-        "access_hint": "Please note that using ad or tracker blockers might prevent you from loading all of your stored characters",
+        "title": "está a solicitar os dados da tua personagem",
+        "notice#": "Seleciona a personagem que pretendes partilhar com o site.<br>Nenhum dado pessoal será partilhado!",
+        "access": "Clica aqui para conceder a este domínio acesso às tuas personagens.",
+        "access_hint": "Tem em atenção que a utilização de bloqueadores de anúncios ou de rastreadores pode impedir o carregamento de todas as tuas personagens guardadas.",
         "error": {
-            "title": "Request error",
-            "notice#": "A website has requested your character data but did not specify required parameters"
+            "title": "Erro no pedido",
+            "notice#": "Um site solicitou os dados da tua personagem, mas não especificou os parâmetros necessários"
         }
     },
     "dialog": {
         "shared": {
             "cancel": "Cancelar",
-            "continue": "Continue",
+            "continue": "Continuar",
             "save": "Salvar",
-            "close": "Close",
+            "close": "Fechar",
             "ok": "Ok",
-            "apply": "Apply",
-            "submit": "Submit",
-            "pin": "Disable closing by outside click",
-            "unpin": "Enable closing by outside click"
+            "apply": "Aplicar",
+            "submit": "Submeter",
+            "pin": "Desativar fechar por clique externo",
+            "unpin": "Permitir fechar ao clicar fora da janela"
         },
         "backup_reminder": {
-            "title": "Backup Reminder",
-            "message": "Hello. This is a reminder for you to backup your data regularly.<br><br><i>You can disable or change the frequency of this reminder in the settings.</i>",
-            "close": "Close",
-            "save": "Download backup"
+            "title": "Lembrete de Cópia de Segurança",
+            "message": "Olá. Este é um lembrete para fazeres regularmente uma cópia de segurança dos teus dados.<br><br><i>Podes desativar ou alterar a frequência deste lembrete nas definições.</i>",
+            "close": "Fechar",
+            "save": "Descarregar cópia de segurança"
         },
         "manage_link": {
-            "title": "Manage player / guild merge",
+            "title": "Gerir fusão de jogadores / clãs",
             "link": {
-                "heading1": "Merge following objects",
-                "heading2": "Into",
-                "warning": "Please note that any <b>script assignments</b> and <b>trackers</b> will be merged into the target object. This action cannot be reversed!"
+                "heading1": "Fundir os seguintes objetos",
+                "heading2": "Em",
+                "warning": "Tem em atenção que todas as <b>atribuições de scripts</b> e todos os <b>rastreadores</b> serão fundidos no objeto de destino. Esta ação não pode ser revertida!"
             },
             "unlink": {
-                "heading1": "Split following object",
-                "heading2": "Into",
-                "warning": "Please note that any <b>script assignments</b> and <b>trackers</b> will remain under the source object."
+                "heading1": "Dividir o seguinte objeto",
+                "heading2": "Em",
+                "warning": "Tem em atenção que todas as <b>atribuições de scripts</b> e todos os <b>rastreadores</b> permanecerão no objeto de origem."
             }
         },
         "dungeons_options": {
-            "title": "Simulator options",
+            "title": "Opções do simulador",
             "threshold": {
-                "title": "More simulation threshold",
-                "description": "More only keeps floors with a win chance in this range. When a floor falls outside it, the rest of that dungeon is skipped.",
-                "label": "Threshold % - Any dungeon enemy outside this threshold will be skipped",
-                "more": "Additional dungeons in More mode",
-                "more_description": "Include Twister, Sandstorm, Tower or Class dungeons when using the More mode",
-                "include_twister": "Include Twister",
-                "include_sandstorm": "Include Sandstorm",
-                "include_tower": "Include Tower",
-                "include_class_dungeons": "Include Class dungeons"
+                "title": "Limite de simulação",
+                "description": "O modo Mais considera apenas os pisos cuja probabilidade de vitória se encontra dentro deste intervalo. Quando um piso fica fora deste intervalo, os restantes pisos dessa masmorra são ignorados.",
+                "label": "Limite % - Qualquer inimigo de masmorra cuja probabilidade de vitória esteja fora deste intervalo será ignorado",
+                "more": "Masmorras adicionais no modo Mais",
+                "more_description": "Inclui o Tornado, a Tempestade de Areia, a Torre ou as Masmorras de Classe ao utilizares o modo Mais",
+                "include_twister": "Incluir Tornado",
+                "include_sandstorm": "Incluir tempestade de areia",
+                "include_tower": "Incluir Torre",
+                "include_class_dungeons": "Incluir Masmorras de Classe"
             },
             "limits": {
-                "title": "Simulation limits",
-                "description": "Limit how many floors are simulated when using the Remaining mode",
-                "twister": "Twister",
-                "sandstorm": "Sandstorm"
+                "title": "Limites de simulação",
+                "description": "Limitar quantos andares são simulados quando usando o Modo Restante",
+                "twister": "Tornado",
+                "sandstorm": "Tempestade de areia"
             },
-            "precision": "Decimal places shown for the win chance",
+            "precision": "Casas decimais mostradas para a probabilidade de vitória",
             "image_background": {
-                "label": "Results image background",
-                "dark": "Dark",
-                "white": "White"
+                "label": "Resultados da imagem de fundo",
+                "dark": "Escuro",
+                "white": "Branco"
             }
         },
         "simulator_options": {
-            "title": "Simulator options",
-            "precision": "Decimal places shown for the win chance"
+            "title": "Opções do simulador",
+            "precision": "Casas decimais mostradas para a probabilidade de vitória"
         },
         "analyzer_autofill": {
-            "title": "Available data",
-            "enemies": "Enemies",
-            "players": "Players",
-            "enemy": "Enemy",
-            "player": "Player",
-            "enemy_placeholder": "Select an enemy",
-            "player_placeholder": "Select a player"
+            "title": "Dados disponíveis",
+            "enemies": "Inimigos",
+            "players": "Jogadores",
+            "enemy": "Inimigo",
+            "player": "Jogador",
+            "enemy_placeholder": "Selecionar um inimigo",
+            "player_placeholder": "Selecionar um jogador"
         },
         "editor_shortcuts": {
-            "title": "Editor shortcuts",
+            "title": "Atalhos do editor",
             "shortcuts": {
                 "ctrl_s": {
                     "key": "Ctrl + S",
-                    "description": "Save script"
+                    "description": "Guardar script"
                 },
                 "ctrl_shift_s": {
                     "key": "Ctrl + Shift + S",
-                    "description": "Save script and return back"
+                    "description": "Guardar script e voltar"
                 },
                 "tab": {
                     "key": "Tab",
-                    "description": "Add indent to selected lines<br>Move to next field"
+                    "description": "Adicionar recuo às linhas selecionadas<br>Mover para o próximo campo"
                 },
                 "shift_tab": {
                     "key": "Shift + Tab",
-                    "description": "Remove indent from selected lines<br>Move to previous field"
+                    "description": "Remover recuo das linhas selecionadas<br>Mover para o campo anterior"
                 },
                 "ctrl_shift_x": {
                     "key": "Ctrl + Shift + X",
-                    "description": "Comment or uncomment selected lines"
+                    "description": "Comentar ou descomentar linhas selecionadas"
                 },
                 "ctrl_space": {
-                    "key": "Ctrl + Space",
-                    "description": "Show suggestions"
+                    "key": "Ctrl + Espaço",
+                    "description": "Mostrar sugestões"
                 },
                 "ctrl_c": {
                     "key": "Ctrl + C",
-                    "description": "Copy selection"
+                    "description": "Copiar seleção"
                 },
                 "ctrl_v": {
                     "key": "Ctrl + V",
-                    "description": "Paste"
+                    "description": "Colar"
                 },
                 "ctrl_x": {
                     "key": "Ctrl + X",
-                    "description": "Cut selection"
+                    "description": "Cortar Seleção"
                 }
             }
         },
         "script_manual": {
-            "title": "Reference manual",
-            "deprecated": "deprecated",
+            "title": "Manual de referência",
+            "deprecated": "descontinuado",
             "heading": {
-                "header": "Headers for all characters",
-                "header_protected": "Headers for own guild members",
-                "header_group": "Headers for all guilds",
-                "header_private": "Headers for own characters",
-                "header_scoped": "Accessors for objects",
-                "function": "Functions",
-                "enum": "Enumerations",
-                "constant": "Default constants",
-                "variable": "Variables",
-                "command": "Commands"
+                "header": "Cabeçalhos para todos os personagens",
+                "header_protected": "Cabeçalhos para os próprios membros do clã",
+                "header_group": "Cabeçalhos para todos os clãs",
+                "header_private": "Cabeçalhos para os próprios personagens",
+                "header_scoped": "Acessórios para objetos",
+                "function": "Funções",
+                "enum": "Enumerações",
+                "constant": "Constantes padrão",
+                "variable": "Variáveis",
+                "command": "Comandos"
             },
             "description": {}
         },
         "analyzer_options": {
-            "title": "Analyzer Options",
+            "title": "Opções do Analizador",
             "option": {
                 "rage_display_mode": {
-                    "title": "Rage display mode",
+                    "title": "Modo de exibição da fúria",
                     "value": {
                         "decimal": "Decimal",
-                        "percentage": "Percentage",
-                        "fraction": "Fractional"
+                        "percentage": "Percentagem",
+                        "fraction": "Fracional"
                     }
                 },
                 "type_display_mode": {
-                    "title": "Attack type display mode",
+                    "title": "Modo de exibição do tipo Ataque",
                     "value": {
-                        "text": "Name",
-                        "text_with_id": "Name with ID",
+                        "text": "Nome",
+                        "text_with_id": "Nome com ID",
                         "id": "ID"
                     }
                 },
                 "base_damage_error_margin": {
-                    "title": "Acceptable base error"
+                    "title": "Erro base aceitável"
                 },
                 "group_sort": {
-                    "title": "Sort groups by",
+                    "title": "Ordenar grupos por",
                     "value": {
-                        "default": "Default",
-                        "fight_count": "Fight count",
-                        "fighter_b_level": "Level of player B"
+                        "default": "Padrão",
+                        "fight_count": "Contagem de lutas",
+                        "fighter_b_level": "Nível do jogador B"
                     }
                 }
             }
         },
         "fight_statistical_analysis": {
-            "title": "Statistical analysis",
-            "selector": "Filter expression",
-            "count": "Count",
-            "add": "Add new counter",
-            "variables": "Available variables:"
+            "title": "Análise estatística",
+            "selector": "Filtrar expressão",
+            "count": "Contagem",
+            "add": "Adicionar novo contador",
+            "variables": "Variáveis disponíveis:"
         },
         "script_edit": {
             "title": {
-                "edit": "Edit script",
-                "create": "Add new script"
+                "edit": "Editar script",
+                "create": "Adicionar novo script"
             },
-            "name": "Name",
-            "description": "Description",
-            "source": "Content",
-            "tables": "Compatible tables",
+            "name": "Nome",
+            "description": "Descrição",
+            "source": "Conteúdo",
+            "tables": "Tabelas compatíveis",
             "content": {
-                "empty": "Empty",
-                "current": "Current editor content"
+                "empty": "Vazio",
+                "current": "Conteúdo atual do editor"
             },
             "category": {
-                "defaults": "Duplicate default script",
-                "clone": "Duplicate existing script"
+                "defaults": "Duplicar o script predefinido",
+                "clone": "Duplicar o script existente"
             },
-            "error_title": "Warning",
-            "error_name_blank": "Script name may not be blank"
+            "error_title": "Aviso",
+            "error_name_blank": "O nome do script não pode estar em branco"
         },
         "script_archive": {
-            "title": "Archived scripts",
-            "filter": "Filter by type",
-            "clear": "Delete all items from archive",
-            "copy_toast": "Script has been copied",
-            "unknown": "Unknown",
+            "title": "Scripts arquivados",
+            "filter": "Filtrar por tipo",
+            "clear": "Eliminar todos os itens do arquivo",
+            "copy_toast": "O script foi copiado",
+            "unknown": "Desconhecido",
             "types": {
-                "all": "Display all changes",
-                "create": "Script created",
-                "overwrite": "Script overwritten by new version",
-                "save": "Script saved",
-                "remove": "Script removed",
-                "discard": "Script changes were discarded"
+                "all": "Mostrar todas as alterações",
+                "create": "Script criado",
+                "overwrite": "Script substituído pela nova versão",
+                "save": "Script guardado",
+                "remove": "Script removido",
+                "discard": "As alterações ao script foram descartadas."
             },
             "item": {
-                "description": "Archived: #{change}. Expires: #{expire}",
-                "temporary": "in temporary mode"
+                "description": "Arquivado: #{change}. Expira: #{expire}",
+                "temporary": "em modo temporário"
             }
         },
         "script_repository": {
-            "title": "Online scripts",
-            "search": "Search ...",
-            "list_add": "Add published script to your list",
-            "list_add_key": "Code",
-            "list_add_create": "Save as new script",
-            "list_add_accept": "Add to my list",
+            "title": "Scripts online",
+            "search": "Pesquisa...",
+            "list_add": "Adicionar o script publicado à tua lista",
+            "list_add_key": "Código",
+            "list_add_create": "Guardar como novo script",
+            "list_add_accept": "Adicionar à minha lista",
             "list": {
-                "about": "Created by #{author}",
-                "about_with_uses": "Created by #{author}; #{uses} uses",
-                "no_description": "No description",
-                "remove": "Remove script from your list",
-                "private": "This script is private",
-                "public": "This script is public",
-                "default": "This script is available to everyone locally",
-                "new": "New!"
+                "about": "Criado por #{author}",
+                "about_with_uses": "Criado por #{author}; Usos #{uses}",
+                "no_description": "Nenhuma descrição",
+                "remove": "Remover o script da tua lista",
+                "private": "Este script é privado",
+                "public": "Este script é público",
+                "default": "Este script está disponível para todos localmente",
+                "new": "Novo!"
             },
             "error_fetch": {
-                "title": "There was an error while fetching scripts",
-                "message": "Please wait few moments and try again"
+                "title": "Ocorreu um erro ao obter os scripts.",
+                "message": "Por favor, aguarda alguns instantes e tenta novamente"
             }
         },
         "statistics_integration_options": {
@@ -1803,17 +1812,17 @@
         },
         "delete_script": {
             "title": "Remover script",
-            "notice": "Are you sure you want to permanently remove selected script?",
-            "notice_bonus_remote": "<br><br>This will not unpublish your script and you will lose edit access to it!",
-            "notice_bonus_used": "<br><br>This script is currently applied to following tables: #{tables}"
+            "notice": "Tens a certeza de que queres eliminar permanentemente o script selecionado?",
+            "notice_bonus_remote": "<br><br>Isto não irá anular a publicação do teu script e perderás o acesso à sua edição!",
+            "notice_bonus_used": "<br><br>Este script está atualmente aplicado às seguintes tabelas: #{tables}"
         },
         "delete_remote_script": {
-            "title": "Unpublish script",
-            "message": "This action will revoke the code associated with this script and it will be deleted permanently! Are you sure you want to continue?"
+            "title": "Anular publicação do script",
+            "message": "Esta ação irá revogar o código associado a este script e eliminá-lo permanentemente! Tens a certeza de que queres continuar?"
         },
         "remote_script_verification": {
-            "title": "Script verification",
-            "message": "Your script has to be verified before it is made available in the public repository. By proceeding with this action you will automatically request verification.<br><br>The verification process may take up to several days."
+            "title": "Verificação do script",
+            "message": "O teu script tem de ser verificado antes de ficar disponível no repositório público. Ao prosseguires com esta ação, solicitarás automaticamente a sua verificação.<br><br>O processo de verificação pode demorar vários dias."
         },
         "warning": {
             "title": "Ocorreu um erro!",
@@ -1823,7 +1832,7 @@
             "title": "Um erro crítico ocorreu!",
             "notice#": "Este erro também pode ter sido causado pelo seu perfil atual.<br>Clique abaixo no botão reverter para reverter para o perfil predefinido.",
             "refresh": "Clique aqui ou atualize a página",
-            "temporary": "Open page in temporary mode",
+            "temporary": "Abrir página no modo temporário",
             "revert": "Reverter para o perfil predefinido"
         },
         "changelog": {
@@ -1838,13 +1847,13 @@
         },
         "edit_file_tag": {
             "title": "Editar etiquetas",
-            "current": "Tags",
+            "current": "Etiquetas",
             "cancel": "Cancelar",
-            "clear": "Remove all tags",
+            "clear": "Remover todas as etiquetas",
             "insert": {
-                "title": "Add new tag",
-                "placeholder": "Tag name",
-                "tooltip": "Add new tag"
+                "title": "Adicionar nova tag",
+                "placeholder": "Nome da etiqueta",
+                "tooltip": "Adicionar nova tag"
             }
         },
         "profile_create": {
@@ -1902,120 +1911,120 @@
         "simulator_debug": {
             "cancel": "Cancelar",
             "fields": {
-                "CritBase": "Damage multiplier of a critical hit before any bonus.",
-                "CritGladiatorBonus": "Critical damage added for each Gladiator level above the opponent's.",
-                "CritEnchantmentBonus": "Critical damage added when a weapon has the critical hit enchantment.",
-                "Attribute": "Main attribute.",
-                "HealthMultiplier": "Health per Constitution point and level. Also scales the Battlemage fireball against this class.",
-                "WeaponMultiplier": "Scales the minimum weapon damage that comes from the level. Used when the equipped weapon is weaker.",
-                "DamageMultiplier": "Multiplies all damage this class deals.",
-                "MaximumDamageReduction": "Highest damage reduction armor can give, in %.",
-                "MaximumDamageReductionMultiplier": "Multiplies the damage reduction from armor, after the cap.",
-                "SkipChance": "Chance to skip (commonly block or evade) an attack.",
-                "SkipLimit": "Most skips in a row. The count resets when an attack hits.",
-                "SkipType": "What a skip does.",
-                "SkipVariant": "How a skipped attack is shown in fight logs.",
-                "UseBlockChance": "Uses the block chance set on the player instead of the skip chance.",
-                "BypassDamageReduction": "Ignores the opponent's armor.",
-                "BypassSkipChance": "Attacks can't be blocked or evaded.",
-                "BypassSpecial": "Turns off the opponent's class abilities, such as revives, summons and the fireball.",
-                "ReviveChance": "Chance to revive after dying.",
-                "ReviveChanceDecay": "Revive chance lost after each revive.",
-                "ReviveHealth": "Health after the first revive, in % of max health.",
-                "ReviveHealthMin": "Lowest health after a revive, in % of max health.",
-                "ReviveHealthDecay": "Revive health lost after each revive, in % of max health.",
-                "ReviveDamage": "Damage dealt before any revive, in % of normal damage.",
-                "ReviveDamageMin": "Lowest damage dealt after revives, in % of normal damage.",
-                "ReviveDamageDecay": "Damage lost after each revive, in % of normal damage.",
-                "ReviveMax": "Most revives per fight.",
-                "SwoopChance": "Chance of a swoop at the start of the fight. A swoop is an extra attack before the normal one.",
-                "SwoopChanceMin": "Lowest swoop chance.",
-                "SwoopChanceMax": "Highest swoop chance.",
-                "SwoopChanceDecay": "Swoop chance lost after each swoop. A negative value raises it.",
-                "SwoopBonus": "Added to the damage multiplier for a swoop.",
-                "CriticalSwoopBug": "Copies a game bug: a critical swoop adds the critical and swoop bonuses together instead of multiplying them.",
-                "EffectRounds": "Turns between songs. The first song plays on the first turn.",
-                "EffectBaseDuration": "Attacks a song lasts, for song levels 1 to 3.",
-                "EffectBaseChance": "How often each song level is picked, as weights for levels 1 to 3.",
-                "EffectValues": "Damage bonus of a song, for song levels 1 to 3.",
-                "CriticalSongBug": "Copies a game bug: a critical hit during a song adds the critical and song bonuses together instead of multiplying them.",
-                "SummonChance": "Chance to summon a minion when none is out.",
-                "SummonImmediateAttack": "The minion attacks on the turn it is summoned.",
-                "StanceInitial": "Stance at the start of the fight.",
-                "TinctureChance": "Chance to throw a tincture instead of a normal attack, when none is active.",
-                "TinctureReviveBug": "Copies a game bug: when the tincture poison kills an opponent who revives or uses Seal of Death, the normal attack after it keeps the tincture's damage.",
-                "DaggerChance": "Chance of a dagger attack after a normal attack, until Seal of Death is used.",
-                "DaggerSacrifice": "Current health lost on each dagger attack, in %.",
-                "PactStacksMax": "Most Blood Pact stacks. Each dagger attack adds one.",
-                "SealHealth": "Health after Seal of Death revives, in % of max health.",
-                "SealHealthPerStack": "Revive health added for each Blood Pact stack, in % of max health.",
-                "ScytheChance": "Chance of a scythe attack instead of a normal attack after Seal of Death."
+                "CritBase": "Multiplicador de dano de um crítico antes de qualquer bónus.",
+                "CritGladiatorBonus": "Dano crítico adicional por cada nível de Gladiador acima do nível do adversário.",
+                "CritEnchantmentBonus": "Dano crítico adicional quando uma arma tem o encantamento de crítico.",
+                "Attribute": "Atributo principal.",
+                "HealthMultiplier": "Vida por ponto de Constituição e por nível. Também determina o dano da bola de fogo do Mago de Batalha contra esta classe.",
+                "WeaponMultiplier": "Ajusta o dano mínimo da arma com base no nível. Utilizado quando a arma equipada é mais fraca.",
+                "DamageMultiplier": "Multiplica todo o dano causado por esta classe.",
+                "MaximumDamageReduction": "Redução máxima de dano proporcionada pela armadura, em %.",
+                "MaximumDamageReductionMultiplier": "Multiplica a redução de dano proporcionada pela armadura após a aplicação do limite máximo.",
+                "SkipChance": "Probabilidade de evitar um ataque (normalmente através de bloqueio ou esquivo).",
+                "SkipLimit": "Número máximo de ataques evitados consecutivamente. A contagem é reiniciada quando um ataque acerta.",
+                "SkipType": "Efeito de evitar um ataque.",
+                "SkipVariant": "Forma como um ataque evitado é apresentado nos registos de combate.",
+                "UseBlockChance": "Utiliza a probabilidade de bloqueio definida no jogador em vez da probabilidade de evitar um ataque.",
+                "BypassDamageReduction": "Ignora a armadura do adversário.",
+                "BypassSkipChance": "Os ataques não podem ser bloqueados nem esquivados.",
+                "BypassSpecial": "Desativa as habilidades de classe do adversário, como ressurreições, invocações e a bola de fogo.",
+                "ReviveChance": "Probabilidade de ressuscitar após morrer.",
+                "ReviveChanceDecay": "Probabilidade de ressurreição perdida após cada ressurreição.",
+                "ReviveHealth": "Vida após a primeira ressurreição, em % da vida máxima.",
+                "ReviveHealthMin": "Vida mínima após uma ressurreição, em % da vida máxima.",
+                "ReviveHealthDecay": "Vida de ressurreição perdida após cada ressurreição, em % da vida máxima.",
+                "ReviveDamage": "Dano causado antes de qualquer ressurreição, em % do dano normal.",
+                "ReviveDamageMin": "Dano mínimo causado após ressurreições, em % do dano normal.",
+                "ReviveDamageDecay": "Dano perdido após cada ressurreição, em % do dano normal.",
+                "ReviveMax": "Número máximo de ressurreições por combate.",
+                "SwoopChance": "Probabilidade de um ataque em mergulho no início do combate. Um ataque em mergulho é um ataque adicional antes do ataque normal.",
+                "SwoopChanceMin": "Menor chance de mergulho.",
+                "SwoopChanceMax": "Maior chance de mergulho.",
+                "SwoopChanceDecay": "Probabilidade de mergulho perdida após cada golpe. Um valor negativo aumenta-o.",
+                "SwoopBonus": "Adicionado ao multiplicador de dano para um golpe.",
+                "CriticalSwoopBug": "Reproduz um erro do jogo: um ataque em mergulho crítico soma os bónus de crítico e de ataque em mergulho em vez de os multiplicar.",
+                "EffectRounds": "Número de turnos entre músicas. A primeira música é tocada no primeiro turno.",
+                "EffectBaseDuration": "Número de ataques durante os quais a Melodia permanece ativa, para os níveis de qualidade 1 a 3.",
+                "EffectBaseChance": "Probabilidade relativa de cada nível de qualidade da Melodia, expressa em pesos para os níveis 1 a 3.",
+                "EffectValues": "Bónus de dano da Melodia, para os níveis de qualidade 1 a 3.",
+                "CriticalSongBug": "Reproduz um erro do jogo: um crítico durante uma Melodia soma os bónus de crítico e da Melodia em vez de os multiplicar.",
+                "SummonChance": "Probabilidade de invocar um servo quando nenhum está ativo.",
+                "SummonImmediateAttack": "O servo ataca na mesma ronda em que é invocado.",
+                "StanceInitial": "Postura no início do combate.",
+                "TinctureChance": "Probabilidade de lançar uma tintura em vez de realizar um ataque normal, quando nenhuma tintura está ativa.",
+                "TinctureReviveBug": "Reproduz um erro do jogo: quando o veneno da tintura mata um adversário que ressuscita ou utiliza o Selo da Morte, o ataque normal seguinte mantém o dano da tintura.",
+                "DaggerChance": "Probabilidade de atacar com a adaga após um ataque normal, até que o Selo da Morte seja utilizado.",
+                "DaggerSacrifice": "Vida atual perdida em cada ataque com a adaga, em %.",
+                "PactStacksMax": "Número máximo de acumulações do Pacto de Sangue. Cada ataque com a adaga adiciona uma acumulação.",
+                "SealHealth": "Vida após ressuscitar através do Selo da Morte, em % da vida máxima.",
+                "SealHealthPerStack": "Vida adicional ao ressuscitar por cada acumulação do Pacto de Sangue, em % da vida máxima.",
+                "ScytheChance": "Probabilidade de atacar com a foice em vez de realizar um ataque normal após a utilização do Selo da Morte."
             },
-            "general": "General",
+            "general": "Geral",
             "groups": {
-                "Rage": "State the Druid enters for its next turn after evading an attack.",
-                "Summons": "Minions the Necromancer can summon. One is picked at random.",
-                "Stances": "Paladin stances. The Paladin switches through them in order.",
-                "TinctureThrow": "State used for the tincture throw. The Plague Doctor stays in it after a blocked throw until the next throw.",
-                "TinctureRounds": "Plague Doctor states while a tincture is active, by turns left. A landed throw starts at 3 turns left.",
-                "Dagger": "State used for the dagger attack.",
-                "Scythe": "State used for the scythe attack.",
-                "Revived": "State after Seal of Death revives the Blood Weaver."
+                "Rage": "Estado em que o Druida entra na ronda seguinte após esquivar um ataque.",
+                "Summons": "Servos que o Necromante pode invocar. Um deles é escolhido aleatoriamente.",
+                "Stances": "Posturas do Paladino. O Paladino alterna entre elas sequencialmente.",
+                "TinctureThrow": "Estado utilizado para lançar a tintura. Se o lançamento for bloqueado, o Médico da Peste permanece neste estado até ao próximo lançamento.",
+                "TinctureRounds": "Estados do Médico da Peste enquanto uma tintura está ativa, consoante as rondas restantes. Um lançamento bem-sucedido começa com 3 rondas restantes.",
+                "Dagger": "Estado utilizado para o ataque com a adaga.",
+                "Scythe": "Estado utilizado para o ataque com a foice.",
+                "Revived": "Estado após o Selo da Morte ressuscitar o Tecelão de Sangue."
             },
             "items": {
-                "Summons": "Summon #{index}",
-                "TinctureRounds": "Turns left: #{index}"
+                "Summons": "Invocação #{index}",
+                "TinctureRounds": "Rondas restantes: #{index}"
             },
             "ok": "Aplicar",
             "opponents": {
-                "bonus": "Bonus (%)",
-                "description": "Changes the damage dealt to each class. The bonus is added to the damage multiplier, then the result is multiplied by the multiplier.",
+                "bonus": "Bónus (%)",
+                "description": "Altera o dano causado a cada classe. O bónus é adicionado ao multiplicador de dano, depois o resultado é multiplicado pelo multiplicador.",
                 "multiplier": "Multiplier"
             },
             "options": {
                 "skip_type": {
-                    "default": "Block or evade the attack",
-                    "control": "Take the opponent's turn"
+                    "default": "Bloquear ou esquivar do ataque",
+                    "control": "Assumir a vez do adversário"
                 },
                 "skip_variant": {
-                    "none": "None",
-                    "block": "Block",
-                    "evade": "Evade",
-                    "magic": "Magic",
-                    "block_heal": "Block and heal"
+                    "none": "Nenhum",
+                    "block": "Bloquear",
+                    "evade": "Fugir",
+                    "magic": "Magia",
+                    "block_heal": "Bloquear e curar"
                 }
             },
-            "reset": "Reset all",
-            "reset_field": "Reset to default",
+            "reset": "Restaurar tudo",
+            "reset_field": "Redefinir valores padrão",
             "sections": {
-                "stats": "Stats",
-                "skip": "Skip",
-                "ability": "Ability",
-                "bugs": "Bugs",
-                "opponents": "Against classes"
+                "stats": "Estatísticas",
+                "skip": "Saltar",
+                "ability": "Habilidade",
+                "bugs": "Erros",
+                "opponents": "Contra as classes"
             },
             "state_fields": {
-                "Duration": "Turns the minion stays.",
-                "DamageBonus": "Added to the damage multiplier in this state.",
-                "SkipChance": "Chance to block or evade an attack in this state.",
-                "SkipVariant": "How a skipped attack is shown in fight logs in this state.",
-                "CriticalBonus": "Critical damage added in this state.",
-                "CriticalChance": "Highest critical chance in this state.",
-                "CriticalChanceBonus": "Added to the critical chance from Luck in this state, before the cap.",
-                "ReviveCount": "Times the minion can come back.",
-                "ReviveDuration": "Turns the minion stays after coming back.",
-                "ReviveChance": "Chance the minion comes back when its time runs out.",
-                "DamageReductionBonus": "Damage reduction added to armor in this state, in %, before the cap.",
-                "MaximumDamageReductionBonus": "Added to the highest damage reduction from armor in this state, in %.",
-                "StanceChangeChance": "Chance to switch to the next stance at the start of each turn.",
-                "HealMultiplier": "Damage of a blocked attack healed instead, in %."
+                "Duration": "Número de rondas em que o servo permanece ativo.",
+                "DamageBonus": "Valor adicionado ao multiplicador de dano neste estado.",
+                "SkipChance": "Probabilidade de bloquear ou esquivar um ataque neste estado.",
+                "SkipVariant": "Forma como um ataque evitado é apresentado nos registos de combate neste estado.",
+                "CriticalBonus": "Dano crítico adicional neste estado.",
+                "CriticalChance": "Probabilidade máxima de crítico neste estado.",
+                "CriticalChanceBonus": "Bónus de probabilidade de crítico proveniente da Sorte neste estado, antes da aplicação do limite máximo.",
+                "ReviveCount": "Número de vezes que o Lacaio pode ressuscitar.",
+                "ReviveDuration": "Número de rondas em que o Lacaio permanece ativo após ressuscitar.",
+                "ReviveChance": "Probabilidade de o Lacaio ressuscitar quando a sua duração termina.",
+                "DamageReductionBonus": "Redução de dano adicional proporcionada pela armadura neste estado, em %, antes da aplicação do limite máximo.",
+                "MaximumDamageReductionBonus": "Bónus à redução máxima de dano proporcionada pela armadura neste estado, em %.",
+                "StanceChangeChance": "Probabilidade de mudar para a postura seguinte no início de cada ronda.",
+                "HealMultiplier": "Percentagem do dano de um ataque bloqueado que é convertida em recuperação de vida."
             },
             "title": "Configuração de Simulador"
         },
         "simulator_custom_preset": {
-            "title": "Add custom preset",
-            "close": "Close",
-            "insert": "Insert preset"
+            "title": "Adicionar predefinição personalizada",
+            "close": "Fechar",
+            "insert": "Inserir predefinição"
         }
     },
     "attributes": {
@@ -2095,33 +2104,33 @@
             "max_xp": "XP Máxima",
             "min_gold": "Ouro Mínimo",
             "max_gold": "Ouro Máximo",
-            "enchantment_exp": "XP Enchantment",
-            "enchantment_gold": "Gold Enchantment"
+            "enchantment_exp": "Encantamento de XP",
+            "enchantment_gold": "Encantamento de Ouro"
         },
         "expeditions": {
-            "title": "Expeditions (Experimental)",
-            "notice": "* Values represent 25 thirst expedition rewards",
-            "album": "Scrapbook %",
-            "group_exp": "Guild XP %",
-            "group_gold": "Guild Gold %",
-            "tower": "Tower",
-            "rune_exp": "Experience Rune",
-            "rune_gold": "Gold Rune",
-            "stars": "Stars",
+            "title": "Expedições (Experimental)",
+            "notice": "* Os valores representam recompensas de expedição de 25 de sede",
+            "album": "Álbum de Recortes %",
+            "group_exp": "XP do Clã %",
+            "group_gold": "Gold do Clã %",
+            "tower": "Torre",
+            "rune_exp": "Runa de Experiência",
+            "rune_gold": "Runa de Ouro",
+            "stars": "Estrelas",
             "mount": {
-                "title": "Mount",
-                "none": "None",
-                "pig": "Pig / Cow",
-                "wolf": "Wolf / Horse",
-                "raptor": "Raptor / Tiger",
-                "griffin": "Griffin"
+                "title": "Montada",
+                "none": "Nenhum",
+                "pig": "Porco / Vaca",
+                "wolf": "Lobo / Cavalo",
+                "raptor": "Velociraptor / Tigre",
+                "griffin": "Grifo"
             },
-            "enchantment_exp": "XP Enchantment",
-            "enchantment_gold": "Gold Enchantment",
+            "enchantment_exp": "Encantamento de XP",
+            "enchantment_gold": "Encantamento de Ouro",
             "xp": "XP (Final)",
-            "gold_chest": "Gold (Chest)",
-            "gold_mid": "Gold (Mid)",
-            "gold": "Gold (Final)"
+            "gold_chest": "Ouro (Baú)",
+            "gold_mid": "Ouro (Meio)",
+            "gold": "Ouro (Final)"
         },
         "misc": {
             "title": "Diversos",
@@ -2148,53 +2157,61 @@
         }
     },
     "raids": {
-        "result": "Chance to defeat raid: #{chance}%",
-        "footer#": "Special thanks to Eggman & everyone else who went through the pain of gathering raid data for the greater good",
+        "result": "Chance de derrotar a raid: #{chance}%",
+        "footer#": "Um agradecimento especial ao Eggman e a todos os que se deram ao trabalho de recolher dados da raid para benefício de toda a comunidade.",
         "raids": {
-            "hellevator_1": "HV 1: Highway to Hell",
+            "hellevator_1": "HV 1: Estrada para o Inferno",
             "hellevator_2": "HV 2: Limbo",
-            "hellevator_3": "HV 3: Lust",
-            "hellevator_4": "HV 4: Gluttony",
-            "hellevator_5": "HV 5: Greed",
-            "hellevator_6": "HV 6: Wrath",
-            "hellevator_7": "HV 7: Heresy",
-            "hellevator_8": "HV 8: Violence",
-            "hellevator_9": "HV 9: Fraud",
-            "hellevator_10": "HV 10: Treachery",
+            "hellevator_3": "HV 3: Luxúria",
+            "hellevator_4": "HV 4: Gula",
+            "hellevator_5": "HV 5: Avareza",
+            "hellevator_6": "HV 6: Ira",
+            "hellevator_7": "HV 7: Heresia",
+            "hellevator_8": "HV 8: Violência",
+            "hellevator_9": "HV 9: Fraude",
+            "hellevator_10": "HV 10: Traição",
             "hellevator_11": "HV 11: Limbo II",
-            "hellevator_12": "HV 12: Highway to Hell II"
+            "hellevator_12": "HV 1: Estrada para o Inferno II"
         }
     },
     "hell_raids": {
-        "simulate_floors": "Simulate top floors",
-        "organize": "Auto organize",
-        "simulate_raids": "Simulate raids",
-        "drop": "Drag members here",
-        "raid_chance": "Min. chance in raid",
-        "floor_chance": "Min. chance in Hellevator",
-        "raid_limit": "Raids to clear",
-        "top_floor": "Top floor / Level",
-        "item_level": "Items #{level}",
+        "simulate_floors": "Simular os pisos superiores",
+        "organize": "Organizar automaticamente",
+        "simulate_raids": "Simular raids",
+        "drop": "Arrasta os membros aqui",
+        "raid_chance": "Prob. mínima de vitória na raid",
+        "floor_chance": "Prob. mínima de vitória no Hellevador",
+        "raid_limit": "Raids a concluir",
+        "top_floor": "Piso máximo / Nível",
+        "item_level": "Itens #{level}",
         "status": {
-            "beaten": "Floor #{floor}+, #{members}",
+            "beaten": "Piso #{floor}+, #{members}",
             "lost": "Floor #{floor}+"
         },
         "members": {
-            "one": "#{count} member",
+            "one": "#{count} membro",
             "many": "#{count} members"
         },
-        "unallocated": "Unallocated",
+        "unallocated": "Não atribuído",
         "setup": {
-            "save": "Save setup",
-            "load": "Load setup",
-            "clear": "Clear setup"
+            "save": "Guardar configuração",
+            "load": "Carregar configuração",
+            "clear": "Limpar configuração"
         },
         "results": {
-            "copy": "Copy plan",
+            "copy": "Copiar plano",
             "raid": "Raid #{raid} (#{chance}%): #{members}",
             "members": "Raid #{raid}: #{members}",
-            "unallocated": "Unallocated: #{members}"
+            "unallocated": "Não alocado: #{members}"
         }
+    },
+    "portal": {
+        "floor": "Floor",
+        "health": "Portal health",
+        "attacked_today": "Attacked today",
+        "not_beatable": "Not beatable within 4 weeks",
+        "damage": "Damage per attack: #{min}% - #{max}%, #{average}% on average",
+        "empty": "Load a character and press Simulate"
     },
     "idle": {
         "title": "Gerente de Arena",
@@ -2268,208 +2285,209 @@
         }
     },
     "validations": {
-        "empty": "This field is required",
-        "number_min": "Value has to be at least #{min}",
-        "number_max": "Value has to be at most #{max}"
+        "empty": "Este campo é obrigatório",
+        "number_min": "O valor tem de ser pelo menos #{min}",
+        "number_max": "Valor tem que ser no máximo #{max}"
     },
     "inventory": {
         "tab": {
-            "inventory": "Inventory",
-            "resources": "Resources"
+            "inventory": "Inventário",
+            "resources": "Recursos"
         },
         "section": {
-            "equipped": "Equipped items",
-            "backpack": "Backpack",
-            "player": "Player",
-            "shops": "Weapon & Magic shop",
-            "dummy": "Mannequin",
-            "storage": "Backpack",
-            "overview": "Overview",
-            "summary": "Summary"
+            "equipped": "Itens equipados",
+            "backpack": "Mochila",
+            "player": "Jogador",
+            "shops": "Loja de Armas e Loja de Magia",
+            "dummy": "Manequim",
+            "storage": "Mochila",
+            "overview": "Visão geral",
+            "summary": "Sumário"
         },
-        "flip": "Flip All",
-        "ignore_gems": "Ignore gems",
-        "ignore_upgrades": "Ignore upgrades",
+        "flip": "Inverter tudo",
+        "ignore_gems": "Ignorar gemas",
+        "ignore_upgrades": "Ignorar melhorias",
         "tag": {
-            "enchanted": "Enchanted",
-            "washed": "Washed",
-            "socketed": "Socketed"
+            "enchanted": "Encantado",
+            "washed": "Lavado",
+            "socketed": "Pode ser inserida uma gema"
         },
         "rune_suffix": {
-            "1": "of Wealth",
-            "2": "of Epic Attraction",
-            "3": "of Quality",
-            "4": "of Knowledge",
-            "5": "of Health",
-            "6": "of Fire",
-            "7": "of Ice",
-            "8": "of Lightning",
-            "9": "of Elements",
-            "10": "of Fire",
-            "11": "of Ice",
-            "12": "of Lightning"
+            "1": "de Riqueza",
+            "2": "da atração épica",
+            "3": "de qualidade",
+            "4": "de Conhecimento",
+            "5": "de Vida",
+            "6": "de Fogo",
+            "7": "de Gelo",
+            "8": "de Raios",
+            "9": "de elementos",
+            "10": "de Fogo",
+            "11": "de Gelo",
+            "12": "de Raios"
         },
         "item": {
-            "damage": "Damage range",
-            "upgrades": "Upgrades",
-            "sell": "Sell:",
-            "dismantle": "Dismantle:",
-            "upgrade": "Upgrade:",
+            "damage": "Intervalo de dano",
+            "upgrades": "Melhorias",
+            "sell": "Vender:",
+            "dismantle": "Desmantelar:",
+            "upgrade": "Melhorar:",
             "transmog": "T:"
         },
         "comparison": {
-            "no_rune": "No rune",
-            "no_socket": "No socket",
-            "empty_socket": "Empty Socket"
+            "no_rune": "Nenhuma runa",
+            "no_socket": "Sem espaço para gema",
+            "empty_socket": "Espaço para gema vazio"
         },
         "stat": {
-            "health": "Health",
-            "armor": "Armor",
-            "reduction": "Max Reduction Level",
-            "range_min": "Minimum Range",
-            "range_max": "Maximum Range",
-            "range_average": "Average Range",
-            "critical": "Max Crit Chance Level",
-            "damage_min": "Minimum Damage",
-            "damage_max": "Maximum Damage",
-            "damage_average": "Average Damage"
+            "health": "Vida",
+            "armor": "Armadura",
+            "reduction": "Nível Máximo de Redução",
+            "range_min": "Alcance mínimo",
+            "range_max": "Alcance máximo",
+            "range_average": "Alcance médio",
+            "critical": "Nível Máximo de Crítico",
+            "damage_min": "Dano Mínimo",
+            "damage_max": "Dano Máximo",
+            "damage_average": "Dano médio"
         },
         "summary": {
-            "current": "Current resources",
-            "sold": "Sold resources",
-            "dismantled": "Dismantled resources",
-            "spendable": "Spendable resources",
-            "used": "Used resources"
+            "current": "Recursos atuais",
+            "sold": "Recursos vendidos",
+            "dismantled": "Recursos desmantelados",
+            "spendable": "Recursos disponíveis",
+            "used": "Recursos utilizados"
         }
     },
     "scrapbook": {
         "tab": {
-            "items": "Items",
-            "legendaries": "Legendaries"
+            "items": "Itens",
+            "legendaries": "Lendários"
         },
-        "unlock_level": "Unlock level",
-        "shared": "Shared",
+        "unlock_level": "Desbloquear Nível",
+        "shared": "Partilhado",
         "group": {
             "normal": "Normal",
-            "epic": "Epic"
+            "epic": "Épico"
         },
         "note": {
-            "toilet": "Toilet",
-            "easter": "Easter event",
-            "halloween": "Halloween event",
-            "christmas": "Christmas event",
-            "twister_100": "Twister 100+",
-            "twister_250": "Twister 250+",
-            "twister_500": "Twister 500+",
-            "birthday": "S&F Birthday event",
-            "valentines": "Valentines event",
-            "football": "Football event",
-            "twitch": "Twitch drops",
-            "samurai": "Samurai event",
-            "bbq": "BBQ event",
-            "gloom": "Gloom event"
+            "toilet": "Sanita",
+            "easter": "Evento de Páscoa",
+            "halloween": "Evento de Halloween",
+            "christmas": "Evento de Natal",
+            "twister_100": "Tornado 100+",
+            "twister_250": "Tornado 250+",
+            "twister_500": "Tornado 500+",
+            "birthday": "S&F evento de aniversário",
+            "valentines": "Evento do Dia dos Namorados",
+            "football": "Evento de futebol",
+            "twitch": "Drops da Twitch",
+            "samurai": "Evento Samurai",
+            "bbq": "Evento BBQ",
+            "gloom": "Evento Melancolia"
         },
         "filter": {
-            "search": "Search",
-            "status": "Status",
-            "worn_by": "Worn by",
-            "any_class": "Any class",
-            "item_class": "Item class",
-            "kind": "Kind",
-            "rarity": "Rarity",
-            "origin": "Source"
+            "search": "Procurar",
+            "status": "Estado",
+            "worn_by": "Usado por",
+            "any_class": "Qualquer classe",
+            "item_class": "Classe do item",
+            "kind": "Tipo",
+            "rarity": "Raridade",
+            "origin": "Fonte"
         },
         "status": {
-            "missing": "Missing",
-            "collected": "Collected",
-            "marked": "Marked",
-            "all": "All"
+            "missing": "Em falta",
+            "collected": "Recolhido",
+            "marked": "Marcado",
+            "all": "Tudo"
         },
         "origin": {
-            "regular": "Regular",
-            "toilet": "Toilet",
-            "event": "Events",
-            "twister": "Twister",
-            "easter": "Easter",
+            "regular": "Padrão",
+            "toilet": "Sanita",
+            "event": "Eventos",
+            "twister": "Tornado",
+            "easter": "Páscoa",
             "halloween": "Halloween",
-            "christmas": "Christmas",
-            "birthday": "Birthday",
-            "valentines": "Valentines",
-            "football": "Football",
+            "christmas": "Natal",
+            "birthday": "Aniversário",
+            "valentines": "Dia dos Namorados",
+            "football": "Futebol",
             "twitch": "Twitch",
             "samurai": "Samurai",
             "bbq": "BBQ",
-            "gloom": "Gloom",
+            "gloom": "Melancolia",
             "twister_100": "100+",
             "twister_250": "250+",
             "twister_500": "500+"
         },
-        "empty": "This character has no scrapbook data.",
-        "nothing": "No items match these filters."
+        "empty": "Este personagem não tem dados do Álbum de Recortes.",
+        "nothing": "Nenhum item corresponde a estes filtros."
     },
     "build_planner": {
         "tab": {
-            "fortress": "Fortress",
-            "underworld": "Underworld"
+            "fortress": "Fortaleza",
+            "underworld": "Submundo"
         },
-        "reset": "Reset",
-        "add": "Add #{name}",
-        "insert": "Insert here",
-        "remove": "Remove step",
-        "build": "Build",
-        "skip": "Skip",
-        "resources": "Resources",
-        "max": "Max",
-        "needs": "Needs #{building} #{level}",
+        "reset": "Restaurar",
+        "add": "Adicionar #{name}",
+        "insert": "Insere aqui",
+        "remove": "Remover passo",
+        "build": "Construir",
+        "skip": "Avançar",
+        "resources": "Recursos",
+        "max": "Máx.",
+        "needs": "Precisa de #{building} #{level}",
         "removed": {
-            "title": "Steps removed",
-            "message": "#{count} steps can't be built anymore",
-            "message_one": "#{count} step can't be built anymore"
+            "title": "Passos removidos",
+            "message": "#{count} etapas já não podem ser construídas",
+            "message_one": "#{count} etapa já não pode ser construída"
         },
-        "copy_image": "Copy as image",
-        "save_image": "Save as image",
+        "copy_image": "Copiar como imagem",
+        "save_image": "Guardar como imagem",
         "copy_image_toast": {
-            "title": "Copy",
-            "message": "Image has been copied"
+            "title": "Copiar",
+            "message": "A imagem foi copiada"
         },
         "link_error": {
-            "title": "Plan not loaded",
-            "message": "This link doesn't contain a Build Planner plan"
+            "title": "Plano não carregado",
+            "message": "Este link não contém um Plano de Construção"
         }
     },
     "bestiary": {
         "groups": {
-            "light": "Light World",
-            "shadow": "Shadow World",
-            "tower": "Tower",
-            "idols": "Loop of Idols",
-            "twister": "Twister",
-            "sandstorm": "Sandstorm",
-            "class": "Class World",
-            "expeditions": "Expeditions"
+            "light": "Mundo da Luz",
+            "shadow": "Mundo das Sombras",
+            "tower": "Torre",
+            "idols": "Ciclo Contínuo de Ídolos",
+            "twister": "Tornado",
+            "sandstorm": "Tempestade de areia",
+            "portal": "Demon's Portal",
+            "class": "Classe do Mundo",
+            "expeditions": "Expedições"
         },
-        "back": "Back",
-        "switch_shadow": "Switch to Shadow World",
-        "switch_light": "Switch to Light World",
-        "search": "Search",
-        "search_placeholder": "Search #{name}",
-        "level": "Level #{level}",
-        "health": "Health",
-        "weapon_range": "Weapon Range",
-        "copy": "Copy for simulator",
+        "back": "Voltar",
+        "switch_shadow": "Mudar para Mundo das Sombras",
+        "switch_light": "Mudar para Mundo de Luz",
+        "search": "Procurar",
+        "search_placeholder": "Pesquisar #{name}",
+        "level": "Nível #{level}",
+        "health": "Vida",
+        "weapon_range": "Intervalo de Arma",
+        "copy": "Copiar para o simulador",
         "rewards": {
-            "gold": "Gold",
+            "gold": "Ouro",
             "item": "Item",
-            "item_epic": "Epic item",
-            "item_epic_universal": "Epic item",
-            "wood": "Wood",
-            "stone": "Stone",
+            "item_epic": "Item épico",
+            "item_epic_universal": "Item épico",
+            "wood": "Madeira",
+            "stone": "Pedra",
             "metal": "Metal",
-            "arcane": "Arcane splinters",
-            "fruit_basket": "Fruit basket",
-            "any_class": "Any class"
+            "arcane": "Fragmentos Arcanos",
+            "fruit_basket": "Cesto de frutas",
+            "any_class": "Qualquer classe"
         },
         "experience": "XP",
-        "footer#": "Special thanks to Milado"
+        "footer#": "Agradecimentos especiais a Milado"
     }
 }

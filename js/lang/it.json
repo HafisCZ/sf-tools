@@ -239,6 +239,10 @@
             "title": "Hell Raid Planner",
             "desc": "Split your guild to defeat as many Hellevator raids as possible"
         },
+        "portal": {
+            "title": "Solo Portal Simulator",
+            "desc": "See how many days you need to beat a portal"
+        },
         "idle": {
             "title": "Gestore Arena",
             "desc": "See how to optimize your Arena Manager progress"
@@ -350,6 +354,10 @@
         "aura_calculator": {
             "title": "Aura Calculator",
             "desc": "Calculate the mana and days you need to reach Aura 400"
+        },
+        "guide_hub": {
+            "title": "S&F Guide Hub",
+            "desc": "Guides, calculators and infographics"
         }
     },
     "404": {
@@ -907,6 +915,7 @@
         "find_boss_search": "Search by boss or dungeon",
         "find_boss_empty": "No boss matches the search",
         "open": "Dungeon aperti",
+        "sync_waiting": "Waiting",
         "graph": {
             "y": "HP Left",
             "x": "- Distribuzione per l'ammontare dei tentativi selezionati -",
@@ -2196,6 +2205,14 @@
             "unallocated": "Unallocated: #{members}"
         }
     },
+    "portal": {
+        "floor": "Floor",
+        "health": "Portal health",
+        "attacked_today": "Attacked today",
+        "not_beatable": "Not beatable within 4 weeks",
+        "damage": "Damage per attack: #{min}% - #{max}%, #{average}% on average",
+        "empty": "Load a character and press Simulate"
+    },
     "idle": {
         "title": "Gestore Arena",
         "topbar": {
@@ -2445,6 +2462,7 @@
             "idols": "Loop of Idols",
             "twister": "Twister",
             "sandstorm": "Sandstorm",
+            "portal": "Demon's Portal",
             "class": "Class World",
             "expeditions": "Expeditions"
         },
