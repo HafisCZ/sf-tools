@@ -127,7 +127,7 @@ const TOOLS = [
   { key: 'hellevator_rewards', href: 'https://hellevatorrewards.12hp.de/', author: 'ÐonMuErte', icon: '/res/tools/hellevator-rewards.webp', group: 'community' },
   { key: 'smith_simulator', href: 'https://snfsmithsim.12hp.de/', author: 'ÐonMuErte', icon: '/res/tools/smith-simulator.webp', group: 'community' },
   { key: 'portrait_maker', href: 'https://sfportrait.12hp.de/', author: 'ÐonMuErte', icon: '/res/tools/portrait-maker.webp', group: 'community' },
-  { key: 'top_list', href: 'https://sfboard.net/', author: 'Deinnachbar', group: 'community' },
+  { key: 'top_list', href: 'https://sfboard.net/', author: 'Deinnachbar', icon: '/res/tools/top-list.webp', group: 'community' },
   { key: 'sf_poradnik', href: 'https://en.sfporadnik.pl/', author: 'ThreeG', icon: '/res/tools/sf-poradnik.webp', group: 'community' },
   { key: 'rune_bonuses', href: 'https://bit.ly/Rune-bonuses', author: 'Zorago', icon: '/res/tools/rune-bonuses.webp', group: 'community' },
   { key: 'gold_pit', href: 'https://goldpit.12hp.de/', author: 'ÐonMuErte & KaYa43v3r', icon: '/res/tools/gold-pit.webp', group: 'community' },
