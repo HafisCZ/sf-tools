@@ -39,8 +39,11 @@
       <template v-else-if="step === 'character'">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-2">
           <SFHeading level="3">{{ localize('step7.title') }}</SFHeading>
-          <div class="min-w-0 flex-[1_1_240px] sm:max-w-75">
-            <SFInput v-model="search" type="search" :aria-label="localize('step7.search')" :placeholder="localize('step7.search')" />
+          <div class="flex min-w-0 flex-[1_1_240px] flex-wrap items-center justify-end gap-x-4 gap-y-2">
+            <SFToggleGroup :model-value="multiple ? 'multiple' : 'one'" :options="selectionOptions" variant="soft" :aria-label="localize('selection.title')" @update:model-value="selectMode" />
+            <div class="min-w-0 flex-[1_1_240px] sm:max-w-75">
+              <SFInput v-model="search" type="search" :aria-label="localize('step7.search')" :placeholder="localize('step7.search')" />
+            </div>
           </div>
         </div>
         <ul ref="list-ref" class="-mr-5 grid max-h-[392px] grid-cols-[repeat(auto-fill,192px)] justify-center gap-2 overflow-y-auto pr-5" :style="{ minHeight: listHeight }">
@@ -99,6 +102,7 @@ import SFInput from '@library/SFInput.vue'
 import SFParagraph from '@library/SFParagraph.vue'
 import SFProgress from '@library/SFProgress.vue'
 import SFSelect from '@library/SFSelect.vue'
+import SFToggleGroup from '@library/SFToggleGroup.vue'
 import { type SelectOption } from '@utils/components'
 import { type EndpointAccount, type EndpointCharacter, type EndpointWarning, type EndpointMode, EndpointController } from '@utils/endpoint'
 import { formatWorldName } from '@utils/formatting'
@@ -169,6 +173,13 @@ const warnings = ref<string[]>([])
 
 const characters = shallowRef<Character[]>([])
 const selectedCharacters = shallowRef<Character[]>([])
+
+const multiple = ref(Site.options.endpoint_fetch_multiple)
+
+const selectionOptions = computed<SelectOption<'one' | 'multiple'>[]>(() => [
+  { value: 'one', label: localize('selection.one') },
+  { value: 'multiple', label: localize('selection.multiple') }
+])
 
 const search = ref('')
 
@@ -342,8 +353,20 @@ function useAnotherAccount() {
   step.value = 'login'
 }
 
+function selectMode(value: string | null) {
+  if (value !== 'one' && value !== 'multiple') return
+
+  multiple.value = value === 'multiple'
+
+  Site.options.endpoint_fetch_multiple = multiple.value
+
+  if (!multiple.value) {
+    selectedCharacters.value = characters.value.filter((character) => selectedCharacters.value.includes(character)).slice(0, 1)
+  }
+}
+
 function toggleCharacter(character: Character) {
-  if (!Site.options.endpoint_fetch_multiple) {
+  if (!multiple.value) {
     selectedCharacters.value = [character]
   } else if (selectedCharacters.value.includes(character)) {
     selectedCharacters.value = selectedCharacters.value.filter((selected) => selected !== character)

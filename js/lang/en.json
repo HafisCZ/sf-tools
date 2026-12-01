@@ -1496,6 +1496,11 @@
         "another_account": "Use another account",
         "cancel": "Cancel",
         "continue": "Continue",
+        "selection": {
+            "title": "Selection",
+            "one": "One",
+            "multiple": "Multiple"
+        },
         "step2": {
             "title": "Loading Endpoint"
         },
