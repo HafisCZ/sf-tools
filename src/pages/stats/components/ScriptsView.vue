@@ -1,5 +1,5 @@
 <template>
-  <div class="-mb-16 grid h-[calc(100vh-50px-3em)] grid-cols-[335px_auto_200px] gap-[2em] overflow-y-hidden">
+  <div class="-mb-16 grid h-[calc(100vh-50px-3em)] grid-cols-[335px_auto_200px] gap-7 overflow-y-hidden">
     <div class="flex min-h-0 flex-col gap-4">
       <div class="flex flex-col gap-1.5">
         <label :for="targetId" class="font-bold text-white">{{ localize('target') }}</label>
@@ -21,14 +21,14 @@
       </div>
       <div class="flex flex-col gap-1.5">
         <span class="font-bold text-white">{{ localize('script') }}</span>
-        <div class="flex h-[180px] flex-col justify-between gap-4 rounded-[0.25em] border border-[#3a3a3a] bg-page p-4">
+        <div class="flex h-[180px] flex-col justify-between gap-4 rounded border border-line bg-page p-4">
           <div v-if="!script" class="flex-1" />
           <div v-else class="flex h-full min-h-0 flex-col justify-between">
             <div class="min-w-0">
               <div class="truncate font-bold" :title="script.name">{{ script.name }}</div>
-              <div class="mt-2 line-clamp-2 whitespace-pre text-[gray]" :title="script.description || ''">{{ script.description || '' }}</div>
+              <div class="mt-2 line-clamp-2 whitespace-pre text-faint" :title="script.description || ''">{{ script.description || '' }}</div>
             </div>
-            <div class="flex justify-between text-[gray]">
+            <div class="flex justify-between text-faint">
               <span class="flex items-center gap-1">
                 <SFIcon name="desktop" />
                 v{{ script.version }} - {{ formatDate(script.updated_at) }}
@@ -37,11 +37,11 @@
                 <SFTooltip :content="localize(script.remote.verified ? 'tooltip.remote_verified' : 'tooltip.remote')">
                   <span class="relative">
                     <SFIcon name="satellite-dish" />
-                    <SFIcon v-if="script.remote.verified" name="check" class="absolute -right-1 -bottom-1 text-[0.6em] text-[#21ba45]" />
+                    <SFIcon v-if="script.remote.verified" name="check" class="absolute -right-1 -bottom-1 text-[0.6em] text-success" />
                   </span>
                 </SFTooltip>
                 <SFTooltip :content="localize('tooltip.remote_copy')">
-                  <button type="button" class="cursor-pointer font-mono leading-[14px] select-none" @click="copyRemoteKey(script.remote.key)">{{ script.remote.key }}</button>
+                  <button type="button" class="cursor-pointer font-mono leading-3.5 select-none" @click="copyRemoteKey(script.remote.key)">{{ script.remote.key }}</button>
                 </SFTooltip>
               </span>
             </div>
@@ -78,7 +78,7 @@
       </div>
       <SFInput v-model="listSearch" :label="localize('list')" :placeholder="localize('list_search')" />
       <div class="flex h-full min-h-0 flex-col gap-4 overflow-y-scroll pr-2">
-        <button type="button" class="flex cursor-pointer items-center gap-2 rounded-[0.25em] border border-dashed border-[#3a3a3a] bg-page p-4 text-[gray] outline-none hover:bg-surface focus-visible:bg-surface" @click="addScript">
+        <button type="button" class="flex cursor-pointer items-center gap-2 rounded border border-dashed border-line bg-page p-4 text-faint outline-none hover:bg-surface focus-visible:bg-surface" @click="addScript">
           <SFIcon name="plus" class="text-xl" />
           {{ localize('list_add') }}
         </button>

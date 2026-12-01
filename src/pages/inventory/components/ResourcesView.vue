@@ -1,10 +1,10 @@
 <template>
   <div class="grid grid-cols-16 gap-x-7">
     <div class="col-span-13">
-      <section v-for="section in sections" :key="section.list" class="mb-[1em] border" :class="section.border">
-        <SFHeading level="5" class="py-[0.25em] pl-[0.75em] leading-[1.28571429em]">{{ localize.global(section.label) }}</SFHeading>
-        <div class="-mt-[0.25em] mb-[0.25em] grid grid-cols-5">
-          <div v-for="entry in section.entries" :key="entry.id" class="p-[0.25em]">
+      <section v-for="section in sections" :key="section.list" class="mb-3.5 border" :class="section.border">
+        <SFHeading level="5" class="py-1 pl-2.5 leading-tight">{{ localize.global(section.label) }}</SFHeading>
+        <div class="-mt-1 mb-1 grid grid-cols-5">
+          <div v-for="entry in section.entries" :key="entry.id" class="p-1">
             <ResourceItemCard :entry="entry" :upgrades="getUpgrades(entry)" :ready="ready" :dismantled="dismantledIds.includes(entry.id)" @toggle="toggleDismantled(entry.id)" @upgrade="(value) => setUpgrades(entry, value)" />
           </div>
         </div>
@@ -12,18 +12,18 @@
     </div>
 
     <div class="col-span-3">
-      <section class="border border-white px-[0.25em] pb-[0.5em]">
-        <div class="h-[61.5em] border border-transparent p-[0.25em] pb-0">
-          <div class="-mt-[0.3em] border-b border-[gray] text-center">
-            <SFHeading level="5" class="py-[0.25em] pl-[0.75em] leading-[1.28571429em]">{{ localize('section.summary') }}</SFHeading>
+      <section class="border border-white px-1 pb-2">
+        <div class="h-[61.5em] border border-transparent p-1 pb-0">
+          <div class="-mt-1 border-b border-line-strong text-center">
+            <SFHeading level="5" class="py-1 pl-2.5 leading-tight">{{ localize('section.summary') }}</SFHeading>
           </div>
-          <div class="mt-[0.5em] flex flex-col pl-[0.5em]">
+          <div class="mt-2 flex flex-col pl-2">
             <template v-for="block in summary" :key="block.key">
               <div class="font-bold" :class="SUMMARY_MARGINS[block.key]">{{ localize(`summary.${block.key}`) }}</div>
-              <div v-for="resource in RESOURCES" :key="resource.key" class="flex" :class="{ 'text-[red]': block.key === 'spendable' && block.value[resource.key] < 0 }">
-                <span class="flex-[0_0_66%] pr-[1em] text-right whitespace-nowrap">{{ formatSpacedNumber(block.value[resource.key]) }}</span>
+              <div v-for="resource in RESOURCES" :key="resource.key" class="flex" :class="{ 'text-danger': block.key === 'spendable' && block.value[resource.key] < 0 }">
+                <span class="flex-[0_0_66%] pr-3.5 text-right whitespace-nowrap">{{ formatSpacedNumber(block.value[resource.key]) }}</span>
                 <span class="flex-[0_0_34%]">
-                  <img :src="resource.icon" alt="" class="-mt-[0.5em] -mr-[0.25em] -mb-[0.625em] inline-block size-[2em] max-w-none align-baseline" />
+                  <img :src="resource.icon" alt="" class="-mt-2 -mr-1 -mb-2 inline-block size-[2em] max-w-none align-baseline" />
                 </span>
               </div>
             </template>
@@ -74,10 +74,10 @@ const RESOURCES = [
 
 const SUMMARY_MARGINS: Record<SummaryBlock['key'], string> = {
   current: '',
-  sold: 'mt-[2em]',
-  dismantled: 'mt-[2em]',
-  spendable: 'mt-[4em]',
-  used: 'mt-[2em]'
+  sold: 'mt-7',
+  dismantled: 'mt-7',
+  spendable: 'mt-14',
+  used: 'mt-7'
 }
 
 const localize = useLocalize('inventory')
@@ -95,7 +95,7 @@ const SECTIONS: Section[] = [
   { list: 'mark', label: 'general.companion2', border: 'border-[lightgreen]' },
   { list: 'kunigunde', label: 'general.companion3', border: 'border-[lightyellow]' },
   { list: 'storage', label: 'inventory.section.storage', border: 'border-[red]' },
-  { list: 'dummy', label: 'inventory.section.dummy', border: 'border-[gray]' }
+  { list: 'dummy', label: 'inventory.section.dummy', border: 'border-line-strong' }
 ]
 
 const sections = computed(() => SECTIONS.map((section) => ({ ...section, entries: entries.value[section.list] })).filter((section) => section.entries.length > 0))

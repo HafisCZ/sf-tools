@@ -7,7 +7,7 @@
       :id="id"
       v-model="modelValue"
       v-bind="$attrs"
-      class="w-full rounded-md border bg-surface px-3 py-2 leading-5 text-white/90 outline-none read-only:caret-transparent placeholder:text-white/40"
+      class="w-full rounded-md border bg-surface px-3 py-2 leading-5 text-body outline-none read-only:caret-transparent placeholder:text-faint"
       :class="BORDER_CLASSES[validationResult?.[0] ?? 'default']"
       :aria-invalid="validationResult?.[0] === 'error'"
       :aria-describedby="descriptionId"
@@ -63,8 +63,8 @@ defineExpose({
 
 const BORDER_CLASSES = {
   default: 'border-line focus:not-read-only:border-accent',
-  error: 'border-red-400',
-  warning: 'border-yellow-400'
+  error: 'border-danger',
+  warning: 'border-warning'
 }
 
 const id = useId()

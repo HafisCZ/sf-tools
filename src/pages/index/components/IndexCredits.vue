@@ -1,14 +1,14 @@
 <template>
-  <div class="md:ml-[2.5em]">
+  <div class="md:ml-9">
     <section v-for="section in SECTIONS" :key="section.role">
-      <SFHeading level="3" class="mt-[1.5em] mb-3.5 leading-[1.28571429em] underline decoration-accent">{{ localize(`roles.${section.role}`) }}</SFHeading>
-      <div class="flex flex-wrap gap-[1em] text-lg leading-5 font-bold text-white/75">
-        <span v-for="(contributor, index) in section.contributors" :key="index" class="flex items-center gap-[0.5em]">
+      <SFHeading level="3" class="mt-5 mb-3.5 leading-tight underline decoration-accent">{{ localize(`roles.${section.role}`) }}</SFHeading>
+      <div class="flex flex-wrap gap-3.5 text-lg leading-5 font-bold text-body">
+        <span v-for="(contributor, index) in section.contributors" :key="index" class="flex items-center gap-2">
           <img v-if="contributor.locale" :src="`/res/flags/${contributor.locale}.svg`" alt="" class="h-[22px]" />
           <span>
             <a v-if="contributor.url" :href="contributor.url" target="_blank" class="underline">{{ contributor.name }}</a>
             <template v-else>{{ contributor.name }}</template>
-            <span v-if="contributor.title" class="ml-[5px] text-[70%] text-white/50">{{ contributor.title }}</span>
+            <span v-if="contributor.title" class="ml-1.5 text-2xs text-muted">{{ contributor.title }}</span>
             <template v-else-if="index < section.contributors.length - 1">,</template>
           </span>
         </span>

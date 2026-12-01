@@ -7,10 +7,10 @@
       <line v-if="hoveredPoint" :x1="toX(hoveredPoint.timestamp)" :x2="toX(hoveredPoint.timestamp)" :y1="TOP" :y2="PLOT_BOTTOM" stroke-dasharray="3 4" class="stroke-white/50" />
       <circle v-for="point in markers" :key="point.timestamp" :cx="toX(point.timestamp)" :cy="toY(point.value)" r="4.5" stroke-width="2" class="fill-accent stroke-surface" />
     </svg>
-    <span v-for="tick in ticks" :key="`y${tick}`" class="absolute -translate-x-full -translate-y-1/2 text-[11px] text-white/60" :style="{ left: toLeft(LEFT - 8), top: toTop(toY(tick)) }">{{ formatNamedNumber(tick) }}</span>
-    <span class="absolute -translate-y-1/2 text-[11px] text-white/60" :style="{ left: toLeft(LEFT), top: toTop(DATE_ROW) }">{{ formatDate(firstPoint.timestamp, true, false) }}</span>
-    <span class="absolute -translate-x-full -translate-y-1/2 text-[11px] text-white/60" :style="{ left: toLeft(WIDTH - RIGHT), top: toTop(DATE_ROW) }">{{ formatDate(lastPoint.timestamp, true, false) }}</span>
-    <span v-if="hoveredPoint" class="pointer-events-none absolute -translate-x-1/2 -translate-y-[130%] rounded border border-white/30 bg-dialog px-2 py-0.5 text-xs font-bold whitespace-nowrap" :style="{ left: tooltipLeft, top: toTop(toY(hoveredPoint.value)) }">
+    <span v-for="tick in ticks" :key="`y${tick}`" class="absolute -translate-x-full -translate-y-1/2 text-2xs text-muted" :style="{ left: toLeft(LEFT - 8), top: toTop(toY(tick)) }">{{ formatNamedNumber(tick) }}</span>
+    <span class="absolute -translate-y-1/2 text-2xs text-muted" :style="{ left: toLeft(LEFT), top: toTop(DATE_ROW) }">{{ formatDate(firstPoint.timestamp, true, false) }}</span>
+    <span class="absolute -translate-x-full -translate-y-1/2 text-2xs text-muted" :style="{ left: toLeft(WIDTH - RIGHT), top: toTop(DATE_ROW) }">{{ formatDate(lastPoint.timestamp, true, false) }}</span>
+    <span v-if="hoveredPoint" class="pointer-events-none absolute -translate-x-1/2 -translate-y-[130%] rounded border border-line-strong bg-dialog px-2 py-0.5 text-xs font-bold whitespace-nowrap" :style="{ left: tooltipLeft, top: toTop(toY(hoveredPoint.value)) }">
       {{ formatDate(hoveredPoint.timestamp) }}: {{ formatSpacedNumber(hoveredPoint.value) }}
     </span>
   </div>

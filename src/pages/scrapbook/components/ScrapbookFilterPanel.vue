@@ -8,7 +8,7 @@
       <div class="grid grid-cols-2 gap-x-3 gap-y-1">
         <SFCheckbox v-for="check in itemClassChecks" :key="check.value" v-model="check.checked.value">
           {{ check.value ? localize.global(`general.class${check.value}`) : localize('shared') }}
-          <span class="ml-auto pl-2 text-white/45">{{ props.itemClassCounts[check.value] ?? 0 }}</span>
+          <span class="ml-auto pl-2 text-faint">{{ props.itemClassCounts[check.value] ?? 0 }}</span>
         </SFCheckbox>
       </div>
     </fieldset>
@@ -17,7 +17,7 @@
       <div class="grid grid-cols-2 gap-x-3 gap-y-1">
         <SFCheckbox v-for="check in kindChecks" :key="check.value" v-model="check.checked.value">
           {{ localize.global(`general.item${check.value}`) }}
-          <span class="ml-auto pl-2 text-white/45">{{ props.kindCounts[check.value] ?? 0 }}</span>
+          <span class="ml-auto pl-2 text-faint">{{ props.kindCounts[check.value] ?? 0 }}</span>
         </SFCheckbox>
       </div>
     </fieldset>
@@ -27,7 +27,7 @@
         <div class="grid grid-cols-2 gap-x-3 gap-y-1">
           <SFCheckbox v-for="check in rarityChecks" :key="check.value" v-model="check.checked.value">
             {{ localize(`group.${check.value}`) }}
-            <span class="ml-auto pl-2 text-white/45">{{ props.rarityCounts[check.value] ?? 0 }}</span>
+            <span class="ml-auto pl-2 text-faint">{{ props.rarityCounts[check.value] ?? 0 }}</span>
           </SFCheckbox>
         </div>
       </fieldset>
@@ -40,19 +40,19 @@
               <SFButton v-if="check.children.length > 0" variant="ghost" icon size="sm" class="-my-1" :aria-label="localize(`origin.${check.value}`)" :aria-expanded="check.expanded.value" :aria-controls="`${id}-${check.value}`" @click="check.expanded.value = !check.expanded.value">
                 <SFIcon name="chevron-down" :class="{ '-rotate-90': !check.expanded.value }" />
               </SFButton>
-              <span class="ml-auto pl-2 text-white/45">{{ check.count.value }}</span>
+              <span class="ml-auto pl-2 text-faint">{{ check.count.value }}</span>
             </div>
             <div v-if="check.children.length > 0" v-show="check.expanded.value" :id="`${id}-${check.value}`" class="flex flex-col gap-y-1 pl-6">
               <SFCheckbox v-for="child in check.children" :key="child.value" v-model="child.checked.value">
                 {{ localize(`origin.${child.value}`) }}
-                <span class="ml-auto pl-2 text-white/45">{{ props.originCounts[child.value] ?? 0 }}</span>
+                <span class="ml-auto pl-2 text-faint">{{ props.originCounts[child.value] ?? 0 }}</span>
               </SFCheckbox>
             </div>
           </template>
         </div>
       </fieldset>
       <SFSlider v-model:from="minimumLevel" v-model:to="maximumLevel" :label="localize('unlock_level')" :min="1" :max="MAX_UNLOCK_LEVEL" :step="1" :from-label="localize.global('general.min')" :to-label="localize.global('general.max')" />
-      <div class="grid grid-cols-2 gap-[14px]">
+      <div class="grid grid-cols-2 gap-3.5">
         <SFNumber v-model="minimumLevel" :label="localize.global('general.min')" :min="1" :max="maximumLevel ?? MAX_UNLOCK_LEVEL" :step="1" />
         <SFNumber v-model="maximumLevel" :label="localize.global('general.max')" :min="minimumLevel ?? 1" :max="MAX_UNLOCK_LEVEL" :step="1" />
       </div>

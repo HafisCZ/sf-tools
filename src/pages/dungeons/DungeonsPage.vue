@@ -2,7 +2,7 @@
   <Page>
     <template #nav-left>
       <template v-if="isSync">
-        <span class="inline-flex min-h-9.5 items-center gap-2 rounded-md border border-transparent px-4 py-2 leading-5 font-bold text-white/90">
+        <span class="inline-flex min-h-9.5 items-center gap-2 rounded-md border border-transparent px-4 py-2 leading-5 font-bold text-body">
           <template v-if="syncedPlayer">
             <span class="size-[29px] shrink-0 overflow-hidden rounded bg-[#0c1a20] bg-[radial-gradient(closest-side,rgb(5_121_160/0.9),rgb(5_121_160/0))]">
               <CharacterRenderer :data="syncedPlayer" />
@@ -14,14 +14,14 @@
             <span class="flex size-[29px] shrink-0 items-center justify-center">
               <SFIcon name="spinner" class="animate-spin text-lg" />
             </span>
-            <span class="text-white/50">{{ localize('sync_waiting') }}</span>
+            <span class="text-muted">{{ localize('sync_waiting') }}</span>
           </template>
         </span>
-        <span class="mx-1.5 h-5 w-px bg-white/12" />
+        <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       </template>
       <template v-else>
         <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="listPlayers" cheats @select="insertPlayer" />
-        <span class="mx-1.5 h-5 w-px bg-white/12" />
+        <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       </template>
       <SFButton variant="ghost" @click="openOptions">
         <SFIcon name="gear" />
@@ -30,7 +30,7 @@
       <a
         href="https://github.com/HafisCZ/sf-tools/wiki/%5BWIP%5D-Tools-Overview#dungeon-simulator"
         target="_blank"
-        class="inline-flex min-h-9.5 items-center gap-2 rounded-md px-4 py-2 leading-5 font-bold text-white/90 transition hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        class="inline-flex min-h-9.5 items-center gap-2 rounded-md px-4 py-2 leading-5 font-bold text-body transition hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <SFIcon name="book" />
         Wiki - How to use
@@ -48,7 +48,7 @@
       </PlayerEditor>
 
       <div>
-        <div class="grid grid-cols-16 items-center gap-[14px]">
+        <div class="grid grid-cols-16 items-center gap-3.5">
           <SimulatorSettings ref="settings-ref" storage-key="dungeon_sim" :default-threads="4" :default-iterations="50000" class="col-span-16 sm:col-span-6" />
           <div class="col-span-16 flex gap-1 sm:col-span-10">
             <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : isRunning || !canSimulateSelected" @click="simulate">
@@ -66,7 +66,7 @@
           </div>
         </div>
 
-        <div class="mt-[18px] flex flex-col gap-[14px]">
+        <div class="mt-5 flex flex-col gap-3.5">
           <div class="relative">
             <SFSelect ref="dungeon-ref" :model-value="dungeonId" :label="localize('enemy')" :options="dungeonOptions" search size="lg" @update:model-value="selectDungeon" />
             <DungeonBossFinder :dungeon-id="dungeonId" :boss-id="bossId" class="absolute top-2.5 right-0 -translate-y-1/2" @select="findBoss" />
@@ -76,7 +76,7 @@
         </div>
 
         <DungeonChart ticks :result="chartResult" :decimals="decimals" class="mt-14 h-[17.75em] transition-opacity" :class="{ 'opacity-50': isChartOutdated }" />
-        <div class="relative h-[1.5em] text-[80%] opacity-50">
+        <div class="relative h-[1.5em] text-2xs opacity-50">
           <span class="absolute left-[0.5em]">{{ localize('graph.y') }}</span>
           <span class="absolute left-[37%]">{{ localize('graph.x') }}</span>
         </div>

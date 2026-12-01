@@ -1,8 +1,8 @@
 <template>
-  <div class="relative grid before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-white/5" :style="{ gridTemplateColumns: getTimelineColumns(props.config) }">
+  <div class="relative grid before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-tint" :style="{ gridTemplateColumns: getTimelineColumns(props.config) }">
     <span />
-    <div v-for="option in options" :key="option.index" class="relative px-0.5 py-[3px]">
-      <div class="absolute inset-x-0.5 inset-y-0 rounded-b bg-white/5" />
+    <div v-for="option in options" :key="option.index" class="relative px-0.5 py-1">
+      <div class="absolute inset-x-0.5 inset-y-0 rounded-b bg-tint" />
       <SFTooltip>
         <button
           type="button"

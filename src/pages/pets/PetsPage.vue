@@ -2,12 +2,12 @@
   <Page>
     <template #nav-left>
       <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="listPlayers" @select="fillFromPlayer" />
-      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-white/12" />
+      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs @log="runLogged" />
     </template>
 
-    <div class="grid grid-cols-16 items-center gap-[14px]">
-      <div class="col-span-4 flex items-center gap-[5px]">
+    <div class="grid grid-cols-16 items-center gap-3.5">
+      <div class="col-span-4 flex items-center gap-1.5">
         <SimulatorSettings ref="settings-ref" storage-key="pet_sim" :default-threads="4" :default-iterations="2500000" class="flex-[2]" />
         <span>/</span>
         <div class="min-w-0 flex-1">
@@ -32,16 +32,16 @@
       </div>
     </div>
 
-    <div class="mt-[23px] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-7">
+    <div class="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-7">
       <PetPicker v-model="picks[0]" />
       <div class="flex min-w-[120px] flex-col items-center transition-opacity" :class="{ 'opacity-50': result !== null && isResultOutdated }">
-        <span class="text-[26px] leading-8 font-bold" :class="result === null ? 'text-white/45' : 'text-white'">{{ result === null ? '-' : formatPetChance(result) }}</span>
-        <span class="text-xs font-bold text-white/60">{{ localize('win_chance') }}</span>
+        <span class="text-2xl leading-8 font-bold" :class="result === null ? 'text-faint' : 'text-white'">{{ result === null ? '-' : formatPetChance(result) }}</span>
+        <span class="text-xs font-bold text-muted">{{ localize('win_chance') }}</span>
       </div>
       <PetPicker v-model="picks[1]" />
     </div>
 
-    <div class="mt-[14px] grid gap-7 md:grid-cols-2">
+    <div class="mt-3.5 grid gap-7 md:grid-cols-2">
       <PetEditor ref="editor-a-ref" :pet="picks[0]" :model="models[0]" :fight-stats="models[1] !== null" />
       <PetEditor ref="editor-b-ref" :pet="picks[1]" :model="models[1]" :fight-stats="models[0] !== null" />
     </div>

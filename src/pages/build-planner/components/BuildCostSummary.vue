@@ -3,19 +3,19 @@
     <span class="font-bold">{{ props.name }}</span>
     <template v-if="props.cost.length > 0">
       <span v-if="prices.length > 0" class="flex items-center gap-1.5 whitespace-nowrap">
-        <span class="text-white/60">{{ localize('resources') }}:</span>
+        <span class="text-muted">{{ localize('resources') }}:</span>
         <span v-for="price in prices" :key="price.key" class="flex items-center gap-1">
           <img :src="`/res/buildings/${price.key}.webp`" :alt="localize.global(`general.${price.key}`)" class="h-3.5 w-4 object-contain" />
           <span class="font-bold">{{ formatNamedNumber(price.cost) }}</span>
-          <span v-if="price.discount >= 1" class="text-white/50">-{{ formatNamedNumber(Math.round(price.discount)) }}</span>
+          <span v-if="price.discount >= 1" class="text-muted">-{{ formatNamedNumber(Math.round(price.discount)) }}</span>
         </span>
       </span>
       <span v-if="props.duration > 0" class="flex items-center gap-1.5 whitespace-nowrap">
-        <span class="text-white/60">{{ localize('build') }}:</span>
+        <span class="text-muted">{{ localize('build') }}:</span>
         <span class="font-bold">{{ formatBuildTime(props.duration) }}</span>
       </span>
       <span v-if="props.duration > 0" class="flex items-center gap-1.5 whitespace-nowrap">
-        <span class="text-white/60">{{ localize('skip') }}:</span>
+        <span class="text-muted">{{ localize('skip') }}:</span>
         <img src="/res/mushroom.png" alt="" class="size-3.5 object-contain" />
         <span class="font-bold">{{ formatSpacedNumber(getSkipCost(props.duration)) }}</span>
       </span>

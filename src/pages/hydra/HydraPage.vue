@@ -8,12 +8,12 @@
 
     <div class="grid gap-7 md:grid-cols-2">
       <div class="flex flex-col gap-2">
-        <div class="flex flex-col gap-[14px] rounded-md border border-line bg-surface p-2">
-          <div class="grid grid-cols-2 gap-[14px]">
+        <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-2">
+          <div class="grid grid-cols-2 gap-3.5">
             <SFNumber ref="player-count-ref" v-model="playerCount" :label="localize('player_count')" placeholder="10 - 50" required :min="10" :max="50" :step="1" centered />
             <SFNumber ref="level-ref" v-model="level" :label="localize.global('editor.level')" placeholder="1 - 600" required :min="1" :max="600" :step="1" centered />
           </div>
-          <div class="grid grid-cols-5 gap-[14px]">
+          <div class="grid grid-cols-5 gap-3.5">
             <SFNumber ref="main-ref" v-model="main" :label="localize('main')" required :min="1" :step="1" centered />
             <SFNumber ref="side1-ref" v-model="side1" :label="localize('side1')" required :min="1" :step="1" centered />
             <SFNumber ref="side2-ref" v-model="side2" :label="localize('side2')" required :min="1" :step="1" centered />
@@ -27,26 +27,26 @@
       </div>
 
       <div>
-        <div class="grid grid-cols-2 gap-[14px]">
+        <div class="grid grid-cols-2 gap-3.5">
           <SimulatorSettings ref="settings-ref" storage-key="hydra_sim" :default-threads="4" :default-iterations="10000" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : !isValid" @click="simulate">
             {{ localize.global('simulator.simulate') }}
           </SFButton>
         </div>
-        <hr class="my-[21px] border-y border-line" />
-        <div class="flex items-center justify-center px-[14px]">
-          <div v-for="result in results" :key="result.pet.Class" class="m-[7px] flex-[1_1_32%]" :class="{ 'opacity-60': result.score === 0 }">
-            <SFHeading level="5" class="mb-[14px] text-center leading-[1.2857]">
-              <img :src="getClassImageUrl(result.pet.Class)" alt="" class="-mt-[18px] -mb-[11.88px] -ml-[11.88px] inline-block w-[72px]" />
+        <hr class="my-5 border-y border-line" />
+        <div class="flex items-center justify-center px-3.5">
+          <div v-for="result in results" :key="result.pet.Class" class="m-2 flex-[1_1_32%]" :class="{ 'opacity-60': result.score === 0 }">
+            <SFHeading level="5" class="mb-3.5 text-center leading-tight">
+              <img :src="getClassImageUrl(result.pet.Class)" alt="" class="-mt-5 -mb-3 -ml-3 inline-block w-[72px]" />
               {{ ((100 * result.score) / result.iterations).toFixed(2) }}%
             </SFHeading>
-            <hr class="my-[7px] border-y border-line" />
-            <SFParagraph class="px-[3.5px]">
-              <span class="text-[80%]">&Delta;</span>
+            <hr class="my-2 border-y border-line" />
+            <SFParagraph class="px-1">
+              <span class="text-2xs">&Delta;</span>
               {{ localize('result.health', { health: Math.trunc(100 * Math.max(0, result.avg_health / result.hydra.Health)) }) }}
             </SFParagraph>
-            <SFParagraph class="px-[3.5px]">
-              <span class="text-[80%]">&Delta;</span>
+            <SFParagraph class="px-1">
+              <span class="text-2xs">&Delta;</span>
               {{ localize(`result.fights_${Math.ceil(result.avg_fights) > 1 ? 'multiple' : 'single'}`, { count: Math.ceil(result.avg_fights) }) }}
             </SFParagraph>
           </div>

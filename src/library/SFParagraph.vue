@@ -21,7 +21,7 @@ const props = defineProps<{
 }>()
 
 const TYPE_CLASSES = {
-  muted: 'text-white/60',
+  muted: 'text-muted',
   accent: 'text-accent'
 }
 

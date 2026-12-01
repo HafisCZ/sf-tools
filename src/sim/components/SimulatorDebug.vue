@@ -21,11 +21,11 @@
       </SFDropdown>
     </SFTooltip>
     <Teleport to="body">
-      <div v-if="differences.length > 0" class="fixed bottom-8 left-8 text-[90%] text-white">
+      <div v-if="differences.length > 0" class="fixed bottom-8 left-8 text-xs text-white">
         <div v-for="group in differences" :key="group.name">
           <SFHeading level="6" class="mt-2">{{ group.name }}</SFHeading>
           <div v-for="difference in group.items" :key="difference.label">
-            {{ difference.label }}: <span class="text-red-400">{{ difference.from }}</span> -&gt; <span class="text-[greenyellow]">{{ difference.to }}</span>
+            {{ difference.label }}: <span class="text-danger">{{ difference.from }}</span> -&gt; <span class="text-success">{{ difference.to }}</span>
           </div>
         </div>
       </div>

@@ -10,19 +10,14 @@
         class="group relative h-18 min-w-0 cursor-pointer overflow-hidden rounded-t-md border border-b-0 border-line bg-dialog text-left outline-none focus-visible:outline-2 focus-visible:outline-accent max-sm:h-16"
         @click="fighter = tab.index"
       >
-        <img
-          :src="tab.index ? `/res/companions/${tab.index}.webp` : '/res/portrait.png'"
-          alt=""
-          class="absolute max-w-none transition"
-          :class="[FIGHTER_TAB_CLASSES[tab.index].picture, { 'brightness-50 grayscale-85 group-hover:brightness-80 group-hover:grayscale-25': tab.index !== fighter }]"
-        />
+        <img :src="tab.index ? `/res/companions/${tab.index}.webp` : '/res/portrait.png'" alt="" class="absolute max-w-none transition" :class="[FIGHTER_TAB_CLASSES[tab.index].picture, { 'brightness-50 grayscale-85 group-hover:brightness-80 group-hover:grayscale-25': tab.index !== fighter }]" />
         <span class="absolute inset-0 bg-linear-to-t from-dialog/92 via-dialog/45 via-32% to-transparent to-60%" />
-        <span class="absolute inset-x-2.5 bottom-2.25 truncate font-bold max-sm:inset-x-1.75 max-sm:bottom-1.75 max-sm:text-[13px]" :class="tab.index === fighter ? 'text-white' : 'text-white/80 group-hover:text-white'">{{ tab.name }}</span>
+        <span class="absolute inset-x-2.5 bottom-2.25 truncate font-bold max-sm:inset-x-1.75 max-sm:bottom-1.75 max-sm:text-xs" :class="tab.index === fighter ? 'text-white' : 'text-body group-hover:text-white'">{{ tab.name }}</span>
         <span class="absolute inset-x-0 bottom-0 h-0.75 transition" :class="[FIGHTER_TAB_CLASSES[tab.index].bar, { 'opacity-35': tab.index !== fighter }]" />
       </button>
     </div>
 
-    <div class="flex flex-col gap-[14px] rounded-md border border-line bg-surface p-3" :class="{ 'rounded-t-none': props.fighters?.length }">
+    <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-3" :class="{ 'rounded-t-none': props.fighters?.length }">
       <div v-if="!props.nameHidden || slots.equipment" class="-mt-1.5 flex min-h-8 items-center gap-1 border-b border-line pb-1.5">
         <SFTabs v-if="slots.equipment" v-model="mode" :options="modeOptions" />
         <div v-if="!props.nameHidden" class="ml-auto flex items-center gap-1">
@@ -46,7 +41,7 @@
       </div>
 
       <SFInput v-if="!props.nameHidden" ref="name-ref" v-model="name" :label="localize('name')" :readonly="props.nameReadonly" />
-      <div class="grid grid-cols-5 gap-[14px]">
+      <div class="grid grid-cols-5 gap-3.5">
         <SFSelect v-if="!props.classHidden" ref="class-ref" v-model="classId" :label="localize('class')" :options="classOptions" search :readonly="props.companion || isCharacterMode || props.classReadonly" class="col-span-3" />
         <div :class="props.classHidden ? 'col-span-5' : 'col-span-2'">
           <SFNumber ref="level-ref" v-model="level" :label="localize('level')" placeholder="1 - 999" required :min="1" :max="999" :step="1" centered :readonly="props.companion" />
@@ -64,11 +59,11 @@
         </div>
       </div>
 
-      <div v-if="isCharacterMode" class="border-t border-line pt-[14px]">
+      <div v-if="isCharacterMode" class="border-t border-line pt-3.5">
         <slot name="equipment" />
       </div>
 
-      <div v-for="(weapon, index) in visibleWeapons" v-show="!isCharacterMode" :key="index" class="grid grid-cols-5 gap-[14px] border-t border-line pt-[14px]">
+      <div v-for="(weapon, index) in visibleWeapons" v-show="!isCharacterMode" :key="index" class="grid grid-cols-5 gap-3.5 border-t border-line pt-3.5">
         <SFNumber ref="weapon-refs" v-model="weapon.min" :label="localize('min')" :placeholder="localize('min_placeholder')" :min="0" :step="1" centered />
         <SFNumber ref="weapon-refs" v-model="weapon.max" :label="localize('max')" :placeholder="localize('max_placeholder')" :min="0" :step="1" centered />
         <SFSelect ref="weapon-refs" v-model="weapon.enchantment" :label="localize('weapon_enchant')" :options="yesNoOptions" />
@@ -78,7 +73,7 @@
         </div>
       </div>
 
-      <div v-show="!isCharacterMode" class="grid grid-cols-5 gap-[14px] border-t border-line pt-[14px]">
+      <div v-show="!isCharacterMode" class="grid grid-cols-5 gap-3.5 border-t border-line pt-3.5">
         <div :class="{ 'col-span-2': !hasBlockChance }">
           <SFNumber ref="armor-ref" v-model="armor" :label="localize('armor')" :placeholder="localize('armor_placeholder')" :min="0" :step="1" centered />
         </div>
@@ -88,7 +83,7 @@
         <SFNumber ref="resistance-lightning-ref" v-model="resistanceLightning" :label="localize('lightning')" placeholder="0 - 75" :min="0" :max="75" :step="1" suffix="%" centered />
       </div>
 
-      <div class="grid grid-cols-3 gap-[14px] border-t border-line pt-[14px]">
+      <div class="grid grid-cols-3 gap-3.5 border-t border-line pt-3.5">
         <SFNumber ref="portal-health-ref" v-model="portalHealth" :label="localize('portal_health')" placeholder="0 - 50" :min="0" :max="50" :step="1" suffix="%" centered :readonly="props.companion" />
         <SFNumber ref="portal-damage-ref" v-model="portalDamage" :label="localize('portal_damage')" placeholder="0 - 50" :min="0" :max="50" :step="1" suffix="%" centered :readonly="props.companion" />
         <SFNumber ref="gladiator-ref" v-model="gladiator" :label="localize('gladiator')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered :readonly="props.companion" />

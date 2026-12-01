@@ -5,7 +5,7 @@
         <span class="font-bold text-white">{{ localize('current') }}</span>
         <div class="h-[30vh] overflow-y-auto">
           <div class="flex flex-wrap gap-2">
-            <span v-for="(tag, index) in tags" :key="tag" class="flex items-center gap-4 rounded-[0.5em] py-[0.5em] pr-[0.75em] pl-[1em] text-white" :style="{ backgroundColor: stringToColor(tag) }">
+            <span v-for="(tag, index) in tags" :key="tag" class="flex items-center gap-4 rounded-md py-2 pr-2.5 pl-3.5 text-white" :style="{ backgroundColor: stringToColor(tag) }">
               {{ tag }}
               <button type="button" class="flex cursor-pointer items-center text-black outline-none focus-visible:text-white" :aria-label="tag" @click="removeTag(index)">
                 <SFIcon name="xmark" />

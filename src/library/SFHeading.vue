@@ -31,7 +31,7 @@ const LEVEL_CLASSES = {
 
 const TYPE_CLASSES = {
   default: 'text-white',
-  muted: 'text-white/60',
+  muted: 'text-muted',
   accent: 'text-accent',
   inherit: ''
 }

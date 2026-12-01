@@ -2,7 +2,7 @@
   <Page>
     <template #nav-left>
       <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="listOwnPlayers" cheats @select="insertPlayer" />
-      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-white/12" />
+      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs @log="runLogged" />
     </template>
 
@@ -16,34 +16,34 @@
       </PlayerEditor>
 
       <div class="min-w-0">
-        <div class="grid grid-cols-16 items-center gap-[14px]">
+        <div class="grid grid-cols-16 items-center gap-3.5">
           <SimulatorSettings ref="settings-ref" storage-key="portal_sim" :default-threads="4" :default-iterations="10000" class="col-span-16 sm:col-span-6" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : isLogging || !isValid" class="col-span-16 sm:col-span-10" @click="simulate">
             {{ localize.global('simulator.simulate') }}
           </SFButton>
         </div>
 
-        <div class="mt-[18px] grid grid-cols-3 gap-[14px]">
+        <div class="mt-5 grid grid-cols-3 gap-3.5">
           <SFSelect ref="floor-ref" v-model="floor" :label="localize('floor')" :options="floorOptions" search class="col-span-2" />
           <SFNumber ref="health-ref" v-model="health" :label="localize('health')" placeholder="1 - 100" required :min="1" :max="100" :step="1" suffix="%" centered />
         </div>
-        <SFCheckbox ref="attacked-ref" v-model="attackedToday" :label="localize('attacked_today')" class="mt-[14px]" />
+        <SFCheckbox ref="attacked-ref" v-model="attackedToday" :label="localize('attacked_today')" class="mt-3.5" />
 
-        <div class="mt-7 border-t border-line pt-[14px] transition-opacity" :class="{ 'opacity-50': isOutdated }">
+        <div class="mt-7 border-t border-line pt-3.5 transition-opacity" :class="{ 'opacity-50': isOutdated }">
           <SFParagraph v-if="!summary" type="muted" class="py-5 text-center">{{ localize('empty') }}</SFParagraph>
           <div v-else-if="!summary.beatable" class="flex flex-col gap-1 py-5 text-center">
-            <SFParagraph class="font-bold text-[#f87171]">{{ localize('not_beatable') }}</SFParagraph>
+            <SFParagraph class="font-bold text-danger">{{ localize('not_beatable') }}</SFParagraph>
             <SFParagraph type="muted" size="sm">{{ localize('damage', { min: formatDamage(summary.damage.min), max: formatDamage(summary.damage.max), average: formatDamage(summary.damage.average) }) }}</SFParagraph>
           </div>
           <template v-else>
             <div class="grid grid-cols-7 gap-px overflow-hidden rounded-md border border-line bg-line">
-              <div v-for="name in weekdays" :key="name" class="bg-black/15 py-1.5 text-center text-xs font-bold text-white/60">{{ name }}</div>
+              <div v-for="name in weekdays" :key="name" class="bg-black/15 py-1.5 text-center text-xs font-bold text-muted">{{ name }}</div>
               <template v-for="cell in summary.cells" :key="cell.key">
-                <div v-if="cell.type === 'filler'" class="h-[58px] bg-[#161718] px-2 py-1.5 text-xs font-bold text-white/25 max-sm:h-12">{{ cell.label }}</div>
+                <div v-if="cell.type === 'filler'" class="h-[58px] bg-surface px-2 py-1.5 text-xs font-bold text-faint max-sm:h-12">{{ cell.label }}</div>
                 <div v-else class="relative flex h-[58px] flex-col justify-between bg-surface px-2 py-1.5 max-sm:h-12" :style="{ backgroundImage: `linear-gradient(rgb(255 165 0 / ${0.06 + 0.5 * cell.chance}), rgb(255 165 0 / ${0.06 + 0.5 * cell.chance}))` }">
                   <span class="flex justify-between gap-1 text-xs font-bold">
-                    <span class="whitespace-nowrap text-white/75">{{ cell.label }}</span>
-                    <span class="text-[11px] text-[#fca5a5] max-sm:hidden">{{ Math.round(100 * cell.health.average) }}%</span>
+                    <span class="whitespace-nowrap text-body">{{ cell.label }}</span>
+                    <span class="text-2xs text-danger max-sm:hidden">{{ Math.round(100 * cell.health.average) }}%</span>
                   </span>
                   <span class="text-right text-sm font-bold text-white max-sm:text-xs">{{ formatChance(cell.chance) }}</span>
                   <span class="absolute inset-x-0 bottom-0 h-[3px] bg-black/35">

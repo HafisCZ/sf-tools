@@ -1,5 +1,5 @@
 <template>
-  <th class="border-b border-white/10 py-[13px] font-bold" :class="[ALIGN_CLASSES[props.align ?? 'left'], table.dense ? 'px-[8.4px]' : 'px-[11px]', { 'bg-white/2': !table.plain }]">
+  <th class="border-b border-line py-3.5 font-bold" :class="[ALIGN_CLASSES[props.align ?? 'left'], table.dense ? 'px-2' : 'px-3', { 'bg-tint': !table.plain }]">
     <SFTableSort v-if="props.column" :column="props.column" :descending="props.descending">
       <slot />
     </SFTableSort>

@@ -10,7 +10,7 @@
     <div v-if="selected === null" class="flex flex-col gap-8">
       <div v-for="(row, rowIndex) in GROUP_ROWS" :key="rowIndex" class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-3.5 gap-y-8">
         <section v-for="group in row" :key="group.key" :aria-label="localize(`groups.${group.key}`)" class="flex flex-col gap-3.5">
-          <div class="border-b border-white/30 pb-2">
+          <div class="border-b border-line-strong pb-2">
             <SFHeading level="4" class="leading-none">{{ localize(`groups.${group.key}`) }}</SFHeading>
           </div>
           <div class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3.5">
@@ -21,7 +21,7 @@
         </section>
       </div>
       <section :aria-label="localize('groups.expeditions')" class="flex flex-col gap-3.5">
-        <div class="border-b border-white/30 pb-2">
+        <div class="border-b border-line-strong pb-2">
           <SFHeading level="4" class="leading-none">{{ localize('groups.expeditions') }}</SFHeading>
         </div>
         <div class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3.5">
@@ -31,10 +31,10 @@
     </div>
 
     <div v-else class="flex flex-col gap-5">
-      <div class="flex flex-wrap items-center gap-x-5 gap-y-4 border-b border-white/30 pb-4">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-4 border-b border-line-strong pb-4">
         <img :src="image" alt="" class="h-30 w-40 flex-none rounded-lg border border-line object-cover" />
         <div class="flex min-w-0 flex-[999_1_320px] flex-col gap-0.5">
-          <span class="text-white/60">{{ localize(`groups.${groupKey}`) }}</span>
+          <span class="text-muted">{{ localize(`groups.${groupKey}`) }}</span>
           <SFHeading level="2">{{ name }}</SFHeading>
           <SFParagraph v-if="description" type="muted">{{ description }}</SFParagraph>
         </div>

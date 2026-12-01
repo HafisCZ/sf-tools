@@ -5,26 +5,26 @@
         <img :src="getClassImageUrl(props.group.fighterA.Class)" alt="" class="size-10 object-contain" />
         <span class="flex min-w-0 flex-col">
           <span class="truncate font-bold">{{ getFighterName(props.group.fighterA) }}</span>
-          <span class="text-xs text-white/50">{{ localize.global('general.level') }} {{ props.group.fighterA.Level }}</span>
+          <span class="text-xs text-muted">{{ localize.global('general.level') }} {{ props.group.fighterA.Level }}</span>
         </span>
       </span>
       <span class="flex flex-col items-center">
         <span class="text-2xl font-bold">{{ winsA }} : {{ winsB }}</span>
-        <span class="text-xs text-white/50">{{ fightCount }}</span>
+        <span class="text-xs text-muted">{{ fightCount }}</span>
       </span>
       <span class="flex min-w-0 flex-row-reverse items-center gap-3 text-right">
         <img :src="getClassImageUrl(props.group.fighterB.Class)" alt="" class="size-10 object-contain" />
         <span class="flex min-w-0 flex-col">
           <span class="truncate font-bold">{{ getFighterName(props.group.fighterB) }}</span>
-          <span class="text-xs text-white/50">{{ localize.global('general.level') }} {{ props.group.fighterB.Level }}</span>
+          <span class="text-xs text-muted">{{ localize.global('general.level') }} {{ props.group.fighterB.Level }}</span>
         </span>
       </span>
     </span>
-    <span class="flex h-2 overflow-hidden rounded-full bg-white/15">
+    <span class="flex h-2 overflow-hidden rounded-full bg-tint-strong">
       <span class="bg-accent" :style="{ width: `${rateA}%` }" />
       <span v-if="terminated > 0" class="bg-[repeating-linear-gradient(-45deg,rgb(255_255_255/0.35)_0_3px,transparent_3px_6px)]" :style="{ width: `${rateTerminated}%` }" />
     </span>
-    <span class="flex justify-between text-xs text-white/50">
+    <span class="flex justify-between text-xs text-muted">
       <span>{{ rateA.toFixed(1) }}%</span>
       <span v-if="terminated > 0">{{ rateTerminated.toFixed(1) }}%</span>
       <span>{{ rateB.toFixed(1) }}%</span>

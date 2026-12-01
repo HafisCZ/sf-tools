@@ -1,11 +1,11 @@
 <template>
-  <div class="flex flex-col gap-[0.5em]">
-    <div v-for="resource in RESOURCES" :key="resource.key" class="flex justify-between gap-[0.5em]">
+  <div class="flex flex-col gap-2">
+    <div v-for="resource in RESOURCES" :key="resource.key" class="flex justify-between gap-2">
       <span>
-        <img :src="resource.icon" alt="" class="-mt-[0.5em] mr-[0.5em] -mb-[0.625em] inline-block size-[2em] max-w-none align-baseline" />
+        <img :src="resource.icon" alt="" class="-mt-2 mr-2 -mb-2 inline-block size-[2em] max-w-none align-baseline" />
         {{ formatSpacedNumber(props.resources[resource.key]) }}
       </span>
-      <span v-if="props.relativeTo" class="pr-[1em]">{{ ((100 * props.resources[resource.key]) / Math.max(1, props.relativeTo[resource.key])).toFixed(1) }}%</span>
+      <span v-if="props.relativeTo" class="pr-3.5">{{ ((100 * props.resources[resource.key]) / Math.max(1, props.relativeTo[resource.key])).toFixed(1) }}%</span>
     </div>
   </div>
 </template>

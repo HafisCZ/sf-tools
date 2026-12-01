@@ -123,6 +123,19 @@
   --color-dialog: #0b0c0c;
   --color-accent: #ffa500;
   --color-line: rgb(255 255 255 / 0.15);
+  --color-line-strong: rgb(255 255 255 / 0.3);
+  --color-body: rgb(255 255 255 / 0.9);
+  --color-muted: rgb(255 255 255 / 0.6);
+  --color-faint: rgb(255 255 255 / 0.4);
+  --color-tint: rgb(255 255 255 / 0.05);
+  --color-tint-strong: rgb(255 255 255 / 0.12);
+  --color-accent-tint: rgb(255 165 0 / 0.12);
+  --color-danger: #f87171;
+  --color-warning: #facc15;
+  --color-success: #90ee90;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
 
   --animate-loading-bar: loading-bar 1.1s ease-in-out infinite;
 

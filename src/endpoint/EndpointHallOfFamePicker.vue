@@ -10,34 +10,34 @@
 
     <ul ref="list-ref" class="-mr-5 flex h-140 max-h-[55vh] flex-col gap-1 overflow-y-auto pr-5" @scroll.passive="loadOnScroll">
       <template v-if="tab === 'selected'">
-        <li v-for="pick in visiblePicks" :key="`${pick.kind}-${pick.name}`" class="flex h-11 shrink-0 items-center gap-3 rounded-[4px] border border-line bg-surface pr-1.5 pl-3">
+        <li v-for="pick in visiblePicks" :key="`${pick.kind}-${pick.name}`" class="flex h-11 shrink-0 items-center gap-3 rounded border border-line bg-surface pr-1.5 pl-3">
           <img v-if="pick.kind === 'guilds'" :src="GUILD_ICON" alt="" class="size-8 shrink-0" />
           <img v-else-if="pick.characterClass" :src="getClassImageUrl(pick.characterClass)" alt="" class="size-8 shrink-0" />
           <img v-else src="/res/endpoint/mode_own.webp" alt="" class="size-8 shrink-0 opacity-60" />
           <span class="min-w-0 flex-1 truncate font-bold">{{ pick.name }}</span>
-          <span class="shrink-0 text-right text-xs text-white/60">{{ localize.global(SOURCE_KEYS[pick.source]) }}</span>
+          <span class="shrink-0 text-right text-xs text-muted">{{ localize.global(SOURCE_KEYS[pick.source]) }}</span>
           <SFButton variant="ghost" size="sm" icon :aria-label="localize('remove', { name: pick.name })" @click="toggle(pick.kind, pick.name)">
             <SFIcon name="xmark" />
           </SFButton>
         </li>
-        <li v-if="picks.length === 0" class="px-3 py-1.5 text-white/60">{{ localize('empty') }}</li>
+        <li v-if="picks.length === 0" class="px-3 py-1.5 text-muted">{{ localize('empty') }}</li>
       </template>
       <template v-else>
         <li v-for="entry in lists[tab].entries" :key="entry.rank" :data-rank="entry.rank">
           <button
             type="button"
-            class="flex h-11 w-full items-center gap-3 rounded-[4px] border px-3 text-left outline-none focus-visible:outline-2 focus-visible:outline-accent enabled:cursor-pointer"
+            class="flex h-11 w-full items-center gap-3 rounded border px-3 text-left outline-none focus-visible:outline-2 focus-visible:outline-accent enabled:cursor-pointer"
             :class="getRowClass(tab, entry)"
             :aria-pressed="isPicked(tab, entry.name)"
             :disabled="isOwnPlayer(tab, entry)"
             @click="toggle(tab, entry.name, entry.characterClass)"
           >
-            <span class="w-10 shrink-0 text-white/60">{{ entry.rank }}</span>
+            <span class="w-10 shrink-0 text-muted">{{ entry.rank }}</span>
             <img :src="entry.characterClass ? getClassImageUrl(entry.characterClass) : GUILD_ICON" alt="" class="size-8 shrink-0" />
-            <span class="min-w-0 flex-1 truncate font-bold" :class="isPicked(tab, entry.name) ? 'text-accent' : 'text-white/90'">{{ entry.name }}</span>
+            <span class="min-w-0 flex-1 truncate font-bold" :class="isPicked(tab, entry.name) ? 'text-accent' : 'text-body'">{{ entry.name }}</span>
             <span class="w-24 shrink-0 text-right">
-              <span v-if="tab === 'players'" class="mr-1.5 text-xs text-white/60">{{ localize('level') }}</span>
-              <span class="font-bold text-white/90">{{ entry.count }}</span>
+              <span v-if="tab === 'players'" class="mr-1.5 text-xs text-muted">{{ localize('level') }}</span>
+              <span class="font-bold text-body">{{ entry.count }}</span>
             </span>
             <span class="flex w-4 shrink-0 justify-end">
               <SFIcon v-if="isPicked(tab, entry.name)" name="check" class="text-accent" />
@@ -254,12 +254,12 @@ function isPicked(kind: EndpointHallOfFameKind, name: string) {
 }
 
 function getRowClass(kind: EndpointHallOfFameKind, entry: EndpointHallOfFameEntry) {
-  if (isPicked(kind, entry.name)) return 'border-accent bg-accent/10'
-  if (entry.name === getOwnName(kind)) return 'border-white/30 bg-white/10'
+  if (isPicked(kind, entry.name)) return 'border-accent bg-accent-tint'
+  if (entry.name === getOwnName(kind)) return 'border-line-strong bg-tint-strong'
 
   const target = lists[kind].target
 
-  return entry.rank === target || entry.name.toLowerCase() === target ? 'border-white/30 bg-surface enabled:hover:bg-surface-hover' : 'border-line bg-surface enabled:hover:bg-surface-hover'
+  return entry.rank === target || entry.name.toLowerCase() === target ? 'border-line-strong bg-surface enabled:hover:bg-surface-hover' : 'border-line bg-surface enabled:hover:bg-surface-hover'
 }
 
 function toggle(kind: EndpointHallOfFameKind, name: string, characterClass?: CharacterClass) {

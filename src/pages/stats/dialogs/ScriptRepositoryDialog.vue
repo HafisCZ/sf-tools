@@ -24,11 +24,11 @@
         <img src="/res/favicon.png" alt="" class="w-[100px] animate-spin" />
       </div>
       <div v-else class="flex min-h-0 flex-col gap-2 overflow-y-auto pr-2">
-        <button v-if="!search" type="button" class="flex min-h-[80px] cursor-pointer items-center justify-center gap-2 rounded-[0.25em] border border-dashed border-[#3a3a3a] p-4 text-[gray] outline-none hover:bg-page focus-visible:bg-page" @click="showAdd">
+        <button v-if="!search" type="button" class="flex min-h-[80px] cursor-pointer items-center justify-center gap-2 rounded border border-dashed border-line p-4 text-faint outline-none hover:bg-page focus-visible:bg-page" @click="showAdd">
           <SFIcon name="plus" class="text-2xl opacity-45" />
           {{ localize('list_add') }}
         </button>
-        <div v-for="script in visibleScripts" :key="script.identifier" class="grid grid-cols-[58%_20%_15%_5%] items-center gap-2 rounded-[0.25em] border border-[#3a3a3a] hover:bg-page">
+        <div v-for="script in visibleScripts" :key="script.identifier" class="grid grid-cols-[58%_20%_15%_5%] items-center gap-2 rounded border border-line hover:bg-page">
           <button type="button" class="col-span-2 grid cursor-pointer grid-cols-subgrid items-center p-4 pr-0 text-left outline-none focus-visible:bg-page" :disabled="isSelecting" @click="selectScript(script.identifier)">
             <span class="flex flex-col gap-2">
               <span class="flex items-center gap-2">
@@ -37,19 +37,19 @@
                 </SFTooltip>
                 {{ script.name }}
               </span>
-              <span class="text-[gray]">{{ localize(script.uses === undefined ? 'list.about' : 'list.about_with_uses', { author: script.author, uses: script.uses }) }}</span>
-              <span class="whitespace-pre text-[gray]">{{ script.description || localize('list.no_description') }}</span>
+              <span class="text-faint">{{ localize(script.uses === undefined ? 'list.about' : 'list.about_with_uses', { author: script.author, uses: script.uses }) }}</span>
+              <span class="whitespace-pre text-faint">{{ script.description || localize('list.no_description') }}</span>
             </span>
             <span class="flex flex-col gap-2 text-center" :class="{ invisible: !script.key }">
               <span>
                 v{{ script.version }}
                 <span v-if="isNewer(script)" class="text-accent">{{ localize('list.new') }}</span>
               </span>
-              <span class="text-[gray]">{{ script.updated_at ? formatDate(Date.parse(script.updated_at)) : '' }}</span>
+              <span class="text-faint">{{ script.updated_at ? formatDate(Date.parse(script.updated_at)) : '' }}</span>
             </span>
           </button>
           <div :class="{ invisible: !script.key }">
-            <input type="text" readonly :value="script.key" :aria-label="localize('list_add_key')" class="w-32 rounded-md border border-line bg-surface px-3 py-1.5 text-center font-mono text-white/90 outline-none" />
+            <input type="text" readonly :value="script.key" :aria-label="localize('list_add_key')" class="w-32 rounded-md border border-line bg-surface px-3 py-1.5 text-center font-mono text-body outline-none" />
           </div>
           <div :class="{ invisible: !Scripts.remoteGet(script.key ?? '') }">
             <SFTooltip :content="localize('list.remove')">

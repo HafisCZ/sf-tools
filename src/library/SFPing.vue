@@ -16,8 +16,8 @@ const props = defineProps<{
 
 const COLOR_CLASSES = {
   blue: 'text-[color:lightblue]',
-  red: 'text-[color:crimson]',
-  green: 'text-[color:green]',
+  red: 'text-danger',
+  green: 'text-success',
   accent: 'text-accent'
 }
 </script>

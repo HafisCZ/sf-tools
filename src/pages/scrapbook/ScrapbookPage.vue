@@ -2,17 +2,17 @@
   <Page>
     <template #nav-left>
       <CharacterSwitcher :player="player" @select="selectPlayer" />
-      <span class="mx-1.5 h-5 w-px bg-white/12" />
+      <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SFButton variant="ghost" @click="clear">
         <SFIcon name="recycle" />
         {{ localize.global('analyzer.topbar.clear') }}
       </SFButton>
-      <span class="mx-1.5 h-5 w-px bg-white/12" />
+      <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SFTabs v-model="tab" :options="tabOptions" />
     </template>
 
     <template #nav-right>
-      <span class="px-2 text-white/70">{{ filtered.collected }} / {{ filtered.total }}</span>
+      <span class="px-2 text-muted">{{ filtered.collected }} / {{ filtered.total }}</span>
     </template>
 
     <SFParagraph v-if="!hasData" class="text-center">{{ localize('empty') }}</SFParagraph>

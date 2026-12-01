@@ -2,33 +2,33 @@
   <div>
     <table class="w-full table-fixed border-collapse bg-surface text-left">
       <thead>
-        <tr class="border-b border-line [&>th]:py-[0.92857143em]">
-          <th class="cursor-pointer px-[0.7em] py-[0.5em] text-center" :aria-label="localize('selected.text')" @click="emit('mark-all')">
+        <tr class="border-b border-line [&>th]:py-3.5">
+          <th class="cursor-pointer px-2.5 py-2 text-center" :aria-label="localize('selected.text')" @click="emit('mark-all')">
             <SFIcon name="circle-half-stroke" />
           </th>
-          <th class="w-[16%] px-[0.7em] py-[0.5em] text-center">{{ localize('timestamp') }}</th>
-          <th class="w-[12%] px-[0.7em] py-[0.5em] text-center">{{ localize('prefix') }}</th>
-          <th class="w-[8%] px-[0.7em] py-[0.5em] text-center">{{ localize('type') }}</th>
-          <th class="w-[17%] px-[0.7em] py-[0.5em]">{{ localize('name') }}</th>
-          <th class="w-[20%] px-[0.7em] py-[0.5em]">{{ localize('group') }}</th>
-          <th class="w-[17%] px-[0.7em] py-[0.5em]">{{ localize('tags.multiple') }}</th>
+          <th class="w-[16%] px-2.5 py-2 text-center">{{ localize('timestamp') }}</th>
+          <th class="w-[12%] px-2.5 py-2 text-center">{{ localize('prefix') }}</th>
+          <th class="w-[8%] px-2.5 py-2 text-center">{{ localize('type') }}</th>
+          <th class="w-[17%] px-2.5 py-2">{{ localize('name') }}</th>
+          <th class="w-[20%] px-2.5 py-2">{{ localize('group') }}</th>
+          <th class="w-[17%] px-2.5 py-2">{{ localize('tags.multiple') }}</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="entry in visibleItems" :key="entry.key" class="border-t border-line select-none" :class="{ 'text-[gray]': entry.hidden }">
-          <td class="cursor-pointer px-[0.7em] py-[0.5em] text-center" @click="emit('mark', entry.key, $event.shiftKey)">
+        <tr v-for="entry in visibleItems" :key="entry.key" class="border-t border-line select-none" :class="{ 'text-faint': entry.hidden }">
+          <td class="cursor-pointer px-2.5 py-2 text-center" @click="emit('mark', entry.key, $event.shiftKey)">
             <SFIcon :name="props.selected.has(entry.key) ? 'square-check' : 'square'" />
           </td>
-          <td class="px-[0.7em] py-[0.5em] text-center">{{ entry.date }}</td>
-          <td class="px-[0.7em] py-[0.5em] text-center">{{ entry.prefix }}</td>
-          <td class="px-[0.7em] py-[0.5em] text-center">
+          <td class="px-2.5 py-2 text-center">{{ entry.date }}</td>
+          <td class="px-2.5 py-2 text-center">{{ entry.prefix }}</td>
+          <td class="px-2.5 py-2 text-center">
             <SFIcon :name="entry.player ? 'user' : 'users'" :class="entry.player ? 'text-[#2185d0]' : 'text-[#f2711c]'" />
           </td>
-          <td class="px-[0.7em] py-[0.5em]">{{ entry.name }}</td>
-          <td class="px-[0.7em] py-[0.5em]">{{ entry.group }}</td>
-          <td class="px-[0.7em] py-[0.5em]">
+          <td class="px-2.5 py-2">{{ entry.name }}</td>
+          <td class="px-2.5 py-2">{{ entry.group }}</td>
+          <td class="px-2.5 py-2">
             <div class="flex flex-wrap gap-1">
-              <span v-for="tag in entry.tags" :key="tag" class="rounded-[0.28571429rem] px-[0.833em] py-[0.5833em] text-xs leading-none font-bold text-white" :style="{ backgroundColor: stringToColor(tag) }">{{ tag }}</span>
+              <span v-for="tag in entry.tags" :key="tag" class="rounded px-3 py-2 text-xs leading-none font-bold text-white" :style="{ backgroundColor: stringToColor(tag) }">{{ tag }}</span>
             </div>
           </td>
         </tr>

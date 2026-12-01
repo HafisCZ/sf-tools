@@ -12,7 +12,7 @@
             v-for="table in TABLES"
             :key="table.name"
             type="button"
-            class="flex cursor-pointer items-center gap-2 rounded-[0.25em] border border-[#3a3a3a] p-3 pl-4 text-left outline-none hover:bg-page focus-visible:bg-page"
+            class="flex cursor-pointer items-center gap-2 rounded border border-line p-3 pl-4 text-left outline-none hover:bg-page focus-visible:bg-page"
             :class="{ 'opacity-50': !tables.includes(table.name) }"
             :aria-pressed="tables.includes(table.name)"
             @click="toggleTable(table.name)"

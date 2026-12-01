@@ -10,7 +10,7 @@
     >
       <span class="whitespace-nowrap">{{ props.value }}</span>
       {{ ' ' }}
-      <span v-if="difference" class="text-xs font-bold whitespace-nowrap" :class="difference > 0 ? 'text-[#8fd694]' : 'text-[#ff7676]'">{{ difference > 0 ? '+' : '-' }}{{ formatSpacedNumber(Math.abs(difference)) }}</span>
+      <span v-if="difference" class="text-xs font-bold whitespace-nowrap" :class="difference > 0 ? 'text-success' : 'text-danger'">{{ difference > 0 ? '+' : '-' }}{{ formatSpacedNumber(Math.abs(difference)) }}</span>
     </component>
     <Teleport to="body">
       <SFDropdownMenu v-if="open && position" :anchor="position" :width="460" float="right" position="bottom" @close="close">

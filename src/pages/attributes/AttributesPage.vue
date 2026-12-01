@@ -4,18 +4,18 @@
       <SFTabs v-model="tab" :options="tabOptions" />
     </template>
 
-    <div v-if="tab === 'fortress' || tab === 'underworld'" class="fixed top-[84px] right-[28px] z-[99] w-[216px] rounded-md border border-line bg-surface p-[14px]">
-      <SFHeading level="5" class="mb-[14px]">{{ localize('float.title') }}</SFHeading>
-      <div class="flex flex-col gap-[14px]">
+    <div v-if="tab === 'fortress' || tab === 'underworld'" class="fixed top-[84px] right-[28px] z-[99] w-[216px] rounded-md border border-line bg-surface p-3.5">
+      <SFHeading level="5" class="mb-3.5">{{ localize('float.title') }}</SFHeading>
+      <div class="flex flex-col gap-3.5">
         <SFNumber v-model="fortressLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
         <SFNumber v-model="quartersLevel" :label="localize('float.quarters')" :min="0" :max="15" :step="1" />
       </div>
     </div>
 
-    <div v-show="tab === 'gold_experience'" role="tabpanel" class="flex flex-col gap-[14px] [&_label]:text-[12px]">
-      <div class="rounded-md border border-line bg-surface p-[14px]">
-        <SFHeading level="5" class="mb-[14px]">{{ localize('gold.title') }}</SFHeading>
-        <div class="grid grid-cols-2 gap-[14px] md:grid-cols-6">
+    <div v-show="tab === 'gold_experience'" role="tabpanel" class="flex flex-col gap-3.5 [&_label]:text-xs">
+      <div class="rounded-md border border-line bg-surface p-3.5">
+        <SFHeading level="5" class="mb-3.5">{{ localize('gold.title') }}</SFHeading>
+        <div class="grid grid-cols-2 gap-3.5 md:grid-cols-6">
           <SFNumber v-model="goldLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
           <SFNumber v-model="goldGuild" :min="0" :max="200" :step="1">
             <template #label><SFPing color="blue" /> {{ localize('gold.group') }}</template>
@@ -98,9 +98,9 @@
         </div>
       </div>
 
-      <div class="rounded-md border border-line bg-surface p-[14px]">
-        <SFHeading level="5" class="mb-[14px]">{{ localize('experience.title') }}</SFHeading>
-        <div class="grid grid-cols-2 gap-[14px] md:grid-cols-6">
+      <div class="rounded-md border border-line bg-surface p-3.5">
+        <SFHeading level="5" class="mb-3.5">{{ localize('experience.title') }}</SFHeading>
+        <div class="grid grid-cols-2 gap-3.5 md:grid-cols-6">
           <SFNumber v-model="experienceLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
           <SFNumber v-model="experienceHydra" :min="0" :max="20" :step="1">
             <template #label><SFPing color="green" /> {{ localize('experience.hydra') }}</template>
@@ -143,9 +143,9 @@
         </div>
       </div>
 
-      <div class="rounded-md border border-line bg-surface p-[14px]">
-        <SFHeading level="5" class="mb-[14px]">{{ localize('expeditions.title') }}</SFHeading>
-        <div class="grid grid-cols-2 gap-[14px] md:grid-cols-7">
+      <div class="rounded-md border border-line bg-surface p-3.5">
+        <SFHeading level="5" class="mb-3.5">{{ localize('expeditions.title') }}</SFHeading>
+        <div class="grid grid-cols-2 gap-3.5 md:grid-cols-7">
           <SFNumber v-model="expeditionLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
           <SFSelect v-model="expeditionMount" :label="localize('expeditions.mount.title')" :options="mountOptions" />
           <div class="hidden md:block" />
@@ -196,12 +196,12 @@
             <template #label><SFPing color="blue" /> {{ localize('expeditions.gold') }}</template>
           </SFInput>
         </div>
-        <SFParagraph class="mt-[14px] font-bold text-white">{{ localize('expeditions.notice') }}</SFParagraph>
+        <SFParagraph class="mt-3.5 font-bold text-white">{{ localize('expeditions.notice') }}</SFParagraph>
       </div>
 
-      <div class="rounded-md border border-line bg-surface p-[14px]">
-        <SFHeading level="5" class="mb-[14px]">{{ localize('quests.title') }}</SFHeading>
-        <div class="grid grid-cols-2 gap-[14px] md:grid-cols-6">
+      <div class="rounded-md border border-line bg-surface p-3.5">
+        <SFHeading level="5" class="mb-3.5">{{ localize('quests.title') }}</SFHeading>
+        <div class="grid grid-cols-2 gap-3.5 md:grid-cols-6">
           <SFNumber v-model="questLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
           <div class="hidden md:block" />
           <div class="hidden md:block" />
@@ -247,12 +247,12 @@
             <template #label><SFPing color="blue" /> {{ localize('quests.max_gold') }}</template>
           </SFInput>
         </div>
-        <SFParagraph class="mt-[14px] font-bold text-white">{{ localize('quests.notice') }}</SFParagraph>
+        <SFParagraph class="mt-3.5 font-bold text-white">{{ localize('quests.notice') }}</SFParagraph>
       </div>
 
-      <div class="rounded-md border border-line bg-surface p-[14px]">
-        <SFHeading level="5" class="mb-[14px]">{{ localize('misc.title') }}</SFHeading>
-        <div class="grid grid-cols-2 gap-[14px] md:grid-cols-6">
+      <div class="rounded-md border border-line bg-surface p-3.5">
+        <SFHeading level="5" class="mb-3.5">{{ localize('misc.title') }}</SFHeading>
+        <div class="grid grid-cols-2 gap-3.5 md:grid-cols-6">
           <SFNumber v-model="miscLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
           <SFNumber v-model="miscGate" :min="0" :max="15" :step="1">
             <template #label><SFPing color="blue" /> {{ localize('misc.gate') }}</template>
@@ -270,17 +270,17 @@
         </div>
       </div>
 
-      <div class="rounded-md border border-line bg-surface p-[14px]">
-        <SFHeading level="5" class="mb-[14px]">{{ localize('calc.title_at') }}</SFHeading>
-        <div class="grid grid-cols-2 gap-[14px]">
+      <div class="rounded-md border border-line bg-surface p-3.5">
+        <SFHeading level="5" class="mb-3.5">{{ localize('calc.title_at') }}</SFHeading>
+        <div class="grid grid-cols-2 gap-3.5">
           <SFNumber v-model="priceAtAttribute" :label="localize('calc.attribute')" :min="1" :step="1" />
           <SFInput :model-value="priceAt" :label="localize('calc.cost')" readonly />
         </div>
       </div>
 
-      <div class="rounded-md border border-line bg-surface p-[14px]">
-        <SFHeading level="5" class="mb-[14px]">{{ localize('calc.title_between') }}</SFHeading>
-        <div class="grid grid-cols-2 gap-[14px] md:grid-cols-3">
+      <div class="rounded-md border border-line bg-surface p-3.5">
+        <SFHeading level="5" class="mb-3.5">{{ localize('calc.title_between') }}</SFHeading>
+        <div class="grid grid-cols-2 gap-3.5 md:grid-cols-3">
           <SFNumber v-model="priceFrom" :label="localize('calc.from')" :min="1" :step="1" />
           <SFNumber v-model="priceTo" :label="localize('calc.to')" :min="1" :step="1" />
           <SFInput :model-value="priceBetween" :label="localize('calc.cost')" readonly />
@@ -288,16 +288,16 @@
       </div>
     </div>
 
-    <div v-if="visited.has('fortress')" v-show="tab === 'fortress'" role="tabpanel" class="flex flex-col gap-[34px] px-[14px] pt-[11px]">
+    <div v-if="visited.has('fortress')" v-show="tab === 'fortress'" role="tabpanel" class="flex flex-col gap-9 px-3.5 pt-3">
       <BuildingTable v-for="table in fortressTables" :key="table.title" v-bind="table" />
     </div>
 
-    <div v-if="visited.has('underworld')" v-show="tab === 'underworld'" role="tabpanel" class="flex flex-col gap-[34px] px-[14px] pt-[11px]">
+    <div v-if="visited.has('underworld')" v-show="tab === 'underworld'" role="tabpanel" class="flex flex-col gap-9 px-3.5 pt-3">
       <BuildingTable v-for="table in underworldTables" :key="table.title" v-bind="table" />
     </div>
 
-    <div v-if="visited.has('gold_table')" v-show="tab === 'gold_table'" role="tabpanel" class="px-[14px] pt-[15px]">
-      <div class="mb-[14px] grid grid-cols-2 gap-[14px]">
+    <div v-if="visited.has('gold_table')" v-show="tab === 'gold_table'" role="tabpanel" class="px-3.5 pt-4">
+      <div class="mb-3.5 grid grid-cols-2 gap-3.5">
         <SFButton variant="outline" size="sm" @click="copyGoldTable(false)">
           <SFIcon name="copy" />
           {{ localize('gold_table.copy') }}
@@ -316,7 +316,7 @@
           </SFTableRow>
         </template>
         <tr v-for="row in goldTableRows" :key="row[0]" class="group/row">
-          <td v-for="(cell, index) in row" :key="index" class="border-t border-white/10 px-[8.4px] py-[5.6px] text-center group-first/row:border-t-0">{{ cell }}</td>
+          <td v-for="(cell, index) in row" :key="index" class="border-t border-line px-2 py-1.5 text-center group-first/row:border-t-0">{{ cell }}</td>
         </tr>
       </SFTable>
     </div>

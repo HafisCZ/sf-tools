@@ -2,7 +2,7 @@
   <Page>
     <template #nav-left>
       <StatisticsIntegration type="players" :profile="FIGHT_SIMULATOR_PROFILE" :scope="listPlayers" cheats grouped @select="insertPlayer" />
-      <span class="mx-1.5 h-5 w-px bg-white/12" />
+      <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SFButton variant="ghost" @click="openOptions">
         <SFIcon name="gear" />
         {{ localize.global('analyzer.topbar.options') }}
@@ -16,7 +16,7 @@
       <PlayerEditor ref="editor-ref" @copy="copyPlayer" />
 
       <div>
-        <div class="grid grid-cols-16 items-center gap-[14px]">
+        <div class="grid grid-cols-16 items-center gap-3.5">
           <SFButton variant="outline" block class="col-span-3" :disabled="!isEditorValid" @click="addPlayer">
             {{ localize('add') }}
           </SFButton>
@@ -43,7 +43,7 @@
           </div>
         </div>
 
-        <div class="mt-[14px] grid grid-cols-16 items-center gap-[14px]">
+        <div class="mt-3.5 grid grid-cols-16 items-center gap-3.5">
           <div class="col-span-4 flex gap-2">
             <SFTooltip :content="localize('clipboard.paste_mode')">
               <SFButton variant="outline" icon class="flex-1" :aria-label="localize('clipboard.paste_mode')" :aria-pressed="pasteMode" :class="{ 'bg-accent text-black': pasteMode }" @click="pasteMode = !pasteMode">
@@ -68,7 +68,7 @@
         </div>
 
         <div ref="table-ref" :class="{ 'bg-white text-black [&_*]:!border-[rgba(0,0,0,0.2)] [&_*]:!bg-transparent [&_*]:!text-black [&_*]:!outline-none [&_span:has(>svg)]:!hidden': screenshot }">
-          <SFTable v-model:sorting="sorting" dense class="mt-[14px]">
+          <SFTable v-model:sorting="sorting" dense class="mt-3.5">
             <template #header>
               <SFTableRow>
                 <SFTableHeader align="center" class="w-12">
@@ -76,18 +76,18 @@
                 </SFTableHeader>
                 <SFTableHeader class="w-full">
                   <SFTableSort column="name">{{ localize('player') }}</SFTableSort>
-                  <div class="mt-1 flex gap-3.5 text-xs font-normal text-white/60">
+                  <div class="mt-1 flex gap-3.5 text-xs font-normal text-muted">
                     <SFTableSort column="class">{{ localize.global('editor.class') }}</SFTableSort>
                     <SFTableSort column="level" descending>{{ localize.global('editor.level') }}</SFTableSort>
                   </div>
                 </SFTableHeader>
                 <SFTableHeader align="right">
                   <SFTableSort column="avg" descending>{{ localize('win_chance') }}</SFTableSort>
-                  <div v-if="showRange" class="mt-1 flex justify-end gap-3.5 text-xs font-normal text-white/60">
+                  <div v-if="showRange" class="mt-1 flex justify-end gap-3.5 text-xs font-normal text-muted">
                     <SFTableSort column="min" descending>{{ localize.global('general.min') }}</SFTableSort>
                     <SFTableSort column="max" descending>{{ localize.global('general.max') }}</SFTableSort>
                   </div>
-                  <span aria-hidden="true" class="invisible block h-0 overflow-hidden whitespace-nowrap" :class="showRange ? 'text-xs font-normal' : 'text-[15px]'">{{ widestChance }}</span>
+                  <span aria-hidden="true" class="invisible block h-0 overflow-hidden whitespace-nowrap" :class="showRange ? 'text-xs font-normal' : 'text-base'">{{ widestChance }}</span>
                 </SFTableHeader>
                 <SFTableHeader v-if="isSingleTarget && !screenshot" class="w-12" />
                 <SFTableHeader v-if="!screenshot" class="w-12" />
@@ -98,7 +98,7 @@
               :key="entry.index"
               tabindex="0"
               class="cursor-pointer"
-              :class="[entry.index === selectedIndex && !screenshot ? 'bg-white/10' : 'hover:bg-white/5 focus-visible:bg-white/5', isSingleTarget && entry.index === yourselfIndex ? 'outline-1 outline-solid -outline-offset-1 outline-[purple]' : 'outline-none']"
+              :class="[entry.index === selectedIndex && !screenshot ? 'bg-tint-strong' : 'hover:bg-tint focus-visible:bg-tint', isSingleTarget && entry.index === yourselfIndex ? 'outline-1 outline-solid -outline-offset-1 outline-[purple]' : 'outline-none']"
               @click="(event: MouseEvent) => handleRowClick(event, entry)"
               @keydown="(event: KeyboardEvent) => handleRowKeydown(event, entry)"
             >
@@ -110,13 +110,13 @@
                     <SFTooltip :content="entry.player.Name">
                       <div class="font-bold" :class="screenshot ? 'wrap-anywhere' : 'truncate'">{{ entry.player.Name }}</div>
                     </SFTooltip>
-                    <div class="text-xs text-white/60" :class="screenshot ? 'wrap-anywhere' : 'truncate'">{{ formatDetails(entry.player) }}</div>
+                    <div class="text-xs text-muted" :class="screenshot ? 'wrap-anywhere' : 'truncate'">{{ formatDetails(entry.player) }}</div>
                   </div>
                 </div>
               </SFTableCell>
               <SFTableCell align="right" class="whitespace-nowrap">
-                <div class="text-[15px] leading-5 font-bold">{{ formatChance(isSingleTarget && entry.index === yourselfIndex ? undefined : entry.score?.avg) }}</div>
-                <div v-if="showRange && entry.score" class="text-xs text-white/60">{{ formatRange(entry.score.min, entry.score.max) }}</div>
+                <div class="text-base leading-5 font-bold">{{ formatChance(isSingleTarget && entry.index === yourselfIndex ? undefined : entry.score?.avg) }}</div>
+                <div v-if="showRange && entry.score" class="text-xs text-muted">{{ formatRange(entry.score.min, entry.score.max) }}</div>
               </SFTableCell>
               <SFTableCell v-if="isSingleTarget && !screenshot" align="center">
                 <SFButton v-if="entry.index !== yourselfIndex" variant="ghost" size="sm" icon :aria-label="localize('fight_as_player')" class="hover:text-accent focus-visible:text-accent" @click="yourselfIndex = entry.index">
@@ -124,7 +124,7 @@
                 </SFButton>
               </SFTableCell>
               <SFTableCell v-if="!screenshot" align="center">
-                <SFButton variant="ghost" size="sm" icon class="hover:text-red-400 focus-visible:text-red-400" @click="removePlayer(entry)">
+                <SFButton variant="ghost" size="sm" icon class="hover:text-danger focus-visible:text-danger" @click="removePlayer(entry)">
                   <SFIcon name="trash-can" />
                 </SFButton>
               </SFTableCell>

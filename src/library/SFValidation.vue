@@ -45,8 +45,8 @@ const props = defineProps<{
 }>()
 
 const TYPE_CLASSES = {
-  error: 'text-red-400',
-  warning: 'text-yellow-400'
+  error: 'text-danger',
+  warning: 'text-warning'
 }
 
 const GAP = 2

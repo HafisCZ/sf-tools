@@ -2,9 +2,9 @@
   <div ref="root-ref">
     <div class="relative flex items-start rounded-md border border-line bg-surface focus-within:border-accent">
       <div class="relative min-w-0 flex-1">
-        <div aria-hidden="true" class="expression-text pointer-events-none min-h-9 py-2 pl-3 font-mono leading-5 wrap-anywhere whitespace-pre-wrap text-white/90">
+        <div aria-hidden="true" class="expression-text pointer-events-none min-h-9 py-2 pl-3 font-mono leading-5 wrap-anywhere whitespace-pre-wrap text-body">
           <span v-for="(part, index) in mirrorParts.before" :key="`before-${index}`" :class="getPartClasses(part)">{{ part.text }}</span
-          ><span class="text-white/30">{{ ghost }}</span
+          ><span class="text-faint">{{ ghost }}</span
           ><span v-for="(part, index) in mirrorParts.after" :key="`after-${index}`" :class="getPartClasses(part)">{{ part.text }}</span>
         </div>
         <textarea
@@ -13,7 +13,7 @@
           rows="1"
           spellcheck="false"
           autocomplete="off"
-          class="absolute inset-0 size-full resize-none overflow-hidden bg-transparent py-2 pl-3 font-mono leading-5 wrap-anywhere whitespace-pre-wrap text-transparent caret-white/60 outline-none selection:bg-[rgba(100,100,100,0.4)] selection:text-transparent placeholder:text-white/40"
+          class="absolute inset-0 size-full resize-none overflow-hidden bg-transparent py-2 pl-3 font-mono leading-5 wrap-anywhere whitespace-pre-wrap text-transparent caret-white/60 outline-none selection:bg-tint-strong selection:text-transparent placeholder:text-faint"
           :placeholder="props.placeholder"
           :aria-label="props.placeholder"
           @input="handleInput"
@@ -25,15 +25,15 @@
           @blur="handleBlur"
         />
       </div>
-      <div class="flex h-9 shrink-0 items-center gap-0.5 pr-1.5 pl-2 text-white/60">
-        <span class="mr-1.5 text-xs whitespace-nowrap text-white/40" :class="{ invisible: !focused || suggestionRows.length }">{{ localize('query.shortcut') }}</span>
-        <button type="button" class="flex size-7 cursor-pointer items-center justify-center rounded hover:bg-white/10 hover:text-white" :aria-label="localize('query.clear')" @click="clear">
+      <div class="flex h-9 shrink-0 items-center gap-0.5 pr-1.5 pl-2 text-muted">
+        <span class="mr-1.5 text-xs whitespace-nowrap text-faint" :class="{ invisible: !focused || suggestionRows.length }">{{ localize('query.shortcut') }}</span>
+        <button type="button" class="flex size-7 cursor-pointer items-center justify-center rounded hover:bg-tint-strong hover:text-white" :aria-label="localize('query.clear')" @click="clear">
           <SFIcon name="xmark" />
         </button>
-        <button type="button" class="flex size-7 cursor-pointer items-center justify-center rounded hover:bg-white/10 hover:text-white" :class="{ 'text-accent': historyOpen }" :aria-label="localize('query.history')" :aria-expanded="historyOpen" @click="toggleHistory">
+        <button type="button" class="flex size-7 cursor-pointer items-center justify-center rounded hover:bg-tint-strong hover:text-white" :class="{ 'text-accent': historyOpen }" :aria-label="localize('query.history')" :aria-expanded="historyOpen" @click="toggleHistory">
           <SFIcon name="angles-down" />
         </button>
-        <button type="button" class="flex size-7 cursor-pointer items-center justify-center rounded hover:bg-white/10 hover:text-white" :class="{ 'text-accent': infoOpen }" :aria-label="localize('query.info')" :aria-expanded="infoOpen" @click="toggleInfo">
+        <button type="button" class="flex size-7 cursor-pointer items-center justify-center rounded hover:bg-tint-strong hover:text-white" :class="{ 'text-accent': infoOpen }" :aria-label="localize('query.info')" :aria-expanded="infoOpen" @click="toggleInfo">
           <SFIcon name="circle-info" />
         </button>
       </div>
@@ -43,45 +43,45 @@
           :key="row.suggestion.insert"
           role="option"
           :aria-selected="index === selectedIndex"
-          class="grid cursor-pointer grid-cols-[minmax(0,230px)_minmax(0,1fr)] items-center gap-3.5 px-3 py-[7px] hover:bg-surface-hover"
-          :class="{ 'bg-accent/12 hover:bg-accent/12': index === selectedIndex }"
+          class="grid cursor-pointer grid-cols-[minmax(0,230px)_minmax(0,1fr)] items-center gap-3.5 px-3 py-2 hover:bg-surface-hover"
+          :class="{ 'bg-accent-tint hover:bg-accent-tint': index === selectedIndex }"
           @click="acceptSuggestion(row.suggestion)"
         >
-          <span class="overflow-hidden font-mono text-[13px] text-ellipsis whitespace-pre"
+          <span class="overflow-hidden font-mono text-xs text-ellipsis whitespace-pre"
             ><span v-for="(part, partIndex) in row.parts" :key="partIndex" :class="getPartClasses(part)">{{ part.text }}</span></span
           >
-          <span class="truncate text-[12.5px] text-white/60">{{ row.suggestion.description ? localize(`query.keys.${row.suggestion.description}`) : '' }}</span>
+          <span class="truncate text-xs text-muted">{{ row.suggestion.description ? localize(`query.keys.${row.suggestion.description}`) : '' }}</span>
         </li>
       </ul>
       <div v-if="historyOpen" class="absolute -inset-x-px top-full z-20 mt-1.5 max-h-[60vh] overflow-y-auto rounded-md border border-line bg-surface py-1.5 text-left shadow-xl">
-        <div class="px-3.5 pt-2 pb-1 text-[11px] font-bold tracking-wider text-white/45 uppercase">{{ localize('query.starred') }}</div>
+        <div class="px-3.5 pt-2 pb-1 text-2xs font-bold tracking-wider text-faint uppercase">{{ localize('query.starred') }}</div>
         <div v-for="entry in starredEntries" :key="`starred-${entry.query}`" class="flex items-center gap-1.5 pr-2 pl-1 hover:bg-surface-hover">
-          <button type="button" class="expression-text min-w-0 flex-1 cursor-pointer overflow-hidden px-2.5 py-2 text-left font-mono text-[12.5px] text-ellipsis whitespace-pre" @click="pick(entry.query)">
+          <button type="button" class="expression-text min-w-0 flex-1 cursor-pointer overflow-hidden px-2.5 py-2 text-left font-mono text-xs text-ellipsis whitespace-pre" @click="pick(entry.query)">
             <span v-for="(part, index) in entry.parts" :key="index" :class="getPartClasses(part)">{{ part.text }}</span>
           </button>
-          <button type="button" class="flex size-7 cursor-pointer items-center justify-center rounded text-accent hover:bg-white/10" :aria-label="localize('query.unstar')" @click="unstar(entry.query)">
+          <button type="button" class="flex size-7 cursor-pointer items-center justify-center rounded text-accent hover:bg-tint-strong" :aria-label="localize('query.unstar')" @click="unstar(entry.query)">
             <SFIcon name="star-solid" />
           </button>
         </div>
-        <div v-if="!starredEntries.length" class="px-3.5 pt-1.5 pb-2.5 text-[12.5px] text-white/45">{{ localize('query.starred_empty') }}</div>
-        <div class="px-3.5 pt-2 pb-1 text-[11px] font-bold tracking-wider text-white/45 uppercase">{{ localize('query.recent') }}</div>
+        <div v-if="!starredEntries.length" class="px-3.5 pt-1.5 pb-2.5 text-xs text-faint">{{ localize('query.starred_empty') }}</div>
+        <div class="px-3.5 pt-2 pb-1 text-2xs font-bold tracking-wider text-faint uppercase">{{ localize('query.recent') }}</div>
         <div v-for="entry in recentEntries" :key="`recent-${entry.query}`" class="flex items-center gap-1.5 pr-2 pl-1 hover:bg-surface-hover">
-          <button type="button" class="expression-text min-w-0 flex-1 cursor-pointer overflow-hidden px-2.5 py-2 text-left font-mono text-[12.5px] text-ellipsis whitespace-pre" @click="pick(entry.query)">
+          <button type="button" class="expression-text min-w-0 flex-1 cursor-pointer overflow-hidden px-2.5 py-2 text-left font-mono text-xs text-ellipsis whitespace-pre" @click="pick(entry.query)">
             <span v-for="(part, index) in entry.parts" :key="index" :class="getPartClasses(part)">{{ part.text }}</span>
           </button>
-          <button type="button" class="flex size-7 cursor-pointer items-center justify-center rounded text-white/60 hover:bg-white/10 hover:text-white" :aria-label="localize('query.star')" @click="star(entry.query)">
+          <button type="button" class="flex size-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-tint-strong hover:text-white" :aria-label="localize('query.star')" @click="star(entry.query)">
             <SFIcon name="star" />
           </button>
         </div>
-        <div v-if="!recentEntries.length" class="px-3.5 pt-1.5 pb-2.5 text-[12.5px] text-white/45">{{ localize('query.recent_empty') }}</div>
+        <div v-if="!recentEntries.length" class="px-3.5 pt-1.5 pb-2.5 text-xs text-faint">{{ localize('query.recent_empty') }}</div>
       </div>
       <ul v-if="infoOpen" class="expression-text absolute -inset-x-px top-full z-20 mt-1.5 max-h-[60vh] overflow-y-auto rounded-md border border-line bg-surface py-1 text-left shadow-xl">
         <li v-for="row in infoRows" :key="row.suggestion.insert">
-          <button type="button" class="grid w-full cursor-pointer grid-cols-[minmax(0,230px)_minmax(0,1fr)] items-center gap-3.5 px-3 py-[7px] text-left hover:bg-surface-hover" @click="insertKey(row.suggestion)">
-            <span class="overflow-hidden font-mono text-[13px] text-ellipsis whitespace-pre"
+          <button type="button" class="grid w-full cursor-pointer grid-cols-[minmax(0,230px)_minmax(0,1fr)] items-center gap-3.5 px-3 py-2 text-left hover:bg-surface-hover" @click="insertKey(row.suggestion)">
+            <span class="overflow-hidden font-mono text-xs text-ellipsis whitespace-pre"
               ><span v-for="(part, partIndex) in row.parts" :key="partIndex" :class="getPartClasses(part)">{{ part.text }}</span></span
             >
-            <span class="truncate text-[12.5px] text-white/60">{{ row.suggestion.description ? localize(`query.keys.${row.suggestion.description}`) : '' }}</span>
+            <span class="truncate text-xs text-muted">{{ row.suggestion.description ? localize(`query.keys.${row.suggestion.description}`) : '' }}</span>
           </button>
         </li>
       </ul>
@@ -261,7 +261,7 @@ function createCachedLanguage(source: QueryLanguage): QueryLanguage {
 
 const PART_CLASSES: Record<QueryPartKind, string> = {
   plain: '',
-  text: 'text-white/90',
+  text: 'text-body',
   string: 'text-[#d9d9a6]',
   key: 'text-accent',
   value: 'text-[#ffd9a0]',
@@ -273,7 +273,7 @@ const PART_CLASSES: Record<QueryPartKind, string> = {
   bracket: '',
   option: 'text-[#7ddc8b]',
   'option-value': 'text-[#c4f0cb]',
-  error: 'text-[#ff8a8a]',
+  error: 'text-danger',
   script: ''
 }
 
@@ -294,7 +294,7 @@ function getPartClasses(part: QueryPart) {
     color = DEPTH_CLASSES[part.depth ?? 0]
   }
 
-  return [color, part.issue ? ISSUE_CLASSES[part.issue] : '', { 'opacity-50': part.escape, 'rounded-xs bg-white/15 outline outline-white/40': part.match }]
+  return [color, part.issue ? ISSUE_CLASSES[part.issue] : '', { 'opacity-50': part.escape, 'rounded-xs bg-tint-strong outline outline-white/40': part.match }]
 }
 
 function getSuggestionParts(suggestion: QuerySuggestion): QueryPart[] {

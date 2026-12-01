@@ -3,7 +3,7 @@
     <div class="relative aspect-[4/3] bg-dialog bg-cover bg-center" :style="{ backgroundImage: `url(${props.background})` }">
       <div class="absolute inset-0 bg-line backdrop-blur-sm mask-exclude mask-center mask-no-repeat [mask-image:linear-gradient(#000_0_0),linear-gradient(#000_0_0)] [mask-size:100%_100%,calc(69%_-_4px)_calc(92%_-_4px)]" />
       <img :src="`/res/monsters/${props.monster}.webp`" alt="" loading="lazy" class="absolute top-[4%] left-1/2 h-[92%] -translate-x-1/2 rounded-md border-2 border-line object-contain" />
-      <span v-if="props.boss" class="absolute top-2 left-2 min-w-6 rounded bg-dialog/85 px-1.5 py-0.5 text-center text-[13px] font-bold">{{ props.boss.pos }}</span>
+      <span v-if="props.boss" class="absolute top-2 left-2 min-w-6 rounded bg-dialog/85 px-1.5 py-0.5 text-center text-xs font-bold">{{ props.boss.pos }}</span>
       <div v-if="props.boss" class="absolute top-2 right-2 rounded bg-dialog/85">
         <SFTooltip :content="localize('copy')">
           <SFButton variant="ghost" size="sm" icon :aria-label="localize('copy')" @click="copy">
@@ -14,15 +14,15 @@
     </div>
     <div class="flex flex-col gap-0.5 bg-dialog/85 px-3 pt-2 pb-2.5 [contain-intrinsic-size:auto_140px] [content-visibility:auto]">
       <span class="text-base leading-5 font-bold text-white">{{ props.name }}</span>
-      <span v-if="props.description" class="text-[13px] leading-[1.35] text-white/75">{{ props.description }}</span>
+      <span v-if="props.description" class="text-xs leading-snug text-body">{{ props.description }}</span>
     </div>
-    <div v-if="props.rewards || props.experience" class="row-start-3 flex items-center gap-3 border-y border-white/5 bg-black/25 px-3.5 py-2">
+    <div v-if="props.rewards || props.experience" class="row-start-3 flex items-center gap-3 border-y border-line bg-black/25 px-3.5 py-2">
       <div v-for="(reward, index) in props.rewards" :key="reward.type" class="flex min-w-0 items-center gap-2" :class="{ 'ml-auto flex-row-reverse': index > 0 }">
         <img :src="`/res/rewards/${reward.type === REWARD_ITEM_EPIC_UNIVERSAL ? REWARD_ITEM_EPIC : reward.type}.webp`" :alt="reward.amount === undefined ? '' : localize(`rewards.${reward.type}`)" class="size-[22px] flex-none object-contain" />
         <span v-if="reward.amount !== undefined" class="truncate leading-5 font-bold">{{ formatSpacedNumber(reward.amount) }}</span>
         <div v-else class="flex min-w-0 flex-col">
           <span class="truncate leading-5 font-bold">{{ localize(`rewards.${reward.type}`) }}</span>
-          <span v-if="reward.type === REWARD_ITEM_EPIC_UNIVERSAL" class="text-[13px] leading-4 text-white/60">{{ localize('rewards.any_class') }}</span>
+          <span v-if="reward.type === REWARD_ITEM_EPIC_UNIVERSAL" class="text-xs leading-4 text-muted">{{ localize('rewards.any_class') }}</span>
         </div>
       </div>
       <span v-if="props.experience" class="ml-auto flex items-center gap-1.5 font-bold whitespace-nowrap">
@@ -39,7 +39,7 @@
         <span>{{ localize('level', { level: props.boss.level }) }}</span>
       </div>
       <div>
-        <div v-for="row in rows" :key="row.label" class="flex gap-2 border-t border-white/5 py-1 leading-5">
+        <div v-for="row in rows" :key="row.label" class="flex gap-2 border-t border-line py-1 leading-5">
           <span class="flex-1">{{ row.label }}</span>
           <span class="text-right whitespace-nowrap">{{ row.value }}</span>
         </div>

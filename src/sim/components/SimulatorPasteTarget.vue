@@ -1,5 +1,5 @@
 <template>
-  <div class="pointer-events-none absolute top-[5em] right-[2em] hidden size-[8.5em] flex-col justify-center border-[3px] border-dashed border-[#a9d1ce] p-[0.5em] text-center text-[#5f827f] min-[993px]:flex">
+  <div class="pointer-events-none absolute top-[5em] right-[2em] hidden size-[8.5em] flex-col justify-center border-[3px] border-dashed border-[#a9d1ce] p-2 text-center text-[#5f827f] min-[993px]:flex">
     <span v-html="localize('paste_target#')" />
   </div>
 </template>

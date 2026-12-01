@@ -5,7 +5,7 @@
       :key="option.value"
       type="button"
       class="flex-1 border-l px-4 py-2 leading-5 font-bold outline-none first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-      :class="[VARIANT_CLASSES[props.variant].border, option.value === modelValue ? VARIANT_CLASSES[props.variant].active : 'text-white/90 enabled:hover:bg-surface-hover focus-visible:outline-accent']"
+      :class="[VARIANT_CLASSES[props.variant].border, option.value === modelValue ? VARIANT_CLASSES[props.variant].active : 'text-body enabled:hover:bg-surface-hover focus-visible:outline-accent']"
       :aria-pressed="option.value === modelValue"
       :disabled="option.disabled"
       @click="toggle(option.value)"

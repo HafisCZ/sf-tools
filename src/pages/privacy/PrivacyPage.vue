@@ -20,7 +20,7 @@
         <SFTableRow v-for="row in ROWS" :key="row.data">
           <SFTableCell>
             <div class="font-bold">{{ row.data }}</div>
-            <div class="text-white/60">{{ row.contents }}</div>
+            <div class="text-muted">{{ row.contents }}</div>
           </SFTableCell>
           <SFTableCell>{{ row.when }}</SFTableCell>
           <SFTableCell>{{ row.where }}</SFTableCell>

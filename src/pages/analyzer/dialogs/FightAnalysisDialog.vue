@@ -10,7 +10,7 @@
       </SFParagraph>
     </div>
     <div class="flex min-h-0 flex-col gap-4 overflow-y-auto pr-4">
-      <div v-for="(_, index) in selectors" :key="index" class="grid grid-cols-4 gap-[14px]">
+      <div v-for="(_, index) in selectors" :key="index" class="grid grid-cols-4 gap-3.5">
         <div class="col-span-3">
           <SFExpressionInput v-model="selectors[index]" :label="localize('selector')" :placeholder="localize('selector')" :highlight="highlight" />
         </div>

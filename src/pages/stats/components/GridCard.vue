@@ -3,10 +3,10 @@
     <button
       type="button"
       class="flex h-[270px] w-full cursor-pointer flex-col items-stretch rounded-md border p-3 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      :class="selected ? 'border-accent bg-accent/5' : 'border-line bg-surface hover:border-white/30 hover:bg-surface-hover'"
+      :class="selected ? 'border-accent bg-accent-tint' : 'border-line bg-surface hover:border-line-strong hover:bg-surface-hover'"
       @click="handleClick"
     >
-      <span class="flex h-4 items-center justify-end gap-1 text-xs leading-4" :class="props.outdated ? 'text-red-400' : 'text-white/50'">
+      <span class="flex h-4 items-center justify-end gap-1 text-xs leading-4" :class="props.outdated ? 'text-danger' : 'text-muted'">
         <SFIcon v-if="props.hidden" name="eye-slash" />
         <SFIcon v-if="props.outdated" name="clock" />
         {{ props.date }}
@@ -16,9 +16,9 @@
           <img :src="props.image" alt="" width="120" height="120" class="size-full" />
         </slot>
       </span>
-      <span class="mt-3 truncate text-base leading-[22px] font-bold text-white" :title="props.name">{{ props.name }}</span>
-      <span class="truncate text-sm leading-5 text-white/50">{{ props.prefix }}</span>
-      <span v-if="slots.default" class="mt-auto flex h-10 flex-col items-center gap-0.5 border-t border-line pt-2 text-xs leading-4 text-white/70">
+      <span class="mt-3 truncate text-base leading-5.5 font-bold text-white" :title="props.name">{{ props.name }}</span>
+      <span class="truncate text-sm leading-5 text-muted">{{ props.prefix }}</span>
+      <span v-if="slots.default" class="mt-auto flex h-10 flex-col items-center gap-0.5 border-t border-line pt-2 text-xs leading-4 text-muted">
         <slot />
       </span>
     </button>

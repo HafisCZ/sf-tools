@@ -4,7 +4,7 @@
       <slot name="label">{{ props.label }}</slot>
     </label>
     <span class="relative flex">
-      <span v-if="props.prefix" aria-hidden="true" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-white/60">{{ props.prefix }}</span>
+      <span v-if="props.prefix" aria-hidden="true" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted">{{ props.prefix }}</span>
       <input
         :id="id"
         ref="input-ref"
@@ -13,7 +13,7 @@
         type="text"
         :inputmode="allowsDecimals ? 'decimal' : 'numeric'"
         :placeholder="props.placeholder"
-        class="w-full rounded-md border bg-surface py-2 leading-5 text-white/90 outline-none read-only:text-white/60 read-only:caret-transparent placeholder:text-white/40"
+        class="w-full rounded-md border bg-surface py-2 leading-5 text-body outline-none read-only:text-muted read-only:caret-transparent placeholder:text-faint"
         :class="[BORDER_CLASSES[validationResult?.[0] ?? 'default'], props.prefix ? 'pl-6' : 'pl-3', props.suffix ? 'pr-8' : 'pr-3', { 'text-center': props.centered }]"
         :aria-invalid="validationResult?.[0] === 'error'"
         :aria-describedby="descriptionId"
@@ -23,7 +23,7 @@
         @focus="focused = true"
         @blur="focused = false"
       />
-      <span v-if="props.suffix" aria-hidden="true" class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-white/60">{{ props.suffix }}</span>
+      <span v-if="props.suffix" aria-hidden="true" class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted">{{ props.suffix }}</span>
     </span>
     <SFValidation v-if="validationResult" :type="validationResult[0]" :message="validationResult[1]" :position="props.validationPosition" :anchor="inputElement" :anchor-focused="focused" />
     <SFParagraph v-if="props.description" :id="descriptionId" type="muted" size="sm">{{ props.description }}</SFParagraph>
@@ -111,8 +111,8 @@ defineExpose({
 
 const BORDER_CLASSES = {
   default: 'border-line focus:not-read-only:border-accent',
-  error: 'border-red-400',
-  warning: 'border-yellow-400'
+  error: 'border-danger',
+  warning: 'border-warning'
 }
 
 const id = useId()

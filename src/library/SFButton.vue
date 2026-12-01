@@ -55,9 +55,9 @@ const props = withDefaults(
 // Every variant has a border and md a minimum height, so buttons are as tall as inputs
 const VARIANT_CLASSES = {
   primary: 'border-transparent bg-accent text-black enabled:hover:brightness-110',
-  secondary: 'border-transparent bg-surface text-white/90 enabled:hover:bg-surface-hover',
-  ghost: 'border-transparent text-white/90 enabled:hover:bg-surface-hover',
-  outline: 'border-white/60 text-white/90 enabled:hover:border-white'
+  secondary: 'border-transparent bg-surface text-body enabled:hover:bg-surface-hover',
+  ghost: 'border-transparent text-body enabled:hover:bg-surface-hover',
+  outline: 'border-white/60 text-body enabled:hover:border-white'
 }
 
 const SIZE_CLASSES = {

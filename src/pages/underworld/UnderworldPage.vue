@@ -2,7 +2,7 @@
   <Page>
     <template #nav-left>
       <StatisticsIntegration type="players" :profile="FIGHT_SIMULATOR_PROFILE" :scope="listPlayers" cheats grouped @select="insertPlayer" />
-      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-white/12" />
+      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs copy presets @log="runLogged" @copy="copyWithConfig" @insert="handlePaste" />
     </template>
 
@@ -12,16 +12,16 @@
       <div class="flex flex-col gap-2">
         <PlayerEditor ref="editor-ref" @copy="copyPlayer" />
 
-        <div class="flex flex-col gap-[14px] rounded-md border border-line bg-surface p-2">
-          <div class="grid grid-cols-2 gap-[14px]">
+        <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-2">
+          <div class="grid grid-cols-2 gap-3.5">
             <SFNumber ref="building-refs" v-model="goblin" :label="localize('goblin_pit')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
             <SFNumber ref="building-refs" v-model="goblinUpgrades" :label="localize('goblin_upgrades')" :min="0" :step="1" centered />
           </div>
-          <div class="grid grid-cols-2 gap-[14px]">
+          <div class="grid grid-cols-2 gap-3.5">
             <SFNumber ref="building-refs" v-model="troll" :label="localize('troll_block')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
             <SFNumber ref="building-refs" v-model="trollUpgrades" :label="localize('troll_upgrades')" :min="0" :step="1" centered />
           </div>
-          <div class="grid grid-cols-2 gap-[14px]">
+          <div class="grid grid-cols-2 gap-3.5">
             <SFNumber ref="building-refs" v-model="keeper" :label="localize('keeper')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
             <SFNumber ref="building-refs" v-model="keeperUpgrades" :label="localize('keeper_upgrades')" :min="0" :step="1" centered />
           </div>
@@ -29,7 +29,7 @@
       </div>
 
       <div>
-        <div class="grid grid-cols-16 items-center gap-[14px]">
+        <div class="grid grid-cols-16 items-center gap-3.5">
           <SFButton variant="outline" block class="col-span-4" :disabled="!isEditorValid" @click="addPlayer">
             {{ localize.global('simulator.add') }}
           </SFButton>
@@ -52,7 +52,7 @@
           </div>
         </div>
 
-        <div class="mt-[14px] grid grid-cols-16 items-center gap-[14px]">
+        <div class="mt-3.5 grid grid-cols-16 items-center gap-3.5">
           <div class="col-span-4 flex gap-2">
             <SFTooltip :content="localize.global('simulator.clipboard.paste_mode')">
               <SFButton variant="outline" icon class="flex-1" :aria-label="localize.global('simulator.clipboard.paste_mode')" :aria-pressed="pasteMode" :class="{ 'bg-accent text-black': pasteMode }" @click="pasteMode = !pasteMode">
@@ -71,7 +71,7 @@
           </SFButton>
         </div>
 
-        <SFTable fixed dense class="mt-[14px]">
+        <SFTable fixed dense class="mt-3.5">
           <template #header>
             <SFTableRow>
               <SFTableHeader align="center" class="w-12">#</SFTableHeader>
@@ -87,7 +87,7 @@
             :key="entry.index"
             tabindex="0"
             class="cursor-pointer outline-none"
-            :class="entry.index === selectedIndex ? 'bg-white/10' : 'hover:bg-white/5 focus-visible:bg-white/5'"
+            :class="entry.index === selectedIndex ? 'bg-tint-strong' : 'hover:bg-tint focus-visible:bg-tint'"
             @click="(event: MouseEvent) => handleRowClick(event, entry)"
             @keydown="(event: KeyboardEvent) => handleRowKeydown(event, entry)"
           >
@@ -99,7 +99,7 @@
             <SFTableCell>{{ entry.player.Name }}</SFTableCell>
             <SFTableCell align="center">{{ entry.score === null ? '' : `${entry.score.toFixed(2)}%` }}</SFTableCell>
             <SFTableCell align="center">
-              <SFButton variant="ghost" size="sm" icon class="hover:text-red-400 focus-visible:text-red-400" @click="removePlayer(entry)">
+              <SFButton variant="ghost" size="sm" icon class="hover:text-danger focus-visible:text-danger" @click="removePlayer(entry)">
                 <SFIcon name="trash-can" />
               </SFButton>
             </SFTableCell>

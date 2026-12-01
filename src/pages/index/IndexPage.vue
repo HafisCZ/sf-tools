@@ -31,7 +31,7 @@
             @pointerdown="startDrag($event, entry)"
             @keydown="moveFavorite($event, entry)"
           />
-          <SFHeading v-else level="2" type="accent" class="col-span-full mt-5 text-[15px]! font-black! tracking-[0.08em] uppercase first:mt-0">{{ localize(`groups.${entry.group}`) }}</SFHeading>
+          <SFHeading v-else level="2" type="accent" class="col-span-full mt-5 text-base! font-black! tracking-[0.08em] uppercase first:mt-0">{{ localize(`groups.${entry.group}`) }}</SFHeading>
         </template>
       </TransitionGroup>
 

@@ -13,13 +13,13 @@
           <circle :cx="toX(marker.position)" :cy="toY(marker.levels)" r="5" stroke-width="2" class="fill-accent stroke-surface" />
         </template>
       </svg>
-      <span v-for="tick in levelTicks" :key="`y${tick}`" class="absolute -translate-x-full -translate-y-1/2 text-[11px] text-white/60" :style="{ left: toLeft(LEFT - 8), top: toTop(toY(tick)) }">{{ tick }}</span>
-      <span v-for="tick in mushroomTicks" :key="`x${tick}`" class="absolute -translate-x-1/2 -translate-y-1/2 text-[11px] text-white/60" :style="{ left: toLeft(toX(tick)), top: toTop(HEIGHT - BOTTOM + 14) }">{{ formatMushrooms(tick) }}</span>
-      <span v-if="marker" class="absolute -translate-y-[130%] rounded border border-white/30 bg-dialog px-2 py-0.5 text-xs font-bold whitespace-nowrap" :class="isMarkerLabelRight ? 'translate-x-2' : '-translate-x-full'" :style="{ left: toLeft(toX(marker.position)), top: toTop(toY(marker.levels)) }">
+      <span v-for="tick in levelTicks" :key="`y${tick}`" class="absolute -translate-x-full -translate-y-1/2 text-2xs text-muted" :style="{ left: toLeft(LEFT - 8), top: toTop(toY(tick)) }">{{ tick }}</span>
+      <span v-for="tick in mushroomTicks" :key="`x${tick}`" class="absolute -translate-x-1/2 -translate-y-1/2 text-2xs text-muted" :style="{ left: toLeft(toX(tick)), top: toTop(HEIGHT - BOTTOM + 14) }">{{ formatMushrooms(tick) }}</span>
+      <span v-if="marker" class="absolute -translate-y-[130%] rounded border border-line-strong bg-dialog px-2 py-0.5 text-xs font-bold whitespace-nowrap" :class="isMarkerLabelRight ? 'translate-x-2' : '-translate-x-full'" :style="{ left: toLeft(toX(marker.position)), top: toTop(toY(marker.levels)) }">
         {{ localize('chart.marker', { mushrooms: formatMushrooms(marker.mushrooms), levels: marker.levels.toFixed(2) }) }}
       </span>
     </div>
-    <div class="flex justify-between pt-1.5 text-[11px] text-white/60">
+    <div class="flex justify-between pt-1.5 text-2xs text-muted">
       <span>{{ localize('chart.levels') }}</span>
       <span>{{ localize('chart.mushrooms') }}</span>
     </div>

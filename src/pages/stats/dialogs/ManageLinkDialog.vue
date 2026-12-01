@@ -3,7 +3,7 @@
     <div class="flex flex-col gap-4">
       <div class="font-bold">{{ localize(`${mode}.heading1`) }}</div>
       <div class="flex flex-col gap-1">
-        <div v-for="(item, index) in sourceItems" :key="index" class="flex rounded-[0.25em] border border-[#3a3a3a] p-2">
+        <div v-for="(item, index) in sourceItems" :key="index" class="flex rounded border border-line p-2">
           <span class="flex basis-1/2 items-center gap-2">
             <SFIcon :name="DatabaseManager.isPlayer(item.Identifier) ? 'user' : 'box-archive'" />
             {{ item.Name }}
@@ -13,7 +13,7 @@
       </div>
       <div class="font-bold">{{ localize(`${mode}.heading2`) }}</div>
       <div class="flex flex-col gap-1">
-        <div v-for="(item, index) in targetItems" :key="index" class="flex rounded-[0.25em] border border-[#3a3a3a] p-2">
+        <div v-for="(item, index) in targetItems" :key="index" class="flex rounded border border-line p-2">
           <span class="flex basis-1/2 items-center gap-2">
             <SFIcon :name="DatabaseManager.isPlayer(item.Identifier) ? 'user' : 'box-archive'" />
             {{ item.Name }}

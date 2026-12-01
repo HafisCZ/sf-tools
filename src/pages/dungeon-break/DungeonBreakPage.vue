@@ -49,8 +49,8 @@
           <section :aria-label="localize('summary')" class="flex flex-col gap-6">
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-5 sm:gap-0">
               <div v-for="tile in tiles" :key="tile.key" class="flex flex-col gap-0.5 sm:border-l sm:border-line sm:pl-5 sm:first:border-l-0 sm:first:pl-0" :class="{ 'max-sm:col-span-2': tile.key === 'mushrooms' }">
-                <span class="text-sm font-bold text-white/60">{{ tile.label }}</span>
-                <span class="text-[26px] leading-tight font-bold" :class="tile.accent ? 'text-accent' : tile.pending ? 'text-white/35' : 'text-white'">{{ tile.value }}</span>
+                <span class="text-sm font-bold text-muted">{{ tile.label }}</span>
+                <span class="text-2xl leading-tight font-bold" :class="tile.accent ? 'text-accent' : tile.pending ? 'text-faint' : 'text-white'">{{ tile.value }}</span>
               </div>
             </div>
             <section :aria-labelledby="chartTitleId" class="flex min-w-0 flex-col">
@@ -78,24 +78,24 @@
               <template v-if="card.dungeons.length > 0" #default>
                 <span class="grid grid-cols-2 gap-2">
                   <span class="flex min-w-0 flex-col">
-                    <span class="text-xs font-bold text-white/60">{{ localize('card.remaining') }}</span>
+                    <span class="text-xs font-bold text-muted">{{ localize('card.remaining') }}</span>
                     <span class="flex items-baseline gap-1">
                       <span class="text-xl leading-tight font-bold text-white">{{ card.remaining }}</span>
-                      <span class="text-xs font-bold text-white/60">{{ localize('card.levels') }}</span>
+                      <span class="text-xs font-bold text-muted">{{ localize('card.levels') }}</span>
                     </span>
                   </span>
                   <span class="flex min-w-0 flex-col">
-                    <span class="text-xs font-bold text-white/60">{{ localize('card.beatable') }}</span>
+                    <span class="text-xs font-bold text-muted">{{ localize('card.beatable') }}</span>
                     <span class="flex items-baseline gap-1">
-                      <span class="text-xl leading-tight font-bold" :class="isPlanned ? 'text-white' : 'text-white/35'">{{ isPlanned ? card.beatable : '-' }}</span>
-                      <span v-if="isPlanned" class="text-xs font-bold text-white/60">{{ localize('card.levels') }}</span>
+                      <span class="text-xl leading-tight font-bold" :class="isPlanned ? 'text-white' : 'text-faint'">{{ isPlanned ? card.beatable : '-' }}</span>
+                      <span v-if="isPlanned" class="text-xs font-bold text-muted">{{ localize('card.levels') }}</span>
                     </span>
                   </span>
                 </span>
-                <span class="flex flex-col text-[12.5px] leading-snug text-white/60">
+                <span class="flex flex-col text-xs leading-snug text-muted">
                   <template v-if="isPlanned">
                     <span class="flex items-center gap-1">
-                      <strong class="text-white/90">{{ card.mushrooms }}</strong>
+                      <strong class="text-body">{{ card.mushrooms }}</strong>
                       <img src="/res/mushroom.png" :alt="localize('card.mushrooms')" class="size-[15px]" />
                     </span>
                     <span>{{ localize('card.for', { won: card.won, total: card.total }) }}</span>
@@ -111,7 +111,7 @@
           <section :aria-labelledby="orderTitleId" class="flex min-w-0 flex-col rounded-md border border-line bg-surface">
             <div class="flex flex-wrap items-baseline gap-x-3.5 gap-y-1.5 border-b border-line px-4 py-3">
               <SFHeading :id="orderTitleId" level="6">{{ localize('order.title') }}</SFHeading>
-              <span v-if="order.length > 0" class="text-xs text-white/60">{{ localize('order.subtitle', { count: order.length }) }}</span>
+              <span v-if="order.length > 0" class="text-xs text-muted">{{ localize('order.subtitle', { count: order.length }) }}</span>
             </div>
             <template v-if="order.length > 0">
               <div class="max-h-[480px] overflow-y-auto">
@@ -127,7 +127,7 @@
                     </SFTableRow>
                   </template>
                   <SFTableRow v-for="fight in fights" :key="fight.key" class="h-12 whitespace-nowrap" :class="{ 'opacity-45': !fight.bought }">
-                    <SFTableCell class="text-white/60">{{ fight.number }}</SFTableCell>
+                    <SFTableCell class="text-muted">{{ fight.number }}</SFTableCell>
                     <SFTableCell>{{ fight.dungeon }}</SFTableCell>
                     <SFTableCell>{{ fight.boss }}</SFTableCell>
                     <SFTableCell align="right">{{ fight.chance }}</SFTableCell>
@@ -182,7 +182,25 @@ import DungeonBreakChart from './components/DungeonBreakChart.vue'
 import DungeonBreakEditor from './components/DungeonBreakEditor.vue'
 import DungeonBreakTable from './components/DungeonBreakTable.vue'
 import DungeonBreakZone from './components/DungeonBreakZone.vue'
-import { applyBreakModifiers, createBreakFighters, formatChance, formatExperience, formatMushrooms, getFightKey, getLevelAfter, getUnlockText, listRemainingDungeons, orderFights, planBreak, setFightersLevel, spendMushrooms, type BreakDungeon, type BreakGroup, type BreakModifiers, type MushroomCost } from './dungeon-break'
+import {
+  applyBreakModifiers,
+  createBreakFighters,
+  formatChance,
+  formatExperience,
+  formatMushrooms,
+  getFightKey,
+  getLevelAfter,
+  getUnlockText,
+  listRemainingDungeons,
+  orderFights,
+  planBreak,
+  setFightersLevel,
+  spendMushrooms,
+  type BreakDungeon,
+  type BreakGroup,
+  type BreakModifiers,
+  type MushroomCost
+} from './dungeon-break'
 
 defineOptions({
   name: 'DungeonBreakPage'

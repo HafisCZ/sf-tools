@@ -61,7 +61,7 @@
               <span>-</span>
               <img :src="getClassImageUrl(option.value.fighterB.Class)" alt="" class="size-5 object-contain" />
               <span class="truncate">{{ getFighterName(option.value.fighterB) }}</span>
-              <span class="ml-auto pl-2 text-white/50">{{ countWins(option.value, option.value.fighterA) }} : {{ countWins(option.value, option.value.fighterB) }}</span>
+              <span class="ml-auto pl-2 text-muted">{{ countWins(option.value, option.value.fighterA) }} : {{ countWins(option.value, option.value.fighterB) }}</span>
             </span>
           </template>
         </SFSelect>
@@ -82,26 +82,26 @@
 
     <div v-show="currentGroup" class="mt-6">
       <SFHeading level="3" class="text-center">{{ localize('players') }}</SFHeading>
-      <div class="mt-[14px] grid grid-cols-2 gap-7">
+      <div class="mt-3.5 grid grid-cols-2 gap-7">
         <FighterEditor ref="editor-a-ref" @change="updatePreview" @autofill="openAutofill(0)" />
         <FighterEditor ref="editor-b-ref" @change="updatePreview" @autofill="openAutofill(1)" />
       </div>
 
       <template v-if="analysis">
         <SFHeading level="3" class="mt-6 text-center">{{ localize('damages_and_chances') }}</SFHeading>
-        <div class="mt-[14px] grid grid-cols-2 gap-7">
-          <div v-for="fighter in [analysis.group.fighterA, analysis.group.fighterB]" :key="fighter.ID" class="grid grid-cols-2 content-start gap-[14px] rounded-md border border-line bg-surface p-[14px]">
-            <SFInput v-for="range in getRanges(fighter)" :key="range.key" :model-value="`${range.min} - ${range.max}`" readonly class="text-center" :class="{ 'text-[orangered]!': range.error }">
+        <div class="mt-3.5 grid grid-cols-2 gap-7">
+          <div v-for="fighter in [analysis.group.fighterA, analysis.group.fighterB]" :key="fighter.ID" class="grid grid-cols-2 content-start gap-3.5 rounded-md border border-line bg-surface p-3.5">
+            <SFInput v-for="range in getRanges(fighter)" :key="range.key" :model-value="`${range.min} - ${range.max}`" readonly class="text-center" :class="{ 'text-danger!': range.error }">
               <template #label>
-                <span class="flex" :class="{ 'text-[orangered]': range.error }">
+                <span class="flex" :class="{ 'text-danger': range.error }">
                   <span>{{ formatRangeLabel(range) }}</span>
                   <span v-if="range.count !== undefined" class="ml-auto">({{ range.count }} / {{ fighter.damages?.samples }})</span>
                 </span>
               </template>
             </SFInput>
-            <SFInput v-for="chance in fighter.chances" :key="chance.type" :model-value="formatChanceValue(chance)" readonly class="text-center" :class="{ 'text-[orangered]!': chance.err }">
+            <SFInput v-for="chance in fighter.chances" :key="chance.type" :model-value="formatChanceValue(chance)" readonly class="text-center" :class="{ 'text-danger!': chance.err }">
               <template #label>
-                <span class="flex" :class="{ 'text-[orangered]': chance.err }">
+                <span class="flex" :class="{ 'text-danger': chance.err }">
                   <span>{{ formatChanceLabel(chance) }}</span>
                   <span class="ml-auto">({{ chance.hits }} / {{ chance.samples }})</span>
                 </span>
@@ -120,7 +120,7 @@
       </template>
 
       <SFHeading level="3" class="mt-6 text-center">{{ localize('preview') }}</SFHeading>
-      <div class="mt-[14px] flex items-end gap-2">
+      <div class="mt-3.5 flex items-end gap-2">
         <div class="min-w-0 flex-1">
           <SFSelect :model-value="currentFight" :label="localize('form.fight_list')" :options="fightOptions" @update:model-value="selectFight" />
         </div>
@@ -153,7 +153,7 @@
             </SFTableRow>
           </template>
           <template v-if="analysis">
-            <SFTableRow v-for="(round, index) in analysis.rounds" :key="index" :class="{ 'bg-[#202020] text-[darkgray]': round.attacker.ID === analysis.group.fighterA.ID }">
+            <SFTableRow v-for="(round, index) in analysis.rounds" :key="index" :class="{ 'bg-surface-hover text-faint': round.attacker.ID === analysis.group.fighterA.ID }">
               <SFTableCell align="center">{{ index + 1 }}</SFTableCell>
               <template v-if="isRevive(round)">
                 <SFTableCell align="center" />
@@ -186,7 +186,7 @@
                 <SFTableCell align="center">{{ round.attackTerminated ? '' : formatHealth(round.targetHealth, round.target) }}</SFTableCell>
                 <SFTableCell align="center">
                   {{ round.hasBase && round.attackBase !== undefined ? formatSpacedNumber(round.attackBase, ' ') : '' }}
-                  <span v-if="round.hasError" class="text-[orangered]">!</span>
+                  <span v-if="round.hasError" class="text-danger">!</span>
                 </SFTableCell>
               </template>
             </SFTableRow>

@@ -1,6 +1,6 @@
 <template>
   <div ref="dialog-ref" role="dialog" aria-modal="true" :aria-labelledby="titleId" class="fixed inset-0 flex flex-col bg-page text-white">
-    <button type="button" class="fixed top-[31.5px] right-[35px] z-10 flex h-[1em] w-[1.18em] cursor-pointer items-center justify-center text-[21px] opacity-80 outline-none hover:opacity-100 focus-visible:opacity-100" :aria-label="localize.global('dialog.shared.close')" @click="emit('close')">
+    <button type="button" class="fixed top-[31.5px] right-[35px] z-10 flex h-[1em] w-[1.18em] cursor-pointer items-center justify-center text-xl opacity-80 outline-none hover:opacity-100 focus-visible:opacity-100" :aria-label="localize.global('dialog.shared.close')" @click="emit('close')">
       <SFIcon name="xmark" />
     </button>
     <div class="relative shrink-0 bg-[url(/res/backgrounds/arena.webp)] bg-cover bg-[center_35%]">
@@ -12,11 +12,11 @@
         </div>
         <div class="min-w-0 flex-[1_1_340px] self-center text-shadow-[0_2px_6px_rgb(0_0_0/0.7)]">
           <div class="text-sm leading-none font-bold text-[#7fc8e0] uppercase">{{ formatWorldName(player.Data.prefix) }}</div>
-          <SFHeading :id="titleId" level="3" class="mt-1 truncate leading-[1.1]">{{ player.Name }}</SFHeading>
+          <SFHeading :id="titleId" level="3" class="mt-1 truncate leading-tight">{{ player.Name }}</SFHeading>
           <PlayerDetailValue :value="localize('level', { level: player.Level })" :read="(scan) => scan.Level" :title="localize.global('general.level')" class="mt-2.5 text-sm leading-none font-bold text-[#f0c042] uppercase" />
           <div class="mt-1.5 max-w-[420px]">
             <SFProgress :percent="player.XPNext ? (player.XP / player.XPNext) * 100 : 100" />
-            <div class="mt-1 text-xs leading-none text-white/60">{{ localize('xp', { xp: formatSpacedNumber(player.XP), next: formatSpacedNumber(player.XPNext) }) }}</div>
+            <div class="mt-1 text-xs leading-none text-muted">{{ localize('xp', { xp: formatSpacedNumber(player.XP), next: formatSpacedNumber(player.XPNext) }) }}</div>
           </div>
         </div>
         <TimestampSelect v-if="timestamps.length > 1" v-model:timestamp="timestamp" v-model:reference="reference" :options="timestamps.map((value) => ({ value, label: formatDate(value) }))" class="w-[200px] flex-col" />
@@ -25,7 +25,7 @@
       <div class="relative border-b border-line">
         <div class="mx-auto flex max-w-[1280px] items-center gap-4 px-4 py-2">
           <SFTabs v-model="tab" :options="tabOptions" />
-          <span class="ml-auto truncate text-xs text-white/60">{{ DatabaseManager.getLinkedIdentifiers(props.identifier).join(' / ') }}</span>
+          <span class="ml-auto truncate text-xs text-muted">{{ DatabaseManager.getLinkedIdentifiers(props.identifier).join(' / ') }}</span>
         </div>
       </div>
     </div>

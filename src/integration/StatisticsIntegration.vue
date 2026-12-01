@@ -12,18 +12,18 @@
       ref="panel-ref"
       role="dialog"
       :aria-label="title"
-      class="fixed z-20 flex max-h-[calc(100dvh-70px)] w-[min(340px,calc(100vw-32px))] flex-col overflow-y-auto rounded-lg border border-line bg-surface text-white/90 shadow-xl"
+      class="fixed z-20 flex max-h-[calc(100dvh-70px)] w-[min(340px,calc(100vw-32px))] flex-col overflow-y-auto rounded-lg border border-line bg-surface text-body shadow-xl"
       :style="{ top: `${position.bottom + 14}px`, left: `${getPanelLeft(position)}px` }"
     >
       <div class="relative shrink-0">
         <img src="/res/backgrounds/registration.webp" alt="" class="absolute inset-0 size-full object-cover object-[center_35%]" />
         <div class="absolute inset-0 bg-linear-to-b from-page/50 to-surface" />
         <div class="relative grid grid-cols-2 gap-2 p-3">
-          <button type="button" class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-black/50 text-[13px] font-bold text-white/90 outline-none hover:border-accent focus-visible:border-accent" @click="importEndpoint">
+          <button type="button" class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-black/50 text-xs font-bold text-body outline-none hover:border-accent focus-visible:border-accent" @click="importEndpoint">
             <img src="/res/endpoint/account.webp" alt="" class="h-5 opacity-90" />
             {{ localize('login') }}
           </button>
-          <button type="button" class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-black/50 text-[13px] font-bold text-white/90 outline-none hover:border-accent focus-visible:border-accent" @click="importFiles">
+          <button type="button" class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-black/50 text-xs font-bold text-body outline-none hover:border-accent focus-visible:border-accent" @click="importFiles">
             <SFIcon name="upload" class="text-lg" />
             {{ localize('import') }}
           </button>
@@ -40,8 +40,8 @@
             @click="toggleWorld(world.value, $event)"
           >
             <span class="font-bold text-white">{{ world.label }}</span>
-            <span class="ml-auto text-xs text-white/55">{{ world.entries.length }}</span>
-            <SFIcon name="chevron-down" class="text-xs text-white/40" :class="isPhone ? { 'rotate-180': openWorld === world.value } : '-rotate-90'" />
+            <span class="ml-auto text-xs text-muted">{{ world.entries.length }}</span>
+            <SFIcon name="chevron-down" class="text-xs text-faint" :class="isPhone ? { 'rotate-180': openWorld === world.value } : '-rotate-90'" />
           </button>
           <StatisticsIntegrationWorld v-if="isPhone && openWorld === world.value" :entries="world.entries" :search-label="localize('search_world', { world: world.label })" class="mb-1 rounded-md border border-line p-1" @select="selectWorldEntry" />
         </template>
@@ -60,7 +60,7 @@
         </div>
       </template>
 
-      <div class="flex shrink-0 items-center justify-end gap-1.5 border-t border-white/10 px-3 py-2">
+      <div class="flex shrink-0 items-center justify-end gap-1.5 border-t border-line px-3 py-2">
         <SFButton v-if="props.cheats" variant="ghost" size="sm" :title="localize('tooltip.cheats')" :aria-pressed="!!cheats" @click="toggleCheats">
           <SFIcon name="fire-flame-curved" :class="{ 'text-accent': cheats }" />
           {{ localize('modify') }}
@@ -70,7 +70,7 @@
         </SFButton>
       </div>
 
-      <div v-if="cheats" class="flex shrink-0 flex-col gap-3 border-t border-white/10 px-3.5 pt-3 pb-3.5">
+      <div v-if="cheats" class="flex shrink-0 flex-col gap-3 border-t border-line px-3.5 pt-3 pb-3.5">
         <span class="font-bold text-white">{{ localize('modify_title') }}</span>
         <div class="flex flex-col gap-2">
           <SFHeading level="6" type="muted">{{ localize.global('dungeons.cheats.general') }}</SFHeading>

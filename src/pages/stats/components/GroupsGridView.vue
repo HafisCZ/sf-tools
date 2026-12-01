@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="mb-[0.25rem] grid grid-cols-16 gap-x-[28px] pb-[14px]">
+    <div class="mb-1 grid grid-cols-16 gap-x-7 pb-3.5">
       <div class="col-span-10 col-start-4">
         <FilterInput v-model="filter" :placeholder="localize('filters.types.groups')" :language="language" @change="applyFilter" />
       </div>
@@ -22,10 +22,10 @@
         </SFTooltip>
       </div>
     </div>
-    <div class="mt-7 grid grid-cols-1 gap-[28px] sm:grid-cols-3 lg:grid-cols-5">
+    <div class="mt-7 grid grid-cols-1 gap-7 sm:grid-cols-3 lg:grid-cols-5">
       <button
         type="button"
-        class="flex h-[270px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-md border border-line bg-surface transition hover:border-white/30 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        class="flex h-[270px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-md border border-line bg-surface transition hover:border-line-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         @click="navigation.show('groups')"
       >
         <SFIcon name="table" class="text-[4em]" />

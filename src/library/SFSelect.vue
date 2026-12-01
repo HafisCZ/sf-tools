@@ -8,7 +8,7 @@
       ref="trigger-ref"
       type="button"
       class="flex w-full items-center gap-2 rounded-md border bg-surface px-3 py-2 text-left leading-5 outline-none"
-      :class="[BORDER_CLASSES[validationResult?.[0] ?? 'default'], props.readonly ? 'cursor-default text-white/60' : 'cursor-pointer text-white/90', props.size === 'lg' ? 'min-h-13.5' : 'min-h-9.5']"
+      :class="[BORDER_CLASSES[validationResult?.[0] ?? 'default'], props.readonly ? 'cursor-default text-muted' : 'cursor-pointer text-body', props.size === 'lg' ? 'min-h-13.5' : 'min-h-9.5']"
       aria-haspopup="menu"
       :aria-expanded="open"
       :aria-disabled="props.readonly || undefined"
@@ -22,29 +22,29 @@
       <span v-else-if="slots.option && selectedOption" :id="valueId" class="flex min-w-0 flex-auto items-center gap-2 truncate">
         <slot name="option" :option="selectedOption" />
       </span>
-      <span v-else-if="!selectedOption && props.placeholder" :id="valueId" class="min-w-0 flex-auto truncate text-white/40">{{ props.placeholder }}</span>
+      <span v-else-if="!selectedOption && props.placeholder" :id="valueId" class="min-w-0 flex-auto truncate text-faint">{{ props.placeholder }}</span>
       <span v-else :id="valueId" class="flex min-w-0 flex-auto items-center gap-2">
         <template v-if="selectedOption?.image">
-          <SFIcon v-if="isIconName(selectedOption.image)" :name="selectedOption.image" class="text-white/60" :class="{ 'order-last': selectedOption.imagePosition === 'right' }" />
+          <SFIcon v-if="isIconName(selectedOption.image)" :name="selectedOption.image" class="text-muted" :class="{ 'order-last': selectedOption.imagePosition === 'right' }" />
           <img v-else :src="selectedOption.image" alt="" class="size-5 object-contain" :class="{ 'order-last': selectedOption.imagePosition === 'right' }" />
         </template>
         <span class="flex min-w-0 flex-auto flex-col">
           <span class="truncate" :class="{ 'text-accent': selectedOption?.accent }" :style="{ color: selectedOption?.color }">{{ selectedOption?.label }}</span>
-          <span v-if="selectedOption?.description" class="truncate text-xs text-white/50">{{ selectedOption.description }}</span>
+          <span v-if="selectedOption?.description" class="truncate text-xs text-muted">{{ selectedOption.description }}</span>
         </span>
       </span>
-      <SFIcon v-if="!props.readonly" name="chevron-down" class="text-white/60" :class="{ 'rotate-180': open }" />
+      <SFIcon v-if="!props.readonly" name="chevron-down" class="text-muted" :class="{ 'rotate-180': open }" />
     </button>
     <SFValidation v-if="validationResult" :type="validationResult[0]" :message="validationResult[1]" />
     <SFParagraph v-if="props.description" :id="descriptionId" type="muted" size="sm">{{ props.description }}</SFParagraph>
     <Teleport to="body">
       <SFDropdownMenu v-if="open && position" :anchor="position" :width="position.right - position.left" float="right" position="bottom" :class="{ 'scroll-pt-12': props.search }" @close="close" @scroll="loadMore">
         <div v-if="props.search" class="sticky -top-1 z-10 -mx-1 -mt-1 bg-surface p-1">
-          <input v-model="query" type="search" :aria-label="props.label" class="w-full rounded border border-line bg-page px-3 py-2 leading-5 text-white/90 outline-none focus:border-accent" @input="showPage(0)" @keydown.enter.prevent="selectFirstMatch" />
+          <input v-model="query" type="search" :aria-label="props.label" class="w-full rounded border border-line bg-page px-3 py-2 leading-5 text-body outline-none focus:border-accent" @input="showPage(0)" @keydown.enter.prevent="selectFirstMatch" />
         </div>
         <ul ref="list-ref" role="menu" class="flex flex-col">
           <template v-for="(option, index) in renderedOptions" :key="renderStart + index">
-            <li v-if="!isSelectable(option)" :role="option.type === 'divider' ? 'separator' : 'presentation'" :class="option.type === 'divider' ? 'mx-1 my-1 border-t border-line' : 'px-3 pt-2 pb-1 text-xs font-bold text-white/50 uppercase'">
+            <li v-if="!isSelectable(option)" :role="option.type === 'divider' ? 'separator' : 'presentation'" :class="option.type === 'divider' ? 'mx-1 my-1 border-t border-line' : 'px-3 pt-2 pb-1 text-xs font-bold text-muted uppercase'">
               {{ option.type === 'header' ? option.label : '' }}
             </li>
             <li v-else role="none">
@@ -54,17 +54,17 @@
                 :data-selected="option.value === modelValue || undefined"
                 :disabled="option.disabled"
                 class="flex w-full items-center gap-3 rounded px-3 py-2 text-left outline-none enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                :class="[option.value === modelValue ? 'bg-accent/15' : 'enabled:hover:bg-surface-hover focus-visible:bg-surface-hover', { 'text-accent': option.accent, 'min-h-13': props.size === 'lg' }]"
+                :class="[option.value === modelValue ? 'bg-accent-tint' : 'enabled:hover:bg-surface-hover focus-visible:bg-surface-hover', { 'text-accent': option.accent, 'min-h-13': props.size === 'lg' }]"
                 @click="select(option.value)"
               >
                 <slot name="option" :option="option">
                   <template v-if="option.image">
-                    <SFIcon v-if="isIconName(option.image)" :name="option.image" class="text-white/60" :class="{ 'order-last': option.imagePosition === 'right' }" />
+                    <SFIcon v-if="isIconName(option.image)" :name="option.image" class="text-muted" :class="{ 'order-last': option.imagePosition === 'right' }" />
                     <img v-else :src="option.image" alt="" class="size-5 object-contain" :class="{ 'order-last': option.imagePosition === 'right' }" />
                   </template>
                   <span class="flex min-w-0 flex-1 flex-col">
                     <span :style="{ color: option.color }">{{ option.label }}</span>
-                    <span v-if="option.description" class="text-xs text-white/50">{{ option.description }}</span>
+                    <span v-if="option.description" class="text-xs text-muted">{{ option.description }}</span>
                   </span>
                 </slot>
               </button>
@@ -157,8 +157,8 @@ defineExpose({
 
 const BORDER_CLASSES = {
   default: 'border-line focus-visible:border-accent',
-  error: 'border-red-400',
-  warning: 'border-yellow-400'
+  error: 'border-danger',
+  warning: 'border-warning'
 }
 
 const id = useId()

@@ -18,12 +18,12 @@
       </SFTooltip>
       <SFTooltip :content="localize.global(pinned ? 'dialog.shared.unpin' : 'dialog.shared.pin')">
         <SFButton variant="ghost" icon :aria-label="localize.global(pinned ? 'dialog.shared.unpin' : 'dialog.shared.pin')" class="ml-3" @click="togglePinned">
-          <SFIcon name="thumbtack" :class="{ 'text-white/50': !pinned }" />
+          <SFIcon name="thumbtack" :class="{ 'text-muted': !pinned }" />
         </SFButton>
       </SFTooltip>
     </template>
     <div ref="list-ref">
-      <div class="grid grid-cols-[3rem_minmax(0,1fr)_3rem_minmax(0,1fr)_22%] items-center gap-x-3 pb-1 pl-2 text-xs font-bold text-white/50">
+      <div class="grid grid-cols-[3rem_minmax(0,1fr)_3rem_minmax(0,1fr)_22%] items-center gap-x-3 pb-1 pl-2 text-xs font-bold text-muted">
         <span class="col-span-2">{{ localize('editor.pet') }}</span>
         <span class="col-span-2">{{ localize('editor.habitat_boss') }}</span>
         <span class="text-center">{{ localize('win_chance') }}</span>
@@ -33,13 +33,13 @@
         <div class="min-w-0">
           <div class="text-xs">
             <span :class="PET_ELEMENTS[result.pet.Type].text">{{ localize(`types.${result.pet.Type}`) }}</span>
-            <span class="text-white/50"> · {{ localize('details.level', { level: result.pet.Level }) }}</span>
+            <span class="text-muted"> · {{ localize('details.level', { level: result.pet.Level }) }}</span>
           </div>
           <div class="truncate text-base">{{ getPetName(result.pet) }}</div>
         </div>
         <img :src="getPetImageUrl(result.boss)" alt="" class="size-12 object-contain" />
         <div class="min-w-0">
-          <div class="text-xs text-white/50">{{ localize('details.boss', { position: result.boss.Pet + 1 }) }}</div>
+          <div class="text-xs text-muted">{{ localize('details.boss', { position: result.boss.Pet + 1 }) }}</div>
           <div class="truncate text-base">{{ getPetName(result.boss) }}</div>
         </div>
         <div class="text-center text-base">{{ formatResult(result.chance) }}</div>

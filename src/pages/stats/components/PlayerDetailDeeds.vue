@@ -5,19 +5,19 @@
     </div>
 
     <div class="flex flex-col gap-3">
-      <div class="flex items-center gap-2.5 border-b border-white/30 pb-2">
+      <div class="flex items-center gap-2.5 border-b border-line-strong pb-2">
         <SFHeading level="4" class="flex-1 leading-none">{{ localize('deeds.shelf') }}</SFHeading>
-        <span class="text-white/60">{{ localize.global(`general.deed_shelf_${props.deeds.Shelf}`) }}</span>
+        <span class="text-muted">{{ localize.global(`general.deed_shelf_${props.deeds.Shelf}`) }}</span>
       </div>
       <div class="grid grid-cols-6 gap-3">
         <div v-for="(trophy, index) in shelf" :key="index" class="flex min-w-0 flex-col overflow-hidden rounded-md border" :class="trophy ? ['bg-surface', trophy.border] : 'border-dashed border-line'">
-          <div class="flex h-39 items-center justify-center border-b border-white/10" :class="trophy ? 'bg-[#121416]' : 'border-dashed'">
+          <div class="flex h-39 items-center justify-center border-b border-line" :class="trophy ? 'bg-surface' : 'border-dashed'">
             <img v-if="trophy" :src="trophy.image" alt="" class="h-34" :class="{ 'drop-shadow-[0_0_10px_rgba(255,236,170,0.8)]': trophy.hot }" />
           </div>
           <div class="px-3 pt-2 pb-2.5">
-            <div class="truncate font-bold" :class="{ 'text-white/60': !trophy }" :title="trophy?.name">{{ trophy ? trophy.name : localize('items.empty') }}</div>
-            <div v-if="trophy" class="mt-0.5 text-xs text-white/60">{{ trophy.description }}</div>
-            <div v-if="trophy" class="text-xs text-white/60">{{ trophy.required }}</div>
+            <div class="truncate font-bold" :class="{ 'text-muted': !trophy }" :title="trophy?.name">{{ trophy ? trophy.name : localize('items.empty') }}</div>
+            <div v-if="trophy" class="mt-0.5 text-xs text-muted">{{ trophy.description }}</div>
+            <div v-if="trophy" class="text-xs text-muted">{{ trophy.required }}</div>
           </div>
         </div>
       </div>

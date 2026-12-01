@@ -6,7 +6,7 @@
         :key="tag.value ?? '*'"
         type="button"
         class="cursor-pointer rounded-md border px-3 py-1.5 text-xs font-bold outline-none focus-visible:outline-2 focus-visible:outline-accent"
-        :class="tagFilter === tag.value ? (tag.color ? 'border-transparent text-white' : 'border-transparent bg-[#e0e1e2] text-black/60') : 'border-white/60 text-white/90 hover:border-white'"
+        :class="tagFilter === tag.value ? (tag.color ? 'border-transparent text-white' : 'border-transparent bg-[#e0e1e2] text-black/60') : 'border-white/60 text-body hover:border-white'"
         :style="tagFilter === tag.value && tag.color ? { backgroundColor: tag.color } : undefined"
         @click="selectTag(tag.value)"
       >
@@ -15,35 +15,35 @@
     </div>
     <table class="w-full table-fixed border-collapse bg-surface text-left">
       <thead>
-        <tr class="border-b border-line [&>th]:py-[0.92857143em]">
-          <th class="w-[5%] cursor-pointer px-[0.7em] py-[0.5em] text-center" :aria-label="localize('selected.text')" @click="emit('mark-all')">
+        <tr class="border-b border-line [&>th]:py-3.5">
+          <th class="w-[5%] cursor-pointer px-2.5 py-2 text-center" :aria-label="localize('selected.text')" @click="emit('mark-all')">
             <SFIcon name="circle-half-stroke" />
           </th>
-          <th class="w-[20%] px-[0.7em] py-[0.5em] text-center">{{ localize('timestamp') }}</th>
-          <th class="w-[10%] px-[0.7em] py-[0.5em] text-center">{{ localize('players') }}</th>
-          <th class="w-[10%] px-[0.7em] py-[0.5em] text-center">{{ localize('groups') }}</th>
-          <th class="w-[15%] px-[0.7em] py-[0.5em]">{{ localize('tags.multiple') }}</th>
-          <th class="w-[15%] px-[0.7em] py-[0.5em] text-center">{{ localize('version') }}</th>
+          <th class="w-[20%] px-2.5 py-2 text-center">{{ localize('timestamp') }}</th>
+          <th class="w-[10%] px-2.5 py-2 text-center">{{ localize('players') }}</th>
+          <th class="w-[10%] px-2.5 py-2 text-center">{{ localize('groups') }}</th>
+          <th class="w-[15%] px-2.5 py-2">{{ localize('tags.multiple') }}</th>
+          <th class="w-[15%] px-2.5 py-2 text-center">{{ localize('version') }}</th>
           <th class="w-[15%]" />
           <th class="w-[5%]" />
         </tr>
       </thead>
       <tbody>
-        <tr v-for="file in visibleItems" :key="file.timestamp" class="border-t border-line select-none" :class="{ 'text-[gray]': file.hidden }">
-          <td class="cursor-pointer px-[0.7em] py-[0.5em] text-center" @click="emit('mark', file.timestamp, $event.shiftKey)">
+        <tr v-for="file in visibleItems" :key="file.timestamp" class="border-t border-line select-none" :class="{ 'text-faint': file.hidden }">
+          <td class="cursor-pointer px-2.5 py-2 text-center" @click="emit('mark', file.timestamp, $event.shiftKey)">
             <SFIcon :name="props.selected.has(file.timestamp) ? 'square-check' : 'square'" />
           </td>
-          <td class="px-[0.7em] py-[0.5em] text-center">{{ file.date }}</td>
-          <td class="px-[0.7em] py-[0.5em] text-center">{{ file.playerCount }}</td>
-          <td class="px-[0.7em] py-[0.5em] text-center">{{ file.groupCount }}</td>
-          <td class="px-[0.7em] py-[0.5em]">
+          <td class="px-2.5 py-2 text-center">{{ file.date }}</td>
+          <td class="px-2.5 py-2 text-center">{{ file.playerCount }}</td>
+          <td class="px-2.5 py-2 text-center">{{ file.groupCount }}</td>
+          <td class="px-2.5 py-2">
             <div class="flex flex-wrap gap-1">
-              <span v-for="tag in file.tags" :key="tag.name" class="rounded-[0.28571429rem] px-[0.833em] py-[0.5833em] text-xs leading-none font-bold text-white" :style="{ backgroundColor: stringToColor(tag.name) }">{{ tag.label }}</span>
+              <span v-for="tag in file.tags" :key="tag.name" class="rounded px-3 py-2 text-xs leading-none font-bold text-white" :style="{ backgroundColor: stringToColor(tag.name) }">{{ tag.label }}</span>
             </div>
           </td>
-          <td class="px-[0.7em] py-[0.5em] text-center">{{ file.version || 'Not known' }}</td>
+          <td class="px-2.5 py-2 text-center">{{ file.version || 'Not known' }}</td>
           <td />
-          <td class="cursor-pointer px-[0.7em] py-[0.5em] text-center" @click="emit('edit', file.timestamp)">
+          <td class="cursor-pointer px-2.5 py-2 text-center" @click="emit('edit', file.timestamp)">
             <SFIcon name="wrench" />
           </td>
         </tr>

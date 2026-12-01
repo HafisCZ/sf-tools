@@ -1,6 +1,6 @@
 <template>
   <div>
-    <button ref="trigger-ref" type="button" class="flex min-h-13.5 w-full cursor-pointer items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-left leading-5 text-white/90 outline-none focus-visible:border-accent" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
+    <button ref="trigger-ref" type="button" class="flex min-h-13.5 w-full cursor-pointer items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-left leading-5 text-body outline-none focus-visible:border-accent" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
       <span class="flex min-w-0 flex-auto items-center gap-3">
         <img :src="getPetImageUrl(pet)" alt="" class="-my-1 size-10 shrink-0 object-contain" />
         <span class="flex min-w-0 flex-col">
@@ -8,12 +8,12 @@
           <span class="truncate text-xs" :class="PET_ELEMENTS[pet.Type].text">{{ localize(`types.${pet.Type}`) }}</span>
         </span>
       </span>
-      <SFIcon name="chevron-down" class="text-white/60" :class="{ 'rotate-180': open }" />
+      <SFIcon name="chevron-down" class="text-muted" :class="{ 'rotate-180': open }" />
     </button>
     <Teleport to="body">
       <SFDropdownMenu v-if="open && position" :anchor="position" :width="464" :max-height="480" float="right" position="bottom" class="scroll-pt-20" @close="close">
         <div class="sticky -top-1 z-10 -mx-1 -mt-1 flex flex-col gap-1 bg-surface p-1">
-          <input v-model="query" type="search" :aria-label="localize('picker.search')" :placeholder="localize('picker.search')" class="w-full rounded border border-line bg-page px-3 py-2 leading-5 text-white/90 outline-none placeholder:text-white/40 focus:border-accent" @keydown.enter.prevent="selectFirstMatch" />
+          <input v-model="query" type="search" :aria-label="localize('picker.search')" :placeholder="localize('picker.search')" class="w-full rounded border border-line bg-page px-3 py-2 leading-5 text-body outline-none placeholder:text-faint focus:border-accent" @keydown.enter.prevent="selectFirstMatch" />
           <SFTabs v-if="!query" v-model="element" :options="elementOptions" stretch />
         </div>
         <div v-if="shownPets.length > 0" role="menu" class="grid grid-cols-5 gap-1">
@@ -23,14 +23,14 @@
             type="button"
             role="menuitem"
             class="flex aspect-square min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md px-1 outline-none"
-            :class="isPicked(entry) ? 'bg-accent/15' : 'bg-page hover:bg-surface-hover focus-visible:bg-surface-hover'"
+            :class="isPicked(entry) ? 'bg-accent-tint' : 'bg-page hover:bg-surface-hover focus-visible:bg-surface-hover'"
             @click="select(entry)"
           >
             <img :src="getPetImageUrl(entry)" alt="" class="size-14 object-contain" />
             <span class="w-full truncate text-center text-xs">{{ entry.name }}</span>
           </button>
         </div>
-        <p v-else class="px-3 py-2 text-white/50">{{ localize('picker.empty') }}</p>
+        <p v-else class="px-3 py-2 text-muted">{{ localize('picker.empty') }}</p>
       </SFDropdownMenu>
     </Teleport>
   </div>

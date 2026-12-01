@@ -2,7 +2,7 @@
   <Page>
     <template #nav-left>
       <StatisticsIntegration type="guilds" :profile="HYDRA_PROFILE" :scope="listCompleteGroups" @select="insertGroup" />
-      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-white/12" />
+      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs @log="runLogged" />
     </template>
 
@@ -12,7 +12,7 @@
       <PlayerEditor ref="editor-ref" @copy="copyPlayer" />
 
       <div>
-        <div class="grid grid-cols-16 items-center gap-[14px]">
+        <div class="grid grid-cols-16 items-center gap-3.5">
           <SFButton variant="outline" block class="col-span-4" :disabled="!isEditorValid" @click="addPlayer">
             {{ localize.global('simulator.add') }}
           </SFButton>
@@ -30,7 +30,7 @@
           </div>
         </div>
 
-        <div class="mt-[14px] grid grid-cols-16 items-center gap-[14px]">
+        <div class="mt-3.5 grid grid-cols-16 items-center gap-3.5">
           <div class="col-span-4 flex gap-2">
             <SFTooltip :content="localize.global('simulator.clipboard.paste_mode')">
               <SFButton variant="outline" icon class="flex-1" :aria-label="localize.global('simulator.clipboard.paste_mode')" :aria-pressed="pasteMode" :class="{ 'bg-accent text-black': pasteMode }" @click="pasteMode = !pasteMode">
@@ -49,14 +49,14 @@
           </SFButton>
         </div>
 
-        <SFToggleGroup ref="guild-ref" v-model="selectedGuild" :options="guildOptions" class="mt-[14px]" />
+        <SFToggleGroup ref="guild-ref" v-model="selectedGuild" :options="guildOptions" class="mt-3.5" />
 
-        <div v-if="score !== null" class="mt-[14px] flex items-center justify-center">
-          <SFHeading level="5" class="flex-1 text-center leading-[1.2857]">{{ score.toFixed(2) }}%</SFHeading>
-          <SFHeading level="5" class="flex-1 text-center leading-[1.2857]">{{ (100 - score).toFixed(2) }}%</SFHeading>
+        <div v-if="score !== null" class="mt-3.5 flex items-center justify-center">
+          <SFHeading level="5" class="flex-1 text-center leading-tight">{{ score.toFixed(2) }}%</SFHeading>
+          <SFHeading level="5" class="flex-1 text-center leading-tight">{{ (100 - score).toFixed(2) }}%</SFHeading>
         </div>
 
-        <SFTable fixed dense class="mt-[14px]">
+        <SFTable fixed dense class="mt-3.5">
           <template #header>
             <SFTableRow>
               <SFTableHeader align="center" class="w-12">#</SFTableHeader>
@@ -72,7 +72,7 @@
             :key="entry.index"
             tabindex="0"
             class="cursor-pointer outline-none"
-            :class="[entry.index === selectedIndex ? 'bg-white/10' : 'hover:bg-white/5 focus-visible:bg-white/5', { 'opacity-50': entry.inactive > 0 }]"
+            :class="[entry.index === selectedIndex ? 'bg-tint-strong' : 'hover:bg-tint focus-visible:bg-tint', { 'opacity-50': entry.inactive > 0 }]"
             @click="(event: MouseEvent) => handleRowClick(event, entry)"
             @keydown="(event: KeyboardEvent) => handleRowKeydown(event, entry)"
           >
@@ -88,7 +88,7 @@
               </SFButton>
             </SFTableCell>
             <SFTableCell align="center">
-              <SFButton variant="ghost" size="sm" icon class="hover:text-red-400 focus-visible:text-red-400" @click="removePlayer(entry)">
+              <SFButton variant="ghost" size="sm" icon class="hover:text-danger focus-visible:text-danger" @click="removePlayer(entry)">
                 <SFIcon name="trash-can" />
               </SFButton>
             </SFTableCell>

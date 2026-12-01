@@ -1,14 +1,14 @@
 <template>
-  <div class="-mx-[14px] flex flex-col gap-[1em]">
-    <div v-for="[key, profile] in profiles" :key="key" class="relative grid grid-cols-16 gap-x-[28px] rounded-[0.25em] border border-[grey] py-[14px]">
-      <div class="col-span-4 pl-[14px]">
+  <div class="-mx-3.5 flex flex-col gap-3.5">
+    <div v-for="[key, profile] in profiles" :key="key" class="relative grid grid-cols-16 gap-x-7 rounded border border-line-strong py-3.5">
+      <div class="col-span-4 pl-3.5">
         <div class="text-lg font-bold" :class="key == activeProfile ? 'text-accent' : 'text-white'">
           <button type="button" class="cursor-pointer text-left outline-none hover:underline focus-visible:underline" @click="activate(key)">{{ profile.name }}</button>
-          <div v-if="profile.slot" class="text-[90%]">Slot {{ profile.slot }}</div>
-          <div class="text-[90%]">({{ key }})</div>
+          <div v-if="profile.slot" class="text-xs">Slot {{ profile.slot }}</div>
+          <div class="text-xs">({{ key }})</div>
         </div>
         <div v-if="ProfileManager.isEditable(key)" class="mt-4 flex gap-4">
-          <button type="button" class="cursor-pointer outline-none hover:text-red-500 focus-visible:text-red-500" :aria-label="localize.global('stats.context.remove')" @click="remove(key)">
+          <button type="button" class="cursor-pointer outline-none hover:text-danger focus-visible:text-danger" :aria-label="localize.global('stats.context.remove')" @click="remove(key)">
             <SFIcon name="trash-can" />
           </button>
           <button type="button" class="cursor-pointer outline-none hover:text-white focus-visible:text-white" :aria-label="localize.global('dialog.profile_create.title')" @click="edit(key)">
@@ -16,23 +16,23 @@
           </button>
         </div>
       </div>
-      <div class="col-span-12 pr-[14px]">
-        <table class="expression-text w-full table-fixed border-collapse rounded-[0.28571429rem] bg-surface">
+      <div class="col-span-12 pr-3.5">
+        <table class="expression-text w-full table-fixed border-collapse rounded bg-surface">
           <tbody>
             <tr class="border-b border-line">
-              <td class="w-1/5 p-[0.78571429em]" />
-              <td class="w-2/5 p-[0.78571429em]">{{ localize('players') }}</td>
-              <td class="w-2/5 p-[0.78571429em]">{{ localize('groups') }}</td>
+              <td class="w-1/5 p-3" />
+              <td class="w-2/5 p-3">{{ localize('players') }}</td>
+              <td class="w-2/5 p-3">{{ localize('groups') }}</td>
             </tr>
             <tr class="border-b border-line">
-              <td class="p-[0.78571429em]">{{ localize('primary') }}</td>
-              <td class="p-[0.78571429em]" v-html="describeRule(profile.primary)" />
-              <td class="p-[0.78571429em]" v-html="describeRule(profile.primary_g)" />
+              <td class="p-3">{{ localize('primary') }}</td>
+              <td class="p-3" v-html="describeRule(profile.primary)" />
+              <td class="p-3" v-html="describeRule(profile.primary_g)" />
             </tr>
             <tr>
-              <td class="p-[0.78571429em]">{{ localize('secondary') }}</td>
-              <td class="p-[0.78571429em]" v-html="describeExpression(profile.secondary, getPlayerProfileConfig())" />
-              <td class="p-[0.78571429em]" v-html="describeExpression(profile.secondary_g, getGroupProfileConfig())" />
+              <td class="p-3">{{ localize('secondary') }}</td>
+              <td class="p-3" v-html="describeExpression(profile.secondary, getPlayerProfileConfig())" />
+              <td class="p-3" v-html="describeExpression(profile.secondary_g, getGroupProfileConfig())" />
             </tr>
           </tbody>
         </table>

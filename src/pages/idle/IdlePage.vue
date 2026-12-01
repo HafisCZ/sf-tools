@@ -4,14 +4,14 @@
       <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="listIdlePlayers" @select="load" />
     </template>
 
-    <div class="grid grid-cols-16 items-center gap-[14px]">
+    <div class="grid grid-cols-16 items-center gap-3.5">
       <SFToggleGroup v-model="upgradeMode" :options="UPGRADE_MODES" class="col-span-5" />
       <SFHeading level="1" class="col-span-6 text-center">{{ localize('title') }}</SFHeading>
       <SFSelect v-model="suggestMode" :options="suggestOptions" class="col-span-3" />
       <SFSelect v-model="numberMode" :options="numberOptions" class="col-span-2" />
     </div>
 
-    <SFTable fixed dense class="mt-[14px]">
+    <SFTable fixed dense class="mt-3.5">
       <template #header>
         <SFTableRow>
           <SFTableHeader align="center">{{ localize('table.runes') }}</SFTableHeader>
@@ -36,7 +36,7 @@
       </SFTableRow>
     </SFTable>
 
-    <SFTable fixed dense class="mt-[14px]">
+    <SFTable fixed dense class="mt-3.5">
       <template #header>
         <SFTableRow>
           <SFTableHeader align="center">{{ localize('table.building') }}</SFTableHeader>
@@ -51,7 +51,7 @@
         </SFTableRow>
       </template>
       <SFTableRow v-for="({ name }, index) in BUILDINGS" :key="name">
-        <SFTableCell class="text-[105%] font-bold" :class="{ 'text-accent': results.suggestedIndex === index }">{{ localize(`building.${name}`) }}</SFTableCell>
+        <SFTableCell class="text-sm font-bold" :class="{ 'text-accent': results.suggestedIndex === index }">{{ localize(`building.${name}`) }}</SFTableCell>
         <SFTableCell>
           <SFSelect v-model="upgrades[index]" :options="upgradeOptions" />
         </SFTableCell>

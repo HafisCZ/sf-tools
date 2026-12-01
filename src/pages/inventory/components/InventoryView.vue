@@ -1,16 +1,16 @@
 <template>
   <div class="grid grid-cols-16 gap-x-7">
     <div class="col-span-3">
-      <div v-if="props.player.Companions" class="mb-[1.5em] flex h-[5em] w-full justify-between">
+      <div v-if="props.player.Companions" class="mb-5 flex h-[5em] w-full justify-between">
         <button v-for="index in CHARACTERS" :key="index" type="button" class="h-fit w-[70px] cursor-pointer focus-visible:outline-2 focus-visible:outline-accent" :class="{ 'border border-[magenta] shadow-[0_0_2px_2px_magenta]': index === character }" :aria-pressed="index === character" @click="selectCharacter(index)">
           <img :src="`/res/portrait${index || ''}.png`" :alt="localize.global(CHARACTER_NAME_KEYS[index])" class="w-full" />
         </button>
       </div>
 
       <section class="border border-white">
-        <SFHeading level="5" class="py-[0.25em] pl-[0.75em] leading-[1.28571429em]">{{ localize('section.equipped') }}</SFHeading>
-        <div class="-mt-[0.25em] mb-[0.25em] flex flex-col">
-          <div v-for="entry in equipped" :key="entry.id" class="p-[0.25em]">
+        <SFHeading level="5" class="py-1 pl-2.5 leading-tight">{{ localize('section.equipped') }}</SFHeading>
+        <div class="-mt-1 mb-1 flex flex-col">
+          <div v-for="entry in equipped" :key="entry.id" class="p-1">
             <InventoryItemCard :item="entry.item" :player="props.player" :collapsed="!expandedIds.includes(entry.id)" :highlight="entry.id === baseId ? 'base' : undefined" @click="selectBase(entry.id)" @contextmenu="(event: MouseEvent) => toggleExpanded(entry.id, event)" />
           </div>
         </div>
@@ -18,10 +18,10 @@
     </div>
 
     <div class="col-span-10">
-      <section v-for="section in sections" :key="section.list" class="mb-[1em] border" :class="section.border">
-        <SFHeading level="5" class="py-[0.25em] pl-[0.75em] leading-[1.28571429em]">{{ localize.global(section.label) }}</SFHeading>
-        <div class="-mt-[0.25em] mb-[0.25em] grid grid-cols-4">
-          <div v-for="entry in section.entries" :key="entry.id" class="p-[0.25em]">
+      <section v-for="section in sections" :key="section.list" class="mb-3.5 border" :class="section.border">
+        <SFHeading level="5" class="py-1 pl-2.5 leading-tight">{{ localize.global(section.label) }}</SFHeading>
+        <div class="-mt-1 mb-1 grid grid-cols-4">
+          <div v-for="entry in section.entries" :key="entry.id" class="p-1">
             <InventoryItemCard :item="entry.item" :player="props.player" :hide-sell="section.list === 'shops'" :highlight="comparedIds.includes(entry.id) ? 'compared' : undefined" :comparison="comparisons[entry.id]" :disabled="!baseEntry" @click="toggleCompared(entry.id)" />
           </div>
         </div>
@@ -37,15 +37,15 @@
         </div>
       </div>
 
-      <section class="border border-white px-[0.25em] pb-[0.5em]">
-        <div class="h-[55em] border border-transparent p-[0.25em]">
-          <div class="-mt-[0.3em] border-b border-[gray] text-center">
-            <SFHeading level="5" class="py-[0.25em] pl-[0.75em] leading-[1.28571429em]">{{ localize('section.overview') }}</SFHeading>
+      <section class="border border-white px-1 pb-2">
+        <div class="h-[55em] border border-transparent p-1">
+          <div class="-mt-1 border-b border-line-strong text-center">
+            <SFHeading level="5" class="py-1 pl-2.5 leading-tight">{{ localize('section.overview') }}</SFHeading>
           </div>
-          <div class="mt-[0.5em] flex flex-col gap-[1lh] pl-[0.5em]">
+          <div class="mt-2 flex flex-col gap-[1lh] pl-2">
             <div v-for="(lines, index) in statsGroups" :key="index" class="flex flex-col">
-              <div v-for="line in lines" :key="line.label" class="flex" :class="{ 'text-[orange]': line.warn }">
-                <span class="flex-[0_0_40%] pr-[1em] text-right whitespace-nowrap">{{ formatSpacedNumber(line.value) }}</span>
+              <div v-for="line in lines" :key="line.label" class="flex" :class="{ 'text-accent': line.warn }">
+                <span class="flex-[0_0_40%] pr-3.5 text-right whitespace-nowrap">{{ formatSpacedNumber(line.value) }}</span>
                 <span class="flex-[0_0_60%] text-left">{{ line.label }}</span>
               </div>
             </div>
@@ -121,8 +121,8 @@ const SECTIONS: Section[] = [
   { list: 'bert', label: 'general.companion1', border: 'border-[lightblue]' },
   { list: 'mark', label: 'general.companion2', border: 'border-[lightgreen]' },
   { list: 'kunigunde', label: 'general.companion3', border: 'border-[lightyellow]' },
-  { list: 'shops', label: 'inventory.section.shops', border: 'border-[orange]' },
-  { list: 'dummy', label: 'inventory.section.dummy', border: 'border-[gray]' }
+  { list: 'shops', label: 'inventory.section.shops', border: 'border-accent' },
+  { list: 'dummy', label: 'inventory.section.dummy', border: 'border-line-strong' }
 ]
 
 const sections = computed(() =>

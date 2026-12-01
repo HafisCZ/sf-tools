@@ -3,7 +3,7 @@
     <SFIcon v-if="icon" :name="icon" class="mt-0.5" :class="TYPE_COLOR_CLASSES[props.type]" />
     <span class="flex flex-col gap-1">
       <span class="font-bold text-white">{{ props.title }}</span>
-      <span class="text-white/75">{{ props.message }}</span>
+      <span class="text-body">{{ props.message }}</span>
     </span>
   </button>
 </template>
@@ -35,9 +35,9 @@ const TYPE_ICONS: Record<ToastType, IconName | undefined> = {
 
 const TYPE_COLOR_CLASSES: Record<ToastType, string> = {
   default: 'text-white',
-  success: 'text-green-500',
-  warning: 'text-amber-500',
-  error: 'text-red-500'
+  success: 'text-success',
+  warning: 'text-warning',
+  error: 'text-danger'
 }
 
 const icon = computed(() => props.icon ?? TYPE_ICONS[props.type])

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="mb-[0.25rem] grid grid-cols-16 gap-x-[28px] pb-[14px]">
+    <div class="mb-1 grid grid-cols-16 gap-x-7 pb-3.5">
       <div class="col-span-10 col-start-4 text-center">
         <SFHeading level="2" class="leading-none">{{ name }}</SFHeading>
         <span class="opacity-50">{{ links }}</span>

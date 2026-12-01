@@ -6,7 +6,7 @@
       aria-modal="true"
       :aria-label="localize.global(TITLE_KEYS[step])"
       tabindex="-1"
-      class="flex max-h-full min-h-[360px] w-full flex-col justify-center-safe gap-4 overflow-y-auto rounded-lg bg-white/5 p-5 text-white/90 shadow-xl backdrop-blur-md outline-none"
+      class="flex max-h-full min-h-[360px] w-full flex-col justify-center-safe gap-4 overflow-y-auto rounded-lg bg-tint p-5 text-body shadow-xl backdrop-blur-md outline-none"
       :class="WIDTH_CLASSES[step] ?? 'max-w-[400px]'"
     >
       <iframe ref="iframe-ref" title="Endpoint" tabindex="-1" aria-hidden="true" class="pointer-events-none fixed opacity-0" />
@@ -64,7 +64,7 @@
         <div class="flex flex-col gap-1.5" role="group" :aria-label="localize('capture.title')">
           <div class="flex flex-wrap items-baseline gap-x-2">
             <span class="font-bold text-white">{{ localize('capture.title') }}</span>
-            <span class="text-white/60">{{ localize(multiple ? 'capture.note_multiple' : 'capture.note') }}</span>
+            <span class="text-muted">{{ localize(multiple ? 'capture.note_multiple' : 'capture.note') }}</span>
           </div>
           <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <CaptureModeCard icon="/res/endpoint/mode_guild.webp" :title="localize('capture.guild')" :selected="capture.guild" :disabled="capture.base === 'hall_of_fame'" @click="capture.guild = !capture.guild" />
@@ -99,7 +99,7 @@
 
       <template v-else-if="step === 'warnings'">
         <SFHeading level="3" class="border-b border-line pb-2 text-center">{{ localize('warnings.title') }}</SFHeading>
-        <ul class="flex max-h-[15em] flex-col gap-1 overflow-y-auto text-sm text-amber-500">
+        <ul class="flex max-h-[15em] flex-col gap-1 overflow-y-auto text-sm text-warning">
           <li v-for="(warning, index) in warnings" :key="index">{{ warning }}</li>
         </ul>
         <SFButton block @click="close(true)">
@@ -109,7 +109,7 @@
 
       <template v-else-if="step === 'error'">
         <SFHeading level="3" class="text-center">{{ errorText }}</SFHeading>
-        <ul v-if="warnings.length > 1" class="flex max-h-[15em] flex-col gap-1 overflow-y-auto text-sm text-amber-500">
+        <ul v-if="warnings.length > 1" class="flex max-h-[15em] flex-col gap-1 overflow-y-auto text-sm text-warning">
           <li v-for="(warning, index) in warnings" :key="index">{{ warning }}</li>
         </ul>
         <SFButton block class="mt-6" @click="step = 'login'">
@@ -117,7 +117,7 @@
         </SFButton>
       </template>
 
-      <ul v-if="warnings.length > 0 && (step === 'loading' || step === 'progress')" class="flex max-h-[15em] flex-col gap-1 overflow-y-auto text-sm text-amber-500">
+      <ul v-if="warnings.length > 0 && (step === 'loading' || step === 'progress')" class="flex max-h-[15em] flex-col gap-1 overflow-y-auto text-sm text-warning">
         <li v-for="(warning, index) in warnings" :key="index">{{ warning }}</li>
       </ul>
     </div>

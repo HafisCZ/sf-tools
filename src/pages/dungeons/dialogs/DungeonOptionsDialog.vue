@@ -6,7 +6,7 @@
         <SFParagraph type="muted" size="sm">{{ localize('threshold.description') }}</SFParagraph>
       </div>
       <SFSlider ref="slider-ref" v-model:from="minimum" v-model:to="maximum" :label="localize('threshold.label')" :min="0" :max="100" :step="0.1" :from-label="localize.global('general.min')" :to-label="localize.global('general.max')" />
-      <div class="grid grid-cols-2 gap-[14px]">
+      <div class="grid grid-cols-2 gap-3.5">
         <SFNumber ref="minimum-ref" v-model="minimum" :label="localize.global('general.min')" required :min="0" :max="maximum ?? 100" :step="0.1" />
         <SFNumber ref="maximum-ref" v-model="maximum" :label="localize.global('general.max')" required :min="minimum ?? 0" :max="100" :step="0.1" />
       </div>
@@ -14,7 +14,7 @@
         <SFHeading level="6">{{ localize('threshold.more') }}</SFHeading>
         <SFParagraph type="muted" size="sm">{{ localize('threshold.more_description') }}</SFParagraph>
       </div>
-      <div class="grid grid-cols-2 gap-x-[14px] gap-y-2">
+      <div class="grid grid-cols-2 gap-x-3.5 gap-y-2">
         <SFCheckbox ref="twister-ref" v-model="includeTwister" :label="localize('threshold.include_twister')" />
         <SFCheckbox ref="sandstorm-ref" v-model="includeSandstorm" :label="localize('threshold.include_sandstorm')" />
         <SFCheckbox ref="tower-ref" v-model="includeTower" :label="localize('threshold.include_tower')" />
@@ -24,11 +24,11 @@
         <SFHeading level="6">{{ localize('limits.title') }}</SFHeading>
         <SFParagraph type="muted" size="sm">{{ localize('limits.description') }}</SFParagraph>
       </div>
-      <div class="grid grid-cols-2 gap-[14px]">
+      <div class="grid grid-cols-2 gap-3.5">
         <SFNumber ref="twister-floors-ref" v-model="twisterFloors" :label="localize('limits.twister')" required :min="1" :max="1000" :step="1" />
         <SFNumber ref="sandstorm-floors-ref" v-model="sandstormFloors" :label="localize('limits.sandstorm')" required :min="1" :max="1000" :step="1" />
       </div>
-      <div class="flex flex-col gap-[14px] border-t border-line pt-4">
+      <div class="flex flex-col gap-3.5 border-t border-line pt-4">
         <SFSelect ref="precision-ref" v-model="decimals" :label="localize('precision')" :options="DECIMAL_OPTIONS" />
         <SFSelect ref="image-background-ref" v-model="imageBackground" :label="localize('image_background.label')" :options="imageBackgroundOptions" />
       </div>

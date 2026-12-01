@@ -1,7 +1,7 @@
 <template>
   <span class="relative block aspect-4/3 w-full rounded">
     <img :src="picture" alt="" draggable="false" loading="lazy" class="size-full object-contain" :class="IMAGE_CLASSES[props.variant ?? 'built']" />
-    <span v-if="props.badge || props.variant === 'locked'" class="absolute right-0.5 bottom-0.5 flex h-[13px] items-center rounded-[3px] bg-black/65 px-1 text-[10px] leading-[13px] font-bold" :class="BADGE_CLASSES[props.variant ?? 'built']">
+    <span v-if="props.badge || props.variant === 'locked'" class="absolute right-0.5 bottom-0.5 flex h-[13px] items-center rounded bg-black/65 px-1 text-2xs leading-[13px] font-bold" :class="BADGE_CLASSES[props.variant ?? 'built']">
       <template v-if="props.badge">{{ props.badge }}</template>
       <img v-else src="/res/buildings/lock.webp" alt="" class="h-[11px] w-2 object-contain opacity-70" />
     </span>
@@ -49,9 +49,9 @@ const IMAGE_CLASSES = {
 
 const BADGE_CLASSES = {
   built: 'text-white',
-  error: 'text-red-400',
+  error: 'text-danger',
   next: 'text-accent',
-  locked: 'text-white/60'
+  locked: 'text-muted'
 }
 
 const picture = computed(() => getBuildingPicture(props.config, props.building, props.level))

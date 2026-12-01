@@ -4,12 +4,12 @@
     <section v-for="kind in props.kinds" :key="kind.key" class="flex flex-col gap-2">
       <SFHeading level="5" class="flex items-baseline gap-2">
         {{ kind.itemClass ? `${localize.global(`general.class${kind.itemClass}`)} · ` : '' }}{{ localize.global(`general.item${kind.type}`) }}
-        <span class="font-normal text-white/50">{{ kind.collected }} / {{ kind.total }}</span>
+        <span class="font-normal text-muted">{{ kind.collected }} / {{ kind.total }}</span>
       </SFHeading>
       <div v-for="group in kind.groups" :key="group.key" class="flex flex-col gap-1.5">
-        <span v-if="group.key !== 'legendary'" class="text-white/70">
+        <span v-if="group.key !== 'legendary'" class="text-muted">
           {{ localize(`group.${group.key}`) }}
-          <span class="text-white/50">{{ group.collected }} / {{ group.total }}</span>
+          <span class="text-muted">{{ group.collected }} / {{ group.total }}</span>
         </span>
         <div class="flex flex-wrap gap-2">
           <SFTooltip v-for="item in group.entries" :key="item.key">
@@ -22,11 +22,11 @@
               @click="emit('toggle', item.key)"
             >
               <img :src="item.picture" :alt="item.name" loading="lazy" class="size-full" :class="{ 'opacity-50': !item.collected && !item.marked }" />
-              <span v-if="group.key === 'normal' && kind.type !== 10" class="absolute right-1.5 bottom-0.5 text-xs text-white/70">{{ item.color + 1 }}</span>
+              <span v-if="group.key === 'normal' && kind.type !== 10" class="absolute right-1.5 bottom-0.5 text-xs text-muted">{{ item.color + 1 }}</span>
             </button>
             <template #content>
               <div>{{ item.name }}</div>
-              <div v-for="line in getRequirements(item)" :key="line" class="text-white/50">{{ line }}</div>
+              <div v-for="line in getRequirements(item)" :key="line" class="text-muted">{{ line }}</div>
             </template>
           </SFTooltip>
         </div>

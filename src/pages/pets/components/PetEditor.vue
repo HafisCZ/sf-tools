@@ -1,14 +1,14 @@
 <template>
   <div class="flex flex-col">
-    <div class="flex flex-col gap-[14px] rounded-md border border-line bg-surface p-3">
-      <div class="grid grid-cols-2 gap-[14px]">
+    <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-3">
+      <div class="grid grid-cols-2 gap-3.5">
         <SFSelect ref="boss-ref" v-model="boss" :label="localize('editor.habitat')" :options="bossOptions" />
         <div :inert="isBoss" :class="{ 'opacity-45': isBoss }">
           <SFNumber ref="level-ref" v-model="level" :label="localize.global('editor.level')" placeholder="1 - 200" :required="!isBoss" :min="1" :max="200" :step="1" centered />
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-[14px] border-t border-line pt-[14px]" :inert="isBoss" :class="{ 'opacity-45': isBoss }">
+      <div class="grid grid-cols-3 gap-3.5 border-t border-line pt-3.5" :inert="isBoss" :class="{ 'opacity-45': isBoss }">
         <SFNumber ref="at100-ref" v-model="at100" :label="localize('editor.at100.title')" :placeholder="localize('editor.at100.placeholder')" :min="0" :max="20" :step="1" centered />
         <SFNumber ref="at150-ref" v-model="at150" :label="localize('editor.at150.title')" :placeholder="localize('editor.at150.placeholder')" :min="0" :max="20" :step="1" centered />
         <SFNumber ref="at200-ref" v-model="at200" :label="localize('editor.at200.title')" :placeholder="localize('editor.at200.placeholder')" :min="0" :max="20" :step="1" centered />
@@ -16,7 +16,7 @@
         <SFSelect ref="gladiator-ref" v-model="gladiator" :label="localize.global('editor.gladiator')" :options="gladiatorOptions" search />
       </div>
 
-      <div v-show="props.model" class="grid grid-cols-3 gap-[14px] border-t border-line pt-[14px]">
+      <div v-show="props.model" class="grid grid-cols-3 gap-3.5 border-t border-line pt-3.5">
         <SFInput :model-value="stats.class" :label="localize.global('editor.class')" readonly class="text-center" />
         <SFInput :model-value="stats.health" :label="localize('editor.health')" readonly class="text-center" />
         <SFInput :model-value="stats.attribute" :label="localize('editor.attribute')" readonly class="text-center" />

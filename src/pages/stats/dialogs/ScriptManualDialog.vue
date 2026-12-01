@@ -1,12 +1,12 @@
 <template>
   <SFDialog :title="localize('title')" size="lg">
     <div class="expression-text flex h-[60vh] w-full">
-      <div class="flex w-1/3 flex-col gap-2 border-r border-[#262626] pr-2">
+      <div class="flex w-1/3 flex-col gap-2 border-r border-line pr-2">
         <button
           v-for="page in pages"
           :key="page.type"
           type="button"
-          class="flex cursor-pointer items-center gap-2 rounded-[0.25em] border border-[#3a3a3a] p-4 text-left outline-none hover:bg-page focus-visible:bg-page"
+          class="flex cursor-pointer items-center gap-2 rounded border border-line p-4 text-left outline-none hover:bg-page focus-visible:bg-page"
           :class="{ [page.className]: page.type === currentType }"
           :aria-pressed="page.type === currentType"
           @click="currentType = page.type"
@@ -14,10 +14,10 @@
           {{ localize(`heading.${page.type}`) }}
         </button>
       </div>
-      <div class="flex w-2/3 flex-col gap-4 overflow-y-scroll border-t border-[#262626] p-4">
+      <div class="flex w-2/3 flex-col gap-4 overflow-y-scroll border-t border-line p-4">
         <div v-for="(item, index) in currentPage.items" :key="index">
           <div v-html="item.html" />
-          <div v-if="item.description" class="font-mono text-[gray]">{{ item.description }}</div>
+          <div v-if="item.description" class="font-mono text-faint">{{ item.description }}</div>
         </div>
       </div>
     </div>
@@ -57,7 +57,7 @@ const pages = [
     sortDescending([...ScriptCommands.commands()], (command) => (command.metadata.isDeprecated ? 0 : 1)).map((command) => {
       const syntax = command.syntax.encodedText.replace(/(&lt;[a-z|]+&gt;)/g, '<span class="ta-constant">$1</span>').replace(/(\([a-z|]+\))/g, '<span class="ta-value">$1</span>')
 
-      return command.metadata.isDeprecated ? `${syntax} <sup class="text-[gray]">(${localize('deprecated')})</sup>` : syntax
+      return command.metadata.isDeprecated ? `${syntax} <sup class="text-faint">(${localize('deprecated')})</sup>` : syntax
     })
   ),
   createPage('header', 'ta-reserved-public', TABLE_EXPRESSION_CONFIG.all('header', 'public')),

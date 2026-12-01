@@ -1,6 +1,6 @@
 <template>
-  <div class="grid grid-cols-16 gap-x-[28px]">
-    <section class="col-span-6 flex flex-col gap-4 self-start rounded-md bg-surface p-[1em]" :aria-labelledby="titleId">
+  <div class="grid grid-cols-16 gap-x-7">
+    <section class="col-span-6 flex flex-col gap-4 self-start rounded-md bg-surface p-3.5" :aria-labelledby="titleId">
       <SFHeading :id="titleId" level="5" class="text-center">{{ localize('title') }}</SFHeading>
       <div class="flex flex-col gap-2">
         <SFCheckbox v-model="alwaysPrevious" :label="localize('always_prev')" />
@@ -47,7 +47,7 @@
         </SFButton>
       </div>
     </section>
-    <section class="col-span-10 flex flex-col gap-2 self-start rounded-md bg-surface p-[1em]" :aria-labelledby="actionsTitleId">
+    <section class="col-span-10 flex flex-col gap-2 self-start rounded-md bg-surface p-3.5" :aria-labelledby="actionsTitleId">
       <div class="grid grid-cols-16 items-center">
         <SFHeading :id="actionsTitleId" level="5" class="col-span-6 col-start-6 text-center">{{ localize('actions.title') }}</SFHeading>
         <div class="col-span-5 flex justify-end gap-1">

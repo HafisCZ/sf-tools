@@ -2,7 +2,7 @@
   <Page>
     <template #nav-left>
       <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="listOwnPlayers" cheats @select="insertPlayer" />
-      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-white/12" />
+      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs @log="runLogged" />
     </template>
 
@@ -16,18 +16,18 @@
       </PlayerEditor>
 
       <div>
-        <div class="grid grid-cols-3 gap-[14px]">
+        <div class="grid grid-cols-3 gap-3.5">
           <SimulatorSettings ref="settings-ref" storage-key="hellevator_sim" :default-threads="4" :default-iterations="10000" class="col-span-2" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : isLogging || !isValid" @click="simulate">
             {{ localize.global('simulator.simulate') }}
           </SFButton>
         </div>
-        <div class="mt-[14px] grid grid-cols-3 gap-[14px]">
+        <div class="mt-3.5 grid grid-cols-3 gap-3.5">
           <SFNumber ref="range-start-ref" v-model="rangeStart" :label="localize('range.start')" placeholder="1 - 600" required :min="1" :max="600" :step="1" centered />
           <SFNumber ref="range-end-ref" v-model="rangeEnd" :label="localize('range.end')" placeholder="1 - 600" required :min="1" :max="600" :step="1" centered />
         </div>
 
-        <SFTable fixed dense class="mt-[14px]">
+        <SFTable fixed dense class="mt-3.5">
           <template #header>
             <SFTableRow>
               <SFTableHeader align="center" class="w-[12.5%]">#</SFTableHeader>
@@ -39,7 +39,7 @@
           </template>
           <template v-for="row in resultRows" :key="row.key">
             <SFTableRow v-if="row.type === 'message'" class="odd:bg-black/15">
-              <SFTableCell colspan="5" align="center" :class="row.won ? 'text-[#90ee90]' : 'text-accent'">
+              <SFTableCell colspan="5" align="center" :class="row.won ? 'text-success' : 'text-accent'">
                 <div class="py-2">{{ row.text }}</div>
               </SFTableCell>
             </SFTableRow>

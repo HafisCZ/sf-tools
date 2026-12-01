@@ -1,7 +1,7 @@
 <template>
   <SFDialog :title="localize('title')">
     <div class="flex flex-col gap-4">
-      <div class="grid grid-cols-4 gap-[14px]">
+      <div class="grid grid-cols-4 gap-3.5">
         <SFInput ref="id-ref" :model-value="id" :label="`${localize('id')}:`" readonly class="text-center" />
         <div class="col-span-2">
           <SFInput ref="name-ref" v-model="name" :label="`${localize('name')}:`" />
@@ -9,7 +9,7 @@
         <SFSelect ref="slot-ref" v-model="slot" :label="`${localize('slot')}:`" :options="slotOptions" />
       </div>
       <SFHeading level="5">{{ localize('player.primary') }}</SFHeading>
-      <div class="grid grid-cols-2 gap-[14px]">
+      <div class="grid grid-cols-2 gap-3.5">
         <SFSelect ref="player-index-ref" v-model="playerRule.name" :label="`${localize('index')}:`" :options="playerIndexOptions" search />
         <div :class="{ 'pointer-events-none opacity-45': playerRule.name === 'none' }">
           <SFSelect ref="player-mode-ref" v-model="playerRule.mode" :label="`${localize('operation')}:`" :options="modeOptions" search />
@@ -24,7 +24,7 @@
       <SFHeading level="5">{{ localize('player.secondary') }}</SFHeading>
       <SFExpressionInput ref="player-secondary-ref" v-model="playerRule.secondary" :label="`${localize('secondary')}:`" :placeholder="localize('ast.secondary')" :highlight="highlightPlayerSecondary" />
       <SFHeading level="5">{{ localize('group.primary') }}</SFHeading>
-      <div class="grid grid-cols-2 gap-[14px]">
+      <div class="grid grid-cols-2 gap-3.5">
         <SFSelect ref="group-index-ref" v-model="groupRule.name" :label="`${localize('index')}:`" :options="groupIndexOptions" search />
         <div :class="{ 'pointer-events-none opacity-45': groupRule.name === 'none' }">
           <SFSelect ref="group-mode-ref" v-model="groupRule.mode" :label="`${localize('operation')}:`" :options="modeOptions" search />

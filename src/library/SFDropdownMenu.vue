@@ -1,9 +1,9 @@
 <template>
-  <div ref="container-ref" data-content-container class="fixed z-[1001] max-h-96 min-w-40 overflow-y-auto rounded-md border border-line bg-surface p-1 text-white/90 shadow-xl" :class="{ invisible: !size }" :style="style" @keydown="moveFocus">
+  <div ref="container-ref" data-content-container class="fixed z-[1001] max-h-96 min-w-40 overflow-y-auto rounded-md border border-line bg-surface p-1 text-body shadow-xl" :class="{ invisible: !size }" :style="style" @keydown="moveFocus">
     <slot>
       <ul role="menu" class="flex flex-col">
         <template v-for="(item, index) in props.items" :key="index">
-          <li v-if="!isSelectable(item)" :role="item.type === 'divider' ? 'separator' : 'presentation'" :class="item.type === 'divider' ? 'mx-1 my-1 border-t border-line' : 'px-3 pt-2 pb-1 text-xs font-bold text-white/50 uppercase'">
+          <li v-if="!isSelectable(item)" :role="item.type === 'divider' ? 'separator' : 'presentation'" :class="item.type === 'divider' ? 'mx-1 my-1 border-t border-line' : 'px-3 pt-2 pb-1 text-xs font-bold text-muted uppercase'">
             {{ item.type === 'header' ? item.label : '' }}
           </li>
           <li v-else role="none">
@@ -16,7 +16,7 @@
               @click="select(item.action)"
             >
               <template v-if="item.image">
-                <SFIcon v-if="isIconName(item.image)" :name="item.image" :class="{ 'text-white/60': !item.active }" />
+                <SFIcon v-if="isIconName(item.image)" :name="item.image" :class="{ 'text-muted': !item.active }" />
                 <img v-else :src="item.image" alt="" class="h-4 w-6 rounded-sm object-contain" />
               </template>
               {{ item.label }}

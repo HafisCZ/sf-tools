@@ -3,7 +3,7 @@
     <template #nav-left>
       <StatisticsIntegration type="guilds" :profile="HYDRA_PROFILE" :scope="listCompleteGroups" @select="insertGroup" />
       <template v-if="guild">
-        <span class="mx-1.5 h-5 w-px bg-white/12" />
+        <span class="mx-1.5 h-5 w-px bg-tint-strong" />
         <SFButton variant="ghost" :disabled="isSetupSaved" @click="saveSetup">
           <SFIcon name="floppy-disk" />
           {{ localize('setup.save') }}
@@ -17,23 +17,23 @@
           {{ localize('setup.clear') }}
         </SFButton>
       </template>
-      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-white/12" />
+      <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug copy @copy="copyWithConfig" />
     </template>
 
     <SimulatorPasteTarget use-drag-drop class="invisible" @paste="handlePaste" />
 
     <div ref="ghost-ref" class="pointer-events-none fixed top-0 -left-[1000px]">
-      <div v-if="draggedEntry" class="flex w-[360px] items-center gap-2.5 rounded-[4px] border border-line bg-surface-hover px-3 py-1.5">
+      <div v-if="draggedEntry" class="flex w-[360px] items-center gap-2.5 rounded border border-line bg-surface-hover px-3 py-1.5">
         <img :src="getClassImageUrl(draggedEntry.player.Class)" alt="" class="size-8 shrink-0" />
         <div class="min-w-0 flex-1">
           <div class="truncate font-bold">{{ draggedEntry.player.Name }}</div>
-          <div class="grid w-40 max-w-full grid-cols-2 gap-x-2 text-xs text-white/60">
+          <div class="grid w-40 max-w-full grid-cols-2 gap-x-2 text-xs text-muted">
             <span class="truncate">{{ localize.global('simulator.player_level', { level: draggedEntry.player.Level }) }}</span>
             <span class="truncate">{{ localize('item_level', { level: draggedEntry.itemLevel ?? '-' }) }}</span>
           </div>
         </div>
-        <div class="text-[15px] leading-5 font-bold" :class="{ 'text-white/60': !floors.has(draggedEntry.index) }">{{ floors.get(draggedEntry.index) ?? '-' }}</div>
+        <div class="text-base leading-5 font-bold" :class="{ 'text-muted': !floors.has(draggedEntry.index) }">{{ floors.get(draggedEntry.index) ?? '-' }}</div>
       </div>
     </div>
 
@@ -41,13 +41,13 @@
       <div>
         <SimulatorSettings ref="settings-ref" storage-key="hell_raids" :default-threads="4" :default-iterations="25000" />
 
-        <div class="mt-[14px] grid grid-cols-3 items-end gap-[14px]">
+        <div class="mt-3.5 grid grid-cols-3 items-end gap-3.5">
           <SFNumber ref="floor-chance-ref" v-model="floorChance" :label="localize('floor_chance')" suffix="%" required :min="1" :max="100" :step="1" centered />
           <SFNumber ref="raid-chance-ref" v-model="raidChance" :label="localize('raid_chance')" suffix="%" required :min="1" :max="100" :step="1" centered />
           <SFSelect v-model="raidLimit" :label="localize('raid_limit')" :options="RAID_LIMIT_OPTIONS" />
         </div>
 
-        <div class="mt-[14px] grid grid-cols-3 gap-[14px]">
+        <div class="mt-3.5 grid grid-cols-3 gap-3.5">
           <SFButton variant="outline" block :disabled="isClimbing ? 'loading' : !canSimulate || isBusy" @click="simulateFloors">
             {{ localize('simulate_floors') }}
           </SFButton>
@@ -59,7 +59,7 @@
           </SFButton>
         </div>
 
-        <div class="mt-10 grid grid-cols-16 items-center gap-[14px]">
+        <div class="mt-10 grid grid-cols-16 items-center gap-3.5">
           <SFButton variant="outline" block class="col-span-5" :disabled="!isEditorValid" @click="addPlayer">
             {{ localize.global('simulator.add') }}
           </SFButton>
@@ -87,7 +87,7 @@
           </div>
         </div>
 
-        <PlayerEditor ref="editor-ref" snacks class="mt-[14px]" @copy="copyPlayer" />
+        <PlayerEditor ref="editor-ref" snacks class="mt-3.5" @copy="copyPlayer" />
       </div>
 
       <SFTable v-for="table in tables" :key="table.key" v-model:sorting="sorting" dense class="self-start md:max-h-[calc(100dvh-134px)] md:overflow-y-auto md:[scrollbar-gutter:stable]">
@@ -97,7 +97,7 @@
             <SFTableHeader v-if="table.key === 'groups'" class="w-full">{{ localize.global('simulator.player') }}</SFTableHeader>
             <SFTableHeader v-else class="w-full">
               {{ localize('unallocated') }}
-              <span class="ml-1 font-normal text-white/60">{{ formatMembers(unallocated.length) }}</span>
+              <span class="ml-1 font-normal text-muted">{{ formatMembers(unallocated.length) }}</span>
             </SFTableHeader>
             <SFTableHeader align="right" class="whitespace-nowrap">
               <SFTableSort column="floor">{{ localize('top_floor') }}</SFTableSort>
@@ -114,14 +114,14 @@
         <template v-for="section in table.sections" :key="section.target">
           <SFTableRow v-if="section.group" @dragover="(event: DragEvent) => overDrag(event, section.target)" @drop="(event: DragEvent) => dropMember(event, section.target)">
             <SFTableCell colspan="4">
-              <div class="relative -mx-[8.4px] -my-[5.6px] flex h-[52px] items-center gap-2.5 overflow-hidden px-3">
+              <div class="relative -mx-2 -my-1.5 flex h-[52px] items-center gap-2.5 overflow-hidden px-3">
                 <img :src="getRaidPicture(section.group.raid)" alt="" class="absolute inset-0 size-full object-cover" :class="{ 'brightness-50 grayscale': !section.group.beaten && dropTarget !== section.target }" />
                 <span class="absolute inset-0 bg-linear-to-r from-dialog/90 via-dialog/55 to-dialog/85" />
                 <span class="relative min-w-0 flex-1 text-shadow-[0_1px_2px_rgb(0_0_0/0.8)]">
-                  <span class="block truncate text-[15px] font-bold" :class="section.group.result?.outdated ? 'text-white/60' : 'text-white'">{{ getRaidName(section.group.raid) }}</span>
-                  <span class="block truncate text-xs text-white/80">{{ getGroupStatus(section.group.raid, section.members.length) }}</span>
+                  <span class="block truncate text-base font-bold" :class="section.group.result?.outdated ? 'text-muted' : 'text-white'">{{ getRaidName(section.group.raid) }}</span>
+                  <span class="block truncate text-xs text-body">{{ getGroupStatus(section.group.raid, section.members.length) }}</span>
                 </span>
-                <span class="relative text-lg font-bold" :class="section.group.beaten ? 'text-accent' : 'text-white/70'">{{ section.group.result ? `${formatChance(section.group.result.chance)}%` : '-' }}</span>
+                <span class="relative text-lg font-bold" :class="section.group.beaten ? 'text-accent' : 'text-muted'">{{ section.group.result ? `${formatChance(section.group.result.chance)}%` : '-' }}</span>
                 <span v-if="dropTarget === section.target" class="pointer-events-none absolute inset-0 ring-2 ring-accent ring-inset" />
               </div>
             </SFTableCell>
@@ -148,7 +148,7 @@
                   <SFTooltip :content="entry.player.Name">
                     <div class="truncate font-bold">{{ entry.player.Name }}</div>
                   </SFTooltip>
-                  <div class="grid w-40 max-w-full grid-cols-2 gap-x-2 text-xs text-white/60">
+                  <div class="grid w-40 max-w-full grid-cols-2 gap-x-2 text-xs text-muted">
                     <span class="truncate">{{ localize.global('simulator.player_level', { level: entry.player.Level }) }}</span>
                     <span class="truncate">{{ localize('item_level', { level: entry.itemLevel ?? '-' }) }}</span>
                   </div>
@@ -156,10 +156,10 @@
               </div>
             </SFTableCell>
             <SFTableCell align="right" class="whitespace-nowrap">
-              <div class="text-[15px] leading-5 font-bold" :class="{ 'text-white/60': !floors.has(entry.index) }">{{ floors.get(entry.index) ?? '-' }}</div>
+              <div class="text-base leading-5 font-bold" :class="{ 'text-muted': !floors.has(entry.index) }">{{ floors.get(entry.index) ?? '-' }}</div>
             </SFTableCell>
             <SFTableCell align="center">
-              <SFButton v-if="section.target === UNALLOCATED" variant="ghost" size="sm" icon class="hover:text-red-400 focus-visible:text-red-400" @click="removePlayer(entry)">
+              <SFButton v-if="section.target === UNALLOCATED" variant="ghost" size="sm" icon class="hover:text-danger focus-visible:text-danger" @click="removePlayer(entry)">
                 <SFIcon name="trash-can" />
               </SFButton>
               <SFButton v-else variant="ghost" size="sm" icon @click="moveMember(entry.index, UNALLOCATED)">
@@ -169,7 +169,7 @@
           </SFTableRow>
           <SFTableRow v-if="section.members.length === 0" @dragover="(event: DragEvent) => overDrag(event, section.target)" @drop="(event: DragEvent) => dropMember(event, section.target)">
             <SFTableCell colspan="4">
-              <div class="flex h-9 items-center justify-center rounded-[4px] border border-dashed text-[13px]" :class="dropTarget === section.target ? 'border-accent text-accent' : 'border-white/20 text-white/50'">
+              <div class="flex h-9 items-center justify-center rounded border border-dashed text-xs" :class="dropTarget === section.target ? 'border-accent text-accent' : 'border-line text-muted'">
                 {{ localize('drop') }}
               </div>
             </SFTableCell>
@@ -506,10 +506,10 @@ function listMembers(entries: ListPlayer[]) {
 
 function getRowClass(entry: ListPlayer, target: number) {
   if (entry.index === dragIndex.value) return 'opacity-35'
-  if (dropTarget.value === target) return 'bg-accent/7'
-  if (entry.index === selectedIndex.value) return 'bg-white/10'
+  if (dropTarget.value === target) return 'bg-accent-tint'
+  if (entry.index === selectedIndex.value) return 'bg-tint-strong'
 
-  return 'hover:bg-white/5 focus-visible:bg-white/5'
+  return 'hover:bg-tint focus-visible:bg-tint'
 }
 
 function markOutdated(raids: number[]) {

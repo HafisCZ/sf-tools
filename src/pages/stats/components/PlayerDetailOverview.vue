@@ -2,20 +2,20 @@
   <div class="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] items-start gap-x-10 gap-y-8">
     <div v-for="(column, columnIndex) in columns" :key="columnIndex" class="flex flex-col gap-8">
       <PlayerDetailPanel v-if="columnIndex === 0" :title="localize('attributes')">
-        <div class="grid grid-cols-[minmax(0,1fr)_9rem_9rem] leading-[22px]">
+        <div class="grid grid-cols-[minmax(0,1fr)_9rem_9rem] leading-5.5">
           <span />
-          <button type="button" class="flex cursor-pointer items-center gap-1.5 justify-self-end pt-1 text-xs text-white/60 outline-none hover:text-white focus-visible:text-white" @click="copyAttributes('Total')">
+          <button type="button" class="flex cursor-pointer items-center gap-1.5 justify-self-end pt-1 text-xs text-muted outline-none hover:text-white focus-visible:text-white" @click="copyAttributes('Total')">
             <SFIcon name="copy" />
             {{ localize('columns.total') }}
           </button>
-          <button type="button" class="flex cursor-pointer items-center gap-1.5 justify-self-end pt-1 text-xs text-white/60 outline-none hover:text-white focus-visible:text-white" @click="copyAttributes('Base')">
+          <button type="button" class="flex cursor-pointer items-center gap-1.5 justify-self-end pt-1 text-xs text-muted outline-none hover:text-white focus-visible:text-white" @click="copyAttributes('Base')">
             <SFIcon name="copy" />
             {{ localize('columns.base') }}
           </button>
           <template v-for="(name, index) in PlayerModel.ATTRIBUTES" :key="name">
-            <span class="border-b border-white/5 py-1.5">{{ localize.global(`general.attribute${index + 1}`) }}</span>
-            <PlayerDetailValue :value="formatSpacedNumber(props.player[name].Total)" :read="(player) => player[name].Total" :title="getChartTitle(index, 'total')" class="border-b border-white/5 py-1.5 pl-4 text-right" />
-            <PlayerDetailValue :value="formatSpacedNumber(props.player[name].Base)" :read="(player) => player[name].Base" :title="getChartTitle(index, 'base')" class="border-b border-white/5 py-1.5 pl-4 text-right" />
+            <span class="border-b border-line py-1.5">{{ localize.global(`general.attribute${index + 1}`) }}</span>
+            <PlayerDetailValue :value="formatSpacedNumber(props.player[name].Total)" :read="(player) => player[name].Total" :title="getChartTitle(index, 'total')" class="border-b border-line py-1.5 pl-4 text-right" />
+            <PlayerDetailValue :value="formatSpacedNumber(props.player[name].Base)" :read="(player) => player[name].Base" :title="getChartTitle(index, 'base')" class="border-b border-line py-1.5 pl-4 text-right" />
           </template>
         </div>
       </PlayerDetailPanel>
@@ -82,7 +82,12 @@ const columns = computed(() => {
       player.Pets.TotalCount !== undefined && { title: localize('pets.title'), icon: '/res/player/pets.webp', rows: getPetRows() },
       !!player.Toilet.Aura && { title: localize('toilet.title'), icon: '/res/player/toilet.webp', rows: getToiletRows() }
     ]),
-    compact<DetailPanel | false | 0>([player.hasGuild() && { title: localize('guild'), icon: '/res/player/guild.webp', rows: getGuildRows() }, { title: localize('bonuses'), rows: getBonusRows() }, runeRows.length && { title: localize('runes.title'), rows: runeRows }, underworldRows.length && { title: localize('underworld'), icon: '/res/player/underworld.webp', rows: underworldRows }]),
+    compact<DetailPanel | false | 0>([
+      player.hasGuild() && { title: localize('guild'), icon: '/res/player/guild.webp', rows: getGuildRows() },
+      { title: localize('bonuses'), rows: getBonusRows() },
+      runeRows.length && { title: localize('runes.title'), rows: runeRows },
+      underworldRows.length && { title: localize('underworld'), icon: '/res/player/underworld.webp', rows: underworldRows }
+    ]),
     compact<DetailPanel | false | 0>([{ title: localize('fortress.title'), icon: '/res/player/fortress.webp', rows: getFortressRows() }, player.Own && { title: localize('extras.title'), rows: getExtraRows() }])
   ]
 })

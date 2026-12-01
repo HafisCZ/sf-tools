@@ -1,20 +1,20 @@
 <template>
   <div class="grid grid-cols-5 gap-3">
     <div v-for="slot in slots" :key="slot.key" class="flex min-w-0 flex-col overflow-hidden rounded-md border border-line" :class="slot.item ? 'bg-surface' : 'border-dashed'">
-      <div class="shrink-0 border-b border-white/10 px-3 pt-3 pb-2.5" :class="slot.item ? 'bg-[#121416]' : 'border-dashed'">
+      <div class="shrink-0 border-b border-line px-3 pt-3 pb-2.5" :class="slot.item ? 'bg-surface' : 'border-dashed'">
         <div class="flex h-24 items-center justify-center">
           <img v-if="slot.item" :src="slot.item.ImageUrl" alt="" class="size-24 object-contain" />
           <img v-else :src="slot.emptyImage" alt="" class="size-[72px] object-contain opacity-45" />
         </div>
         <div class="mt-2">
           <div class="truncate font-bold" :title="slot.item?.Name">{{ slot.item ? slot.item.Name : slot.label }}</div>
-          <div class="text-xs text-white/60">{{ slot.item ? slot.label : localize('items.empty') }}</div>
+          <div class="text-xs text-muted">{{ slot.item ? slot.label : localize('items.empty') }}</div>
         </div>
       </div>
       <div v-if="slot.item" class="px-3 pb-1.5">
-        <div v-for="(block, blockIndex) in slot.blocks" :key="blockIndex" class="py-2" :class="{ 'border-t border-white/10': blockIndex > 0 }">
+        <div v-for="(block, blockIndex) in slot.blocks" :key="blockIndex" class="py-2" :class="{ 'border-t border-line': blockIndex > 0 }">
           <div v-for="line in block" :key="line.label" class="flex items-center justify-between gap-2 py-0.5">
-            <span class="min-w-0 text-white/60">{{ line.label }}</span>
+            <span class="min-w-0 text-muted">{{ line.label }}</span>
             <span class="whitespace-nowrap">{{ line.value }}</span>
           </div>
         </div>

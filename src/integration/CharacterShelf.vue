@@ -1,7 +1,7 @@
 <template>
   <ul class="grid w-full grid-cols-[repeat(auto-fill,192px)] justify-center gap-3">
     <li class="w-48 shrink-0">
-      <button type="button" class="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[2px] border border-line bg-black/50 font-bold text-white/90 outline-none hover:border-accent focus-visible:border-accent" @click="importInlineSelectorEndpoint">
+      <button type="button" class="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded border border-line bg-black/50 font-bold text-body outline-none hover:border-accent focus-visible:border-accent" @click="importInlineSelectorEndpoint">
         <span class="flex h-10 items-center">
           <img src="/res/endpoint/account.webp" alt="" class="h-7.5 opacity-90" />
         </span>
@@ -9,7 +9,7 @@
       </button>
     </li>
     <li class="w-48 shrink-0">
-      <button type="button" class="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[2px] border border-line bg-black/50 font-bold text-white/90 outline-none hover:border-accent focus-visible:border-accent" @click="importInlineSelectorFiles">
+      <button type="button" class="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded border border-line bg-black/50 font-bold text-body outline-none hover:border-accent focus-visible:border-accent" @click="importInlineSelectorFiles">
         <span class="flex h-10 items-center">
           <SFIcon name="upload" class="text-3xl" />
         </span>

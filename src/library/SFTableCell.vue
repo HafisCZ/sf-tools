@@ -1,5 +1,5 @@
 <template>
-  <td class="border-t border-white/10 group-first/row:border-t-0" :class="[ALIGN_CLASSES[props.align ?? 'left'], table.dense ? 'px-[8.4px] py-[5.6px]' : 'p-[11px]']">
+  <td class="border-t border-line group-first/row:border-t-0" :class="[ALIGN_CLASSES[props.align ?? 'left'], table.dense ? 'px-2 py-1.5' : 'p-3']">
     <slot />
   </td>
 </template>

@@ -1,6 +1,6 @@
 <template>
-  <div class="grid grid-cols-16 gap-x-[28px]">
-    <section class="col-span-3 self-start rounded-md bg-surface p-[1em]" :aria-labelledby="filtersTitleId">
+  <div class="grid grid-cols-16 gap-x-7">
+    <section class="col-span-3 self-start rounded-md bg-surface p-3.5" :aria-labelledby="filtersTitleId">
       <SFHeading :id="filtersTitleId" level="3" class="mb-4">{{ localize('titles.filters') }}</SFHeading>
       <div v-if="advanced" class="flex flex-col gap-3 text-xs">
         <SFSelect v-model="typeFilter" :label="localize('filters.type')" :options="typeOptions" search />
@@ -12,13 +12,13 @@
         <SFSelect v-model="ownershipFilter" :label="localize('filters.ownership')" :options="ownershipOptions" search />
         <SFMultiSelect v-if="showHidden" v-model="hiddenFilter" :label="localize('filters.hidden')" :options="hiddenOptions" :placeholder="localize('filters.any')" search />
       </div>
-      <SFExpressionInput v-else v-model="expressionText" :label="localize('filters.expression')" :placeholder="localize('filters.expression_placeholder')" :highlight="highlightExpression" :class="{ 'border-red-400!': expressionText && !expressionFilter }" @change="updateFileResults" />
+      <SFExpressionInput v-else v-model="expressionText" :label="localize('filters.expression')" :placeholder="localize('filters.expression_placeholder')" :highlight="highlightExpression" :class="{ 'border-danger!': expressionText && !expressionFilter }" @change="updateFileResults" />
     </section>
     <div class="col-span-10">
       <FilesAdvancedList v-if="advanced" :entries="entryList" :selected="selectedEntryKeys" @mark="markEntry" @mark-all="markAll" />
       <FilesSimpleList v-else v-model:tag-filter="tagFilter" :files="fileList" :selected="selectedFiles" :tags="fileTags" @mark="markFile" @mark-all="markAll" @edit="editFile" />
     </div>
-    <section class="col-span-3 flex flex-col gap-2 self-start rounded-md bg-surface p-[1em]" :aria-labelledby="ioTitleId">
+    <section class="col-span-3 flex flex-col gap-2 self-start rounded-md bg-surface p-3.5" :aria-labelledby="ioTitleId">
       <SFHeading :id="ioTitleId" level="3" class="mb-2">{{ localize('titles.io') }}</SFHeading>
       <SFButton variant="outline" block :disabled="isImporting && 'loading'" @click="importFiles">
         <SFIcon name="file" />
@@ -64,12 +64,12 @@
         <SFIcon name="clone" />
         {{ localize('merge.selected') }}
       </SFButton>
-      <SFButton variant="outline" block class="border-red-400! text-red-400!" :disabled="selectedCount === 0" @click="deleteSelected">
+      <SFButton variant="outline" block class="border-danger! text-danger!" :disabled="selectedCount === 0" @click="deleteSelected">
         <SFIcon name="clone" />
         {{ localize('delete.selected') }}
       </SFButton>
       <hr class="my-4 border-line" />
-      <SFButton variant="outline" block class="border-red-400! text-red-400!" @click="deleteAll">
+      <SFButton variant="outline" block class="border-danger! text-danger!" @click="deleteAll">
         <SFIcon name="trash-can" />
         {{ localize('delete.all') }}
       </SFButton>

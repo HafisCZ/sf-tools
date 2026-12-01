@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center gap-[5px]">
+  <div class="flex items-center gap-1.5">
     <div class="min-w-0 flex-1">
       <SFTooltip :content="localize('threads')">
         <SFNumber ref="threads-ref" v-model="threads" :aria-label="localize('threads')" :min="1" :max="MAX_THREADS" :step="1" centered />

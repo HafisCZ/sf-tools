@@ -1,5 +1,5 @@
 <template>
-  <div class="overflow-x-auto" :class="{ 'rounded-[4px] bg-surface': !props.plain }">
+  <div class="overflow-x-auto" :class="{ 'rounded bg-surface': !props.plain }">
     <table class="w-full border-separate border-spacing-0" :class="{ 'table-fixed': props.fixed }">
       <thead v-if="slots.header">
         <slot name="header" />

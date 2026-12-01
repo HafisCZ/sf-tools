@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col">
-    <div v-if="lines.length > 0" class="pb-2.5 text-center text-xs leading-[1.2] font-bold text-[#666]">
+    <div v-if="lines.length > 0" class="pb-2.5 text-center text-xs leading-tight font-bold text-faint">
       <div v-for="line in lines" :key="line">{{ line }}</div>
       <div class="flex items-center justify-center gap-4 pt-1">
         <span class="flex items-center gap-1.5">
@@ -14,7 +14,7 @@
       </div>
     </div>
     <div class="flex min-h-0 flex-1 py-1.5">
-      <div v-if="props.ticks" class="relative w-12 shrink-0 text-xs text-[#666]">
+      <div v-if="props.ticks" class="relative w-12 shrink-0 text-xs text-faint">
         <span v-for="tick in TICKS" :key="tick" class="absolute right-2.5 -translate-y-1/2" :style="{ top: `${100 - tick}%` }">{{ tick }}%</span>
       </div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" class="h-full min-w-0 flex-1 overflow-visible">

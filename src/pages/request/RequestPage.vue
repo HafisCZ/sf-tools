@@ -1,7 +1,7 @@
 <template>
   <Page :link="false" :opaque="false">
     <div class="fixed inset-0 flex items-center justify-center p-4">
-      <section v-if="isValidRequest" class="flex w-full max-w-[570px] flex-col gap-5 rounded-lg border border-line bg-dialog p-5 text-white/90 shadow-xl" :aria-labelledby="titleId">
+      <section v-if="isValidRequest" class="flex w-full max-w-[570px] flex-col gap-5 rounded-lg border border-line bg-dialog p-5 text-body shadow-xl" :aria-labelledby="titleId">
         <SFHeading :id="titleId" level="3" class="border-b border-line pb-1.5 text-center">
           <span class="text-accent">{{ requester }}</span>
           {{ localize('title') }}
@@ -9,22 +9,22 @@
         <SFParagraph class="text-center">
           <span v-html="localize('notice#')" />
         </SFParagraph>
-        <div class="flex h-[45vh] flex-col gap-[14px] overflow-y-scroll pr-[14px]">
-          <button v-for="player in players" :key="player.LinkId" type="button" class="group flex cursor-pointer items-center gap-[14px] rounded-[3.5px] border border-white/20 p-[7px] text-left outline-none hover:bg-page focus-visible:bg-page" @click="sendData(player)">
+        <div class="flex h-[45vh] flex-col gap-3.5 overflow-y-scroll pr-3.5">
+          <button v-for="player in players" :key="player.LinkId" type="button" class="group flex cursor-pointer items-center gap-3.5 rounded border border-line p-2 text-left outline-none hover:bg-page focus-visible:bg-page" @click="sendData(player)">
             <img :src="getClassImageUrl(player.Class)" alt="" class="size-[42px]" />
             <span>
-              <span class="block text-white/50">{{ player.Prefix }}</span>
+              <span class="block text-muted">{{ player.Prefix }}</span>
               <span class="block">{{ player.Name }}</span>
             </span>
-            <SFIcon name="right-to-bracket" class="invisible mr-1 ml-auto text-[28px] text-white/50 group-hover:visible group-focus-visible:visible" />
+            <SFIcon name="right-to-bracket" class="invisible mr-1 ml-auto text-3xl text-muted group-hover:visible group-focus-visible:visible" />
           </button>
-          <button v-if="!hasAccess" type="button" class="flex cursor-pointer items-center gap-[14px] rounded-[3.5px] border border-white/20 p-[7px] text-left outline-none hover:bg-page focus-visible:bg-page" @click="grantAccess">
+          <button v-if="!hasAccess" type="button" class="flex cursor-pointer items-center gap-3.5 rounded border border-line p-2 text-left outline-none hover:bg-page focus-visible:bg-page" @click="grantAccess">
             <span class="flex size-[42px] shrink-0 items-center justify-center">
-              <SFIcon name="user-lock" class="text-[21px]" />
+              <SFIcon name="user-lock" class="text-xl" />
             </span>
             <span>
               <span class="block">{{ localize('access') }}</span>
-              <span class="block text-white/50">{{ localize('access_hint') }}</span>
+              <span class="block text-muted">{{ localize('access_hint') }}</span>
             </span>
           </button>
         </div>
@@ -41,7 +41,7 @@
         </div>
       </section>
 
-      <section v-else class="flex w-full max-w-[400px] flex-col gap-5 rounded-lg border border-line bg-dialog p-5 text-white/90 shadow-xl" :aria-labelledby="titleId">
+      <section v-else class="flex w-full max-w-[400px] flex-col gap-5 rounded-lg border border-line bg-dialog p-5 text-body shadow-xl" :aria-labelledby="titleId">
         <SFHeading :id="titleId" level="3" class="border-b border-line pb-1.5 text-center">{{ localize('error.title') }}</SFHeading>
         <SFParagraph class="text-center">
           <span v-html="localize('error.notice#')" />

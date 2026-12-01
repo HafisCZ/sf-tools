@@ -22,11 +22,11 @@
             </div>
             <div v-for="block in section.blocks" :key="block.key" class="flex flex-col gap-4" :class="{ 'rounded-md border border-line p-4': block.title }">
               <SFHeading v-if="block.title" level="6" type="accent">{{ block.title() }}</SFHeading>
-              <div class="grid grid-cols-3 items-start gap-x-[14px] gap-y-5">
+              <div class="grid grid-cols-3 items-start gap-x-3.5 gap-y-5">
                 <div v-for="field in block.fields" :key="field.key" class="relative" :class="{ 'col-span-full': field.list }">
                   <fieldset v-if="field.list" class="min-w-0">
                     <legend class="mb-1.5 font-bold" :class="isFieldChanged(field) ? 'pr-8 text-accent' : 'text-white'">{{ field.label }}</legend>
-                    <div class="grid grid-cols-3 items-start gap-[14px]">
+                    <div class="grid grid-cols-3 items-start gap-3.5">
                       <SFNumber v-for="(input, index) in field.inputs" :key="input.path" ref="field-refs" v-model="numberValues[input.path]" :aria-label="`${field.label} ${index + 1}`" />
                     </div>
                     <SFParagraph type="muted" size="sm" class="mt-1.5">{{ field.description() }}</SFParagraph>
@@ -36,7 +36,7 @@
                       <span :class="{ 'pr-8 text-accent': isFieldChanged(field) }">{{ field.label }}</span>
                     </template>
                   </SFInput>
-                  <SFCheckbox v-else-if="field.input.type === 'checkbox'" ref="field-refs" v-model="checkboxValues[field.input.path]" :description="field.description()" class="pt-[37px]">
+                  <SFCheckbox v-else-if="field.input.type === 'checkbox'" ref="field-refs" v-model="checkboxValues[field.input.path]" :description="field.description()" class="pt-9">
                     <span :class="{ 'text-accent': isFieldChanged(field) }">{{ field.label }}</span>
                   </SFCheckbox>
                   <SFSelect v-else-if="field.input.type === 'select'" ref="field-refs" v-model="selectValues[field.input.path]" :options="field.input.options()" :description="field.description()">
@@ -59,7 +59,7 @@
                 </div>
               </div>
             </div>
-            <div v-if="section.opponents" class="grid grid-cols-3 items-center gap-x-[14px] gap-y-2">
+            <div v-if="section.opponents" class="grid grid-cols-3 items-center gap-x-3.5 gap-y-2">
               <span />
               <span v-for="column in OPPONENT_COLUMNS" :key="column" class="font-bold text-white">{{ localize(`opponents.${column}`) }}</span>
               <template v-for="row in section.opponents" :key="row.key">

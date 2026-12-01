@@ -1,6 +1,6 @@
 <template>
   <div ref="root-ref">
-    <div class="mb-[0.25rem] grid grid-cols-16 gap-x-[28px] pb-[14px]">
+    <div class="mb-1 grid grid-cols-16 gap-x-7 pb-3.5">
       <div class="col-span-5">
         <TimestampSelect v-model:timestamp="timestamp" v-model:reference="reference" :options="timestampOptions" @change="recalculateFilter" />
       </div>

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="mb-[0.25rem] grid grid-cols-16 gap-x-[28px] pb-[14px]">
+    <div class="mb-1 grid grid-cols-16 gap-x-7 pb-3.5">
       <div class="col-span-10 col-start-4">
         <FilterInput v-model="filter" :placeholder="localize('filters.types.players')" :language="language" @change="applyFilter" />
       </div>
@@ -17,7 +17,7 @@
         </SFTooltip>
       </div>
     </div>
-    <div class="mt-7 grid grid-cols-1 gap-[28px] sm:grid-cols-3 lg:grid-cols-5">
+    <div class="mt-7 grid grid-cols-1 gap-7 sm:grid-cols-3 lg:grid-cols-5">
       <GridCard
         v-for="player in visibleItems"
         :key="player.Latest.LinkId"

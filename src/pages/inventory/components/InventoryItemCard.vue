@@ -1,35 +1,35 @@
 <template>
-  <button type="button" class="relative flex w-full flex-col items-stretch border p-[0.25em] text-left text-[85%] leading-5 text-white focus-visible:outline-2 focus-visible:outline-accent enabled:cursor-pointer" :class="[props.collapsed ? 'h-[5.65em]' : 'h-[36em]', HIGHLIGHT_CLASSES[props.highlight ?? 'none']]">
-    <span class="block h-[5.5em] shrink-0 pb-[0.15em] text-center font-bold" :class="{ 'border-b border-[gray]': !props.collapsed }">
-      <span class="flex flex-wrap justify-center gap-x-[0.25em]">
-        <span v-for="tag in tags" :key="tag" class="text-[95%] font-normal italic" :class="TAG_CLASSES[tag]">{{ localize(`tag.${tag}`) }}</span>
+  <button type="button" class="relative flex w-full flex-col items-stretch border p-1 text-left text-xs leading-5 text-white focus-visible:outline-2 focus-visible:outline-accent enabled:cursor-pointer" :class="[props.collapsed ? 'h-[5.65em]' : 'h-[36em]', HIGHLIGHT_CLASSES[props.highlight ?? 'none']]">
+    <span class="block h-[5.5em] shrink-0 pb-0.5 text-center font-bold" :class="{ 'border-b border-line-strong': !props.collapsed }">
+      <span class="flex flex-wrap justify-center gap-x-1">
+        <span v-for="tag in tags" :key="tag" class="text-xs font-normal italic" :class="TAG_CLASSES[tag]">{{ localize(`tag.${tag}`) }}</span>
       </span>
       <span class="block">
         {{ getItemName(props.item) }} ({{ localize.global(`general.class${props.item.Class}`) }})
-        <span v-if="props.item.HasRune" class="text-[95%] font-normal whitespace-nowrap text-[cyan] italic">{{ localize(`rune_suffix.${props.item.RuneType}`) }}</span>
+        <span v-if="props.item.HasRune" class="text-xs font-normal whitespace-nowrap text-[cyan] italic">{{ localize(`rune_suffix.${props.item.RuneType}`) }}</span>
       </span>
     </span>
 
     <template v-if="!props.collapsed">
-      <span v-if="props.comparison" class="mt-[0.5em] flex flex-col gap-[1lh] pl-[0.5em]">
+      <span v-if="props.comparison" class="mt-1.5 flex flex-col gap-[1lh] pl-1.5">
         <span v-for="(lines, groupIndex) in props.comparison" :key="groupIndex" class="flex flex-col">
           <span v-for="(line, lineIndex) in lines" :key="lineIndex" class="flex" :class="COMPARISON_CLASSES[line.color]">
-            <span class="flex-[0_0_50%] pr-[1em] text-right whitespace-nowrap">{{ line.value }}</span>
+            <span class="flex-[0_0_50%] pr-3 text-right whitespace-nowrap">{{ line.value }}</span>
             <span class="flex-[0_0_50%]">{{ line.label }}</span>
           </span>
         </span>
       </span>
 
       <template v-else>
-        <span class="mt-[0.5em] flex flex-col pl-[0.5em]">
+        <span class="mt-1.5 flex flex-col pl-1.5">
           <span v-for="attribute in attributes" :key="attribute.type" class="flex">
             <span class="flex-[0_0_25%] text-center">{{ attribute.value }}</span>
             <span class="flex-[0_0_45%] text-center">
               <template v-if="attribute.upgrades || attribute.gem">
-                <span class="text-[gray]">{{ attribute.base }}</span>
+                <span class="text-faint">{{ attribute.base }}</span>
                 <span v-if="props.item.Upgrades">
                   +
-                  <span class="text-[lightgray]">{{ attribute.upgrades }}</span>
+                  <span class="text-body">{{ attribute.upgrades }}</span>
                 </span>
                 <span v-if="props.item.GemType"> + {{ attribute.gem }}{{ hasDoubleGem ? ' x2' : '' }}</span>
               </template>
@@ -38,7 +38,7 @@
           </span>
         </span>
 
-        <span class="absolute top-[15em] flex flex-col pl-[0.5em]">
+        <span class="absolute top-[15em] flex flex-col pl-1.5">
           <span v-if="props.item.Type === 1">
             <span class="font-bold">{{ localize('item.damage') }}</span>
             {{ props.item.DamageMin }} - {{ props.item.DamageMax }}
@@ -50,12 +50,12 @@
           <span v-if="props.item.HasGem">
             <span class="font-bold">{{ localize.global(`general.gem${props.item.GemType}`) }}</span>
             +{{ props.item.GemValue }}
-            <img :src="`/res/gem${props.item.GemType}.png`" alt="" class="-mt-[0.5em] -mr-[0.25em] -mb-[0.625em] -ml-[0.25em] inline-block size-[2em] max-w-none align-baseline" />
+            <img :src="`/res/gem${props.item.GemType}.png`" alt="" class="-mt-1.5 -mr-1 -mb-2 -ml-1 inline-block size-[2em] max-w-none align-baseline" />
           </span>
           <span v-if="props.item.HasRune">
             <span class="font-bold">{{ localize.global(`general.rune${props.item.RuneType}`) }}</span>
             +{{ props.item.RuneValue }}%
-            <img :src="`/res/rune${props.item.RuneType}.png`" alt="" class="-mt-[0.5em] -mr-[0.25em] -mb-[0.625em] -ml-[0.25em] inline-block size-[2em] max-w-none align-baseline" />
+            <img :src="`/res/rune${props.item.RuneType}.png`" alt="" class="-mt-1.5 -mr-1 -mb-2 -ml-1 inline-block size-[2em] max-w-none align-baseline" />
           </span>
           <span v-if="props.item.Upgrades">
             <span class="font-bold">{{ localize('item.upgrades') }}</span>
@@ -66,7 +66,7 @@
         <span class="absolute bottom-[0.5em] left-[0.75em] flex w-full flex-col">
           <span v-if="!props.hideSell && !isWashed">
             <span class="block font-bold">{{ localize('item.sell') }}</span>
-            <span class="my-[0.25em] flex">
+            <span class="my-1 flex">
               <span class="flex-[0_0_33%]">
                 <ResourceValue v-if="props.item.SellPrice.Gold" type="gold" :value="props.item.SellPrice.Gold" />
               </span>
@@ -80,7 +80,7 @@
           </span>
           <span v-if="props.item.DismantlePrice.Metal || props.item.DismantlePrice.Crystal">
             <span class="block font-bold">{{ localize('item.dismantle') }}</span>
-            <span class="my-[0.25em] flex">
+            <span class="my-1 flex">
               <span class="flex-[0_0_33%]">
                 <ResourceValue v-if="props.item.DismantlePrice.Metal" type="metal" :value="props.item.DismantlePrice.Metal" />
               </span>
@@ -91,7 +91,7 @@
           </span>
           <span v-if="props.item.Upgrades < 20">
             <span class="block font-bold">{{ localize('item.upgrade') }}</span>
-            <span v-for="(price, index) in upgradePrices" :key="index" class="my-[0.25em] flex">
+            <span v-for="(price, index) in upgradePrices" :key="index" class="my-1 flex">
               <span class="flex-[0_0_33%]">
                 <ResourceValue v-if="price.Metal" type="metal" :value="price.Metal" />
               </span>
@@ -149,7 +149,7 @@ const props = defineProps<{
 type Tag = 'enchanted' | 'washed' | 'socketed'
 
 const HIGHLIGHT_CLASSES = {
-  none: 'border-[gray]',
+  none: 'border-line-strong',
   base: 'border-[cyan] shadow-[0_0_2px_2px_cyan]',
   compared: 'border-[lightgreen] shadow-[0_0_2px_2px_lightgreen]'
 }
@@ -157,7 +157,7 @@ const HIGHLIGHT_CLASSES = {
 const TAG_CLASSES: Record<Tag, string> = {
   enchanted: 'text-[magenta]',
   washed: 'text-[lightgreen]',
-  socketed: 'text-[orange]'
+  socketed: 'text-accent'
 }
 
 const ATTRIBUTE_CLASSES: Record<number, string> = {
@@ -170,7 +170,7 @@ const ATTRIBUTE_CLASSES: Record<number, string> = {
 
 const COMPARISON_CLASSES = {
   green: 'text-[lightgreen]',
-  orange: 'text-[orange]',
+  orange: 'text-accent',
   red: 'text-[red]'
 }
 

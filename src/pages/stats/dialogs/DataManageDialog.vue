@@ -4,13 +4,13 @@
       <section v-if="files.length > 0">
         <SFHeading level="5">{{ localize('label.file') }}</SFHeading>
         <ul class="mt-2 list-disc pl-8">
-          <li v-for="file in files" :key="file" class="mb-[5px]">{{ file }}</li>
+          <li v-for="file in files" :key="file" class="mb-1.5">{{ file }}</li>
         </ul>
       </section>
       <section v-for="list in lists" :key="list.label">
         <SFHeading level="5">{{ localize(list.label) }}</SFHeading>
         <ul class="mt-2 list-disc px-12">
-          <li v-for="(entry, index) in list.entries" :key="index" class="mb-[5px]">
+          <li v-for="(entry, index) in list.entries" :key="index" class="mb-1.5">
             <span class="flex justify-between gap-4">
               <span>{{ entry.prefix }} - {{ entry.name }}</span>
               <span>{{ entry.timestamp }}</span>

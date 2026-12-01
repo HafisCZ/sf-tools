@@ -3,7 +3,7 @@
     <div class="flex h-[50vh] flex-col gap-4">
       <div v-for="shortcut in SHORTCUTS" :key="shortcut">
         <div class="font-bold">{{ localize(`shortcuts.${shortcut}.key`) }}</div>
-        <div class="text-[gray]" v-html="`&bullet; ${localize(`shortcuts.${shortcut}.description`).replaceAll('>', '>&bullet; ')}`" />
+        <div class="text-faint" v-html="`&bullet; ${localize(`shortcuts.${shortcut}.description`).replaceAll('>', '>&bullet; ')}`" />
       </div>
     </div>
 

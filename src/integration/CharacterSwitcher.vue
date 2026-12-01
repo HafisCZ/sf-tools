@@ -24,18 +24,18 @@
       ref="panel-ref"
       role="dialog"
       :aria-label="localize('choose')"
-      class="fixed z-20 flex max-h-[calc(100dvh-70px)] w-[min(340px,calc(100vw-32px))] flex-col overflow-y-auto rounded-lg border border-line bg-surface text-white/90 shadow-xl"
+      class="fixed z-20 flex max-h-[calc(100dvh-70px)] w-[min(340px,calc(100vw-32px))] flex-col overflow-y-auto rounded-lg border border-line bg-surface text-body shadow-xl"
       :style="{ top: `${position.bottom + 14}px`, left: `${getPanelLeft(position)}px` }"
     >
       <div class="relative shrink-0">
         <img src="/res/backgrounds/registration.webp" alt="" class="absolute inset-0 size-full object-cover object-[center_35%]" />
         <div class="absolute inset-0 bg-linear-to-b from-page/50 to-surface" />
         <div class="relative grid grid-cols-2 gap-2 p-3">
-          <button type="button" class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-black/50 text-[13px] font-bold text-white/90 outline-none hover:border-accent focus-visible:border-accent" @click="importInlineSelectorEndpoint">
+          <button type="button" class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-black/50 text-xs font-bold text-body outline-none hover:border-accent focus-visible:border-accent" @click="importInlineSelectorEndpoint">
             <img src="/res/endpoint/account.webp" alt="" class="h-5 opacity-90" />
             {{ localize('login') }}
           </button>
-          <button type="button" class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-black/50 text-[13px] font-bold text-white/90 outline-none hover:border-accent focus-visible:border-accent" @click="importInlineSelectorFiles">
+          <button type="button" class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-black/50 text-xs font-bold text-body outline-none hover:border-accent focus-visible:border-accent" @click="importInlineSelectorFiles">
             <SFIcon name="upload" class="text-lg" />
             {{ localize('import') }}
           </button>

@@ -1,16 +1,16 @@
 <template>
   <span class="flex flex-col gap-1">
     <span v-if="props.stats && statBadges.length" class="flex flex-wrap gap-1">
-      <span v-for="(stat, index) in statBadges" :key="index" class="inline-flex h-5 items-center rounded border border-line px-1.5 text-xs text-white/60">{{ stat }}</span>
+      <span v-for="(stat, index) in statBadges" :key="index" class="inline-flex h-5 items-center rounded border border-line px-1.5 text-xs text-muted">{{ stat }}</span>
     </span>
     <span v-if="extrasBadges.length" class="flex flex-wrap gap-1">
-      <span v-for="badge in extrasBadges" :key="badge.key" class="inline-flex h-5 items-center gap-1 rounded bg-white/7 px-1.5 text-xs">
+      <span v-for="badge in extrasBadges" :key="badge.key" class="inline-flex h-5 items-center gap-1 rounded bg-tint px-1.5 text-xs">
         <img v-if="badge.image" :src="badge.image" :alt="badge.alt" class="size-4 object-contain" />
         <SFIcon v-if="badge.icon" :name="badge.icon" class="text-accent" />
         {{ badge.text }}
       </span>
     </span>
-    <span v-else-if="props.empty" class="text-xs text-white/50">{{ props.empty }}</span>
+    <span v-else-if="props.empty" class="text-xs text-muted">{{ props.empty }}</span>
   </span>
 </template>
 

@@ -11,9 +11,9 @@
       <span class="flex min-w-0 flex-1 flex-col gap-0.5" :class="{ 'group-hover:pr-9 group-has-[:focus-visible]:pr-9': props.hideable }">
         <span class="flex min-w-0 items-center gap-1.5">
           <span class="truncate font-bold text-white">{{ props.entry.Name }}</span>
-          <span class="shrink-0 text-[11px] font-bold text-[#7fc8e0] uppercase">{{ formatWorldName(props.entry.Data.prefix) }}</span>
+          <span class="shrink-0 text-2xs font-bold text-[#7fc8e0] uppercase">{{ formatWorldName(props.entry.Data.prefix) }}</span>
         </span>
-        <span class="text-[11.5px] font-bold text-[#f0c042] uppercase">{{ description }}</span>
+        <span class="text-2xs font-bold text-[#f0c042] uppercase">{{ description }}</span>
       </span>
     </button>
     <span v-if="props.hideable" class="absolute top-1/2 right-1.5 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100">

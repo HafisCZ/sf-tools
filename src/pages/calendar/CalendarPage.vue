@@ -2,7 +2,7 @@
   <Page>
     <template #nav-left>
       <StatisticsIntegration type="players" :profile="SELF_PROFILE_WITH_GROUP" :scope="listPlayersWithPets" @select="selectPlayer" />
-      <span class="mx-1.5 h-5 w-px bg-white/12" />
+      <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SFButton variant="ghost" @click="clear">
         <SFIcon name="recycle" />
         {{ localize.global('analyzer.topbar.clear') }}

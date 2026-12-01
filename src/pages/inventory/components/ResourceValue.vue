@@ -1,6 +1,6 @@
 <template>
   <span class="whitespace-nowrap">
-    <img :src="ICONS[props.type]" alt="" class="-mt-[0.5em] -mr-[0.25em] -mb-[0.625em] inline-block size-[2em] max-w-none align-baseline" />
+    <img :src="ICONS[props.type]" alt="" class="-mt-2 -mr-1 -mb-2 inline-block size-[2em] max-w-none align-baseline" />
     {{ props.signed && props.value > 0 ? '+' : '' }}{{ formatSpacedNumber(props.value) }}
   </span>
 </template>

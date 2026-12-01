@@ -27,10 +27,10 @@
         </SFTableRow>
       </SFTable>
     </div>
-    <div class="flex shrink-0 flex-wrap items-center gap-4 text-xs text-white/60">
+    <div class="flex shrink-0 flex-wrap items-center gap-4 text-xs text-muted">
       <span class="font-bold">{{ localize('win_chance') }}</span>
       <span v-for="tier in MAP_TIERS" :key="tier.label" class="inline-flex items-center gap-1.5">
-        <span class="size-3 rounded-[3px]" :class="tier.swatch" />
+        <span class="size-3 rounded" :class="tier.swatch" />
         {{ localize(`map.legend.${tier.label}`) }}
       </span>
     </div>
@@ -79,7 +79,7 @@ const emit = defineEmits<{
 }>()
 
 const MAP_TIERS = [
-  { min: 0, label: 'zero', cell: 'text-white/35', swatch: 'border border-white/25', background: undefined, color: 'rgba(255, 255, 255, 0.35)' },
+  { min: 0, label: 'zero', cell: 'text-faint', swatch: 'border border-line-strong', background: undefined, color: 'rgba(255, 255, 255, 0.35)' },
   { min: 0.01, label: 'low', cell: 'bg-[#ffa34d]/16 text-[#ffc08a]', swatch: 'bg-[#ffc08a]', background: 'rgba(255, 163, 77, 0.16)', color: '#ffc08a' },
   { min: 5, label: 'medium', cell: 'bg-[#fae05a]/16 text-[#f5e08a]', swatch: 'bg-[#f5e08a]', background: 'rgba(250, 224, 90, 0.16)', color: '#f5e08a' },
   { min: 10, label: 'high', cell: 'bg-[#b9e864]/16 text-[#cdeb94]', swatch: 'bg-[#cdeb94]', background: 'rgba(185, 232, 100, 0.16)', color: '#cdeb94' },

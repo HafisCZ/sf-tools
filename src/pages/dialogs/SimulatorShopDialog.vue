@@ -3,13 +3,13 @@
     <div class="flex flex-col gap-5">
       <SFParagraph class="text-center">Oops, it looks like you ran out of your free simulations. To continue please purchase a simulation pack below:</SFParagraph>
       <div class="flex flex-col gap-2">
-        <button v-for="pack in PACKS" :key="pack.title" type="button" class="flex cursor-pointer items-center gap-4 rounded-[3.5px] border border-white/20 p-[14px] text-left outline-none hover:bg-page focus-visible:bg-page" @click="emit('close')">
-          <span class="flex w-[33px] shrink-0 justify-center text-[28px]" :class="pack.color">
+        <button v-for="pack in PACKS" :key="pack.title" type="button" class="flex cursor-pointer items-center gap-4 rounded border border-line p-3.5 text-left outline-none hover:bg-page focus-visible:bg-page" @click="emit('close')">
+          <span class="flex w-[33px] shrink-0 justify-center text-3xl" :class="pack.color">
             <SFIcon :name="pack.icon" />
           </span>
           <span>
             <span class="block">{{ pack.title }}</span>
-            <span class="block text-white/50">{{ pack.items.join(', ') }}</span>
+            <span class="block text-muted">{{ pack.items.join(', ') }}</span>
           </span>
           <span class="ml-auto">{{ pack.value }} €</span>
         </button>

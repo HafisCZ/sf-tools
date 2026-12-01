@@ -10,8 +10,8 @@
         v-bind="$attrs"
         wrap="off"
         spellcheck="false"
-        class="min-h-0 w-full flex-1 resize-none overflow-auto overscroll-none rounded-md border bg-surface pt-[11px] pr-[14px] pb-[11px] font-mono text-[14px] leading-[18px] whitespace-pre text-transparent caret-white/60 outline-none selection:bg-[rgba(100,100,100,0.4)] selection:text-transparent placeholder:text-white/40"
-        :class="[BORDER_CLASSES[validationResult?.[0] ?? 'default'], props.lineNumbers ? 'pl-10' : 'pl-[14px]', { 'rounded-b-none': props.statusBar }]"
+        class="min-h-0 w-full flex-1 resize-none overflow-auto overscroll-none rounded-md border bg-surface pt-3 pr-3.5 pb-3 font-mono text-sm leading-4.5 whitespace-pre text-transparent caret-white/60 outline-none selection:bg-tint-strong selection:text-transparent placeholder:text-faint"
+        :class="[BORDER_CLASSES[validationResult?.[0] ?? 'default'], props.lineNumbers ? 'pl-10' : 'pl-3.5', { 'rounded-b-none': props.statusBar }]"
         :aria-invalid="validationResult?.[0] === 'error'"
         v-on="listeners"
       />
@@ -24,13 +24,13 @@
         type="text"
         spellcheck="false"
         autocomplete="off"
-        class="w-full rounded-md border bg-surface px-3 py-2 font-mono leading-5 text-transparent caret-white/60 outline-none selection:bg-[rgba(100,100,100,0.4)] selection:text-transparent placeholder:text-white/40"
+        class="w-full rounded-md border bg-surface px-3 py-2 font-mono leading-5 text-transparent caret-white/60 outline-none selection:bg-tint-strong selection:text-transparent placeholder:text-faint"
         :class="BORDER_CLASSES[validationResult?.[0] ?? 'default']"
         :aria-invalid="validationResult?.[0] === 'error'"
         v-on="listeners"
       />
-      <div v-if="props.multiline && props.lineNumbers" aria-hidden="true" class="pointer-events-none absolute top-px left-px w-[30px] overflow-hidden text-right text-xs leading-[18px] text-white/40" :class="props.statusBar ? 'bottom-[18px]' : 'bottom-px'">
-        <div class="pt-[11px]" :style="{ transform: `translateY(${-scroll.top}px)` }">
+      <div v-if="props.multiline && props.lineNumbers" aria-hidden="true" class="pointer-events-none absolute top-px left-px w-[30px] overflow-hidden text-right text-xs leading-4.5 text-faint" :class="props.statusBar ? 'bottom-[18px]' : 'bottom-px'">
+        <div class="pt-3" :style="{ transform: `translateY(${-scroll.top}px)` }">
           <div v-for="line in lineCount" :key="line" class="h-[18px]">{{ line }}</div>
         </div>
       </div>
@@ -38,19 +38,19 @@
         <div :class="overlayClasses" :style="{ transform: `translate(${-scroll.left}px, ${-scroll.top}px)` }">
           <div class="expression-text relative w-max font-mono whitespace-pre text-white">
             <div v-html="highlighted.html" />
-            <div v-for="(position, index) in bracketPositions" :key="index" class="absolute border border-white/30 pb-px" :style="{ top: `${position.top}px`, left: `${position.left}px` }">&nbsp;</div>
+            <div v-for="(position, index) in bracketPositions" :key="index" class="absolute border border-line-strong pb-px" :style="{ top: `${position.top}px`, left: `${position.left}px` }">&nbsp;</div>
           </div>
         </div>
       </div>
-      <div v-if="highlighted.info" aria-hidden="true" class="expression-text pointer-events-none absolute top-0 right-[17px] px-[15px] py-2.5 text-xs text-[#ccc]" v-html="highlighted.info" />
-      <div ref="measure-ref" aria-hidden="true" class="invisible absolute top-0 left-0 font-mono whitespace-pre" :class="props.multiline ? 'text-[14px] leading-[18px]' : 'leading-5'" />
-      <ul v-if="suggestionsActive" ref="suggestions-ref" role="listbox" class="absolute z-10 max-h-[300px] min-h-[100px] w-[400px] overflow-y-scroll border border-white/15 bg-[#2c2c2c] font-mono text-[14px] leading-[18px] whitespace-nowrap" :style="suggestionsStyle" @mousedown.prevent>
-        <li v-for="(suggestion, index) in visibleSuggestions" :key="suggestion.value" role="option" :aria-selected="index === selectedIndex" class="flex cursor-pointer items-center pl-1 whitespace-pre hover:bg-[#3c3c3c]" :class="{ 'bg-[#3c3c3c]': index === selectedIndex }" @click="applySuggestion(suggestion)">
-          <SFIcon v-if="suggestion.icon" :name="suggestion.icon" class="mr-[5px] w-[15px] text-[80%] text-[#888888bf]" />
+      <div v-if="highlighted.info" aria-hidden="true" class="expression-text pointer-events-none absolute top-0 right-[17px] px-4 py-2.5 text-xs text-body" v-html="highlighted.info" />
+      <div ref="measure-ref" aria-hidden="true" class="invisible absolute top-0 left-0 font-mono whitespace-pre" :class="props.multiline ? 'text-sm leading-4.5' : 'leading-5'" />
+      <ul v-if="suggestionsActive" ref="suggestions-ref" role="listbox" class="absolute z-10 max-h-[300px] min-h-[100px] w-[400px] overflow-y-scroll border border-line bg-surface-hover font-mono text-sm leading-4.5 whitespace-nowrap" :style="suggestionsStyle" @mousedown.prevent>
+        <li v-for="(suggestion, index) in visibleSuggestions" :key="suggestion.value" role="option" :aria-selected="index === selectedIndex" class="flex cursor-pointer items-center pl-1 whitespace-pre hover:bg-tint-strong" :class="{ 'bg-tint-strong': index === selectedIndex }" @click="applySuggestion(suggestion)">
+          <SFIcon v-if="suggestion.icon" :name="suggestion.icon" class="mr-1.5 w-[15px] text-2xs text-[#888888bf]" />
           {{ suggestion.label }}
         </li>
       </ul>
-      <div v-if="props.statusBar" class="flex h-[17px] items-center justify-end rounded-b-md bg-[#2e2e2e] pr-[25px] font-mono text-[11px] leading-[11px] text-[#ccc]">
+      <div v-if="props.statusBar" class="flex h-[17px] items-center justify-end rounded-b-md bg-surface-hover pr-6 font-mono text-2xs leading-3 text-body">
         <span v-if="caret">Ln {{ caret.line }}, Col {{ caret.column }}{{ caret.selected ? ` (${caret.selected} selected)` : '' }}</span>
       </div>
     </div>
@@ -110,8 +110,8 @@ type SelectedLine = {
 
 const BORDER_CLASSES = {
   default: 'border-line focus:not-read-only:border-accent',
-  error: 'border-red-400',
-  warning: 'border-yellow-400'
+  error: 'border-danger',
+  warning: 'border-warning'
 }
 
 const id = useId()
@@ -137,7 +137,7 @@ const { validationVisible, validationResult, isValid } = useValidation(modelValu
 
 const overlayClasses = computed(() => {
   if (props.multiline) {
-    return ['pt-[11px] text-[14px] leading-[18px]', props.lineNumbers ? '' : 'pl-[14px]']
+    return ['pt-3 text-sm leading-4.5', props.lineNumbers ? '' : 'pl-3.5']
   } else {
     return 'px-3 py-2 leading-5'
   }

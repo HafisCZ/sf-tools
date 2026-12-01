@@ -990,7 +990,7 @@ export class SimulatorModel {
 
     let rd = weapon.Attributes[2] // Rune damage
     let rr = 0 // Rune resistance
-    const runeType = weapon.AttributeTypes[2] === RUNE_AUTO_DAMAGE ? RUNE_AUTO_DAMAGE : this.Snack.RuneDamageType ?? weapon.AttributeTypes[2]
+    const runeType = weapon.AttributeTypes[2] === RUNE_AUTO_DAMAGE ? RUNE_AUTO_DAMAGE : (this.Snack.RuneDamageType ?? weapon.AttributeTypes[2])
 
     if (runeType === RUNE_AUTO_DAMAGE) {
       rd += this.Snack.RuneDamageBonus ?? 0

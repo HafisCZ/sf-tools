@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-[14px] rounded-md border border-line bg-surface p-[14px]">
+  <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-3.5">
     <div class="flex items-end gap-2">
       <div class="min-w-0 flex-1">
         <SFInput ref="name-ref" v-model="name" :label="localize('name')" readonly class="text-center" />
@@ -10,12 +10,12 @@
         </SFButton>
       </SFTooltip>
     </div>
-    <div class="grid grid-cols-3 gap-[14px]">
+    <div class="grid grid-cols-3 gap-3.5">
       <SFSelect ref="class-ref" v-model="classId" :label="localize('class')" :options="classOptions" readonly />
       <SFNumber ref="level-ref" v-model="level" :label="localize('level')" readonly centered />
       <SFInput ref="health-ref" v-model="health" :label="localize.global('stats.player.health')" readonly class="text-center" />
     </div>
-    <div class="grid grid-cols-5 gap-[14px]">
+    <div class="grid grid-cols-5 gap-3.5">
       <SFNumber ref="strength-ref" v-model="strength" :label="localize.global('general.attribute1')" readonly centered />
       <SFNumber ref="dexterity-ref" v-model="dexterity" :label="localize.global('general.attribute2')" readonly centered />
       <SFNumber ref="intelligence-ref" v-model="intelligence" :label="localize.global('general.attribute3')" readonly centered />
@@ -25,7 +25,7 @@
 
     <SFHeading level="4" class="text-center">{{ localize.global('analyzer.form.editable_data') }}</SFHeading>
 
-    <div v-for="(weapon, index) in visibleWeapons" :key="index" class="grid grid-cols-5 gap-[14px]">
+    <div v-for="(weapon, index) in visibleWeapons" :key="index" class="grid grid-cols-5 gap-3.5">
       <SFNumber ref="weapon-refs" v-model="weapon.min" :label="localize('min')" :placeholder="localize('min_placeholder')" :min="0" :step="1" centered @update:model-value="handleInput" />
       <SFNumber ref="weapon-refs" v-model="weapon.max" :label="localize('max')" :placeholder="localize('max_placeholder')" :min="0" :step="1" centered @update:model-value="handleInput" />
       <SFSelect ref="weapon-refs" v-model="weapon.enchantment" :label="localize('weapon_enchant')" :options="yesNoOptions" @update:model-value="handleInput" />
@@ -36,14 +36,14 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-4 gap-[14px]">
+    <div class="grid grid-cols-4 gap-3.5">
       <SFNumber ref="armor-ref" v-model="armor" :label="localize('armor')" :placeholder="localize('armor_placeholder')" :min="0" :step="1" centered @update:model-value="handleInput" />
       <SFNumber ref="resistance-fire-ref" v-model="resistanceFire" :label="localize('fire')" placeholder="0 - 75" :min="0" :max="75" :step="1" centered @update:model-value="handleInput" />
       <SFNumber ref="resistance-cold-ref" v-model="resistanceCold" :label="localize('cold')" placeholder="0 - 75" :min="0" :max="75" :step="1" centered @update:model-value="handleInput" />
       <SFNumber ref="resistance-lightning-ref" v-model="resistanceLightning" :label="localize('lightning')" placeholder="0 - 75" :min="0" :max="75" :step="1" centered @update:model-value="handleInput" />
     </div>
 
-    <div class="grid grid-cols-2 gap-[14px]">
+    <div class="grid grid-cols-2 gap-3.5">
       <SFNumber ref="portal-damage-ref" v-model="portalDamage" :label="localize('portal_damage')" placeholder="0 - 50" :min="0" :max="50" :step="1" centered @update:model-value="handleInput" />
       <SFNumber ref="gladiator-ref" v-model="gladiator" :label="localize('gladiator')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered @update:model-value="handleInput" />
     </div>

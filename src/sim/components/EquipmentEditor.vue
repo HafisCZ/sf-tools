@@ -1,9 +1,9 @@
 <template>
-  <div class="flex flex-col gap-[14px]">
+  <div class="flex flex-col gap-3.5">
     <div class="flex flex-col gap-2">
       <div class="flex items-center justify-between gap-2">
         <SFHeading level="6">{{ localize('equipment') }}</SFHeading>
-        <SFButton v-if="mannequinSlots.length" variant="ghost" size="sm" class="-my-[5px]" @click="swapMannequin">
+        <SFButton v-if="mannequinSlots.length" variant="ghost" size="sm" class="-my-1.5" @click="swapMannequin">
           <SFIcon name="arrow-right-arrow-left" />
           {{ localize('swap_mannequin') }}
         </SFButton>
@@ -63,12 +63,12 @@
       </div>
     </div>
 
-    <div class="flex flex-col gap-2 border-t border-line pt-[14px]">
+    <div class="flex flex-col gap-2 border-t border-line pt-3.5">
       <SFHeading level="6">{{ localize('potions') }}</SFHeading>
       <SFSelect v-for="(potion, index) in props.character.potions" :key="index" :model-value="getPotionValue(potion)" :options="getPotionOptions(index)" @update:model-value="(value) => changePotion(index, value)" />
     </div>
 
-    <div class="flex flex-col gap-2 border-t border-line pt-[14px]">
+    <div class="flex flex-col gap-2 border-t border-line pt-3.5">
       <SFHeading level="6">{{ localize('pets') }}</SFHeading>
       <div class="grid grid-cols-5 gap-2">
         <SFNumber v-for="(habitat, index) in PET_HABITATS" :key="habitat" :model-value="props.character.pets[habitat]" :label="localize.global(`pets.types.${index}`)" :min="0" :max="100" :step="1" centered @update:model-value="(value) => changePet(habitat, value ?? 0)" />
@@ -79,7 +79,7 @@
       <SFDropdownMenu v-if="openSlot && position" :anchor="position" :width="position.right - position.left" float="right" position="bottom" @close="closeSlot">
         <ul role="menu" class="flex flex-col">
           <li role="none">
-            <button type="button" role="menuitem" class="flex w-full cursor-pointer items-center gap-4 rounded px-3 py-2 text-left outline-none" :class="menuSwap ? 'hover:bg-surface-hover focus-visible:bg-surface-hover' : 'bg-accent/15'" @click="selectItem('')">
+            <button type="button" role="menuitem" class="flex w-full cursor-pointer items-center gap-4 rounded px-3 py-2 text-left outline-none" :class="menuSwap ? 'hover:bg-surface-hover focus-visible:bg-surface-hover' : 'bg-accent-tint'" @click="selectItem('')">
               <img v-if="menuCurrent.Type > 0" :src="`/${menuCurrent.ImageUrl}`" alt="" class="size-11 shrink-0 object-contain" />
               <span class="flex min-w-0 flex-1 flex-col">
                 <span>{{ menuCurrent.Type > 0 ? menuCurrent.Name : localize('empty') }}</span>
@@ -88,11 +88,11 @@
             </button>
           </li>
           <template v-for="entry in menuEntries" :key="entry.id">
-            <li v-if="entry.header" role="presentation" class="px-3 pt-2 pb-1 text-xs font-bold text-white/50 uppercase">
+            <li v-if="entry.header" role="presentation" class="px-3 pt-2 pb-1 text-xs font-bold text-muted uppercase">
               {{ localize(`pool.${entry.pool}`) }}
             </li>
             <li role="none">
-              <button type="button" role="menuitem" class="flex w-full cursor-pointer items-center gap-4 rounded px-3 py-2 text-left outline-none" :class="menuSwap === entry.id ? 'bg-accent/15' : 'hover:bg-surface-hover focus-visible:bg-surface-hover'" @click="selectItem(entry.id)">
+              <button type="button" role="menuitem" class="flex w-full cursor-pointer items-center gap-4 rounded px-3 py-2 text-left outline-none" :class="menuSwap === entry.id ? 'bg-accent-tint' : 'hover:bg-surface-hover focus-visible:bg-surface-hover'" @click="selectItem(entry.id)">
                 <img :src="`/${entry.item.ImageUrl}`" alt="" class="size-11 shrink-0 object-contain" />
                 <span class="flex min-w-0 flex-1 flex-col">
                   <span>{{ entry.item.Name }}</span>

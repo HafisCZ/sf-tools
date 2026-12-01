@@ -13,23 +13,23 @@
             type="search"
             :aria-label="localize('find_boss_search')"
             :placeholder="localize('find_boss_search')"
-            class="w-full rounded border border-line bg-page px-3 py-2 leading-5 text-white/90 outline-none placeholder:text-white/40 focus:border-accent"
+            class="w-full rounded border border-line bg-page px-3 py-2 leading-5 text-body outline-none placeholder:text-faint focus:border-accent"
             @input="showPage(0)"
             @keydown.enter.prevent="selectFirstMatch"
           />
         </div>
         <ul v-if="matchingEntries.length > 0" ref="list-ref" role="menu" class="flex flex-col">
           <li v-for="entry in renderedEntries" :key="entry.key" role="none">
-            <button type="button" role="menuitem" :data-selected="isSelected(entry) || undefined" class="flex w-full cursor-pointer items-center gap-3 rounded px-3 py-2 text-left outline-none" :class="isSelected(entry) ? 'bg-accent/15' : 'hover:bg-surface-hover focus-visible:bg-surface-hover'" @click="select(entry)">
+            <button type="button" role="menuitem" :data-selected="isSelected(entry) || undefined" class="flex w-full cursor-pointer items-center gap-3 rounded px-3 py-2 text-left outline-none" :class="isSelected(entry) ? 'bg-accent-tint' : 'hover:bg-surface-hover focus-visible:bg-surface-hover'" @click="select(entry)">
               <span class="flex min-w-0 flex-1 flex-col">
                 <span :style="{ color: entry.color }">{{ entry.label }}</span>
-                <span class="text-xs text-white/50">{{ entry.description }}</span>
+                <span class="text-xs text-muted">{{ entry.description }}</span>
               </span>
               <img v-if="entry.image" :src="entry.image" alt="" class="size-5 object-contain" />
             </button>
           </li>
         </ul>
-        <p v-else class="px-3 py-2 text-white/50">{{ localize('find_boss_empty') }}</p>
+        <p v-else class="px-3 py-2 text-muted">{{ localize('find_boss_empty') }}</p>
       </SFDropdownMenu>
     </Teleport>
   </div>

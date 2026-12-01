@@ -3,16 +3,16 @@
     <div class="flex h-[50vh] flex-col gap-4">
       <SFSelect ref="filter-ref" v-model="filter" :label="localize('filter')" :options="filterOptions" search class="shrink-0" />
       <div class="flex min-h-0 flex-col gap-2 overflow-y-auto pr-2">
-        <div v-for="entry in visibleEntries" :key="entry.timestamp" class="flex items-center rounded-[0.25em] border hover:bg-page" :style="{ borderColor: `#${TYPE_COLORS[entry.type] ?? '404040'}60` }">
+        <div v-for="entry in visibleEntries" :key="entry.timestamp" class="flex items-center rounded border hover:bg-page" :style="{ borderColor: `#${TYPE_COLORS[entry.type] ?? '404040'}60` }">
           <button type="button" class="flex flex-1 cursor-pointer items-center gap-2 p-4 text-left outline-none focus-visible:bg-page" @click="emit('close', entry.content)">
             <SFIcon :name="TYPE_ICONS[entry.type] ?? 'question'" class="shrink-0 text-2xl opacity-45" :style="{ color: `#${TYPE_COLORS[entry.type] ?? '404040'}` }" />
             <span>
               <span class="block">{{ localize(`types.${entry.type}`) }}{{ entry.temporary ? ` ${localize('item.temporary')}` : '' }}: {{ getScriptName(entry.name) }}</span>
-              <span class="block text-[gray]">v{{ isNaN(entry.version) ? 1 : entry.version }} - {{ localize('item.description', { change: formatDate(entry.timestamp), expire: formatDate(entry.timestamp + ScriptArchive.DATA_LIFETIME) }) }}</span>
+              <span class="block text-faint">v{{ isNaN(entry.version) ? 1 : entry.version }} - {{ localize('item.description', { change: formatDate(entry.timestamp), expire: formatDate(entry.timestamp + ScriptArchive.DATA_LIFETIME) }) }}</span>
             </span>
           </button>
           <SFTooltip :content="localize.global('editor.copy')">
-            <button type="button" class="mr-4 cursor-pointer text-lg text-[gray] outline-none hover:text-white focus-visible:text-white" :aria-label="localize.global('editor.copy')" @click="copyEntry(entry.content)">
+            <button type="button" class="mr-4 cursor-pointer text-lg text-faint outline-none hover:text-white focus-visible:text-white" :aria-label="localize.global('editor.copy')" @click="copyEntry(entry.content)">
               <SFIcon name="copy" />
             </button>
           </SFTooltip>

@@ -15,7 +15,7 @@
               <slot name="actions" />
             </div>
           </div>
-          <div class="grid items-end gap-x-1.5 pb-1.5 text-center text-xs font-bold text-white/60" :style="{ gridTemplateColumns: getDetailColumns(props.config) }">
+          <div class="grid items-end gap-x-1.5 pb-1.5 text-center text-xs font-bold text-muted" :style="{ gridTemplateColumns: getDetailColumns(props.config) }">
             <span v-for="resource in props.config.resources" :key="resource.key">{{ localize.global(`general.${resource.key}`) }}</span>
             <span>{{ localize('build') }}</span>
             <span>{{ localize('skip') }}</span>

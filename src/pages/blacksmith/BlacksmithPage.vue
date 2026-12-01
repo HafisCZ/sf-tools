@@ -1,12 +1,12 @@
 <template>
   <Page width="80vw">
-    <div class="grid gap-[14px] md:grid-cols-3">
+    <div class="grid gap-3.5 md:grid-cols-3">
       <SFSelect ref="type-ref" v-model="type" :label="localize('item.type')" :options="typeOptions" />
       <SFNumber ref="value-ref" v-model="value" :label="localize('item.value')" required :min="0" :step="1" />
-      <SFCheckbox ref="double-ref" v-model="double" :label="localize('item.double')" class="md:mt-[26px] md:h-[38px]" />
+      <SFCheckbox ref="double-ref" v-model="double" :label="localize('item.double')" class="md:mt-7 md:h-[38px]" />
     </div>
 
-    <SFTable class="mt-[14px] whitespace-nowrap">
+    <SFTable class="mt-3.5 whitespace-nowrap">
       <template #header>
         <SFTableRow>
           <SFTableHeader align="center" class="w-[5%]">#</SFTableHeader>

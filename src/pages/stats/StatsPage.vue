@@ -19,11 +19,7 @@
     </template>
 
     <template #nav-right>
-      <a
-        href="stats.html?temp"
-        target="_blank"
-        class="inline-flex min-h-9.5 items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 leading-5 font-bold text-white/90 transition outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
+      <a href="stats.html?temp" target="_blank" class="inline-flex min-h-9.5 items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 leading-5 font-bold text-body transition outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         <SFIcon name="flask" />
         {{ localize('topbar.temporary') }}
       </a>

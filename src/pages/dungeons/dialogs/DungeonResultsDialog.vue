@@ -18,14 +18,14 @@
       </SFTooltip>
       <SFTooltip :content="localize.global(pinned ? 'dialog.shared.unpin' : 'dialog.shared.pin')">
         <SFButton variant="ghost" icon :aria-label="localize.global(pinned ? 'dialog.shared.unpin' : 'dialog.shared.pin')" class="ml-3" @click="togglePinned">
-          <SFIcon name="thumbtack" :class="{ 'text-white/50': !pinned }" />
+          <SFIcon name="thumbtack" :class="{ 'text-muted': !pinned }" />
         </SFButton>
       </SFTooltip>
     </template>
-    <div v-if="props.experience > 0" class="shrink-0 text-center font-bold text-[lightgray]">{{ localize('experience', { experience: formatSpacedNumber(props.experience) }) }}</div>
+    <div v-if="props.experience > 0" class="shrink-0 text-center font-bold text-body">{{ localize('experience', { experience: formatSpacedNumber(props.experience) }) }}</div>
     <DungeonChart :result="activeResult" :decimals="props.decimals" class="h-[14em] shrink-0 border-b border-line pb-2" />
     <div ref="list-ref" class="min-h-0 overflow-y-auto">
-      <div class="flex items-center gap-3 pb-1 pl-2 text-xs font-bold text-white/50">
+      <div class="flex items-center gap-3 pb-1 pl-2 text-xs font-bold text-muted">
         <span class="flex-1" />
         <span class="w-[22%] text-center">{{ localize('win_chance') }}</span>
         <span v-if="showMushrooms" class="flex w-[26%] items-center justify-center gap-1">
@@ -39,11 +39,11 @@
           </SFTooltip>
         </span>
       </div>
-      <div v-for="(result, index) in props.results" :key="index" tabindex="0" class="flex items-center gap-3 py-2 pl-2 outline-none" :class="{ 'bg-white/5': index === activeIndex }" @mouseenter="activeIndex = index" @focus="activeIndex = index">
+      <div v-for="(result, index) in props.results" :key="index" tabindex="0" class="flex items-center gap-3 py-2 pl-2 outline-none" :class="{ 'bg-tint': index === activeIndex }" @mouseenter="activeIndex = index" @focus="activeIndex = index">
         <img :src="getClassImageUrl(result.boss.class ?? props.playerClass)" alt="" class="size-[2.5em]" />
         <div class="min-w-0 flex-1" :class="{ 'text-[#dec0ff]': result.dungeon.companions }">
-          <div class="text-[80%]">
-            {{ getDungeonName(result.dungeon) }}<span v-if="result.boss.runes" class="text-white/50"> · {{ formatRunes(result.boss.runes) }}</span>
+          <div class="text-2xs">
+            {{ getDungeonName(result.dungeon) }}<span v-if="result.boss.runes" class="text-muted"> · {{ formatRunes(result.boss.runes) }}</span>
           </div>
           <div>#{{ result.boss.pos }} - {{ getBossName(result) }}</div>
         </div>

@@ -1,11 +1,11 @@
 <template>
-  <section :aria-labelledby="titleId" class="flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-dashed border-line">
-    <div class="flex flex-col gap-0.5 px-4 pt-4 text-white/90">
+  <section :aria-labelledby="titleId" class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-dashed border-line">
+    <div class="flex flex-col gap-0.5 px-4 pt-4 text-body">
       <SFHeading :id="titleId" level="5" type="inherit" class="flex items-baseline gap-2">
         <span class="text-accent opacity-80">{{ props.number }}</span>
         {{ props.title }}
       </SFHeading>
-      <SFParagraph class="text-white/50">
+      <SFParagraph class="text-muted">
         <slot name="description">{{ props.description }}</slot>
       </SFParagraph>
     </div>

@@ -2,17 +2,17 @@
   <Page>
     <div class="grid gap-7 md:grid-cols-2">
       <div class="flex flex-col gap-2">
-        <div class="grid grid-cols-2 gap-[14px] rounded-md border border-line bg-surface p-2">
+        <div class="grid grid-cols-2 gap-3.5 rounded-md border border-line bg-surface p-2">
           <SFNumber ref="warrior-count-ref" v-model="warriorCount" :label="localize('warrior_count')" placeholder="1 - 45" required :min="1" :max="45" :step="1" centered />
           <SFSelect ref="warrior-level-ref" v-model="warriorLevel" :label="localize('warrior_level')" :options="WARRIOR_LEVEL_OPTIONS" />
         </div>
-        <div class="flex flex-col gap-[14px] rounded-md border border-line bg-surface p-2">
+        <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-2">
           <SFSelect ref="fortifications-ref" v-model="fortificationsLevel" :label="localize.global('stats.player.fortress.building12')" :options="fortificationsOptions" />
-          <div class="grid grid-cols-2 gap-[14px]">
+          <div class="grid grid-cols-2 gap-3.5">
             <SFNumber ref="archer-count-ref" v-model="archerCount" :label="localize('archer_count')" placeholder="0 - 30" :min="0" :max="30" :step="1" centered />
             <SFSelect ref="archer-level-ref" v-model="archerLevel" :label="localize('archer_level')" :options="ARCHER_LEVEL_OPTIONS" />
           </div>
-          <div class="grid grid-cols-2 gap-[14px]">
+          <div class="grid grid-cols-2 gap-3.5">
             <SFNumber ref="mage-count-ref" v-model="mageCount" :label="localize('mage_count')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
             <SFSelect ref="mage-level-ref" v-model="mageLevel" :label="localize('mage_level')" :options="MAGE_LEVEL_OPTIONS" />
           </div>
@@ -20,7 +20,7 @@
       </div>
 
       <div>
-        <div class="grid grid-cols-16 items-center gap-[14px]">
+        <div class="grid grid-cols-16 items-center gap-3.5">
           <div class="col-span-4 flex gap-2">
             <SFTooltip :content="localize.global('simulator.add')">
               <SFButton variant="outline" class="flex-1" :aria-label="localize.global('simulator.add')" :disabled="!isEditorValid" @click="addSetup">
@@ -39,7 +39,7 @@
           </SFButton>
         </div>
 
-        <SFTable fixed dense class="mt-[14px]">
+        <SFTable fixed dense class="mt-3.5">
           <template #header>
             <SFTableRow>
               <SFTableHeader align="center">{{ localize('warrior_count') }}</SFTableHeader>
@@ -55,7 +55,7 @@
             :key="setup.index"
             tabindex="0"
             class="cursor-pointer outline-none"
-            :class="setup.index === selectedIndex ? 'bg-white/10' : 'hover:bg-white/5 focus-visible:bg-white/5'"
+            :class="setup.index === selectedIndex ? 'bg-tint-strong' : 'hover:bg-tint focus-visible:bg-tint'"
             @click="(event: MouseEvent) => handleRowClick(event, setup)"
             @keydown="(event: KeyboardEvent) => handleRowKeydown(event, setup)"
           >
@@ -65,7 +65,7 @@
             <SFTableCell align="center">{{ formatUnits(setup.values.MageCount, setup.values.MageLevel, FORTRESS_MAGE_MAP) }}</SFTableCell>
             <SFTableCell align="center">{{ setup.score === null ? '' : `${(100 * setup.score).toFixed(2)}%` }}</SFTableCell>
             <SFTableCell align="center">
-              <SFButton variant="ghost" size="sm" icon class="hover:text-red-400 focus-visible:text-red-400" @click="removeSetup(setup)">
+              <SFButton variant="ghost" size="sm" icon class="hover:text-danger focus-visible:text-danger" @click="removeSetup(setup)">
                 <SFIcon name="trash-can" />
               </SFButton>
             </SFTableCell>

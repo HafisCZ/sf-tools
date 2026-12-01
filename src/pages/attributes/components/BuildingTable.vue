@@ -1,6 +1,6 @@
 <template>
   <div>
-    <SFHeading level="5" class="mb-[14px]">{{ props.title }}</SFHeading>
+    <SFHeading level="5" class="mb-3.5">{{ props.title }}</SFHeading>
     <SFTable dense>
       <template #header>
         <SFTableRow>

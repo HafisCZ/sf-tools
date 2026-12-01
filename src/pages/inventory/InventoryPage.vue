@@ -2,7 +2,7 @@
   <Page :width="player ? 'calc(100% - 140px)' : undefined">
     <template v-if="player" #nav-left>
       <CharacterSwitcher :player="player" @select="selectPlayer" />
-      <span class="mx-1.5 h-5 w-px bg-white/12" />
+      <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SFTabs v-model="tab" :options="tabOptions" />
     </template>
 

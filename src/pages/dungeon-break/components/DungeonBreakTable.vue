@@ -2,8 +2,8 @@
   <section :aria-labelledby="titleId" class="min-w-0 rounded-md border border-line bg-surface">
     <div class="flex flex-wrap items-baseline gap-x-3.5 gap-y-1.5 border-b border-line px-4 py-3">
       <SFHeading :id="titleId" level="6">{{ localize(`groups.${props.group}`) }}</SFHeading>
-      <span v-if="single && !single.open" class="text-xs text-white/60">{{ getUnlockText(single.dungeon.id) }}</span>
-      <span v-if="!single" class="ml-auto flex flex-wrap items-center gap-3 text-xs text-white/60">
+      <span v-if="single && !single.open" class="text-xs text-muted">{{ getUnlockText(single.dungeon.id) }}</span>
+      <span v-if="!single" class="ml-auto flex flex-wrap items-center gap-3 text-xs text-muted">
         <span v-for="item in legend" :key="item.dot" class="flex items-center gap-1.5">
           <span :class="DOT_CLASSES[item.dot]" />
           {{ localize(item.label) }}
@@ -22,7 +22,7 @@
             <SFTableHeader align="right" class="pr-4">{{ localize('table.mushrooms') }}</SFTableHeader>
           </SFTableRow>
         </template>
-        <SFTableRow v-for="boss in single.bosses" :key="boss.entry.boss.pos" class="h-12 whitespace-nowrap" :class="{ 'text-white/45': props.planned && !isCounted(boss) }">
+        <SFTableRow v-for="boss in single.bosses" :key="boss.entry.boss.pos" class="h-12 whitespace-nowrap" :class="{ 'text-faint': props.planned && !isCounted(boss) }">
           <SFTableCell>{{ formatBoss(boss) }}</SFTableCell>
           <SFTableCell>{{ localize('table.level', { level: boss.entry.boss.level }) }}</SFTableCell>
           <SFTableCell>
@@ -30,8 +30,8 @@
             <span v-else :class="{ 'text-[#f2c14e]': boss.status === 'blocked' }">{{ localize(props.planned ? `status.${boss.status}` : 'status.pending') }}</span>
           </SFTableCell>
           <SFTableCell align="right">{{ formatExperience(boss.experience) }}</SFTableCell>
-          <SFTableCell align="right">{{ isCounted(boss) ?formatExperience(boss.experience) : '' }}</SFTableCell>
-          <SFTableCell align="right" class="pr-4">{{ isCounted(boss) ?formatMushrooms(Math.round(boss.cost)) : '' }}</SFTableCell>
+          <SFTableCell align="right">{{ isCounted(boss) ? formatExperience(boss.experience) : '' }}</SFTableCell>
+          <SFTableCell align="right" class="pr-4">{{ isCounted(boss) ? formatMushrooms(Math.round(boss.cost)) : '' }}</SFTableCell>
         </SFTableRow>
       </SFTable>
     </div>
@@ -51,7 +51,7 @@
         </SFTableRow>
       </template>
       <template v-for="dungeon in props.dungeons" :key="dungeon.dungeon.id">
-        <SFTableRow class="whitespace-nowrap" :class="{ 'opacity-45': !dungeon.included, 'bg-white/[0.04]': openId === dungeon.dungeon.id }">
+        <SFTableRow class="whitespace-nowrap" :class="{ 'opacity-45': !dungeon.included, 'bg-tint': openId === dungeon.dungeon.id }">
           <SFTableCell>
             <SFCheckbox :model-value="dungeon.included" :aria-label="localize('table.include', { name: getDungeonName(dungeon.dungeon) })" class="pl-2" @update:model-value="emit('toggle', dungeon.dungeon.id)" />
           </SFTableCell>
@@ -59,11 +59,11 @@
             <button type="button" class="flex cursor-pointer items-center font-bold outline-none focus-visible:underline" :class="{ 'min-h-9': dungeon.open }" :aria-expanded="openId === dungeon.dungeon.id" @click="toggleOpen(dungeon.dungeon.id)">
               {{ getDungeonName(dungeon.dungeon) }}
             </button>
-            <span v-if="!dungeon.open" class="block text-xs text-white/60">{{ getUnlockText(dungeon.dungeon.id) }}</span>
+            <span v-if="!dungeon.open" class="block text-xs text-muted">{{ getUnlockText(dungeon.dungeon.id) }}</span>
           </SFTableCell>
           <SFTableCell class="max-w-[220px] truncate">{{ formatBoss(dungeon.bosses[0]) }}</SFTableCell>
           <SFTableCell>
-            <span role="img" :aria-label="describeFloors(dungeon)" class="flex max-w-[132px] flex-wrap items-center gap-[3px]">
+            <span role="img" :aria-label="describeFloors(dungeon)" class="flex max-w-[132px] flex-wrap items-center gap-1">
               <span v-for="(status, index) in getDots(dungeon)" :key="index" :class="DOT_CLASSES[status]" />
             </span>
           </SFTableCell>
@@ -73,7 +73,7 @@
           <SFTableCell align="right" class="pr-4">{{ props.planned && getMushrooms(dungeon) > 0 ? formatMushrooms(getMushrooms(dungeon)) : '-' }}</SFTableCell>
         </SFTableRow>
         <template v-if="openId === dungeon.dungeon.id">
-          <SFTableRow v-for="boss in dungeon.bosses" :key="boss.entry.boss.pos" class="h-12 bg-black/20 whitespace-nowrap" :class="{ 'text-white/45': props.planned && !isCounted(boss) }">
+          <SFTableRow v-for="boss in dungeon.bosses" :key="boss.entry.boss.pos" class="h-12 bg-black/20 whitespace-nowrap" :class="{ 'text-faint': props.planned && !isCounted(boss) }">
             <SFTableCell />
             <SFTableCell>{{ formatBoss(boss) }}</SFTableCell>
             <SFTableCell>{{ localize('table.level', { level: boss.entry.boss.level }) }}</SFTableCell>
@@ -82,9 +82,9 @@
               <span v-else :class="{ 'text-[#f2c14e]': boss.status === 'blocked' }">{{ localize(props.planned ? `status.${boss.status}` : 'status.pending') }}</span>
             </SFTableCell>
             <SFTableCell align="right">{{ formatExperience(boss.experience) }}</SFTableCell>
-            <SFTableCell align="right">{{ isCounted(boss) ?formatExperience(boss.experience) : '' }}</SFTableCell>
+            <SFTableCell align="right">{{ isCounted(boss) ? formatExperience(boss.experience) : '' }}</SFTableCell>
             <SFTableCell />
-            <SFTableCell align="right" class="pr-4">{{ isCounted(boss) ?formatMushrooms(Math.round(boss.cost)) : '' }}</SFTableCell>
+            <SFTableCell align="right" class="pr-4">{{ isCounted(boss) ? formatMushrooms(Math.round(boss.cost)) : '' }}</SFTableCell>
           </SFTableRow>
         </template>
       </template>
@@ -143,14 +143,14 @@ const emit = defineEmits<{
 type Dot = BreakStatus | 'done' | 'pending' | 'budget'
 
 const DOT_CLASSES: Record<Dot, string> = {
-  done: 'size-2.5 rounded-full bg-white/15',
+  done: 'size-2.5 rounded-full bg-tint-strong',
   win: 'size-2.5 rounded-full bg-[#6fcf7c]',
   budget: 'size-2.5 rounded-full border-[1.5px] border-[#6fcf7c]',
   blocked: 'size-2.5 rounded-full border-[1.5px] border-[#f2c14e]',
-  never: 'size-2.5 rounded-full border-[1.5px] border-white/40',
-  none: 'size-2.5 rounded-full border-[1.5px] border-white/40',
-  locked: 'size-2.5 rounded-full border-[1.5px] border-dashed border-white/40',
-  pending: 'size-2.5 rounded-full border-[1.5px] border-dashed border-white/40'
+  never: 'size-2.5 rounded-full border-[1.5px] border-line-strong',
+  none: 'size-2.5 rounded-full border-[1.5px] border-line-strong',
+  locked: 'size-2.5 rounded-full border-[1.5px] border-dashed border-line-strong',
+  pending: 'size-2.5 rounded-full border-[1.5px] border-dashed border-line-strong'
 }
 
 const LEGEND: { dot: Dot; label: string }[] = [
