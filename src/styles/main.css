@@ -123,6 +123,18 @@
   --color-dialog: #0b0c0c;
   --color-accent: #ffa500;
   --color-line: rgb(255 255 255 / 0.15);
+
+  --animate-loading-bar: loading-bar 1.1s ease-in-out infinite;
+
+  @keyframes loading-bar {
+    from {
+      translate: -100%;
+    }
+
+    to {
+      translate: 250%;
+    }
+  }
 }
 
 @utility rich-text {

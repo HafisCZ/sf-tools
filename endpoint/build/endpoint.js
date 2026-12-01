@@ -3,10 +3,33 @@
  * @param {Function} callback
  * @returns {Promise<void>}
  */
-export function execute(json, callback) {
+export function capture(json, callback) {
     const ptr0 = passStringToWasm0(json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.execute(ptr0, len0, callback);
+    const ret = wasm.capture(ptr0, len0, callback);
+    return ret;
+}
+
+export function close() {
+    wasm.close();
+}
+
+/**
+ * @param {Function} callback
+ */
+export function finish(callback) {
+    wasm.finish(callback);
+}
+
+/**
+ * @param {string} json
+ * @param {Function} callback
+ * @returns {Promise<void>}
+ */
+export function hallOfFame(json, callback) {
+    const ptr0 = passStringToWasm0(json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.hallOfFame(ptr0, len0, callback);
     return ret;
 }
 
@@ -31,6 +54,18 @@ export function loginViaToken(json, callback) {
     const ptr0 = passStringToWasm0(json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
     const ret = wasm.loginViaToken(ptr0, len0, callback);
+    return ret;
+}
+
+/**
+ * @param {string} json
+ * @param {Function} callback
+ * @returns {Promise<void>}
+ */
+export function open(json, callback) {
+    const ptr0 = passStringToWasm0(json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.open(ptr0, len0, callback);
     return ret;
 }
 function __wbg_get_imports() {
@@ -286,7 +321,7 @@ function __wbg_get_imports() {
             return ret;
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 25, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 30, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h5bb000d94b586b26);
             return ret;
         },

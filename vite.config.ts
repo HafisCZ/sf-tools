@@ -144,7 +144,7 @@ export default defineConfig({
     watch: {
       // WSL gets no file events under /mnt
       usePolling: process.env.WATCH_POLLING === '1',
-      ignored: ['**/res/**', '**/endpoint/**', '**/vendor/**', '**/dist/**', '**/engine/target/**']
+      ignored: ['**/res/**', path.join(ROOT_DIRECTORY, 'endpoint/**'), '**/vendor/**', '**/dist/**', '**/engine/target/**']
     }
   },
   optimizeDeps: {

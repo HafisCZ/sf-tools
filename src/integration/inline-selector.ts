@@ -8,7 +8,7 @@ import { Logger } from '~/core/logger'
 import { type PlayerModel } from '~/core/models/player'
 import { SELF_PROFILE } from '~/core/profiles'
 import { DatabaseManager } from '~/data/database-manager'
-import EndpointDialog from '~/dialogs/EndpointDialog.vue'
+import EndpointDialog from '~/endpoint/EndpointDialog.vue'
 
 export const inlineSelectorPlayers = shallowRef<PlayerModel[]>([])
 

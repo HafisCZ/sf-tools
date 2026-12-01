@@ -6,7 +6,7 @@
     </head>
     <body>
         <script type="module">
-            import init, { login, loginViaToken, execute } from './build/endpoint.js';
+            import init, { login, loginViaToken, open, hallOfFame, capture, finish, close } from './build/endpoint.js';
 
             window.callback = null;
 
@@ -104,8 +104,24 @@
                 loginViaToken(JSON.stringify({ server, token: opened }), sendAccount);
             }
 
-            window.execute = function (params) {
-                execute(JSON.stringify(params), send);
+            window.openSession = function (params) {
+                open(JSON.stringify(params), send);
+            }
+
+            window.hallOfFame = function (params) {
+                hallOfFame(JSON.stringify(params), send);
+            }
+
+            window.capture = function (params) {
+                capture(JSON.stringify(params), send);
+            }
+
+            window.finish = function () {
+                finish(send);
+            }
+
+            window.closeSession = function () {
+                close();
             }
         </script>
     </body>

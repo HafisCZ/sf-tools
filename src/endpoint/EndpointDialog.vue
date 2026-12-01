@@ -7,7 +7,7 @@
       :aria-label="localize.global(TITLE_KEYS[step])"
       tabindex="-1"
       class="flex max-h-full min-h-[360px] w-full flex-col justify-center-safe gap-4 overflow-y-auto rounded-lg bg-white/5 p-5 text-white/90 shadow-xl backdrop-blur-md outline-none"
-      :class="step === 'character' ? 'max-w-[1032px]' : 'max-w-[400px]'"
+      :class="WIDTH_CLASSES[step] ?? 'max-w-[400px]'"
     >
       <iframe ref="iframe-ref" title="Endpoint" tabindex="-1" aria-hidden="true" class="pointer-events-none fixed opacity-0" />
 
@@ -48,10 +48,31 @@
         </div>
         <ul ref="list-ref" class="-mr-5 grid max-h-[392px] grid-cols-[repeat(auto-fill,192px)] justify-center gap-2 overflow-y-auto pr-5" :style="{ minHeight: listHeight }">
           <li v-for="character in visibleCharacters" :key="`${character.server_id}-${character.id}`">
-            <CharacterTile :name="character.name" :level="character.level" :character-class="character.char_class" :world="character.world" :portrait="character.portrait" :favorite="Boolean(character.is_favorite)" :selected="selectedCharacters.includes(character)" :aria-pressed="selectedCharacters.includes(character)" @click="toggleCharacter(character)" />
+            <CharacterTile
+              :name="character.name"
+              :level="character.level"
+              :character-class="character.char_class"
+              :world="character.world"
+              :portrait="character.portrait"
+              :favorite="Boolean(character.is_favorite)"
+              :selected="selectedCharacters.includes(character)"
+              :aria-pressed="selectedCharacters.includes(character)"
+              @click="toggleCharacter(character)"
+            />
           </li>
         </ul>
-        <SFSelect ref="mode-ref" v-model="mode" :label="localize('mode.title')" :options="modeOptions" />
+        <div class="flex flex-col gap-1.5" role="group" :aria-label="localize('capture.title')">
+          <div class="flex flex-wrap items-baseline gap-x-2">
+            <span class="font-bold text-white">{{ localize('capture.title') }}</span>
+            <span class="text-white/60">{{ localize(multiple ? 'capture.note_multiple' : 'capture.note') }}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <CaptureModeCard icon="/res/endpoint/mode_guild.webp" :title="localize('capture.guild')" :selected="capture.guild" :disabled="capture.base === 'hall_of_fame'" @click="capture.guild = !capture.guild" />
+            <CaptureModeCard icon="/res/endpoint/mode_friends.webp" :title="localize('capture.friends')" :selected="capture.friends" :disabled="capture.base === 'hall_of_fame'" @click="capture.friends = !capture.friends" />
+            <CaptureModeCard icon="/res/endpoint/mode_manual.webp" :title="localize('capture.manual')" :selected="capture.base === 'manual'" :disabled="multiple" @click="toggleBase('manual')" />
+            <CaptureModeCard icon="/res/endpoint/mode_hof.webp" :title="localize('capture.hall_of_fame')" :selected="capture.base === 'hall_of_fame'" :disabled="multiple" @click="toggleBase('hall_of_fame')" />
+          </div>
+        </div>
         <SFCheckbox v-if="props.allowTemporary" ref="temporary-ref" v-model="temporary" :label="localize('temporary')" />
         <div class="grid grid-cols-3 gap-2">
           <SFButton variant="ghost" block @click="useAnotherAccount">
@@ -65,6 +86,16 @@
           </SFButton>
         </div>
       </template>
+
+      <EndpointHallOfFamePicker
+        v-else-if="step === 'hall_of_fame' && hallOfFame"
+        :controller="hallOfFame.controller"
+        :character="hallOfFame.character"
+        :members="capture.guild ? hallOfFame.character.members : []"
+        :friends="capture.friends ? hallOfFame.character.friends : []"
+        @confirm="confirmHallOfFame"
+        @cancel="cancelHallOfFame"
+      />
 
       <template v-else-if="step === 'warnings'">
         <SFHeading level="3" class="border-b border-line pb-2 text-center">{{ localize('warnings.title') }}</SFHeading>
@@ -94,17 +125,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import SFButton from '@library/SFButton.vue'
 import SFCheckbox from '@library/SFCheckbox.vue'
 import SFHeading from '@library/SFHeading.vue'
 import SFInput from '@library/SFInput.vue'
 import SFParagraph from '@library/SFParagraph.vue'
 import SFProgress from '@library/SFProgress.vue'
-import SFSelect from '@library/SFSelect.vue'
 import SFToggleGroup from '@library/SFToggleGroup.vue'
 import { type SelectOption } from '@utils/components'
-import { type EndpointAccount, type EndpointCharacter, type EndpointWarning, type EndpointMode, EndpointController } from '@utils/endpoint'
+import { type EndpointAccount, type EndpointCharacter, type EndpointOpenedCharacter, type EndpointWarning, type EndpointMode, EndpointController } from '@utils/endpoint'
 import { formatWorldName } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { useErrorToast, useToast } from '@utils/toasts'
@@ -118,6 +148,8 @@ import { Store } from '~/core/store'
 import { DatabaseManager } from '~/data/database-manager'
 import { parseFaceData } from '~/playa/portraits'
 import { Playa } from '~/playa/servers'
+import CaptureModeCard from './CaptureModeCard.vue'
+import EndpointHallOfFamePicker from './EndpointHallOfFamePicker.vue'
 
 defineOptions({
   name: 'EndpointDialog'
@@ -134,12 +166,30 @@ const emit = defineEmits<{
   close: [imported: boolean]
 }>()
 
-type Step = 'login' | 'loading' | 'progress' | 'character' | 'warnings' | 'error'
+type Step = 'login' | 'loading' | 'progress' | 'character' | 'hall_of_fame' | 'warnings' | 'error'
 
 type Character = EndpointCharacter & {
   server: string
   world: string
   portrait: Pick<PlayerModel, 'Face' | 'Race' | 'Gender' | 'Class'> | null
+}
+
+type CaptureBase = 'own' | 'manual' | 'hall_of_fame'
+
+type Capture = {
+  base: CaptureBase
+  guild: boolean
+  friends: boolean
+}
+
+type HallOfFame = {
+  controller: EndpointController
+  character: EndpointOpenedCharacter
+}
+
+type HallOfFamePicks = {
+  players: string[]
+  guilds: string[]
 }
 
 const SSO_SERVER = 'sso.playa-games.com'
@@ -149,21 +199,24 @@ const TITLE_KEYS: Record<Step, string> = {
   loading: 'endpoint.step4.title',
   progress: 'endpoint.step4.message',
   character: 'endpoint.step7.title',
+  hall_of_fame: 'endpoint.hall_of_fame.title',
   warnings: 'endpoint.warnings.title',
   error: 'dialog.warning.title'
 }
 
-const MODES: EndpointMode[] = ['own', 'guild', 'friends', 'hall_of_fame', 'guild_friends']
+const WIDTH_CLASSES: Partial<Record<Step, string>> = {
+  character: 'max-w-[1032px]',
+  hall_of_fame: 'max-w-[720px]'
+}
+
+const BASES: CaptureBase[] = ['own', 'manual', 'hall_of_fame']
 
 const localize = useLocalize('endpoint')
 
 const step = ref<Step>(getStartStep())
 
-const storedMode = Store.shared.get('endpoint_mode', 'own', true)
-
 const username = ref('')
 const password = ref('')
-const mode = ref<EndpointMode>(MODES.find((value) => value === storedMode) ?? 'own')
 const temporary = ref(false)
 const remember = ref(false)
 
@@ -175,6 +228,10 @@ const characters = shallowRef<Character[]>([])
 const selectedCharacters = shallowRef<Character[]>([])
 
 const multiple = ref(Site.options.endpoint_fetch_multiple)
+
+const capture = reactive<Capture>(getStoredCapture())
+
+const hallOfFame = shallowRef<HallOfFame | null>(null)
 
 const selectionOptions = computed<SelectOption<'one' | 'multiple'>[]>(() => [
   { value: 'one', label: localize('selection.one') },
@@ -199,17 +256,17 @@ let controller: EndpointController | undefined
 
 let resolveCharacters: ((characters: Character[] | null) => void) | undefined
 
+let resolveHallOfFame: ((picks: HallOfFamePicks | null) => void) | undefined
+
 const isLoginValid = useComponentValidation(useTemplateRef('username-ref'), useTemplateRef('password-ref'))
 
-const isCharacterValid = useComponentValidation(useTemplateRef('mode-ref'), useTemplateRef('temporary-ref'))
+const isCharacterValid = useComponentValidation(useTemplateRef('temporary-ref'))
 
 const { submit, isSubmitting } = useSubmit(login)
 
-const modeOptions = computed<SelectOption<EndpointMode>[]>(() => MODES.map((value) => ({ value, label: localize(`mode.${value}`) })))
-
-watch(mode, (value) => {
+watch(capture, (value) => {
   if (Store.isPermanent()) {
-    Store.shared.set('endpoint_mode', value, true)
+    Store.shared.set('endpoint_capture', value)
   }
 })
 
@@ -231,6 +288,39 @@ onMounted(() => {
 
 function getStartStep(): Step {
   return Store.shared.has('endpoint_token') ? 'loading' : 'login'
+}
+
+function getStoredCapture(): Capture {
+  const storedMode = Store.shared.get<string>('endpoint_mode', 'own', true)
+
+  const stored = Store.shared.get<Capture>('endpoint_capture', {
+    base: storedMode === 'hall_of_fame' ? 'hall_of_fame' : 'own',
+    guild: storedMode === 'guild' || storedMode === 'guild_friends',
+    friends: storedMode === 'friends' || storedMode === 'guild_friends'
+  })
+
+  return {
+    base: multiple.value || !BASES.includes(stored.base) ? 'own' : stored.base,
+    guild: stored.guild,
+    friends: stored.friends
+  }
+}
+
+function getMode(): EndpointMode {
+  if (capture.base === 'hall_of_fame') return 'hall_of_fame'
+  if (capture.base === 'manual') return 'own'
+  if (capture.guild) return capture.friends ? 'guild_friends' : 'guild'
+
+  return capture.friends ? 'friends' : 'own'
+}
+
+function toggleBase(base: CaptureBase) {
+  capture.base = capture.base === base ? 'own' : base
+
+  if (capture.base === 'hall_of_fame') {
+    capture.guild = false
+    capture.friends = false
+  }
 }
 
 async function login() {
@@ -283,18 +373,28 @@ async function runCapture(signIn: (endpoint: EndpointController) => Promise<Endp
 
     saveToken(account.token)
 
-    const selected = await waitForCharacters(listCharacters(account))
+    showCharacters(listCharacters(account))
 
-    if (!selected) return
+    let picks: HallOfFamePicks | null = null
+
+    while (!picks) {
+      const selected = await waitForCharacters()
+      if (!selected) return
+
+      step.value = 'loading'
+
+      const opened = await controller.open(selected.map((character) => ({ id: character.id, username: character.name, server: character.server })))
+
+      picks = capture.base === 'manual' ? await waitForHallOfFame(controller, opened[0]) : { players: [], guilds: [] }
+    }
 
     step.value = 'loading'
 
-    const capture = await controller.execute(
-      selected.map((character) => ({ id: character.id, username: character.name, server: character.server })),
-      mode.value
-    )
+    await controller.capture(getMode(), picks.players, picks.guilds)
 
-    await importCapture(capture.data)
+    const result = await controller.finish()
+
+    await importCapture(result.data)
   } catch (error) {
     showError(error)
   }
@@ -313,14 +413,12 @@ function listCharacters(account: EndpointAccount) {
 
   for (const character of account.characters) {
     const url = Playa.getServerUrlById(character.server_id)
-
     if (url) {
       available.push({ ...character, server: url, world: formatWorldName(url), portrait: getCharacterPortrait(character) })
     }
   }
 
   available.sort((a, b) => (b.is_favorite ? 1 : 0) - (a.is_favorite ? 1 : 0) || a.order - b.order)
-
   if (available.length === 0) {
     throw new Error('playa_account_empty')
   }
@@ -334,15 +432,35 @@ function getCharacterPortrait(character: EndpointCharacter): Character['portrait
   return face && character.race && character.gender ? { Face: face, Race: character.race, Gender: character.gender, Class: character.char_class } : null
 }
 
-function waitForCharacters(available: Character[]) {
+function showCharacters(available: Character[]) {
   characters.value = available
   selectedCharacters.value = available.length === 1 ? [available[0]] : []
   search.value = ''
+}
+
+function waitForCharacters() {
   step.value = 'character'
 
   return new Promise<Character[] | null>((resolve) => {
     resolveCharacters = resolve
   })
+}
+
+function waitForHallOfFame(endpoint: EndpointController, character: EndpointOpenedCharacter) {
+  hallOfFame.value = { controller: endpoint, character }
+  step.value = 'hall_of_fame'
+
+  return new Promise<HallOfFamePicks | null>((resolve) => {
+    resolveHallOfFame = resolve
+  })
+}
+
+function confirmHallOfFame(players: string[], guilds: string[]) {
+  resolveHallOfFame?.({ players, guilds })
+}
+
+function cancelHallOfFame() {
+  resolveHallOfFame?.(null)
 }
 
 function useAnotherAccount() {
@@ -362,6 +480,8 @@ function selectMode(value: string | null) {
 
   if (!multiple.value) {
     selectedCharacters.value = characters.value.filter((character) => selectedCharacters.value.includes(character)).slice(0, 1)
+  } else {
+    capture.base = 'own'
   }
 }
 

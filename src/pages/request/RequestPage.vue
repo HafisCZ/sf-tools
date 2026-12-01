@@ -70,7 +70,7 @@ import { type PlayerModel } from '~/core/models/player'
 import { SELF_PROFILE_WITH_GROUP } from '~/core/profiles'
 import { Site } from '~/core/site'
 import { DatabaseManager } from '~/data/database-manager'
-import EndpointDialog from '~/dialogs/EndpointDialog.vue'
+import EndpointDialog from '~/endpoint/EndpointDialog.vue'
 import Page from '~/pages/Page.vue'
 
 defineOptions({
