@@ -2,7 +2,7 @@ import { shallowRef } from 'vue'
 import { useLoader } from '@utils/loader'
 import { globalLocalize } from '@utils/localization'
 import { copyJson, mergeDeep, scaleValue } from '@utils/utils'
-import { Broadcast } from '~/core/broadcast'
+import { openForBroadcast, receiveBroadcast } from '~/core/broadcast'
 import { Exporter } from '~/core/exporter'
 import { ItemModel } from '~/core/models/item'
 import { PlayerModel } from '~/core/models/player'
@@ -136,41 +136,20 @@ export function saveSimulatorLog(target: SimulatorLogTarget, data: unknown) {
   if (target === 'file') {
     Exporter.json(data, `simulator_log_${Exporter.time}`)
   } else {
-    const broadcast = new Broadcast()
-
-    broadcast.on('token', () => {
-      broadcast.send('data', data)
-      broadcast.close()
-    })
-
-    window.open(`${window.location.origin}/analyzer.html?debug&broadcast=${broadcast.token}`, '_blank')
+    openForBroadcast(`${window.location.origin}/analyzer.html?debug`, data)
   }
 }
 
 export function receiveSimulatorBroadcast(onData: (data: unknown) => void) {
-  const params = new URLSearchParams(window.location.search)
-  const token = params.get('broadcast')
-
-  if (token === null) return
-
   const loader = useLoader()
-  const broadcast = new Broadcast(token)
 
-  broadcast.on('data', (data) => {
+  receiveBroadcast((data) => {
     loader.start()
 
     try {
       onData(data)
     } finally {
       loader.stop()
-
-      broadcast.close()
     }
   })
-
-  broadcast.send('token', token)
-
-  params.delete('broadcast')
-
-  window.history.replaceState({}, document.title, `${window.location.origin}${window.location.pathname}?${params.toString().replace(/=&/g, '&').replace(/=$/, '')}`)
 }

@@ -108,7 +108,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import SFButton from '@library/SFButton.vue'
 import SFHeading from '@library/SFHeading.vue'
 import SFIcon from '@library/SFIcon.vue'
@@ -137,7 +137,7 @@ import SimulatorDebug from '~/sim/components/SimulatorDebug.vue'
 import SimulatorDebugLink from '~/sim/components/SimulatorDebugLink.vue'
 import SimulatorPasteTarget from '~/sim/components/SimulatorPasteTarget.vue'
 import SimulatorSettings from '~/sim/components/SimulatorSettings.vue'
-import { handleSimulatorPaste, isSimulatorDebug, preparePlayerData, type SimulatorLogTarget } from '~/sim/debug'
+import { handleSimulatorPaste, isSimulatorDebug, preparePlayerData, receiveSimulatorBroadcast, type SimulatorLogTarget } from '~/sim/debug'
 import { useGuildSimulator } from '~/sim/guilds'
 
 defineOptions({
@@ -206,6 +206,10 @@ const selectedGuild = computed({
       selectGuild(Number(value))
     }
   }
+})
+
+onMounted(() => {
+  receiveSimulatorBroadcast(insertGuilds)
 })
 
 function listCompleteGroups() {
@@ -296,6 +300,18 @@ function insertGroup(group: GroupModel) {
   const members = compact(group.Members.map((identifier) => DatabaseManager.getPlayer(identifier, group.Timestamp)))
 
   setPlayers(members.map((data): ListPlayer => ({ player: ModelUtils.toSimulatorData(data), inactive: 0, index: nextIndex++ })))
+
+  clearEditor()
+}
+
+function insertGuilds(value: unknown) {
+  const lists = (value as unknown[][]).map((list) => {
+    const entries = list.map((item): ListPlayer => ({ player: preparePlayerData(item), inactive: 0, index: nextIndex++ }))
+
+    return sortDescending(entries, (entry) => entry.player.Level)
+  })
+
+  guilds.value = [lists[0], lists[1]]
 
   clearEditor()
 }

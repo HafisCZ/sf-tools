@@ -2,44 +2,55 @@ import { randomHash } from '@utils/hash'
 import { Logger } from './logger'
 
 type BroadcastMessage = {
-  type: string
-  data: unknown
+  event?: unknown
+  token?: unknown
+  data?: unknown
 }
 
-export class Broadcast {
-  #token: string
-  #channel: BroadcastChannel
+export function openForBroadcast(url: string, data: unknown) {
+  const token = randomHash()
 
-  constructor(token = randomHash()) {
-    Logger.log('CHANNEL', `Creating channel ${token}`)
+  const address = new URL(url, window.location.origin)
+  address.searchParams.set('broadcast', token)
 
-    this.#token = token
-    this.#channel = new BroadcastChannel(token)
+  const target = window.open(address, '_blank')
+
+  function handleMessage(event: MessageEvent<BroadcastMessage | null>) {
+    if (event.source !== target || event.data?.event !== 'sftools-ready' || event.data.token !== token) return
+
+    Logger.log('CHANNEL', `Sending data to ${token}`)
+
+    window.removeEventListener('message', handleMessage)
+
+    target?.postMessage({ event: 'sftools-data', token, data }, window.location.origin)
   }
 
-  on(type: string, callback: (data: unknown) => void) {
-    this.#channel.addEventListener('message', ({ data: message }: MessageEvent<BroadcastMessage>) => {
-      if (message.type === type) {
-        Logger.log('CHANNEL', `Received ${type} from ${this.#token}`)
+  window.addEventListener('message', handleMessage)
+}
 
-        callback(message.data)
-      }
-    })
+export function receiveBroadcast(onData: (data: unknown) => void) {
+  const params = new URLSearchParams(window.location.search)
+  const token = params.get('broadcast')
+  if (token === null) return
+
+  const source = (window.opener ?? (window.parent === window ? null : window.parent)) as Window | null
+  if (source === null) return
+
+  function handleMessage(event: MessageEvent<BroadcastMessage | null>) {
+    if (event.source !== source || event.data?.event !== 'sftools-data' || event.data.token !== token) return
+
+    Logger.log('CHANNEL', `Received data from ${token}`)
+
+    window.removeEventListener('message', handleMessage)
+
+    onData(event.data.data)
   }
 
-  send(type: string, data: unknown) {
-    Logger.log('CHANNEL', `Sending ${type} to ${this.#token}`)
+  window.addEventListener('message', handleMessage)
 
-    this.#channel.postMessage({ type, data })
-  }
+  source.postMessage({ event: 'sftools-ready', token }, '*')
 
-  close() {
-    Logger.log('CHANNEL', `Closing channel ${this.#token}`)
+  params.delete('broadcast')
 
-    this.#channel.close()
-  }
-
-  get token() {
-    return this.#token
-  }
+  window.history.replaceState({}, document.title, `${window.location.origin}${window.location.pathname}?${params.toString().replace(/=&/g, '&').replace(/=$/, '')}`)
 }

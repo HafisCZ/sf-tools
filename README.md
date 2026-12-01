@@ -77,3 +77,27 @@ bun install
 ## Browser extension
 
 The browser extension lives in `extension/`. See [extension/README.md](extension/README.md) for how to build, test and release it.
+
+## Sharing data from another website
+
+Another website can open the player simulator (`simulator.html`) or the guild simulator (`guilds.html`) and fill it with players. Open the page with the `broadcast` parameter set to an id of your choice, wait for its `sftools-ready` message with that id and answer with `sftools-data`:
+
+```js
+const token = crypto.randomUUID()
+const target = window.open(`https://sftools.mar21.eu/simulator.html?broadcast=${token}`)
+
+window.addEventListener('message', (event) => {
+  if (event.source === target && event.data?.event === 'sftools-ready' && event.data.token === token) {
+    target.postMessage({ event: 'sftools-data', token, data }, 'https://sftools.mar21.eu')
+  }
+})
+```
+
+The page can also be embedded in an iframe. In that case `target` is the `contentWindow` of the iframe.
+
+| Page             | `data`                                            |
+| ---------------- | ------------------------------------------------- |
+| `simulator.html` | One player or an array of players                 |
+| `guilds.html`    | An array of two player arrays, one for each guild |
+
+A player is either the raw game data or a parsed player, the same as what can be pasted into the simulators.

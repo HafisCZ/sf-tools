@@ -224,7 +224,7 @@ import { useLoader } from '@utils/loader'
 import { useLocalize } from '@utils/localization'
 import { useToast } from '@utils/toasts'
 import { copyElement, flattenObject, getClassImageUrl, mergeDeep, useSubmit } from '@utils/utils'
-import { Broadcast } from '~/core/broadcast'
+import { openForBroadcast } from '~/core/broadcast'
 import { ModelUtils } from '~/core/models/utils'
 import { OptionsHandler } from '~/core/options'
 import { Site } from '~/core/site'
@@ -635,14 +635,11 @@ function simulateGroup() {
 
   const models = [toSimulatorModel(group.fighterA), toSimulatorModel(group.fighterB)]
 
-  const broadcast = new Broadcast()
-
-  broadcast.on('token', () => {
-    broadcast.send('data', { data: models, config: simulatorConfig.value, type: 'custom' })
-    broadcast.close()
+  openForBroadcast(`${window.location.origin}/simulator.html?debug`, {
+    data: models,
+    config: simulatorConfig.value,
+    type: 'custom'
   })
-
-  window.open(`${window.location.origin}/simulator.html?debug&broadcast=${broadcast.token}`, '_blank')
 }
 
 function toggleGladiator() {
