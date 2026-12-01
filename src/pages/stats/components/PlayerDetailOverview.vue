@@ -4,8 +4,14 @@
       <PlayerDetailPanel v-if="columnIndex === 0" :title="localize('attributes')">
         <div class="grid grid-cols-[minmax(0,1fr)_9rem_9rem] leading-[22px]">
           <span />
-          <span class="pt-1 pl-4 text-right text-xs text-white/60">{{ localize('columns.total') }}</span>
-          <span class="pt-1 pl-4 text-right text-xs text-white/60">{{ localize('columns.base') }}</span>
+          <button type="button" class="flex cursor-pointer items-center gap-1.5 justify-self-end pt-1 text-xs text-white/60 outline-none hover:text-white focus-visible:text-white" @click="copyAttributes('Total')">
+            <SFIcon name="copy" />
+            {{ localize('columns.total') }}
+          </button>
+          <button type="button" class="flex cursor-pointer items-center gap-1.5 justify-self-end pt-1 text-xs text-white/60 outline-none hover:text-white focus-visible:text-white" @click="copyAttributes('Base')">
+            <SFIcon name="copy" />
+            {{ localize('columns.base') }}
+          </button>
           <template v-for="(name, index) in PlayerModel.ATTRIBUTES" :key="name">
             <span class="border-b border-white/5 py-1.5">{{ localize.global(`general.attribute${index + 1}`) }}</span>
             <PlayerDetailValue :value="formatSpacedNumber(props.player[name].Total)" :read="(player) => player[name].Total" :title="getChartTitle(index, 'total')" class="border-b border-white/5 py-1.5 pl-4 text-right" />
@@ -20,9 +26,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import SFIcon from '@library/SFIcon.vue'
 import { formatDate, formatSpacedNumber } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
-import { compact } from '@utils/utils'
+import { compact, copyText } from '@utils/utils'
 import { PlayerModel } from '~/core/models/player'
 import PlayerDetailPanel from '~/pages/stats/components/PlayerDetailPanel.vue'
 import PlayerDetailValue from '~/pages/stats/components/PlayerDetailValue.vue'
@@ -82,6 +89,18 @@ const columns = computed(() => {
 
 function getChartTitle(index: number, column: 'total' | 'base') {
   return localize('chart_title', { name: localize.global(`general.attribute${index + 1}`), column: localize(`columns.${column}`) })
+}
+
+function copyAttributes(column: 'Total' | 'Base') {
+  const lines = PlayerModel.ATTRIBUTES.flatMap((name, index) => {
+    const value = props.player[name][column]
+    const difference = value - props.compare[name][column]
+    const change = difference ? `${difference > 0 ? '+' : '-'}${formatSpacedNumber(Math.abs(difference))}` : ''
+
+    return [localize.global(`general.attribute${index + 1}`), `${formatSpacedNumber(value)}${change}`]
+  })
+
+  void copyText(lines.join('\n'))
 }
 
 function getMiscRows() {
