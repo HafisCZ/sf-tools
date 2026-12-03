@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "SFTools",
   "version": "1.0.0",
+  "minimum_chrome_version": "121",
   "description": "Keeps the SFTools dungeon simulator in sync with your character in the game",
   "icons": {
     "128": "icon.png"
@@ -45,7 +46,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "dungeons@sftools.mar21.eu",
+      "id": "extension@sftools.mar21.eu",
       "strict_min_version": "128.0",
       "data_collection_permissions": {
         "required": ["none"]

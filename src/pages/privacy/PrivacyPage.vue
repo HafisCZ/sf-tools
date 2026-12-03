@@ -3,7 +3,7 @@
     <div class="flex flex-col gap-6">
       <div class="flex flex-wrap items-baseline justify-between gap-x-4">
         <SFHeading level="3">Privacy</SFHeading>
-        <SFParagraph type="muted">Last updated 11 November 2026</SFParagraph>
+        <SFParagraph type="muted">Last updated 3 December 2026</SFParagraph>
       </div>
 
       <SFParagraph>SFTools has no accounts, no cookies and no ads. Your characters, settings and scripts are saved in your browser. The table below lists what gets sent elsewhere.</SFParagraph>
@@ -35,6 +35,13 @@
         <SFParagraph>
           When you use the "Log in to the game" feature, your username and password go straight from your browser to Playa Games. SFTools never sees them. Playa Games is responsible for that data, see their
           <a href="https://cdn.playa-games.com/res/sfgame3/legal/html/privacy_en.html" target="_blank" class="text-accent hover:underline">Privacy Policy</a>.
+        </SFParagraph>
+      </section>
+
+      <section>
+        <SFHeading level="6" class="mb-2">Browser extension</SFHeading>
+        <SFParagraph>
+          The SFTools browser extension reads the data the game sends to your browser while you play on sfgame.net, such as your character, items and dungeon progress, and passes it to the Dungeon Simulator tab it opens. The extension itself sends nothing to SFTools or anyone else. It keeps the game data in your browser until you close the browser, log in to the game again or switch the extension off.
         </SFParagraph>
       </section>
 
