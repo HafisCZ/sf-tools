@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SFTools",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minimum_chrome_version": "121",
   "description": "Keeps the SFTools dungeon simulator in sync with your character in the game",
   "icons": {
