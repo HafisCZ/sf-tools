@@ -73,3 +73,7 @@ bun install
 | `bun run lint`         | Lints `src/`, `test/`, `vite/` and `vite.config.ts` with oxlint   |
 | `bun run format`       | Formats `src/`, `test/`, `vite/` and `vite.config.ts` with oxfmt  |
 | `bun run format:check` | Reports files that `format` would change, without changing them   |
+
+## Browser extension
+
+The browser extension lives in `extension/`. See [extension/README.md](extension/README.md) for how to build, test and release it.
