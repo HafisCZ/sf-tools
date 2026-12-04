@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   check:
+    if: github.ref == 'refs/heads/gh-pages'
     runs-on: ubuntu-latest
     outputs:
       release: ${{ steps.version.outputs.release }}
