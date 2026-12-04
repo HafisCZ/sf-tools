@@ -1483,19 +1483,44 @@
         "login": "Log in to your S&F Account",
         "username": "Nombre de usuario",
         "password": "Contraseña",
-        "mode": {
-            "title": "Modo de captura",
-            "own": "Capturar propio personaje",
-            "guild": "Capturar propio + personajes de gremio",
-            "friends": "Capturar propio + amigos",
-            "hall_of_fame": "Capturar propio + jugadores top 50",
-            "guild_friends": "Capture own + guild + friend characters"
+        "capture": {
+            "title": "Also capture",
+            "note": "Your character is always captured",
+            "note_multiple": "Your characters are always captured",
+            "manual": "Manual",
+            "hall_of_fame": "Top 50 HoF",
+            "guild": "Your guild",
+            "friends": "Your friends"
+        },
+        "hall_of_fame": {
+            "title": "Select players or guilds",
+            "search": "Search by name or rank",
+            "players": "Players",
+            "guilds": "Guilds",
+            "selected": "Selected (#{count})",
+            "level": "Level",
+            "loading": "Loading",
+            "empty": "Nothing selected yet",
+            "remove": "Remove #{name}",
+            "kind": {
+                "players": "Player",
+                "guilds": "Guild"
+            },
+            "not_found": {
+                "title": "Nothing found",
+                "message": "No player or guild matches this name or rank."
+            }
         },
         "temporary": "Descartar captura cuando la página esté cerrada",
         "remember": "Remember me",
         "another_account": "Use another account",
         "cancel": "Cancelar",
         "continue": "Continuar",
+        "selection": {
+            "title": "Selection",
+            "one": "One",
+            "multiple": "Multiple"
+        },
         "step2": {
             "title": "Cargando Endpoint"
         },
