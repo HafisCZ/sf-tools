@@ -70,6 +70,54 @@ async function applySettings(settings: Settings) {
   }
 }
 
+// What PlayaResponse.importData reads for your own character, so the game session, mail and friends are never kept or passed on
+const KEPT_KEYS = new Set([
+  'serverversion',
+  'ownplayername',
+  'ownplayersavecharacter',
+  'ownplayersave',
+  'ownplayersavepotions',
+  'ownplayersaveequipment',
+  'characterstatus',
+  'fortress',
+  'fortressstorage',
+  'fortresschest',
+  'owngroupname',
+  'charactergroup',
+  'unitlevel',
+  'achievement',
+  'ownpets',
+  'owntower',
+  'dummies',
+  'dummieequipment',
+  'companionequipment',
+  'backpack',
+  'storeitemsshakes',
+  'storeitemsfidget',
+  'scrapbook',
+  'legendaries',
+  'witchshop',
+  'witch',
+  'idle',
+  'calenderinfo',
+  'resources',
+  'dailytasklist',
+  'dailytaskrewardpreview',
+  'eventtasklist',
+  'eventtaskrewardpreview',
+  'owndescription',
+  'arcanetoilet',
+  'deedsandtitlesplayersave',
+  'adventure',
+  'wheel',
+  'dice',
+  'dungeonprogresslight',
+  'dungeonprogressshadow',
+  'dungeonprogressclass',
+  'portalprogress',
+  'gtsave'
+])
+
 async function storeResponse(url: string, text: string) {
   const origin = await getSyncOrigin()
   const items = text.split('&').filter((item) => item.length > 0)
@@ -85,12 +133,18 @@ async function storeResponse(url: string, text: string) {
   const entries = keys.includes('serverversion') ? {} : Object.assign({}, game?.entries)
 
   items.forEach((item, index) => {
-    entries[keys[index]] = item
+    if (KEPT_KEYS.has(keys[index])) {
+      entries[keys[index]] = item
+    }
   })
 
-  await chrome.storage.session.set({ game: { url, entries } })
+  // The request address carries the session id, the site only needs the server from it
+  const address = new URL(url)
+  const serverUrl = `${address.origin}${address.pathname}`
 
-  await sendGame(origin, { url, text: Object.values(entries).join('&') })
+  await chrome.storage.session.set({ game: { url: serverUrl, entries } })
+
+  await sendGame(origin, { url: serverUrl, text: Object.values(entries).join('&') })
 }
 
 async function sendGame(origin: string, game: GameData) {
