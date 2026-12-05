@@ -3,10 +3,15 @@
     <div class="flex flex-col gap-2">
       <div class="flex items-center justify-between gap-2">
         <SFHeading level="6">{{ localize('equipment') }}</SFHeading>
-        <SFButton v-if="mannequinSlots.length" variant="ghost" size="sm" class="-my-1.5" @click="swapMannequin">
-          <SFIcon name="arrow-right-arrow-left" />
-          {{ localize('swap_mannequin') }}
-        </SFButton>
+        <div class="-my-1.5 flex items-center gap-1">
+          <SFButton v-if="mannequinSlots.length" variant="ghost" size="sm" @click="swapMannequin">
+            <SFIcon name="arrow-right-arrow-left" />
+            {{ localize('swap_mannequin') }}
+          </SFButton>
+          <SFDropdown :items="equipmentItems" :label="localize('more')" size="sm" float="left">
+            <SFIcon name="ellipsis-vertical" />
+          </SFDropdown>
+        </div>
       </div>
       <div v-for="slot in slots" :key="slot" class="rounded-md border border-line bg-page">
         <div class="flex items-center">
@@ -117,18 +122,20 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import SFButton from '@library/SFButton.vue'
+import SFDropdown from '@library/SFDropdown.vue'
 import SFDropdownMenu from '@library/SFDropdownMenu.vue'
 import SFHeading from '@library/SFHeading.vue'
 import SFIcon from '@library/SFIcon.vue'
 import SFNumber from '@library/SFNumber.vue'
 import SFSelect from '@library/SFSelect.vue'
 import SFTooltip from '@library/SFTooltip.vue'
-import { type SelectOption } from '@utils/components'
+import { type DropdownItem, type SelectOption } from '@utils/components'
 import { useInert } from '@utils/interactions'
 import { useLocalize } from '@utils/localization'
 import { useAnimationFramePosition } from '@utils/position'
 import { ItemModel } from '~/core/models/item'
 import { type AnyEquipmentSlot, type PetHabitat, type PlayerModel } from '~/core/models/player'
+import { type ItemVariant } from '~/playa/items'
 import {
   buildEditedItem,
   EQUIPMENT_SLOTS,
@@ -209,6 +216,16 @@ const slots = computed(() => EQUIPMENT_SLOTS.filter((slot) => character.value.It
 const candidates = computed(() => Object.fromEntries(slots.value.map((slot) => [slot, listEquipmentCandidates(props.source, slot, character.value)])) as Record<AnyEquipmentSlot, ReturnType<typeof listEquipmentCandidates>>)
 
 const mannequinSlots = computed(() => (props.index === 0 ? slots.value.filter((slot) => candidates.value[slot].some((candidate) => candidate.id === `dummy:${slot}`)) : []))
+
+const equipmentItems = computed(() => {
+  const items: DropdownItem[] = [{ label: localize('reset_all'), disabled: Object.keys(props.swaps).length === 0, action: () => change({}) }]
+
+  if (props.source.MaximumItemLevel) {
+    items.push({ label: localize('best_all.Epic'), action: () => swapBest('Epic') }, { label: localize('best_all.EpicAll'), action: () => swapBest('EpicAll') })
+  }
+
+  return items
+})
 
 const menuSwap = computed(() => (openSlot.value ? props.swaps[openSlot.value]?.id : undefined))
 
@@ -376,6 +393,22 @@ function resetSlot(slot: AnyEquipmentSlot) {
   const next = { ...props.swaps }
 
   delete next[slot]
+
+  change(next)
+}
+
+function swapBest(variant: ItemVariant) {
+  const next = { ...props.swaps }
+
+  for (const slot of slots.value) {
+    const candidate = candidates.value[slot].find((entry) => entry.id.startsWith(`best:${variant}:`))
+
+    if (candidate) {
+      const original = character.value.Items[slot]
+
+      next[slot] = { id: candidate.id, extras: original && original.Type > 0 ? EQUIPPED_EXTRAS : undefined }
+    }
+  }
 
   change(next)
 }

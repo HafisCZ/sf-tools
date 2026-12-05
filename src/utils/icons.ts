@@ -43,6 +43,7 @@ import { faDownload } from '@fortawesome/free-solid-svg-icons/faDownload'
 import { faDragon } from '@fortawesome/free-solid-svg-icons/faDragon'
 import { faDroplet } from '@fortawesome/free-solid-svg-icons/faDroplet'
 import { faDungeon } from '@fortawesome/free-solid-svg-icons/faDungeon'
+import { faEllipsisVertical } from '@fortawesome/free-solid-svg-icons/faEllipsisVertical'
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons/faEnvelope'
 import { faEraser } from '@fortawesome/free-solid-svg-icons/faEraser'
 import { faExclamation } from '@fortawesome/free-solid-svg-icons/faExclamation'
@@ -162,6 +163,7 @@ export const ICONS = {
   dragon: faDragon,
   droplet: faDroplet,
   dungeon: faDungeon,
+  'ellipsis-vertical': faEllipsisVertical,
   envelope: faEnvelope,
   eraser: faEraser,
   exclamation: faExclamation,
