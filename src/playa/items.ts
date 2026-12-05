@@ -5,7 +5,7 @@
 */
 import { globalLocalize } from '@utils/localization'
 import { PlayerModel } from '~/core/models/player'
-import { CONFIG, WARRIOR } from '~/sim/workers/base'
+import { ASSASSIN, CONFIG, PALADIN, WARRIOR } from '~/sim/workers/base'
 
 const SLOT_IMAGES: Record<number, string> = {
   1: 'weapon',
@@ -76,13 +76,20 @@ export class ItemGenerator {
     return quality < 350 ? 1 : 0.8809305 + 0.00145443 * quality
   }
 
-  static attributes(quality: number, variant: ItemVariant): ItemRange[] {
+  // Classes without a shield or a second weapon hold their weapon in both hands
+  static isTwoHanded(klass: number) {
+    return klass !== WARRIOR && klass !== ASSASSIN && klass !== PALADIN
+  }
+
+  // Two handed weapons carry exactly twice the attributes
+  static attributes(quality: number, variant: ItemVariant, twoHanded = false): ItemRange[] {
     const multiplier = this.qualityMultiplier(quality)
+    const hands = twoHanded ? 2 : 1
 
     switch (variant) {
       case 'Single': {
         const base = Math.ceil(1.5 * quality)
-        const value = quality < 350 ? Math.ceil((base * (quality <= 25 ? 9 : quality <= 35 ? 10 : quality <= 50 ? 11 : 12)) / 9) : Math.ceil(base * multiplier)
+        const value = hands * (quality < 350 ? Math.ceil((base * (quality <= 25 ? 9 : quality <= 35 ? 10 : quality <= 50 ? 11 : 12)) / 9) : Math.ceil(base * multiplier))
 
         return [{ Min: value, Max: value }]
       }
@@ -90,17 +97,17 @@ export class ItemGenerator {
         const top = Math.ceil(1.25 * quality)
 
         return [
-          { Min: Math.ceil(quality * multiplier), Max: Math.ceil(top * multiplier) },
-          { Min: Math.ceil((2 * quality - top) * multiplier), Max: Math.ceil(quality * multiplier) }
+          { Min: hands * Math.ceil(quality * multiplier), Max: hands * Math.ceil(top * multiplier) },
+          { Min: hands * Math.ceil((2 * quality - top) * multiplier), Max: hands * Math.ceil(quality * multiplier) }
         ]
       }
       case 'Epic': {
-        const value = Math.ceil(Math.floor((6 * quality) / 5) * multiplier)
+        const value = hands * Math.ceil(Math.floor((6 * quality) / 5) * multiplier)
 
         return [{ Min: value, Max: value }]
       }
       case 'EpicAll': {
-        const value = Math.ceil(quality * multiplier)
+        const value = hands * Math.ceil(quality * multiplier)
 
         return [{ Min: value, Max: value }]
       }
@@ -143,7 +150,7 @@ export class ItemGenerator {
     const block = this.blockChance(quality)
 
     return {
-      Attributes: this.attributes(quality, options.Variant),
+      Attributes: this.attributes(quality, options.Variant, options.Type === 1 && this.isTwoHanded(klass)),
       AttributeTypes: this.attributeTypes(options.Variant, klass),
       ...(options.Type === 1 ? this.damage(quality, klass) : { DamageMin: { Min: 0, Max: 0 }, DamageMax: { Min: 0, Max: 0 } }),
       Armor: options.Type === 1 ? { Min: 0, Max: 0 } : options.Type === 2 ? { Min: block, Max: block } : this.armor(quality, klass)

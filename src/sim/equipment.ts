@@ -123,7 +123,7 @@ export function listEquipmentCandidates(source: PlayerModel, slot: AnyEquipmentS
 
 // Top rolls of an epic at the given item level, armor and damage follow the gear class and the attributes the wearer
 function buildBestItem(quality: number, variant: ItemVariant, type: number, itemClass: number, characterClass: number) {
-  const attribute = ItemGenerator.attributes(quality, variant)[0].Max
+  const attribute = ItemGenerator.attributes(quality, variant, type === 1 && ItemGenerator.isTwoHanded(characterClass))[0].Max
   const attributeType = ItemGenerator.attributeTypes(variant, characterClass)[0]
 
   let first = 0
