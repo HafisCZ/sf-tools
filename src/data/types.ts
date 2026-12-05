@@ -50,6 +50,7 @@ export type RawPlayer = RawEntry & {
   idle?: number[]
   calendar?: number[]
   webshopid?: string
+  maximumItemLevel?: number
   resources?: number[]
   dailyTasks?: number[]
   dailyTasksRewards?: number[]

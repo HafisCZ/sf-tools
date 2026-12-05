@@ -202,6 +202,7 @@ export class PlayaResponse {
           data.idle = r.idle?.numbers()
           data.calendar = r.calenderinfo?.numbers()
           data.webshopid = r.webshopid?.string
+          data.maximumItemLevel = r.itemlevelshop?.number
           data.resources = r.resources?.numbers()
           data.dailyTasks = r.dailytasklist?.numbers()
           data.dailyTasksRewards = r.dailytaskrewardpreview?.numbers()

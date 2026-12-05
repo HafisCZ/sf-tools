@@ -490,6 +490,7 @@ export class PlayerModel {
   declare Scrapbook?: boolean[]
   declare ScrapbookLegendary?: boolean[]
   declare WebshopID?: string
+  declare MaximumItemLevel?: number
   declare Gold?: number
   declare DailyTasks?: { Rewards: TaskReward[] }
   declare EventTasks?: { Rewards: TaskReward[] }
@@ -1502,6 +1503,7 @@ export class PlayerModel {
     this.ScrapbookLegendary = PlayerModel.decodeScrapbook(data.scrapbook_legendary)
 
     this.WebshopID = PlayaResponse.unescape(data.webshopid)
+    this.MaximumItemLevel = data.maximumItemLevel
 
     this.Gold = (resources.Gold || 0) / 100
 

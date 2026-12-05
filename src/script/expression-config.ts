@@ -3165,6 +3165,10 @@ TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Adventure Points', {
   difference: false
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Max Item Level', {
+  expr: (p) => p.MaximumItemLevel
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Scrapbook Items', {
   expr: (p) => p.Scrapbook
 })
