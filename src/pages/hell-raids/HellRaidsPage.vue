@@ -206,7 +206,6 @@ import { useToast } from '@utils/toasts'
 import { compact, copyJson, copyText, formatDuration, getClassImageUrl, getValueAtPath, sequence, setValueAtPath, useSubmit } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
 import { type GroupModel } from '~/core/models/group'
-import { ItemModel } from '~/core/models/item'
 import { PlayerModel } from '~/core/models/player'
 import { ModelUtils, type SimulatorData } from '~/core/models/utils'
 import { HYDRA_PROFILE } from '~/core/profiles'
@@ -222,9 +221,8 @@ import SimulatorDebugLink from '~/sim/components/SimulatorDebugLink.vue'
 import SimulatorPasteTarget from '~/sim/components/SimulatorPasteTarget.vue'
 import SimulatorSettings from '~/sim/components/SimulatorSettings.vue'
 import { copySimulatorData, handleSimulatorPaste, hasClass, isSimulatorDebug, preparePlayerData } from '~/sim/debug'
-import { EQUIPMENT_SLOTS } from '~/sim/equipment'
+import { getAverageItemLevel } from '~/sim/equipment'
 import { HELL_RAID_FLOORS, HELL_RAIDS, useHellRaidPlanner } from '~/sim/hell-raids'
-import { ASSASSIN, WARRIOR } from '~/sim/workers/base'
 
 defineOptions({
   name: 'HellRaidsPage'
@@ -704,19 +702,10 @@ function applySnackToAll() {
   useToast({ title: localize.global('simulator.snack_apply_all_toast_title'), message: localize.global('simulator.snack_apply_all_toast_message') })
 }
 
-function getItemLevel(player: PlayerModel) {
-  if (player.Items.Wpn1?.Version !== ItemModel.MODERN) return null
-
-  const slots = EQUIPMENT_SLOTS.filter((slot) => slot !== 'Wpn2' || player.Class === WARRIOR || player.Class === ASSASSIN)
-  const total = slots.reduce((sum, slot) => sum + (player.Items[slot]?.ItemLevel ?? 0), 0)
-
-  return Math.round(total / slots.length)
-}
-
 function insertGroup(group: GroupModel) {
   const members = compact(group.Members.map((identifier) => DatabaseManager.getPlayer(identifier, group.Timestamp)))
 
-  setPlayers(members.map((data) => ({ player: ModelUtils.toSimulatorData(data), itemLevel: getItemLevel(data), index: nextIndex++, identifier: data.Identifier })))
+  setPlayers(members.map((data) => ({ player: ModelUtils.toSimulatorData(data), itemLevel: getAverageItemLevel(data), index: nextIndex++, identifier: data.Identifier })))
 
   clearEditor()
 
@@ -798,7 +787,7 @@ function handlePaste(value: unknown) {
         const model = hasClass(item) ? item : new PlayerModel(item as RawPlayer)
 
         // Item level first, preparePlayerData empties the shield of a warrior
-        return { itemLevel: getItemLevel(model), player: preparePlayerData(model), index: nextIndex++, identifier: null }
+        return { itemLevel: getAverageItemLevel(model), player: preparePlayerData(model), index: nextIndex++, identifier: null }
       })
 
       if (pasteMode.value) {

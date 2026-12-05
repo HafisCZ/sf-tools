@@ -8,6 +8,7 @@ import { ModelUtils } from '~/core/models/utils'
 import { DatabaseManager } from '~/data/database-manager'
 import { Calculations } from '~/playa/calculations'
 import { Playa } from '~/playa/servers'
+import { getAverageItemLevel } from '~/sim/equipment'
 import { CONFIG } from '~/sim/workers/base'
 import { type ValueFormatter } from './commands'
 import { type Expression, type ExpressionNode, type ExpressionNodeObject, type ExpressionScope, type SegmentedArray } from './expression'
@@ -2194,6 +2195,10 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Equipment', {
   width: 130
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Average Item Level', {
+  expr: (p) => (p.Items ? (getAverageItemLevel(p) ?? undefined) : undefined)
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Tower', {
   expr: (p) => (p.Dungeons ? Math.max(0, p.Dungeons.Tower) : undefined)
 })
@@ -3167,6 +3172,18 @@ TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Adventure Points', {
 
 TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Max Item Level', {
   expr: (p) => p.MaximumItemLevel
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Bert Average Item Level', {
+  expr: (p) => (p.Companions ? (getAverageItemLevel(p.Companions.Bert) ?? undefined) : undefined)
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Mark Average Item Level', {
+  expr: (p) => (p.Companions ? (getAverageItemLevel(p.Companions.Mark) ?? undefined) : undefined)
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Kunigunde Average Item Level', {
+  expr: (p) => (p.Companions ? (getAverageItemLevel(p.Companions.Kunigunde) ?? undefined) : undefined)
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Scrapbook Items', {

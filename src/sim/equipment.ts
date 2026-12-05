@@ -269,6 +269,23 @@ export function getArmorValue(item: ItemModel) {
   return item.Type > 1 && item.Type < 8 ? item.Armor : 0
 }
 
+export function getAverageItemLevel(player: PlayerModel) {
+  let total = 0
+  let count = 0
+
+  // Items without an item level are left out
+  for (const slot of EQUIPMENT_SLOTS) {
+    const level = player.Items[slot]?.ItemLevel
+
+    if (level) {
+      total += level
+      count++
+    }
+  }
+
+  return count > 0 ? Math.round(total / count) : null
+}
+
 function copyExtras(item: ItemModel, source: ItemModel) {
   item.upgradeTo(source.Upgrades)
 
