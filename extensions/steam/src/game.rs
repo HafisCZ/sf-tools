@@ -1,0 +1,155 @@
+// Same list as KEPT_KEYS in extensions/browser/src/background.ts, keep both in step
+const KEPT_KEYS: [&str; 44] = [
+    "serverversion",
+    "ownplayername",
+    "ownplayersavecharacter",
+    "ownplayersave",
+    "ownplayersavepotions",
+    "ownplayersaveequipment",
+    "characterstatus",
+    "fortress",
+    "fortressstorage",
+    "fortresschest",
+    "owngroupname",
+    "charactergroup",
+    "unitlevel",
+    "achievement",
+    "ownpets",
+    "owntower",
+    "dummies",
+    "dummieequipment",
+    "companionequipment",
+    "backpack",
+    "storeitemsshakes",
+    "storeitemsfidget",
+    "scrapbook",
+    "legendaries",
+    "witchshop",
+    "witch",
+    "idle",
+    "calenderinfo",
+    "resources",
+    "dailytasklist",
+    "dailytaskrewardpreview",
+    "eventtasklist",
+    "eventtaskrewardpreview",
+    "owndescription",
+    "arcanetoilet",
+    "deedsandtitlesplayersave",
+    "adventure",
+    "wheel",
+    "dice",
+    "dungeonprogresslight",
+    "dungeonprogressshadow",
+    "dungeonprogressclass",
+    "portalprogress",
+    "gtsave",
+];
+
+#[derive(Default)]
+pub struct Game {
+    url: String,
+    entries: Vec<(String, String)>,
+}
+
+impl Game {
+    // Merges one game response, false when it held nothing
+    pub fn store(&mut self, url: &str, text: &str) -> bool {
+        let items: Vec<&str> = text.split('&').filter(|item| !item.is_empty()).collect();
+
+        if items.is_empty() {
+            return false;
+        }
+
+        let keys: Vec<String> = items.iter().map(|item| get_key(item)).collect();
+
+        // Only the login response has the server version, it holds the whole save
+        if keys.iter().any(|key| key == "serverversion") {
+            self.entries.clear();
+        }
+
+        for (item, key) in items.iter().zip(keys) {
+            if !KEPT_KEYS.contains(&key.as_str()) {
+                continue;
+            }
+
+            match self.entries.iter_mut().find(|entry| entry.0 == key) {
+                Some(entry) => entry.1 = item.to_string(),
+                None => self.entries.push((key, item.to_string())),
+            }
+        }
+
+        // The request address carries the session id, the site only needs the server from it
+        self.url = url.split(['?', '#']).next().unwrap_or_default().to_string();
+
+        true
+    }
+
+    pub fn text(&self) -> String {
+        let items: Vec<&str> = self.entries.iter().map(|entry| entry.1.as_str()).collect();
+
+        items.join("&")
+    }
+
+    pub fn to_json(&self) -> String {
+        format!(
+            "{{\"url\":{},\"text\":{}}}",
+            quote(&self.url),
+            quote(&self.text())
+        )
+    }
+}
+
+// Same keys as getKey in extensions/browser/src/background.ts, so achievement(284) and achievement(285) are one entry
+fn get_key(item: &str) -> String {
+    let name = item.split(':').next().unwrap_or_default();
+    let characters: Vec<char> = name.chars().collect();
+
+    let mut key = String::new();
+    let mut index = 0;
+
+    while index < characters.len() {
+        let character = characters[index];
+
+        if character == '(' {
+            let digits = characters[index + 1..]
+                .iter()
+                .take_while(|next| next.is_ascii_digit())
+                .count();
+
+            if digits > 0 && characters.get(index + 1 + digits) == Some(&')') {
+                index += digits + 2;
+                continue;
+            }
+        }
+
+        if character != ' ' {
+            key.push(character);
+        }
+
+        index += 1;
+    }
+
+    key.split('.').next().unwrap_or_default().to_lowercase()
+}
+
+fn quote(text: &str) -> String {
+    let mut quoted = String::with_capacity(text.len() + 2);
+
+    quoted.push('"');
+
+    for character in text.chars() {
+        match character {
+            '"' => quoted.push_str("\\\""),
+            '\\' => quoted.push_str("\\\\"),
+            character if (character as u32) < 0x20 => {
+                quoted.push_str(&format!("\\u{:04x}", character as u32))
+            }
+            character => quoted.push(character),
+        }
+    }
+
+    quoted.push('"');
+
+    quoted
+}
