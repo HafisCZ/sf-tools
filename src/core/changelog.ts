@@ -61,6 +61,40 @@ export const ANNOUNCEMENTS: Announcement[] = [
 ]
 
 export const CHANGELOG: Record<string, ChangelogRelease> = {
+  'v8.5335': {
+    'Solo Portal Simulator': [
+      'Added new tool that shows how many days you need to beat a specific portal floor'
+    ],
+    Bestiary: [
+      "Added Demon's Portal enemies"
+    ],
+    Statistics: [
+      'Added average item level to player details',
+      'Added headers for average and maximum item level',
+      'Added copy button to player attributes'
+    ],
+    'All Simulators': [
+      'Added item levels to character view',
+      'Added best-in-slot items to character view',
+      'Fixed thread limit to correspond to your device',
+      'Removed iterations limit'
+    ],
+    'Dungeon Simulator': [
+      'Added support for live sync through browser extension',
+      'Fixed wrong enemies showing in Shadow World Black Skull Fortress'
+    ],
+    'Hydra Simulator': [
+      'Updated enemies'
+    ],
+    'Log in to the game': [
+      'Added option to pick specific players and/or guilds to capture',
+      'Added option to switch between one and multiple characters',
+      'Reworked capture mode selector'
+    ],
+    'All Tools': [
+      'Updated tool icons on the main page'
+    ]
+  },
   'v8.5298': {
     'Hell Raid Planner': [
       'Added new tool that allows you to efficiently allocate your guild members to different Hell Attacks'
