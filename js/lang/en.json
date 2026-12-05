@@ -642,6 +642,7 @@
             "armor": "Armor",
             "damage": "Damage",
             "health": "Health",
+            "average_item_level": "Average Item Level",
             "potions": "Potions",
             "guild": "Guild",
             "name": "Name",

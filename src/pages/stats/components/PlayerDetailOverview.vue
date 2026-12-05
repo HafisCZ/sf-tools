@@ -34,6 +34,7 @@ import { PlayerModel } from '~/core/models/player'
 import PlayerDetailPanel from '~/pages/stats/components/PlayerDetailPanel.vue'
 import PlayerDetailValue from '~/pages/stats/components/PlayerDetailValue.vue'
 import { type PlayerDetailRow } from '~/pages/stats/types'
+import { getAverageItemLevel } from '~/sim/equipment'
 import { ASSASSIN } from '~/sim/workers/base'
 
 defineOptions({
@@ -110,12 +111,14 @@ function copyAttributes(column: 'Total' | 'Base') {
 
 function getMiscRows() {
   const player = props.player
+  const averageItemLevel = getAverageItemLevel(player)
 
   return compact<PlayerDetailRow | false | undefined>([
     { label: localize('armor'), value: formatSpacedNumber(player.Armor), read: (scan) => scan.Armor },
     { label: localize('damage'), value: `${formatSpacedNumber(player.Damage.Min)} - ${formatSpacedNumber(player.Damage.Max)}` },
     player.Class === ASSASSIN && player.Damage2 && { label: '', value: `${formatSpacedNumber(player.Damage2.Min)} - ${formatSpacedNumber(player.Damage2.Max)}` },
-    { label: localize('health'), value: formatSpacedNumber(player.Health), read: (scan) => scan.Health }
+    { label: localize('health'), value: formatSpacedNumber(player.Health), read: (scan) => scan.Health },
+    averageItemLevel !== null && { label: localize('average_item_level'), value: formatSpacedNumber(averageItemLevel), read: (scan) => getAverageItemLevel(scan) ?? undefined }
   ])
 }
 
