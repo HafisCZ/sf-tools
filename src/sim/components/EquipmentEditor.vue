@@ -22,7 +22,8 @@
             <span class="flex min-w-0 flex-auto flex-col">
               <span class="flex min-w-0 gap-2">
                 <span class="shrink-0 font-bold">{{ localize(`slot.${slot}`) }}</span>
-                <span class="truncate">{{ hasItem(slot) ? getItem(slot).Name : localize('empty') }}</span>
+                <span class="flex-auto truncate">{{ hasItem(slot) ? getItem(slot).Name : localize('empty') }}</span>
+                <span v-if="hasItem(slot) && getItemLevelText(getItem(slot))" class="shrink-0 text-xs leading-5 text-muted">{{ getItemLevelText(getItem(slot)) }}</span>
               </span>
               <EquipmentItemBadges v-if="hasItem(slot)" :item="getItem(slot)" stats class="mt-1 min-h-11" />
             </span>
@@ -82,7 +83,10 @@
             <button type="button" role="menuitem" class="flex w-full cursor-pointer items-center gap-4 rounded px-3 py-2 text-left outline-none" :class="menuSwap ? 'hover:bg-surface-hover focus-visible:bg-surface-hover' : 'bg-accent-tint'" @click="selectItem('')">
               <img v-if="menuCurrent.Type > 0" :src="`/${menuCurrent.ImageUrl}`" alt="" class="size-11 shrink-0 object-contain" />
               <span class="flex min-w-0 flex-1 flex-col">
-                <span>{{ menuCurrent.Type > 0 ? menuCurrent.Name : localize('empty') }}</span>
+                <span class="flex min-w-0 gap-2">
+                  <span class="min-w-0 flex-auto">{{ menuCurrent.Type > 0 ? menuCurrent.Name : localize('empty') }}</span>
+                  <span v-if="menuCurrent.Type > 0 && getItemLevelText(menuCurrent)" class="shrink-0 text-xs leading-5 text-muted">{{ getItemLevelText(menuCurrent) }}</span>
+                </span>
                 <EquipmentItemBadges v-if="menuCurrent.Type > 0" :item="menuCurrent" stats class="mt-1 min-h-11" />
               </span>
             </button>
@@ -95,7 +99,10 @@
               <button type="button" role="menuitem" class="flex w-full cursor-pointer items-center gap-4 rounded px-3 py-2 text-left outline-none" :class="menuSwap === entry.id ? 'bg-accent-tint' : 'hover:bg-surface-hover focus-visible:bg-surface-hover'" @click="selectItem(entry.id)">
                 <img :src="`/${entry.item.ImageUrl}`" alt="" class="size-11 shrink-0 object-contain" />
                 <span class="flex min-w-0 flex-1 flex-col">
-                  <span>{{ entry.item.Name }}</span>
+                  <span class="flex min-w-0 gap-2">
+                    <span class="min-w-0 flex-auto">{{ entry.item.Name }}</span>
+                    <span v-if="getItemLevelText(entry.item)" class="shrink-0 text-xs leading-5 text-muted">{{ getItemLevelText(entry.item) }}</span>
+                  </span>
                   <EquipmentItemBadges :item="entry.item" stats class="mt-1 min-h-11" />
                 </span>
               </button>
@@ -293,6 +300,13 @@ function getItem(slot: AnyEquipmentSlot) {
 
 function hasItem(slot: AnyEquipmentSlot) {
   return getItem(slot).Type > 0
+}
+
+function getItemLevelText(item: ItemModel) {
+  const maximum = props.source.MaximumItemLevel
+  if (!item.ItemLevel) return ''
+
+  return maximum ? `${item.ItemLevel} / ${maximum}` : String(item.ItemLevel)
 }
 
 function getRune(slot: AnyEquipmentSlot) {
