@@ -31,7 +31,7 @@ import { type ItemModel } from '~/core/models/item'
 import { type AnyEquipmentSlot, type PlayerModel } from '~/core/models/player'
 import { getItemAttributes } from '~/pages/inventory/inventory'
 import { Loca } from '~/playa/items'
-import { ASSASSIN, WARRIOR } from '~/sim/workers/base'
+import { ASSASSIN, PALADIN, WARRIOR } from '~/sim/workers/base'
 
 defineOptions({
   name: 'PlayerDetailItems'
@@ -71,7 +71,7 @@ const SLOTS: ItemSlot[] = [
 const slots = computed(() => {
   const list = [...SLOTS]
 
-  if (props.player.Class === WARRIOR) {
+  if (props.player.Class === WARRIOR || props.player.Class === PALADIN) {
     list.push({ key: 'Wpn2', type: 2 })
   } else if (props.player.Class === ASSASSIN) {
     list.push({ key: 'Wpn2', type: 1 })

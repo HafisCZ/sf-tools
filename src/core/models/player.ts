@@ -7,7 +7,7 @@ import { PlayaResponse } from '~/data/playa-response'
 import { type RawPlayer } from '~/data/types'
 import { Calculations, RUNE_VALUE } from '~/playa/calculations'
 import { type ClassConfig } from '~/sim/types'
-import { ASSASSIN, BARD, BATTLEMAGE, BERSERKER, BLOODWEAVER, CONFIG, DEMONHUNTER, DRUID, MAGE, PLAGUEDOCTOR, SCOUT, WARRIOR } from '~/sim/workers/base'
+import { ASSASSIN, BARD, BATTLEMAGE, BERSERKER, BLOODWEAVER, CONFIG, DEMONHUNTER, DRUID, MAGE, PALADIN, PLAGUEDOCTOR, SCOUT, WARRIOR } from '~/sim/workers/base'
 import { type GroupMemberActions, type GroupModel } from './group'
 import { ItemModel } from './item'
 
@@ -2232,7 +2232,7 @@ export class PlayerModel {
       Wpn1: new ItemModel(ItemModel.LEGACY, dataType.sub(12), inventoryType, 9)
     }
 
-    if (characterClass === WARRIOR || characterClass === ASSASSIN) {
+    if (characterClass === WARRIOR || characterClass === ASSASSIN || characterClass === PALADIN) {
       items.Wpn2 = new ItemModel(ItemModel.LEGACY, dataType.sub(12), inventoryType, 10)
     } else {
       dataType.sub(12)
@@ -2254,7 +2254,7 @@ export class PlayerModel {
       Wpn1: new ItemModel(ItemModel.MODERN, dataType.sub(19), inventoryType, 9)
     }
 
-    if (characterClass === WARRIOR || characterClass === ASSASSIN) {
+    if (characterClass === WARRIOR || characterClass === ASSASSIN || characterClass === PALADIN) {
       items.Wpn2 = new ItemModel(ItemModel.MODERN, dataType.sub(19), inventoryType, 10)
     } else {
       dataType.sub(19)
