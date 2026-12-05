@@ -30,6 +30,7 @@ import { useLocalize } from '@utils/localization'
 import { type ItemModel } from '~/core/models/item'
 import { type AnyEquipmentSlot, type PlayerModel } from '~/core/models/player'
 import { getItemAttributes } from '~/pages/inventory/inventory'
+import { Loca } from '~/playa/items'
 import { ASSASSIN, WARRIOR } from '~/sim/workers/base'
 
 defineOptions({
@@ -46,7 +47,6 @@ const props = defineProps<{
 type ItemSlot = {
   key: AnyEquipmentSlot
   type: number
-  emptyImage: `/${string}`
 }
 
 type ItemLine = {
@@ -57,24 +57,24 @@ type ItemLine = {
 const localize = useLocalize('stats.player')
 
 const SLOTS: ItemSlot[] = [
-  { key: 'Head', type: 6, emptyImage: '/res/player/slot-head.webp' },
-  { key: 'Body', type: 3, emptyImage: '/res/player/slot-body.webp' },
-  { key: 'Hand', type: 5, emptyImage: '/res/player/slot-hand.webp' },
-  { key: 'Feet', type: 4, emptyImage: '/res/player/slot-feet.webp' },
-  { key: 'Neck', type: 8, emptyImage: '/res/player/slot-neck.webp' },
-  { key: 'Belt', type: 7, emptyImage: '/res/player/slot-belt.webp' },
-  { key: 'Ring', type: 9, emptyImage: '/res/player/slot-ring.webp' },
-  { key: 'Misc', type: 10, emptyImage: '/res/player/slot-misc.webp' },
-  { key: 'Wpn1', type: 1, emptyImage: '/res/player/slot-weapon.webp' }
+  { key: 'Head', type: 6 },
+  { key: 'Body', type: 3 },
+  { key: 'Hand', type: 5 },
+  { key: 'Feet', type: 4 },
+  { key: 'Neck', type: 8 },
+  { key: 'Belt', type: 7 },
+  { key: 'Ring', type: 9 },
+  { key: 'Misc', type: 10 },
+  { key: 'Wpn1', type: 1 }
 ]
 
 const slots = computed(() => {
   const list = [...SLOTS]
 
   if (props.player.Class === WARRIOR) {
-    list.push({ key: 'Wpn2', type: 2, emptyImage: '/res/player/slot-shield.webp' })
+    list.push({ key: 'Wpn2', type: 2 })
   } else if (props.player.Class === ASSASSIN) {
-    list.push({ key: 'Wpn2', type: 1, emptyImage: '/res/player/slot-weapon.webp' })
+    list.push({ key: 'Wpn2', type: 1 })
   }
 
   return list.map((slot) => {
@@ -84,7 +84,7 @@ const slots = computed(() => {
     return {
       key: slot.key,
       label: localize.global(`general.item${slot.type}`),
-      emptyImage: slot.emptyImage,
+      emptyImage: `/${Loca.slot(slot.type)}` as const,
       item: equipped,
       blocks: equipped ? getBlocks(equipped) : []
     }

@@ -236,7 +236,7 @@ const extrasSources = computed<ExtrasSource[]>(() => {
     sources.push({ id: EQUIPPED_EXTRAS, pool: 'equipped', item: original })
   }
 
-  return [...sources, ...list.filter((candidate) => candidate.id !== swap)]
+  return [...sources, ...list.filter((candidate) => candidate.id !== swap && candidate.pool !== 'best')]
 })
 
 const extrasOptions = computed(() => {

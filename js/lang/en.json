@@ -1476,7 +1476,12 @@
                 "equipped": "Equipped",
                 "backpack": "Backpack",
                 "shop": "Weapon & Magic shop",
-                "dummy": "Mannequin"
+                "dummy": "Mannequin",
+                "best": "Best in slot"
+            },
+            "best": {
+                "Epic": "Best 3-stat Epic",
+                "EpicAll": "Best 5-stat Epic"
             }
         }
     },

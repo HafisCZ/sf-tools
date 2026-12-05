@@ -1,7 +1,7 @@
 import { sum } from '@utils/utils'
 import { ComplexDataType } from '~/data/complex-data-type'
 import { type BlacksmithResources, type ItemAttribute } from '~/data/types'
-import { Loca } from '~/playa/items'
+import { type ItemType, Loca } from '~/playa/items'
 
 export type ItemSellPrice = BlacksmithResources & {
   Gold: number
@@ -29,7 +29,7 @@ export class ItemModel {
   declare PicIndex: number
   declare Index: number
   declare IsEpic: boolean
-  declare Type: number
+  declare Type: ItemType
   declare IsFlushed: boolean
   declare HasValue: boolean
   declare Enchantment: number
@@ -141,7 +141,7 @@ export class ItemModel {
     this.PicIndex = picIndex
     this.Index = picIndex % 1000
     this.IsEpic = type < 11 && this.Index >= 50
-    this.Type = type
+    this.Type = type as ItemType
     this.IsFlushed = coins == 0 && gold == 0 && type > 0 && type < 11
     this.HasValue = coins > 0 || gold > 0 || (upgradeLevel > 0 && gold != 0 && type != 1)
     this.Enchantment = enchantmentType

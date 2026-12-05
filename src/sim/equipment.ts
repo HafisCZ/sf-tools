@@ -1,9 +1,11 @@
-import { type ItemModel } from '~/core/models/item'
+import { globalLocalize } from '@utils/localization'
+import { ItemModel } from '~/core/models/item'
 import { CompanionModel, PlayerModel, type AnyEquipmentSlot, type PetHabitat, type PlayerInventory } from '~/core/models/player'
 import { ModelUtils } from '~/core/models/utils'
+import { ItemGenerator, Loca, type ItemVariant } from '~/playa/items'
 import { ASSASSIN } from './workers/base'
 
-export type EquipmentPool = 'backpack' | 'shop' | 'dummy'
+export type EquipmentPool = 'backpack' | 'shop' | 'dummy' | 'best'
 
 export type EquipmentCandidate = {
   id: string
@@ -104,7 +106,48 @@ export function listEquipmentCandidates(source: PlayerModel, slot: AnyEquipmentS
     }
   }
 
+  const bestClass = type >= 8 ? 1 : itemClass
+
+  if (source.MaximumItemLevel && bestClass !== undefined) {
+    for (const variant of ['Epic', 'EpicAll'] as const) {
+      candidates.push({
+        id: `best:${variant}:${type}:${bestClass}:${character.Class}`,
+        pool: 'best',
+        item: buildBestItem(source.MaximumItemLevel, variant, type, bestClass, character.Class)
+      })
+    }
+  }
+
   return candidates
+}
+
+// Top rolls of an epic at the given item level, armor and damage follow the gear class and the attributes the wearer
+function buildBestItem(quality: number, variant: ItemVariant, type: number, itemClass: number, characterClass: number) {
+  const attribute = ItemGenerator.attributes(quality, variant)[0].Max
+  const attributeType = ItemGenerator.attributeTypes(variant, characterClass)[0]
+
+  let first = 0
+  let second = 0
+
+  if (type === 1) {
+    const damage = ItemGenerator.damage(quality, itemClass)
+
+    first = damage.DamageMin.Min
+    second = damage.DamageMax.Max
+  } else if (type === 2) {
+    first = ItemGenerator.blockChance(quality)
+  } else if (type < 8) {
+    first = ItemGenerator.armor(quality, itemClass).Max
+  }
+
+  const item = new ItemModel(ItemModel.MODERN, [type, 0, 0, (itemClass - 1) * 1000 + 50, 0, first, second, attributeType, 0, 0, attribute, 0, 0, 0, 0, 0, 0, quality, 0], 0, 0)
+
+  item._NameSet = true
+  item._Name = globalLocalize(`editor.equipment.best.${variant}`)
+  item._ImageUrlSet = true
+  item._ImageUrl = Loca.slot(type)
+
+  return item
 }
 
 const SLOT_TYPES: Record<AnyEquipmentSlot, number> = {
@@ -241,7 +284,9 @@ export function buildEditedItem(source: PlayerModel, playerClass: CharacterClass
 
   if (edit.id && !candidate) return undefined
 
-  const item = candidate ? ModelUtils.morphItemForCharacter(playerClass, index, candidate.clone()) : current.clone()
+  // A generated item is already made for its wearer, cloning or morphing it would drop its name and picture
+  const generated = edit.id?.startsWith('best:') ? candidate : undefined
+  const item = generated ?? (candidate ? ModelUtils.morphItemForCharacter(playerClass, index, candidate.clone()) : current.clone())
   const extras = edit.extras === EQUIPPED_EXTRAS ? current : edit.extras ? findEquipmentCandidate(source, edit.extras) : undefined
 
   if (extras) {
@@ -254,7 +299,11 @@ export function buildEditedItem(source: PlayerModel, playerClass: CharacterClass
 }
 
 function findEquipmentCandidate(source: PlayerModel, id: string) {
-  const [pool, key] = id.split(':')
+  const [pool, key, type, itemClass, characterClass] = id.split(':')
+
+  if (pool === 'best') {
+    return source.MaximumItemLevel ? buildBestItem(source.MaximumItemLevel, key as ItemVariant, Number(type), Number(itemClass), Number(characterClass)) : undefined
+  }
 
   if (!source.Inventory) return undefined
 
