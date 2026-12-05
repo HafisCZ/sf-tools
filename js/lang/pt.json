@@ -642,6 +642,7 @@
             "armor": "Armadura",
             "damage": "Dano",
             "health": "Saúde",
+            "average_item_level": "Average Item Level",
             "potions": "Poções",
             "guild": "Clã",
             "name": "Nome",
@@ -1441,6 +1442,12 @@
         "equipment": {
             "equipment": "Equipamento",
             "swap_mannequin": "Trocar com o Manequim",
+            "more": "More options",
+            "reset_all": "Reset to current",
+            "best_all": {
+                "Epic": "Best in slot 3-stat",
+                "EpicAll": "Best in slot 5-stat"
+            },
             "empty": "Vazio",
             "none": "Nenhum",
             "reset_to": "Mudar de volta para #{item}",
@@ -1475,7 +1482,12 @@
                 "equipped": "Equipado",
                 "backpack": "Mochila",
                 "shop": "Loja de Armas e Loja de Magia",
-                "dummy": "Manequim"
+                "dummy": "Manequim",
+                "best": "Best in slot"
+            },
+            "best": {
+                "Epic": "Best 3-stat Epic",
+                "EpicAll": "Best 5-stat Epic"
             }
         }
     },

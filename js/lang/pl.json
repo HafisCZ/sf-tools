@@ -189,7 +189,7 @@
         "groups": {
             "simulators": "Game simulators",
             "planning": "Planning & management",
-            "community": "Community tools",
+            "community": "Narzędzia społeczności",
             "info": "Info"
         },
         "roles": {
@@ -220,7 +220,7 @@
             "desc": "Compare items from your backpack and the shops with your gear"
         },
         "scrapbook": {
-            "title": "Scrapbook",
+            "title": "Klaser",
             "desc": "See what is missing from your Scrapbook"
         },
         "dungeon_break": {
@@ -642,6 +642,7 @@
             "armor": "Pancerz",
             "damage": "Rozrzut",
             "health": "Punkty Życia",
+            "average_item_level": "Average Item Level",
             "potions": "Eliksiry",
             "guild": "Gildia",
             "name": "Nazwa",
@@ -659,30 +660,30 @@
             "pet": "Pupil",
             "knights": "Sala Rycerska",
             "level": "Level #{level}",
-            "xp": "#{xp} / #{next} XP",
+            "xp": "#{xp} / #{next} PD",
             "potion": "#{name} Potion",
-            "rank": "Rank",
-            "honor": "Honor",
-            "hall_of_fame": "Hall of Fame",
-            "underworld": "Underworld",
+            "rank": "Pozycja",
+            "honor": "Cześć",
+            "hall_of_fame": "Sala Chwały",
+            "underworld": "Podziemia",
             "guild_rank": "Guild Rank",
             "chart_title": "#{name} #{column}",
             "tabs": {
                 "overview": "Overview",
                 "attributes": "Attributes",
-                "items": "Items",
-                "deeds": "Deeds & Titles"
+                "items": "Przedmioty",
+                "deeds": "Czyny i Tytuły"
             },
             "columns": {
                 "attribute": "Attribute",
                 "total": "Total",
                 "base": "Base",
-                "items": "Items",
-                "upgrades": "Upgrades",
-                "gems": "Gems",
-                "class": "Class",
-                "potion": "Potion",
-                "pets": "Pets"
+                "items": "Przedmioty",
+                "upgrades": "Ulepszenia",
+                "gems": "Klejnoty",
+                "class": "Profesja",
+                "potion": "Eliksir",
+                "pets": "Pupile"
             },
             "items": {
                 "empty": "Empty",
@@ -694,7 +695,7 @@
                 "gem": "#{name} Gem"
             },
             "pets": {
-                "title": "Pets",
+                "title": "Pupile",
                 "collected": "Collected",
                 "total_level": "Total Level",
                 "rank": "Pet Rank",
@@ -822,14 +823,14 @@
         },
         "map": {
             "gladiator": "Trener",
-            "description": "#{pet}, Level #{level}",
+            "description": "#{pet}, Poziom #{level}",
             "versus": "vs",
             "legend": {
                 "zero": "0%",
-                "low": "Under 5%",
+                "low": "Poniżej 5%",
                 "medium": "5 - 10%",
-                "high": "10 - 25%",
-                "top": "25% and more"
+                "high": "",
+                "top": "25 % i więcej"
             }
         },
         "types": {
@@ -938,17 +939,17 @@
         },
         "csv": {
             "dungeon": "Dungeon",
-            "position": "Position",
-            "enemy": "Enemy",
-            "level": "Level",
-            "class": "Class",
+            "position": "Pozycja",
+            "enemy": "Przeciwnik",
+            "level": "Poziom",
+            "class": "Profecja",
             "companions": "With companions",
             "damage_rune": "Damage rune",
             "damage_rune_value": "Damage rune %",
             "win_rate": "Win rate %",
             "wins": "Wins",
-            "tries": "Tries",
-            "experience": "Experience",
+            "tries": "Liczba prób",
+            "experience": "Doświadczenie",
             "mushrooms_average": "Mushrooms (average)",
             "mushrooms_certain": "Mushrooms (90%)"
         },
@@ -977,11 +978,11 @@
         "mushrooms_all": "All",
         "threshold": "Minimum chance",
         "simulation": "Threads & Iterations",
-        "simulate": "Simulate",
+        "simulate": "Symuluj",
         "modifiers": {
             "enchantments": "Apply enchantments & potions",
             "equipment": "Apply your equipment to companions",
-            "levels": "Level",
+            "levels": "Poziom",
             "attributes": "Base attributes"
         },
         "zones": {
@@ -1004,7 +1005,7 @@
         },
         "cost": {
             "label": "Mushroom cost",
-            "average": "On average",
+            "average": "Średnio",
             "certain": "90% sure"
         },
         "tiles": {
@@ -1015,11 +1016,11 @@
             "mushrooms": "Mushrooms needed"
         },
         "groups": {
-            "light": "Light World",
-            "shadow": "Shadow World",
-            "idols": "Loop of Idols",
-            "twister": "Twister",
-            "sandstorm": "Sandstorm"
+            "light": "Strefa Światła",
+            "shadow": "Strefa Mroku",
+            "idols": "Karuzela z Idolami",
+            "twister": "Tornado",
+            "sandstorm": "Burza Piaskowa"
         },
         "card": {
             "open": "#{count} dungeons open",
@@ -1330,8 +1331,8 @@
         "import": "Import a file",
         "load": {
             "character": "Load character",
-            "player": "Load player",
-            "guild": "Load guild"
+            "player": "Załaduj gracza",
+            "guild": "Załaduj gildię"
         },
         "member": "#{count} member",
         "members": "#{count} members",
@@ -1378,8 +1379,8 @@
         "min_chance": "Minimalna szansa %",
         "max_chance": "Maksymalna szansa %",
         "avg_chance": "Średnia %",
-        "player": "Player",
-        "player_level": "Level #{level}",
+        "player": "Gracz",
+        "player_level": "Poziom #{level}",
         "toast": {
             "title": "Symulacja zakończona",
             "message": "Symulacja zajęła #{duration}"
@@ -1441,6 +1442,12 @@
         "equipment": {
             "equipment": "Equipment",
             "swap_mannequin": "Swap with Mannequin",
+            "more": "More options",
+            "reset_all": "Reset to current",
+            "best_all": {
+                "Epic": "Best in slot 3-stat",
+                "EpicAll": "Best in slot 5-stat"
+            },
             "empty": "Empty",
             "none": "None",
             "reset_to": "Change back to #{item}",
@@ -1451,31 +1458,36 @@
             "no_extras": "No upgrades, gem, rune or enchantment",
             "enchanted": "Enchanted",
             "all_attributes": "All attributes",
-            "rune": "Rune",
-            "gem": "Gem",
+            "rune": "Runa",
+            "gem": "Klejnot",
             "enchantment": "Enchantment",
-            "upgrades": "Upgrades",
+            "upgrades": "Ulepszenia",
             "rune_value": "Rune value",
             "gem_value": "Gem value",
-            "potions": "Potions",
+            "potions": "Eliksiry",
             "pets": "Pet bonus",
             "slot": {
-                "Head": "Helmet",
-                "Body": "Breastplate",
-                "Hand": "Gloves",
-                "Feet": "Boots",
+                "Head": "Hełm",
+                "Body": "Napierśnik",
+                "Hand": "Rękawice",
+                "Feet": "Buty",
                 "Neck": "Amulet",
-                "Belt": "Belt",
-                "Ring": "Ring",
+                "Belt": "Pas",
+                "Ring": "Pierścień",
                 "Misc": "Talisman",
-                "Wpn1": "Weapon",
+                "Wpn1": "Broń",
                 "Wpn2": "Off-hand"
             },
             "pool": {
                 "equipped": "Equipped",
-                "backpack": "Backpack",
+                "backpack": "Plecak",
                 "shop": "Weapon & Magic shop",
-                "dummy": "Mannequin"
+                "dummy": "Stojak",
+                "best": "Best in slot"
+            },
+            "best": {
+                "Epic": "Best 3-stat Epic",
+                "EpicAll": "Best 5-stat Epic"
             }
         }
     },
@@ -1487,21 +1499,21 @@
             "title": "Also capture",
             "note": "Your character is always captured",
             "note_multiple": "Your characters are always captured",
-            "manual": "Manual",
+            "manual": "Ręcznie",
             "hall_of_fame": "Top 50 HoF",
-            "guild": "Your guild",
-            "friends": "Your friends"
+            "guild": "Twoja gildia",
+            "friends": "Twoi znajomi"
         },
         "hall_of_fame": {
             "title": "Select players or guilds",
             "search": "Search by name or rank",
-            "players": "Players",
-            "guilds": "Guilds",
+            "players": "Gracze",
+            "guilds": "Gildie",
             "selected": "Selected (#{count})",
             "level": "Level",
             "loading": "Loading",
             "empty": "Nothing selected yet",
-            "remove": "Remove #{name}",
+            "remove": "Usuń #{name}",
             "kind": {
                 "players": "Player",
                 "guilds": "Guild"
@@ -1647,12 +1659,12 @@
         },
         "analyzer_autofill": {
             "title": "Dostępne dane",
-            "enemies": "Enemies",
-            "players": "Players",
-            "enemy": "Enemy",
-            "player": "Player",
-            "enemy_placeholder": "Select an enemy",
-            "player_placeholder": "Select a player"
+            "enemies": "Przeciwnicy",
+            "players": "Gracze",
+            "enemy": "Przeciwnik",
+            "player": "Gracz",
+            "enemy_placeholder": "Wybierz przeciwnika",
+            "player_placeholder": "Wybierz gracza"
         },
         "editor_shortcuts": {
             "title": "Edytor skrótów",
@@ -2025,7 +2037,7 @@
                 "stats": "Stats",
                 "skip": "Skip",
                 "ability": "Ability",
-                "bugs": "Bugs",
+                "bugs": "Błędy",
                 "opponents": "Against classes"
             },
             "state_fields": {
@@ -2219,9 +2231,9 @@
         },
         "unallocated": "Unallocated",
         "setup": {
-            "save": "Save setup",
-            "load": "Load setup",
-            "clear": "Clear setup"
+            "save": "Zapisz ustawienia",
+            "load": "Wczytaj ustawienia",
+            "clear": "Wyczyść ustawienia"
         },
         "results": {
             "copy": "Copy plan",
@@ -2231,7 +2243,7 @@
         }
     },
     "portal": {
-        "floor": "Floor",
+        "floor": "Piętro",
         "health": "Portal health",
         "attacked_today": "Attacked today",
         "not_beatable": "Not beatable within 4 weeks",
@@ -2310,13 +2322,13 @@
         }
     },
     "validations": {
-        "empty": "This field is required",
+        "empty": "To pole jest wymagane",
         "number_min": "Value has to be at least #{min}",
         "number_max": "Value has to be at most #{max}"
     },
     "inventory": {
         "tab": {
-            "inventory": "Inventory",
+            "inventory": "Ekwipunek",
             "resources": "Resources"
         },
         "section": {
@@ -2330,7 +2342,7 @@
             "summary": "Summary"
         },
         "flip": "Flip All",
-        "ignore_gems": "Ignore gems",
+        "ignore_gems": "Ignoruj klejnoty",
         "ignore_upgrades": "Ignore upgrades",
         "tag": {
             "enchanted": "Enchanted",
@@ -2360,7 +2372,7 @@
             "transmog": "T:"
         },
         "comparison": {
-            "no_rune": "No rune",
+            "no_rune": "Bez runy",
             "no_socket": "No socket",
             "empty_socket": "Empty Socket"
         },
@@ -2386,14 +2398,14 @@
     },
     "scrapbook": {
         "tab": {
-            "items": "Items",
-            "legendaries": "Legendaries"
+            "items": "Przedmioty",
+            "legendaries": "Legendarne"
         },
         "unlock_level": "Unlock level",
         "shared": "Shared",
         "group": {
             "normal": "Normal",
-            "epic": "Epic"
+            "epic": "Epickie"
         },
         "note": {
             "toilet": "Toilet",
@@ -2418,7 +2430,7 @@
             "any_class": "Any class",
             "item_class": "Item class",
             "kind": "Kind",
-            "rarity": "Rarity",
+            "rarity": "Rzadkość",
             "origin": "Source"
         },
         "status": {
@@ -2451,11 +2463,11 @@
     },
     "build_planner": {
         "tab": {
-            "fortress": "Fortress",
-            "underworld": "Underworld"
+            "fortress": "Twierdza",
+            "underworld": "Podziemia"
         },
         "reset": "Reset",
-        "add": "Add #{name}",
+        "add": "Dodaj #{name}",
         "insert": "Insert here",
         "remove": "Remove step",
         "build": "Build",
@@ -2481,38 +2493,38 @@
     },
     "bestiary": {
         "groups": {
-            "light": "Light World",
-            "shadow": "Shadow World",
-            "tower": "Tower",
-            "idols": "Loop of Idols",
-            "twister": "Twister",
-            "sandstorm": "Sandstorm",
-            "portal": "Demon's Portal",
-            "class": "Class World",
-            "expeditions": "Expeditions"
+            "light": "Strefa Światła",
+            "shadow": "Strefa Mroku",
+            "tower": "Wieża",
+            "idols": "Karuzela z Idolami",
+            "twister": "Tornado",
+            "sandstorm": "Burza Piaskowa",
+            "portal": "Portal do piekieł",
+            "class": "Świat Profesji",
+            "expeditions": "Wyprawy"
         },
-        "back": "Back",
-        "switch_shadow": "Switch to Shadow World",
-        "switch_light": "Switch to Light World",
-        "search": "Search",
+        "back": "Powrót",
+        "switch_shadow": "Przełącz do Strefy Mroku",
+        "switch_light": "Przełącz do Strefy Mroku",
+        "search": "Szukaj",
         "search_placeholder": "Search #{name}",
-        "level": "Level #{level}",
+        "level": "Poziom #{level}",
         "health": "Health",
         "weapon_range": "Weapon Range",
-        "copy": "Copy for simulator",
+        "copy": "Skopiuj do symulatora",
         "rewards": {
-            "gold": "Gold",
-            "item": "Item",
-            "item_epic": "Epic item",
-            "item_epic_universal": "Epic item",
-            "wood": "Wood",
-            "stone": "Stone",
+            "gold": "Złoto",
+            "item": "Przedmiot",
+            "item_epic": "Przedmiot epicki",
+            "item_epic_universal": "Przedmiot epicki",
+            "wood": "Drewno",
+            "stone": "Kamień",
             "metal": "Metal",
             "arcane": "Arcane splinters",
             "fruit_basket": "Fruit basket",
             "any_class": "Any class"
         },
-        "experience": "XP",
-        "footer#": "Special thanks to Milado"
+        "experience": "PD",
+        "footer#": "Specjalne podziękowania dla Milado"
     }
 }

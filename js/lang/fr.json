@@ -642,6 +642,7 @@
             "armor": "Armure",
             "damage": "Dégâts",
             "health": "Santé",
+            "average_item_level": "Average Item Level",
             "potions": "Potions",
             "guild": "Guilde",
             "name": "Nom",
@@ -1441,6 +1442,12 @@
         "equipment": {
             "equipment": "Équipement",
             "swap_mannequin": "Permuter avec mannequin",
+            "more": "More options",
+            "reset_all": "Reset to current",
+            "best_all": {
+                "Epic": "Best in slot 3-stat",
+                "EpicAll": "Best in slot 5-stat"
+            },
             "empty": "Vide",
             "none": "Aucun",
             "reset_to": "Revenir à #{item}",
@@ -1475,7 +1482,12 @@
                 "equipped": "Équipé",
                 "backpack": "Sac à dos",
                 "shop": "Armurier & apothicaire",
-                "dummy": "Mannequin"
+                "dummy": "Mannequin",
+                "best": "Best in slot"
+            },
+            "best": {
+                "Epic": "Best 3-stat Epic",
+                "EpicAll": "Best 5-stat Epic"
             }
         }
     },

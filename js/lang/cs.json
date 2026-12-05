@@ -642,6 +642,7 @@
             "armor": "Zbroj",
             "damage": "Poškození",
             "health": "Život",
+            "average_item_level": "Average Item Level",
             "potions": "Lektvary",
             "guild": "Cech",
             "name": "Jméno",
@@ -1441,6 +1442,12 @@
         "equipment": {
             "equipment": "Equipment",
             "swap_mannequin": "Swap with Mannequin",
+            "more": "More options",
+            "reset_all": "Reset to current",
+            "best_all": {
+                "Epic": "Best in slot 3-stat",
+                "EpicAll": "Best in slot 5-stat"
+            },
             "empty": "Empty",
             "none": "None",
             "reset_to": "Change back to #{item}",
@@ -1475,7 +1482,12 @@
                 "equipped": "Equipped",
                 "backpack": "Backpack",
                 "shop": "Weapon & Magic shop",
-                "dummy": "Mannequin"
+                "dummy": "Mannequin",
+                "best": "Best in slot"
+            },
+            "best": {
+                "Epic": "Best 3-stat Epic",
+                "EpicAll": "Best 5-stat Epic"
             }
         }
     },
