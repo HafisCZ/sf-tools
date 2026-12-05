@@ -76,7 +76,7 @@ bun install
 
 ## Browser extension
 
-The browser extension lives in `extension/`. See [extension/README.md](extension/README.md) for how to build, test and release it.
+The browser extension lives in `extensions/browser/`. See [extensions/browser/README.md](extensions/browser/README.md) for how to build, test and release it.
 
 ## Sharing data from another website
 

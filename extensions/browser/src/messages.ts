@@ -1,5 +1,5 @@
 import { getCurrentScope, onScopeDispose } from 'vue'
-import { type GameData } from '../../src/utils/extension'
+import { type GameData } from '../../../src/utils/extension'
 
 type ExtensionMessages = {
   response: {

@@ -38,3 +38,19 @@ export function useWindowMessage<TName extends keyof WindowMessages>(name: TName
     }
   }
 }
+
+export function useServerMessage(address: string) {
+  return {
+    receive(listener: (data: GameData) => void) {
+      const source = new EventSource(`http://${address}`)
+
+      source.addEventListener('message', (event: MessageEvent<string>) => {
+        listener(JSON.parse(event.data) as GameData)
+      })
+
+      if (getCurrentScope()) {
+        onScopeDispose(() => source.close())
+      }
+    }
+  }
+}

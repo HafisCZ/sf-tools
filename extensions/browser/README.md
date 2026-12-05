@@ -5,8 +5,8 @@ Connects the Shakes & Fidget browser game (sfgame.net) to the [SFTools Dungeon S
 ## Build
 
 - Install [Bun](https://bun.sh) 1.3.6
-- In the repository root, run `bun install`, then `bun run build:extension`
-- The output is in `extension/dist`
+- In the repository root, run `bun install`, then `bun run build:extension:browser`
+- The output is in `extensions/browser/dist`
 
 The content scripts and the background script are bundled with Bun.build. The popup is built with Vite (Vue + Tailwind) and uses shared components from `src/library` and `src/utils`.
 

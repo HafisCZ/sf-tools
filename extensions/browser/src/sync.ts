@@ -1,4 +1,4 @@
-import { useWindowMessage, type GameData } from '../../src/utils/extension'
+import { useWindowMessage, type GameData } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 
 if (new URLSearchParams(window.location.search).has('sync')) {

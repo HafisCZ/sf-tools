@@ -3,7 +3,7 @@ name: Release extension
 on:
   push:
     branches: [gh-pages]
-    paths: [extension/manifest.json]
+    paths: [extensions/browser/manifest.json]
   workflow_dispatch:
 
 permissions:
@@ -28,8 +28,9 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
         run: |
-          version=$(jq -r .version extension/manifest.json)
-          previous=$(git show "$BEFORE:extension/manifest.json" 2>/dev/null | jq -r .version || true)
+          version=$(jq -r .version extensions/browser/manifest.json)
+          # The manifest was in extension/ before the move
+          previous=$({ git show "$BEFORE:extensions/browser/manifest.json" 2>/dev/null || git show "$BEFORE:extension/manifest.json" 2>/dev/null; } | jq -r .version || true)
 
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$version" != "$previous" ]; then
             echo "release=true" >> "$GITHUB_OUTPUT"
@@ -47,8 +48,8 @@ jobs:
         with:
           bun-version: 1.3.6
       - run: bun install --frozen-lockfile
-      - run: bun run build:extension
-      - run: cd extension/dist && zip -r ../../sftools-extension.zip .
+      - run: bun run build:extension:browser
+      - run: cd extensions/browser/dist && zip -r ../../../sftools-extension.zip .
       - run: git archive --format=zip -o sftools-source.zip HEAD $(git ls-tree --name-only HEAD | grep -vx res) res/favicon.png res/fonts/Lato-Regular.woff2 res/fonts/Lato-Bold.woff2
       - uses: actions/upload-artifact@v7
         with:

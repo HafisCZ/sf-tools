@@ -1,4 +1,4 @@
-import { useWindowMessage } from '../../src/utils/extension'
+import { useWindowMessage } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 import { onSettingsChange, readSettings } from './sites'
 

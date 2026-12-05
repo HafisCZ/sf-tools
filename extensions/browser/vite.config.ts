@@ -4,10 +4,10 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 
-const ROOT_DIRECTORY = fileURLToPath(new URL('..', import.meta.url))
+const ROOT_DIRECTORY = fileURLToPath(new URL('../..', import.meta.url))
 
 export default defineConfig({
-  root: path.join(ROOT_DIRECTORY, 'extension/popup'),
+  root: path.join(ROOT_DIRECTORY, 'extensions/browser/popup'),
   base: './',
   publicDir: false,
   plugins: [vue(), tailwindcss()],
@@ -19,10 +19,10 @@ export default defineConfig({
     }
   },
   build: {
-    outDir: path.join(ROOT_DIRECTORY, 'extension/dist/popup'),
+    outDir: path.join(ROOT_DIRECTORY, 'extensions/browser/dist/popup'),
     emptyOutDir: false,
     rollupOptions: {
-      input: path.join(ROOT_DIRECTORY, 'extension/popup/popup.html')
+      input: path.join(ROOT_DIRECTORY, 'extensions/browser/popup/popup.html')
     }
   }
 })

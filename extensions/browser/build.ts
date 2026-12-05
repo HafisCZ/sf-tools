@@ -26,10 +26,10 @@ await build({
 })
 
 fs.copyFileSync(path.join(directory, 'manifest.json'), path.join(output, 'manifest.json'))
-fs.copyFileSync(path.join(directory, '..', 'res', 'favicon.png'), path.join(output, 'icon.png'))
+fs.copyFileSync(path.join(directory, '..', '..', 'res', 'favicon.png'), path.join(output, 'icon.png'))
 
 fs.mkdirSync(path.join(output, 'res', 'fonts'), { recursive: true })
 
 for (const font of ['Lato-Regular.woff2', 'Lato-Bold.woff2']) {
-  fs.copyFileSync(path.join(directory, '..', 'res', 'fonts', font), path.join(output, 'res', 'fonts', font))
+  fs.copyFileSync(path.join(directory, '..', '..', 'res', 'fonts', font), path.join(output, 'res', 'fonts', font))
 }

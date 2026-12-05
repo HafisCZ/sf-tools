@@ -1,4 +1,4 @@
-import { useWindowMessage } from '../../src/utils/extension'
+import { useWindowMessage } from '../../../src/utils/extension'
 
 const hookMessage = useWindowMessage('sftools-hook')
 

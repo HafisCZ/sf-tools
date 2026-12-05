@@ -1,4 +1,4 @@
-import { type GameData } from '../../src/utils/extension'
+import { type GameData } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 import { getOrigin, onSettingsChange, readSettings, type Settings } from './sites'
 

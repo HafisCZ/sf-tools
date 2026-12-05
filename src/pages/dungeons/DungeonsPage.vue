@@ -1,7 +1,7 @@
 <template>
   <Page>
     <template #nav-left>
-      <template v-if="isSync">
+      <template v-if="syncSource !== null">
         <span class="inline-flex min-h-9.5 items-center gap-2 rounded-md border border-transparent px-4 py-2 leading-5 font-bold text-body">
           <template v-if="syncedPlayer">
             <span class="size-[29px] shrink-0 overflow-hidden rounded bg-[#0c1a20] bg-[radial-gradient(closest-side,rgb(5_121_160/0.9),rgb(5_121_160/0))]">
@@ -100,7 +100,7 @@ import SFIcon from '@library/SFIcon.vue'
 import SFSelect from '@library/SFSelect.vue'
 import { type SelectOption } from '@utils/components'
 import { useDialog } from '@utils/dialogs'
-import { useWindowMessage, type GameData } from '@utils/extension'
+import { useServerMessage, useWindowMessage, type GameData } from '@utils/extension'
 import { formatWorldName } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { useToast } from '@utils/toasts'
@@ -209,7 +209,8 @@ const decimals = ref(options.decimals)
 let filledSnapshot = ''
 let isFillPending = false
 
-const isSync = new URLSearchParams(window.location.search).has('sync')
+// Empty when the browser extension sends the character, otherwise the address of a local server that does
+const syncSource = new URLSearchParams(window.location.search).get('sync')
 const syncedPlayer = shallowRef<PlayerModel | null>(null)
 
 let syncedSnapshot = ''
@@ -293,14 +294,16 @@ watch(editedPlayer, (player) => {
   isChartOutdated.value = true
 })
 
-if (isSync) {
+if (syncSource) {
+  useServerMessage(syncSource).receive(readSyncMessage)
+} else if (syncSource === '') {
   useWindowMessage('sftools-extension').receive(readSyncMessage)
 }
 
 onMounted(() => {
   fillEditor()
 
-  if (isSync) {
+  if (syncSource === '') {
     useWindowMessage('sftools-dungeons').send()
   }
 })
