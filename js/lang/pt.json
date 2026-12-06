@@ -1456,6 +1456,7 @@
             "extras_from_description": "Copia as melhorias, pedras preciosas, runas e encantamento. Campos que mudes abaixo terão prioridade sobre os valores copiados.",
             "own_extras": "Seus próprios extras",
             "no_extras": "Nenhuma atualização, pedra preciosa, runa ou encantamento",
+            "copied_from_equipped": "Copied from equipped",
             "enchanted": "Encantado",
             "all_attributes": "Todos os atributos",
             "rune": "Runa",

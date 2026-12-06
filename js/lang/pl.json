@@ -1456,6 +1456,7 @@
             "extras_from_description": "Copies its upgrades, gem, rune and enchantment. Fields you change below win over it.",
             "own_extras": "Its own extras",
             "no_extras": "No upgrades, gem, rune or enchantment",
+            "copied_from_equipped": "Copied from equipped",
             "enchanted": "Enchanted",
             "all_attributes": "All attributes",
             "rune": "Runa",

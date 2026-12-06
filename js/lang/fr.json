@@ -1456,6 +1456,7 @@
             "extras_from_description": "Copie ses améliorations, gemmes, runes et enchantements. Les paramètres modifiés ci-dessous prévalent sur les siens.",
             "own_extras": "Ses propres bonus",
             "no_extras": "Sans amélioration, gemme, rune ou enchantement",
+            "copied_from_equipped": "Copied from equipped",
             "enchanted": "Enchanté",
             "all_attributes": "Tous les attributs",
             "rune": "Rune",
