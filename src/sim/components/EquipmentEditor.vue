@@ -108,7 +108,7 @@
                     <span class="min-w-0 flex-auto">{{ entry.item.Name }}</span>
                     <span v-if="getItemLevelText(entry.item)" class="shrink-0 text-xs leading-5 text-muted">{{ getItemLevelText(entry.item) }}</span>
                   </span>
-                  <EquipmentItemBadges :item="entry.item" stats class="mt-1 min-h-11" />
+                  <EquipmentItemBadges :item="getMenuItem(entry)" stats class="mt-1 min-h-11" />
                 </span>
               </button>
             </li>
@@ -145,6 +145,7 @@ import {
   LIFE_POTION_TYPE,
   listEquipmentCandidates,
   listEquipmentCharacters,
+  type EquipmentCandidate,
   MAXIMUM_UPGRADES,
   PET_HABITATS,
   POTION_SIZES,
@@ -315,6 +316,15 @@ function getItem(slot: AnyEquipmentSlot) {
   return (edit ? buildEditedItem(props.source, props.source.Class, props.index, current, edit) : undefined) ?? current
 }
 
+function getMenuItem(entry: EquipmentCandidate) {
+  // Picking a best in slot item copies the extras of the equipped one, so the entry shows them already
+  if (entry.pool === 'best' && menuCurrent.value.Type > 0) {
+    return buildEditedItem(props.source, props.source.Class, props.index, menuCurrent.value, { id: entry.id, extras: EQUIPPED_EXTRAS }) ?? entry.item
+  }
+
+  return entry.item
+}
+
 function hasItem(slot: AnyEquipmentSlot) {
   return getItem(slot).Type > 0
 }
@@ -438,7 +448,10 @@ function selectItem(id: string) {
   const next = { ...props.swaps }
 
   if (id) {
-    next[slot] = { id }
+    const candidate = candidates.value[slot].find((entry) => entry.id === id)
+    const original = character.value.Items[slot]
+
+    next[slot] = { id, extras: candidate?.pool === 'best' && original && original.Type > 0 ? EQUIPPED_EXTRAS : undefined }
   } else {
     delete next[slot]
   }

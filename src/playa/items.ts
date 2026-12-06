@@ -5,7 +5,29 @@
 */
 import { globalLocalize } from '@utils/localization'
 import { PlayerModel } from '~/core/models/player'
-import { ASSASSIN, CONFIG, PALADIN, WARRIOR } from '~/sim/workers/base'
+import { ASSASSIN, BARD, BATTLEMAGE, BERSERKER, BLOODWEAVER, CONFIG, DEMONHUNTER, DRUID, MAGE, NECROMANCER, PALADIN, PLAGUEDOCTOR, SCOUT, WARRIOR } from '~/sim/workers/base'
+
+export type ClassItems = {
+  weapon: number
+  shield: boolean
+  armor: number
+}
+
+export const CLASS_ITEMS: Record<CharacterClass, ClassItems> = {
+  [WARRIOR]: { weapon: WARRIOR, shield: true, armor: WARRIOR },
+  [MAGE]: { weapon: MAGE, shield: false, armor: MAGE },
+  [SCOUT]: { weapon: SCOUT, shield: false, armor: SCOUT },
+  [ASSASSIN]: { weapon: WARRIOR, shield: false, armor: SCOUT },
+  [BATTLEMAGE]: { weapon: WARRIOR, shield: false, armor: MAGE },
+  [BERSERKER]: { weapon: WARRIOR, shield: false, armor: WARRIOR },
+  [DEMONHUNTER]: { weapon: SCOUT, shield: false, armor: WARRIOR },
+  [DRUID]: { weapon: MAGE, shield: false, armor: SCOUT },
+  [BARD]: { weapon: MAGE, shield: false, armor: SCOUT },
+  [NECROMANCER]: { weapon: MAGE, shield: false, armor: MAGE },
+  [PALADIN]: { weapon: WARRIOR, shield: true, armor: WARRIOR },
+  [PLAGUEDOCTOR]: { weapon: WARRIOR, shield: false, armor: MAGE },
+  [BLOODWEAVER]: { weapon: WARRIOR, shield: false, armor: WARRIOR }
+}
 
 const SLOT_IMAGES: Record<number, string> = {
   1: 'weapon',

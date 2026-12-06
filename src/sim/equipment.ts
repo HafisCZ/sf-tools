@@ -2,7 +2,7 @@ import { globalLocalize } from '@utils/localization'
 import { ItemModel } from '~/core/models/item'
 import { CompanionModel, PlayerModel, type AnyEquipmentSlot, type PetHabitat, type PlayerInventory } from '~/core/models/player'
 import { ModelUtils } from '~/core/models/utils'
-import { ItemGenerator, Loca, type ItemVariant } from '~/playa/items'
+import { CLASS_ITEMS, ItemGenerator, Loca, type ItemVariant } from '~/playa/items'
 import { ASSASSIN } from './workers/base'
 
 export type EquipmentPool = 'backpack' | 'shop' | 'dummy' | 'best'
@@ -88,9 +88,9 @@ export function listEquipmentCandidates(source: PlayerModel, slot: AnyEquipmentS
   const { type, itemClass } = getSlotTarget(character, slot)
   const candidates: EquipmentCandidate[] = []
 
-  if (!source.Inventory) return candidates
+  if (!source.Inventory || itemClass === undefined) return candidates
 
-  const fits = (item: ItemModel) => item.Type === type && (itemClass === undefined || item.Class === itemClass)
+  const fits = (item: ItemModel) => item.Type === type && item.Class === itemClass
 
   for (const [pool, getItems] of Object.entries(LIST_POOLS) as [EquipmentPool, (inventory: PlayerInventory) => ItemModel[]][]) {
     getItems(source.Inventory).forEach((item, index) => {
@@ -106,14 +106,12 @@ export function listEquipmentCandidates(source: PlayerModel, slot: AnyEquipmentS
     }
   }
 
-  const bestClass = type >= 8 ? 1 : itemClass
-
-  if (source.MaximumItemLevel && bestClass !== undefined) {
+  if (source.MaximumItemLevel) {
     for (const variant of ['Epic', 'EpicAll'] as const) {
       candidates.push({
-        id: `best:${variant}:${type}:${bestClass}:${character.Class}`,
+        id: `best:${variant}:${type}:${itemClass}:${character.Class}`,
         pool: 'best',
-        item: buildBestItem(source.MaximumItemLevel, variant, type, bestClass, character.Class)
+        item: buildBestItem(source.MaximumItemLevel, variant, type, itemClass, character.Class)
       })
     }
   }
@@ -163,14 +161,7 @@ const SLOT_TYPES: Record<AnyEquipmentSlot, number> = {
   Wpn2: 2
 }
 
-// The item class a character wears can't be derived from its class, so it is read off the item already in the slot
 function getSlotTarget(character: PlayerModel, slot: AnyEquipmentSlot) {
-  const current = character.Items[slot]
-
-  if (current && current.Type > 0) {
-    return { type: current.Type, itemClass: current.Class }
-  }
-
   const type = slot === 'Wpn2' && character.Class === ASSASSIN ? SLOT_TYPES.Wpn1 : SLOT_TYPES[slot]
 
   // Amulets, rings and talismans are the same for every class
@@ -178,13 +169,14 @@ function getSlotTarget(character: PlayerModel, slot: AnyEquipmentSlot) {
     return { type, itemClass: 1 }
   }
 
-  const relative = Object.values(character.Items).find((item?: ItemModel) => item && item.Type > 0 && isSameItemKind(type, item.Type))
+  const items = CLASS_ITEMS[character.Class]
 
-  return { type, itemClass: relative?.Class }
-}
+  // Classes without a shield have nothing to put in the second hand
+  if (type === 2) {
+    return { type, itemClass: items.shield ? 1 : undefined }
+  }
 
-function isSameItemKind(type: number, other: number) {
-  return type === 1 ? other === 1 : other > 1 && other < 8
+  return { type, itemClass: type === 1 ? items.weapon : items.armor }
 }
 
 export function listEquipmentCharacters(player: PlayerModel) {
@@ -291,6 +283,8 @@ export function buildEditedItem(source: PlayerModel, playerClass: CharacterClass
 
   if (extras) {
     copyExtras(item, extras)
+
+    item.ExtrasFromEquipped = edit.extras === EQUIPPED_EXTRAS
   }
 
   editItem(item, edit)

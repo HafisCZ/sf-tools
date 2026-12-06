@@ -9,6 +9,7 @@
         <SFIcon v-if="badge.icon" :name="badge.icon" class="text-accent" />
         {{ badge.text }}
       </span>
+      <span v-if="props.item.ExtrasFromEquipped" class="text-xs leading-5 text-muted">{{ localize('copied_from_equipped') }}</span>
     </span>
     <span v-else-if="props.empty" class="text-xs text-muted">{{ props.empty }}</span>
   </span>

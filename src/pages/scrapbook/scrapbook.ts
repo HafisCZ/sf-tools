@@ -1,7 +1,7 @@
 import { sum } from '@utils/utils'
 import { ItemModel } from '~/core/models/item'
 import { type PlayerModel } from '~/core/models/player'
-import { Loca } from '~/playa/items'
+import { CLASS_ITEMS, Loca } from '~/playa/items'
 import { ASSASSIN, BARD, BATTLEMAGE, BERSERKER, BLOODWEAVER, DEMONHUNTER, DRUID, MAGE, NECROMANCER, PALADIN, PLAGUEDOCTOR, SCOUT, WARRIOR } from '~/sim/workers/base'
 
 export type ScrapbookBook = 'items' | 'legendaries'
@@ -60,12 +60,6 @@ type ScrapbookSource = {
   book: ScrapbookBook
   bits: boolean[]
   marked: Set<string>
-}
-
-type ClassItems = {
-  weapon: number
-  shield: boolean
-  armor: number
 }
 
 type UnlockLevels = [index: number, level: number][]
@@ -256,22 +250,6 @@ function createKind(source: ScrapbookSource, itemClass: number, type: number): S
     collected: sum(groups.map((group) => group.collected)),
     total: sum(groups.map((group) => group.total))
   }
-}
-
-const CLASS_ITEMS: Record<CharacterClass, ClassItems> = {
-  [WARRIOR]: { weapon: WARRIOR, shield: true, armor: WARRIOR },
-  [MAGE]: { weapon: MAGE, shield: false, armor: MAGE },
-  [SCOUT]: { weapon: SCOUT, shield: false, armor: SCOUT },
-  [ASSASSIN]: { weapon: WARRIOR, shield: false, armor: SCOUT },
-  [BATTLEMAGE]: { weapon: WARRIOR, shield: false, armor: MAGE },
-  [BERSERKER]: { weapon: WARRIOR, shield: false, armor: WARRIOR },
-  [DEMONHUNTER]: { weapon: SCOUT, shield: false, armor: WARRIOR },
-  [DRUID]: { weapon: MAGE, shield: false, armor: SCOUT },
-  [BARD]: { weapon: MAGE, shield: false, armor: SCOUT },
-  [NECROMANCER]: { weapon: MAGE, shield: false, armor: MAGE },
-  [PALADIN]: { weapon: WARRIOR, shield: false, armor: WARRIOR },
-  [PLAGUEDOCTOR]: { weapon: WARRIOR, shield: false, armor: MAGE },
-  [BLOODWEAVER]: { weapon: WARRIOR, shield: false, armor: WARRIOR }
 }
 
 function canWear(playerClass: CharacterClass, type: number, itemClass: number) {

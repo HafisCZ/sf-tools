@@ -46,6 +46,8 @@ export class ItemModel {
   declare ColorClass: number
   declare RuneType: number
   declare RuneValue: number
+  // Set by the equipment editor when the extras were copied from the equipped item
+  declare ExtrasFromEquipped?: boolean
 
   declare _SellPrice: { Gold: number; Mushrooms: number; Metal?: number; Crystal?: number }
   declare _SellPriceSet?: boolean
