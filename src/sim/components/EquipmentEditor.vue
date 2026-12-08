@@ -59,7 +59,7 @@
               </span>
             </template>
           </SFSelect>
-          <SFSelect :model-value="String(getRune(slot).type)" :label="localize('rune')" :options="runeOptions" @update:model-value="(value) => changeRune(slot, Number(value), getRune(slot).value)" />
+          <SFSelect :model-value="String(getRune(slot).type)" :label="localize('rune')" :options="getRuneOptions(slot)" @update:model-value="(value) => changeRune(slot, Number(value), getRune(slot).value)" />
           <SFNumber :model-value="getRune(slot).value" :label="localize('rune_value')" :min="0" :max="getRuneLimit(getRune(slot).type)" :step="1" :readonly="getRune(slot).type === 0" centered @update:model-value="(value) => changeRune(slot, getRune(slot).type, value ?? 0)" />
           <SFSelect :model-value="String(getGem(slot).type)" :label="localize('gem')" :options="gemOptions" @update:model-value="(value) => changeGem(slot, Number(value), getGem(slot).value)" />
           <SFNumber :model-value="getGem(slot).value" :label="localize('gem_value')" :min="0" :step="1" :readonly="getGem(slot).type === 0" centered @update:model-value="(value) => changeGem(slot, getGem(slot).type, value ?? 0)" />
@@ -273,7 +273,9 @@ const extrasOptions = computed(() => {
 
 const extrasItems = computed(() => new Map(extrasSources.value.map((source) => [source.id, source.item])))
 
-const runeOptions = computed<SelectOption[]>(() => [{ value: '0', label: localize('none') }, ...Object.keys(RUNE_LIMITS).map((type) => ({ value: type, label: localize.global(`general.rune${Number(type) - 30}`) }))])
+const runeOptions = computed(() => Object.keys(RUNE_LIMITS).map((type) => ({ value: type, label: localize.global(`general.rune${Number(type) - 30}`) })))
+
+const WEAPON_RUNES = ['40', '41', '42']
 
 const gemOptions = computed<SelectOption[]>(() => [{ value: '0', label: localize('none') }, ...GEM_TYPES.map((type) => ({ value: String(type), label: localize.global(`general.gem${type}`), image: `/res/gem${type}.png` as const }))])
 
@@ -350,6 +352,12 @@ function getGem(slot: AnyEquipmentSlot) {
 
 function getEnchantment(slot: AnyEquipmentSlot) {
   return props.swaps[slot]?.enchantment ?? getItem(slot).HasEnchantment
+}
+
+function getRuneOptions(slot: AnyEquipmentSlot): SelectOption[] {
+  const weapon = getItem(slot).Type === 1
+
+  return [{ value: '0', label: localize('none') }, ...runeOptions.value.filter((option) => WEAPON_RUNES.includes(option.value) === weapon)]
 }
 
 function getRuneLimit(type: number) {
