@@ -134,7 +134,8 @@ const EPIC_NOTES: Record<number, string> = {
   70: 'twitch',
   71: 'samurai',
   72: 'bbq',
-  73: 'gloom'
+  73: 'gloom',
+  74: 'viking'
 }
 
 const NOTE_ORIGINS: Record<string, ScrapbookOrigin> = {

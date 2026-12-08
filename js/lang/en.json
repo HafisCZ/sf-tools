@@ -2428,7 +2428,8 @@
             "twitch": "Twitch drops",
             "samurai": "Samurai event",
             "bbq": "BBQ event",
-            "gloom": "Gloom event"
+            "gloom": "Gloom event",
+            "viking": "Viking event"
         },
         "filter": {
             "search": "Search",
@@ -2461,6 +2462,7 @@
             "samurai": "Samurai",
             "bbq": "BBQ",
             "gloom": "Gloom",
+            "viking": "Viking",
             "twister_100": "100+",
             "twister_250": "250+",
             "twister_500": "500+"
