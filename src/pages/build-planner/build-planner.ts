@@ -82,6 +82,24 @@ const UNDERWORLD_COSTS: ((level: number) => number)[] = [
   (level) => tableValue(KEEPER, level)
 ]
 
+function underworldRequirement(building: number, level: number) {
+  switch (building) {
+    case UNDERWORLD_BUILDING.LaborerQuarters:
+    case UNDERWORLD_BUILDING.Heart:
+      return 0
+    case UNDERWORLD_BUILDING.Gate:
+      return Math.max(2, level)
+    case UNDERWORLD_BUILDING.Gladiator:
+      return Math.max(3, level)
+    case UNDERWORLD_BUILDING.GoldPit:
+      return Math.min(15, Math.max(4, level))
+    case UNDERWORLD_BUILDING.Keeper:
+      return Math.max(5, level)
+    default:
+      return level
+  }
+}
+
 export const UNDERWORLD_PLANNER: PlannerConfig = {
   kind: 'underworld',
   buildings: UNDERWORLD_COSTS.map((cost, index) => {
@@ -99,9 +117,9 @@ export const UNDERWORLD_PLANNER: PlannerConfig = {
   }),
   resources: [{ key: 'souls', producer: UNDERWORLD_BUILDING.Extractor, hourly: (level) => (level > 0 ? EXTRACTOR[level - 1][1] : 0) }],
   required: (building, level) => {
-    if (building === UNDERWORLD_BUILDING.Heart || building === UNDERWORLD_BUILDING.LaborerQuarters) return null
+    const heart = underworldRequirement(building, level)
 
-    return { building: UNDERWORLD_BUILDING.Heart, level: building === UNDERWORLD_BUILDING.Gate ? Math.max(2, level) : Math.min(15, level) }
+    return heart > 0 ? { building: UNDERWORLD_BUILDING.Heart, level: heart } : null
   },
   quarters: UNDERWORLD_BUILDING.LaborerQuarters,
   gemMine: -1
