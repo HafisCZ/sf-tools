@@ -59,8 +59,8 @@
               </span>
             </template>
           </SFSelect>
-          <SFSelect :model-value="String(getRune(slot).type)" :label="localize('rune')" :options="getRuneOptions(slot)" @update:model-value="(value) => changeRune(slot, Number(value), getRune(slot).value)" />
-          <SFNumber :model-value="getRune(slot).value" :label="localize('rune_value')" :min="0" :max="getRuneLimit(getRune(slot).type)" :step="1" :readonly="getRune(slot).type === 0" centered @update:model-value="(value) => changeRune(slot, getRune(slot).type, value ?? 0)" />
+          <SFSelect v-if="canHaveRune(slot)" :model-value="String(getRune(slot).type)" :label="localize('rune')" :options="getRuneOptions(slot)" @update:model-value="(value) => changeRune(slot, Number(value), getRune(slot).value)" />
+          <SFNumber v-if="canHaveRune(slot)" :model-value="getRune(slot).value" :label="localize('rune_value')" :min="0" :max="getRuneLimit(getRune(slot).type)" :step="1" :readonly="getRune(slot).type === 0" centered @update:model-value="(value) => changeRune(slot, getRune(slot).type, value ?? 0)" />
           <SFSelect :model-value="String(getGem(slot).type)" :label="localize('gem')" :options="gemOptions" @update:model-value="(value) => changeGem(slot, Number(value), getGem(slot).value)" />
           <SFNumber :model-value="getGem(slot).value" :label="localize('gem_value')" :min="0" :step="1" :readonly="getGem(slot).type === 0" centered @update:model-value="(value) => changeGem(slot, getGem(slot).type, value ?? 0)" />
           <SFSelect :model-value="String(getEnchantment(slot))" :label="localize('enchantment')" :options="yesNoOptions" @update:model-value="(value) => changeEdit(slot, { enchantment: value === 'true' })" />
@@ -352,6 +352,10 @@ function getGem(slot: AnyEquipmentSlot) {
 
 function getEnchantment(slot: AnyEquipmentSlot) {
   return props.swaps[slot]?.enchantment ?? getItem(slot).HasEnchantment
+}
+
+function canHaveRune(slot: AnyEquipmentSlot) {
+  return getItem(slot).Type !== 2
 }
 
 function getRuneOptions(slot: AnyEquipmentSlot): SelectOption[] {
