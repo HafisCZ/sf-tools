@@ -12,7 +12,7 @@ use windows_sys::Win32::Graphics::Gdi::{
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Threading::GetCurrentProcessId;
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, VK_ESCAPE};
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CallWindowProcW, CheckMenuRadioItem, CreatePopupMenu, CreateWindowExW,
@@ -21,15 +21,16 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     IsWindowVisible, LoadCursorW, PostMessageW, RegisterClassW, RegisterWindowMessageW,
     SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow, TrackPopupMenu,
     UpdateLayeredWindow, GWLP_WNDPROC, IDC_HAND, MA_NOACTIVATE, MF_BYCOMMAND, MF_CHECKED,
-    MF_SEPARATOR, MF_STRING, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SW_RESTORE,
-    SW_SHOWNOACTIVATE, SW_SHOWNORMAL, TPM_RETURNCMD, TPM_RIGHTBUTTON, ULW_ALPHA, WM_CAPTURECHANGED,
-    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_RBUTTONUP,
-    WM_WINDOWPOSCHANGED, WNDCLASSW, WNDPROC, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
-    WS_POPUP,
+    MF_SEPARATOR, MF_STRING, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SW_HIDE, SW_RESTORE,
+    SW_SHOWNOACTIVATE, SW_SHOWNORMAL, TPM_RETURNCMD, TPM_RIGHTBUTTON, ULW_ALPHA, WM_APP,
+    WM_CAPTURECHANGED, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MOUSEACTIVATE,
+    WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_WINDOWPOSCHANGED, WM_XBUTTONDOWN, WNDCLASSW,
+    WNDPROC, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
 use crate::settings::{self, Place, Site};
-use crate::{hook, server};
+use crate::tools::{self, Tool};
+use crate::{dial, hook, server};
 
 struct Drag {
     x: i32,
@@ -50,7 +51,7 @@ struct State {
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 
-fn wide(text: &str) -> Vec<u16> {
+pub(crate) fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
@@ -86,17 +87,21 @@ unsafe fn find_game_window() -> usize {
     found
 }
 
-// Title of the dungeon simulator page, the browser shows it for the visible tab
-const SIMULATOR_TITLE: &str = "SFTools - Dungeon Simulator";
+struct BrowserSearch {
+    title: String,
+    found: usize,
+}
 
-unsafe extern "system" fn check_browser_window(window: HWND, found: LPARAM) -> i32 {
+unsafe extern "system" fn check_browser_window(window: HWND, search: LPARAM) -> i32 {
+    let search = &mut *(search as *mut BrowserSearch);
+
     let mut title = [0u16; 512];
     let length = GetWindowTextW(window, title.as_mut_ptr(), 512) as usize;
 
     if IsWindowVisible(window) != 0
-        && String::from_utf16_lossy(&title[..length]).contains(SIMULATOR_TITLE)
+        && String::from_utf16_lossy(&title[..length]).contains(&search.title)
     {
-        *(found as *mut usize) = window as usize;
+        search.found = window as usize;
 
         return 0;
     }
@@ -104,7 +109,7 @@ unsafe extern "system" fn check_browser_window(window: HWND, found: LPARAM) -> i
     1
 }
 
-unsafe fn open_simulator() {
+pub(crate) unsafe fn open_tool(name: &str, path: &str) {
     let current = settings::read();
 
     if !current.enabled {
@@ -116,19 +121,23 @@ unsafe fn open_simulator() {
     };
 
     if server::has_clients() {
-        let mut found = 0usize;
+        // Tool pages are titled like this, the browser shows the title of the visible tab
+        let mut search = BrowserSearch {
+            title: format!("SFTools - {name}"),
+            found: 0,
+        };
 
         EnumWindows(
             Some(check_browser_window),
-            &mut found as *mut usize as LPARAM,
+            &mut search as *mut BrowserSearch as LPARAM,
         );
 
-        if found != 0 {
-            if IsIconic(found as HWND) != 0 {
-                ShowWindow(found as HWND, SW_RESTORE);
+        if search.found != 0 {
+            if IsIconic(search.found as HWND) != 0 {
+                ShowWindow(search.found as HWND, SW_RESTORE);
             }
 
-            SetForegroundWindow(found as HWND);
+            SetForegroundWindow(search.found as HWND);
 
             return;
         }
@@ -139,14 +148,91 @@ unsafe fn open_simulator() {
         null_mut(),
         wide("open").as_ptr(),
         wide("explorer.exe").as_ptr(),
-        wide(&format!(
-            "\"{origin}/dungeons.html?sync={}\"",
-            server::ADDRESS
-        ))
-        .as_ptr(),
+        wide(&format!("\"{origin}{path}?sync={}\"", server::ADDRESS)).as_ptr(),
         null(),
         SW_SHOWNORMAL,
     );
+}
+
+struct ToolList {
+    // Site the list is read from
+    origin: String,
+    // None while reading, after a failed read and for an empty list
+    tools: Option<Vec<Tool>>,
+    is_reading: bool,
+}
+
+static TOOL_LIST: Mutex<Option<ToolList>> = Mutex::new(None);
+
+// Tools kept for the selected site, without them the penguin is gray
+fn get_kept_tools() -> Option<Vec<Tool>> {
+    let origin = settings::get_origin(&settings::read())?;
+    let guard = TOOL_LIST.lock().unwrap();
+
+    guard
+        .as_ref()
+        .filter(|list| list.origin == origin)?
+        .tools
+        .clone()
+}
+
+// Reads the list away from the game thread, the penguin gets WM_APP when it is done
+unsafe fn update_tool_list(window: HWND, is_forced: bool) {
+    let current = settings::read();
+    if !current.enabled {
+        return;
+    }
+
+    let Some(origin) = settings::get_origin(&current) else {
+        return;
+    };
+
+    let mut guard = TOOL_LIST.lock().unwrap();
+    let kept = guard.as_ref().filter(|list| list.origin == origin);
+    if kept.is_some_and(|list| list.is_reading || (!is_forced && list.tools.is_some())) {
+        return;
+    }
+
+    *guard = Some(ToolList {
+        origin: origin.clone(),
+        tools: None,
+        is_reading: true,
+    });
+
+    drop(guard);
+
+    render(window);
+
+    let window = window as usize;
+
+    std::thread::spawn(move || {
+        let tools = tools::read_tools(&origin).filter(|tools| !tools.is_empty());
+
+        // The site may have changed while reading
+        if let Some(list) = TOOL_LIST
+            .lock()
+            .unwrap()
+            .as_mut()
+            .filter(|list| list.origin == origin)
+        {
+            list.tools = tools;
+            list.is_reading = false;
+        }
+
+        unsafe { PostMessageW(window as HWND, WM_APP, 0, 0) };
+    });
+}
+
+// A gray penguin only reads the list again, a finished read never opens the dial
+unsafe fn click(window: HWND) {
+    if !settings::read().enabled {
+        return;
+    }
+
+    match get_kept_tools() {
+        Some(tools) => dial::open(tools),
+        None => update_tool_list(window, false),
+    }
 }
 
 const ICON: &[u8] = include_bytes!("../../../res/favicon.png");
@@ -199,10 +285,35 @@ fn draw(width: i32, height: i32) -> Vec<u8> {
     pixels
 }
 
-// Switched off shows as half transparent
+// Same weights as CSS grayscale(1), the sums stay premultiplied
+fn to_gray(pixels: &[u8]) -> Vec<u8> {
+    pixels
+        .chunks(4)
+        .flat_map(|pixel| {
+            let value =
+                (pixel[2] as f32 * 0.2126 + pixel[1] as f32 * 0.7152 + pixel[0] as f32 * 0.0722)
+                    .round() as u8;
+
+            [value, value, value, pixel[3]]
+        })
+        .collect()
+}
+
+// Switched off shows as half transparent, without a tool list as black and white
 unsafe fn render(window: HWND) {
+    let is_enabled = settings::read().enabled;
+    let is_gray = is_enabled && get_kept_tools().is_none();
+
     let guard = STATE.lock().unwrap();
     let state = guard.as_ref().unwrap();
+
+    let gray;
+    let pixels = if is_gray {
+        gray = to_gray(&state.pixels);
+        &gray
+    } else {
+        &state.pixels
+    };
 
     let screen = GetDC(null_mut());
     let context = CreateCompatibleDC(screen);
@@ -219,7 +330,7 @@ unsafe fn render(window: HWND) {
     let mut bits = null_mut();
     let bitmap = CreateDIBSection(context, &info, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
 
-    std::ptr::copy_nonoverlapping(state.pixels.as_ptr(), bits as *mut u8, state.pixels.len());
+    std::ptr::copy_nonoverlapping(pixels.as_ptr(), bits as *mut u8, pixels.len());
 
     let previous = SelectObject(context, bitmap);
 
@@ -233,7 +344,7 @@ unsafe fn render(window: HWND) {
     let blend = BLENDFUNCTION {
         BlendOp: AC_SRC_OVER as u8,
         BlendFlags: 0,
-        SourceConstantAlpha: if settings::read().enabled { 255 } else { 128 },
+        SourceConstantAlpha: if is_enabled { 255 } else { 128 },
         AlphaFormat: AC_SRC_ALPHA as u8,
     };
 
@@ -303,7 +414,52 @@ unsafe fn update_penguin(window: HWND) {
     );
 }
 
-unsafe fn get_cursor() -> POINT {
+pub(crate) struct Spot {
+    pub game: usize,
+    pub scale: f32,
+    // Game picture on the screen
+    pub left: i32,
+    pub top: i32,
+    pub width: i32,
+    pub height: i32,
+    // Penguin centre in the game picture
+    pub x: f32,
+    pub y: f32,
+}
+
+pub(crate) unsafe fn get_spot() -> Spot {
+    let guard = STATE.lock().unwrap();
+    let state = guard.as_ref().unwrap();
+
+    let (start, area) = get_game_area(state.game);
+    let mut penguin: RECT = std::mem::zeroed();
+
+    GetWindowRect(PENGUIN.load(Ordering::SeqCst) as HWND, &mut penguin);
+
+    Spot {
+        game: state.game,
+        scale: state.scale,
+        left: start.x,
+        top: start.y,
+        width: area.right,
+        height: area.bottom,
+        x: (penguin.left + penguin.right) as f32 / 2.0 - start.x as f32,
+        y: (penguin.top + penguin.bottom) as f32 / 2.0 - start.y as f32,
+    }
+}
+
+pub(crate) unsafe fn set_visible(is_visible: bool) {
+    ShowWindow(
+        PENGUIN.load(Ordering::SeqCst) as HWND,
+        if is_visible {
+            SW_SHOWNOACTIVATE
+        } else {
+            SW_HIDE
+        },
+    );
+}
+
+pub(crate) unsafe fn get_cursor() -> POINT {
     let mut cursor = POINT { x: 0, y: 0 };
 
     GetCursorPos(&mut cursor);
@@ -377,6 +533,7 @@ unsafe fn open_menu(window: HWND) {
             }
 
             render(window);
+            update_tool_list(window, false);
         }
         MENU_LIVE | MENU_BETA | MENU_LOCAL => {
             settings::update(|settings| {
@@ -388,6 +545,9 @@ unsafe fn open_menu(window: HWND) {
             });
 
             server::refresh();
+
+            render(window);
+            update_tool_list(window, false);
         }
         _ => {}
     }
@@ -468,13 +628,14 @@ unsafe extern "system" fn handle_message(
             ReleaseCapture();
 
             if was_pressed && !was_dragging {
-                open_simulator();
+                click(window);
             }
         }
         WM_CAPTURECHANGED => {
             STATE.lock().unwrap().as_mut().unwrap().drag = None;
         }
         WM_RBUTTONUP => open_menu(window),
+        WM_APP => render(window),
         _ => {}
     }
 
@@ -541,10 +702,21 @@ unsafe extern "system" fn handle_game_message(
         return 0;
     }
 
+    // Like a press anywhere on the page, the game still gets it
+    if matches!(
+        message,
+        WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_XBUTTONDOWN
+    ) || (message == WM_KEYDOWN && wparam == VK_ESCAPE as WPARAM)
+    {
+        dial::close();
+    }
+
     let result = CallWindowProcW(original, window, message, wparam, lparam);
 
     if message == WM_WINDOWPOSCHANGED && penguin != 0 {
         update_penguin(penguin as HWND);
+
+        dial::place();
     }
 
     result
@@ -592,4 +764,6 @@ unsafe fn create_penguin() {
     update_penguin(window);
 
     ShowWindow(window, SW_SHOWNOACTIVATE);
+
+    update_tool_list(window, true);
 }
