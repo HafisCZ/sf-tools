@@ -41,7 +41,7 @@
       <section>
         <SFHeading level="6" class="mb-2">Browser extension</SFHeading>
         <SFParagraph>
-          The SFTools browser extension reads the data the game sends to your browser while you play on sfgame.net, such as your character, items and dungeon progress, and passes it to the SFTools tabs it opens. The extension itself sends nothing to SFTools or anyone else. It keeps the game data in your browser until you close the browser, log in to the game again or switch the extension off.
+          The SFTools browser extension reads the data the game sends to your browser while you play on sfgame.net, such as your character, items and dungeon progress, and passes it to the SFTools tabs it opens. The extension itself sends nothing to SFTools or anyone else. It only downloads the list of tools it can open from the SFTools site you picked. It keeps the game data in your browser until you close the browser, log in to the game again or switch the extension off.
         </SFParagraph>
       </section>
 

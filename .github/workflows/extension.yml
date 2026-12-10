@@ -50,7 +50,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build:extension:browser
       - run: cd extensions/browser/dist && zip -r ../../../sftools-extension.zip .
-      - run: git archive --format=zip -o sftools-source.zip HEAD $(git ls-tree --name-only HEAD | grep -vx res) res/favicon.png res/tools/dungeons.webp res/tools/hellevator.webp res/tools/pets.webp res/fonts/Lato-Regular.woff2 res/fonts/Lato-Bold.woff2
+      - run: git archive --format=zip -o sftools-source.zip HEAD $(git ls-tree --name-only HEAD | grep -vx res) res/favicon.png res/fonts/Lato-Regular.woff2 res/fonts/Lato-Bold.woff2
       - uses: actions/upload-artifact@v7
         with:
           name: extension

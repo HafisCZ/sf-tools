@@ -1,7 +1,7 @@
 import { type GameData } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 import { getOrigin, onSettingsChange, readSettings, type Settings } from './sites'
-import { TOOLS, type ToolKey } from './tools'
+import { readTools } from './tools'
 
 type GameState = {
   url: string
@@ -16,8 +16,14 @@ useExtensionMessage('response').receive((data) => {
   queue = queue.then(() => storeResponse(data.url, data.text)).catch((error: unknown) => console.error(error))
 })
 
-useExtensionMessage('open').receive((key) => {
-  void openTool(key)
+useExtensionMessage('tools').receive(async () => {
+  const origin = await getSynchronizationOrigin()
+
+  return origin ? readTools(origin) : null
+})
+
+useExtensionMessage('open').receive((address) => {
+  void openTool(address)
 })
 
 useExtensionMessage('read').receive((_data, tab) => readGameFor(tab))
@@ -149,14 +155,14 @@ async function storeResponse(url: string, text: string) {
 }
 
 async function sendGame(origin: string, game: GameData) {
-  for (const tab of await findToolTabs(origin)) {
+  for (const tab of await findSynchronizationTabs(origin)) {
     if (tab.id !== undefined) {
       void gameMessage.send(game, tab.id)
     }
   }
 }
 
-async function findToolTabs(origin: string) {
+async function findSynchronizationTabs(origin: string) {
   const target = new URL(origin)
 
   // Match patterns take no port
@@ -167,22 +173,21 @@ async function findToolTabs(origin: string) {
 
     const url = new URL(tab.url)
 
-    return url.origin === origin && TOOLS.some((tool) => `/${tool.href}` === url.pathname) && url.searchParams.has('sync')
+    return url.origin === origin && url.searchParams.has('sync')
   })
 }
 
-async function openTool(key: ToolKey) {
+async function openTool(address: string) {
   const origin = await getSynchronizationOrigin()
-  const tool = TOOLS.find((entry) => entry.key === key)
+  const url = new URL(address)
+  if (!origin || url.origin !== origin) return
 
-  if (!origin || !tool) return
-
-  const tab = (await findToolTabs(origin)).find((entry) => entry.url && new URL(entry.url).pathname === `/${tool.href}`)
+  const tab = (await findSynchronizationTabs(origin)).find((entry) => entry.url && new URL(entry.url).pathname === url.pathname)
 
   if (tab?.id !== undefined) {
     await chrome.tabs.update(tab.id, { active: true })
     await chrome.windows.update(tab.windowId, { focused: true })
   } else {
-    await chrome.tabs.create({ url: `${origin}/${tool.href}?sync` })
+    await chrome.tabs.create({ url: `${origin}${url.pathname}?sync` })
   }
 }

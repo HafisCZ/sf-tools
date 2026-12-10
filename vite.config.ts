@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+import { extensionTools } from './vite/plugins/extension-tools.ts'
 import { canBuildEngine, rustEngine } from './vite/plugins/rust-engine.ts'
 
 const VITE_PAGES = [
@@ -126,7 +127,7 @@ const LEGACY_ENGINE = process.env.LEGACY_ENGINE === '1' || !canBuildEngine()
 
 export default defineConfig({
   appType: 'mpa',
-  plugins: [vue(), tailwindcss(), legacySite(), rustEngine(LEGACY_ENGINE)],
+  plugins: [vue(), tailwindcss(), legacySite(), rustEngine(LEGACY_ENGINE), extensionTools()],
   define: {
     __BUILD_INFO__: JSON.stringify(readBuildInfo()),
     __BUILD_ENVIRONMENT__: JSON.stringify(process.env.NETLIFY === 'true' ? 'beta' : 'production'),

@@ -40,7 +40,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["icon.png", "tools/*", "res/fonts/*"],
+      "resources": ["icon.png", "res/fonts/*"],
       "matches": ["https://sfgame.net/*", "https://play.sfgame.net/*", "https://preview.sfgame.net/*"]
     }
   ],

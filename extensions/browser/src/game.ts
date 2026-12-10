@@ -1,8 +1,7 @@
-import { index as indexTranslations } from '../../../js/lang/en.json'
 import { useWindowMessage } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 import { onSettingsChange, readSettings } from './sites'
-import { TOOLS } from './tools'
+import { type Tool } from './tools'
 
 type Place = {
   top: number
@@ -124,29 +123,31 @@ dialStyle.textContent = `
   }
 `
 
-const dialButtons = TOOLS.map((tool) => {
+let dialButtons: HTMLButtonElement[] = []
+
+function createDialButton(tool: Tool) {
   const button = document.createElement('button')
   const icon = document.createElement('img')
   const label = document.createElement('span')
 
   button.type = 'button'
 
-  icon.src = chrome.runtime.getURL(`tools/${tool.key}.webp`)
+  icon.src = tool.icon
   icon.alt = ''
   icon.draggable = false
 
-  label.textContent = indexTranslations[tool.key].title
+  label.textContent = tool.name
 
   button.append(icon, label)
 
   button.addEventListener('click', () => {
     closeDial()
 
-    void openMessage.send(tool.key)
+    void openMessage.send(tool.url)
   })
 
   return button
-})
+}
 
 const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
 const closePath = document.createElementNS('http://www.w3.org/2000/svg', 'path')
@@ -161,7 +162,6 @@ dialClose.setAttribute('aria-label', 'Close')
 dialClose.append(closeIcon)
 dialClose.addEventListener('click', closeDial)
 
-dialList.append(...dialButtons)
 dialRoot.append(dialStyle, dialClose, dialList)
 
 const labelFont = document.createElement('style')
@@ -172,7 +172,24 @@ function isDialOpen() {
   return dialHost.style.display !== 'none'
 }
 
-function openDial() {
+const toolsMessage = useExtensionMessage('tools')
+
+let isReadingTools = false
+
+async function openDial() {
+  if (isReadingTools) return
+
+  isReadingTools = true
+
+  const tools = await toolsMessage.send()
+
+  isReadingTools = false
+
+  if (!tools?.length || !isEnabled) return
+
+  dialButtons = tools.map(createDialButton)
+  dialList.replaceChildren(...dialButtons)
+
   dialHost.style.display = 'block'
   penguin.style.visibility = 'hidden'
 
@@ -299,7 +316,7 @@ penguin.addEventListener('pointerup', () => {
   if (isDragging) {
     void chrome.storage.local.set({ penguin: place })
   } else {
-    openDial()
+    void openDial()
   }
 })
 
