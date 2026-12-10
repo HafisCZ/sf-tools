@@ -1,7 +1,7 @@
 import { type GameData } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 import { getOrigin, onSettingsChange, readSettings, type Settings } from './sites'
-import { readTools } from './tools'
+import { readToolList, readTools } from './tools'
 
 type GameState = {
   url: string
@@ -16,10 +16,8 @@ useExtensionMessage('response').receive((data) => {
   queue = queue.then(() => storeResponse(data.url, data.text)).catch((error: unknown) => console.error(error))
 })
 
-useExtensionMessage('tools').receive(async () => {
-  const origin = await getSynchronizationOrigin()
-
-  return origin ? readTools(origin) : null
+useExtensionMessage('readTools').receive(() => {
+  void updateToolList(false)
 })
 
 useExtensionMessage('open').receive((address) => {
@@ -30,7 +28,46 @@ useExtensionMessage('read').receive((_data, tab) => readGameFor(tab))
 
 onSettingsChange((settings) => {
   queue = queue.then(() => applySettings(settings)).catch((error: unknown) => console.error(error))
+
+  void updateToolList(false)
 })
+
+let readingOrigin: string | null = null
+
+// Reads the list when none is kept for the site, always when forced
+async function updateToolList(isForced: boolean) {
+  const origin = await getSynchronizationOrigin()
+  if (!origin || readingOrigin === origin) return
+
+  const kept = await readToolList()
+  if (!isForced && kept?.origin === origin && kept.tools) return
+
+  readingOrigin = origin
+
+  await chrome.storage.local.set({ toolList: { origin, tools: null } })
+
+  const tools = await readTools(origin)
+
+  if (readingOrigin === origin) {
+    readingOrigin = null
+  }
+
+  // The site may have changed while reading
+  if ((await getSynchronizationOrigin()) !== origin) return
+
+  await chrome.storage.local.set({ toolList: { origin, tools: tools?.length ? tools : null } })
+}
+
+// Session storage starts empty after a browser start, an install, an update or a reload
+async function initialize() {
+  const stored = await chrome.storage.session.get('initialized')
+  if (stored.initialized) return
+
+  await chrome.storage.session.set({ initialized: true })
+  await updateToolList(true)
+}
+
+void initialize()
 
 // Same keys as PlayaResponse.fromText, so achievement(284) and achievement(285) are one entry
 function getKey(item: string) {

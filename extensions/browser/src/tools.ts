@@ -4,6 +4,26 @@ export type Tool = {
   icon: string
 }
 
+export type ToolList = {
+  origin: string
+  // null while reading, after a failed read and for an empty list
+  tools: Tool[] | null
+}
+
+export async function readToolList() {
+  const stored = await chrome.storage.local.get('toolList')
+
+  return (stored.toolList as ToolList | undefined) ?? null
+}
+
+export function onToolListChange(listener: (toolList: ToolList | null) => void) {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes.toolList) return
+
+    listener((changes.toolList.newValue as ToolList | undefined) ?? null)
+  })
+}
+
 type ListedTool = {
   name: string
   href: string

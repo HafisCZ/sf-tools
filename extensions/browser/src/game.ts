@@ -1,7 +1,7 @@
 import { useWindowMessage } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
-import { onSettingsChange, readSettings } from './sites'
-import { type Tool } from './tools'
+import { getOrigin, onSettingsChange, readSettings } from './sites'
+import { onToolListChange, readToolList, type Tool, type ToolList } from './tools'
 
 type Place = {
   top: number
@@ -20,6 +20,8 @@ const PENGUIN_HEIGHT = 40
 const PENGUIN_EDGE = 16
 
 let isEnabled: boolean | null = null
+let origin: string | null = null
+let toolList: ToolList | null = null
 
 const responseMessage = useExtensionMessage('response')
 
@@ -172,20 +174,23 @@ function isDialOpen() {
   return dialHost.style.display !== 'none'
 }
 
-const toolsMessage = useExtensionMessage('tools')
+// Tools kept for the selected site, without them the penguin is gray
+function getKeptTools() {
+  return toolList && toolList.origin === origin ? toolList.tools : null
+}
 
-let isReadingTools = false
+const readToolsMessage = useExtensionMessage('readTools')
 
-async function openDial() {
-  if (isReadingTools) return
+// A gray penguin only reads the list again, a finished read never opens the dial
+function openDial() {
+  if (!isEnabled) return
 
-  isReadingTools = true
+  const tools = getKeptTools()
+  if (!tools) {
+    void readToolsMessage.send()
 
-  const tools = await toolsMessage.send()
-
-  isReadingTools = false
-
-  if (!tools?.length || !isEnabled) return
+    return
+  }
 
   dialButtons = tools.map(createDialButton)
   dialList.replaceChildren(...dialButtons)
@@ -228,6 +233,7 @@ function updatePenguin() {
   penguin.style.top = `${Math.max(0, Math.min(top, window.innerHeight - PENGUIN_HEIGHT))}px`
   penguin.style.left = `${Math.max(0, Math.min(left, window.innerWidth - PENGUIN_WIDTH))}px`
   penguin.style.display = isEnabled ? 'block' : 'none'
+  penguin.style.filter = getKeptTools() ? '' : 'grayscale(1)'
 
   if (!isEnabled) {
     closeDial()
@@ -242,6 +248,8 @@ async function start() {
 
   place = (stored.penguin as Place | undefined) ?? null
   isEnabled = settings.enabled
+  origin = getOrigin(settings)
+  toolList = await readToolList()
 
   document.head.append(labelFont)
   document.body.append(dialHost, penguin)
@@ -275,6 +283,13 @@ window.addEventListener('keydown', (event) => {
 
 onSettingsChange((settings) => {
   isEnabled = settings.enabled
+  origin = getOrigin(settings)
+
+  updatePenguin()
+})
+
+onToolListChange((value) => {
+  toolList = value
 
   updatePenguin()
 })
@@ -316,7 +331,7 @@ penguin.addEventListener('pointerup', () => {
   if (isDragging) {
     void chrome.storage.local.set({ penguin: place })
   } else {
-    void openDial()
+    openDial()
   }
 })
 

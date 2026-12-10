@@ -24,7 +24,7 @@ The source archive sent to the stores leaves out the game art in `res`, which th
 
 - `src/hook.ts` runs in the page's main world. It wraps `window.fetch` only to clone responses from the game's `cmd.php` and `req.php` and hand them to the content script. The game's own requests and responses are not changed.
 - `src/background.ts` keeps only the character keys listed in `KEPT_KEYS` and cuts the request URL down to the server address. The game session id, crypto keys, mail and friends list are never stored or passed on.
-- `src/tools.ts` reads `extension.json` from the picked SFTools site each time the penguin is clicked. The list is data only: names are set as text, pictures are downloaded and shown as `data:` images, and any page or picture address outside that site is dropped. If the list can't be read, the penguin does nothing.
+- `src/tools.ts` reads `extension.json` from the picked SFTools site when the extension starts and when the picked site changes, and keeps it, so a click on the penguin opens the tools at once. The list is data only: names are set as text, pictures are downloaded and shown as `data:` images, and any page or picture address outside that site is dropped. While there is no list for the site (reading, or it couldn't be read) the penguin is black and white, and clicking it reads the list again.
 - The localhost host permission is only used when "Local" is picked in the popup, for testing a local copy of the site.
 
 ## Release

@@ -1,15 +1,14 @@
 import { getCurrentScope, onScopeDispose } from 'vue'
 import { type GameData } from '../../../src/utils/extension'
-import { type Tool } from './tools'
 
 type ExtensionMessages = {
   response: {
     data: GameData
     reply: void
   }
-  tools: {
+  readTools: {
     data: null
-    reply: Tool[] | null
+    reply: void
   }
   open: {
     data: string
