@@ -3,7 +3,7 @@
   "name": "SFTools",
   "version": "1.0.4",
   "minimum_chrome_version": "121",
-  "description": "Keeps the SFTools dungeon simulator in sync with your character in the game",
+  "description": "Keeps SFTools in sync with your character in the game",
   "icons": {
     "128": "icon.png"
   },
@@ -33,14 +33,14 @@
       "run_at": "document_start"
     },
     {
-      "matches": ["https://sftools.mar21.eu/dungeons.html*", "https://beta.sftools.mar21.eu/dungeons.html*", "http://localhost/dungeons.html*"],
-      "js": ["sync.js"],
+      "matches": ["https://sftools.mar21.eu/*", "https://beta.sftools.mar21.eu/*", "http://localhost/*"],
+      "js": ["synchronization.js"],
       "run_at": "document_start"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["icon.png"],
+      "resources": ["icon.png", "tools/*", "res/fonts/*"],
       "matches": ["https://sfgame.net/*", "https://play.sfgame.net/*", "https://preview.sfgame.net/*"]
     }
   ],

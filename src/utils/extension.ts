@@ -7,6 +7,7 @@ export type GameData = {
 
 type WindowMessages = {
   'sftools-hook': GameData
+  'sftools-page': null
   'sftools-dungeons': null
   'sftools-extension': GameData
 }

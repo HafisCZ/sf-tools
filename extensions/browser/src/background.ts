@@ -1,6 +1,7 @@
 import { type GameData } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 import { getOrigin, onSettingsChange, readSettings, type Settings } from './sites'
+import { TOOLS, type ToolKey } from './tools'
 
 type GameState = {
   url: string
@@ -15,8 +16,8 @@ useExtensionMessage('response').receive((data) => {
   queue = queue.then(() => storeResponse(data.url, data.text)).catch((error: unknown) => console.error(error))
 })
 
-useExtensionMessage('open').receive(() => {
-  void openSimulator()
+useExtensionMessage('open').receive((key) => {
+  void openTool(key)
 })
 
 useExtensionMessage('read').receive((_data, tab) => readGameFor(tab))
@@ -34,7 +35,7 @@ function getKey(item: string) {
     .toLowerCase()
 }
 
-async function getSyncOrigin() {
+async function getSynchronizationOrigin() {
   const settings = await readSettings()
 
   return settings.enabled ? getOrigin(settings) : null
@@ -48,7 +49,7 @@ async function readGame(): Promise<GameData | null> {
 }
 
 async function readGameFor(tab: ChromeTab | undefined) {
-  const origin = await getSyncOrigin()
+  const origin = await getSynchronizationOrigin()
 
   if (!origin || !tab?.url || new URL(tab.url).origin !== origin) return null
 
@@ -119,7 +120,7 @@ const KEPT_KEYS = new Set([
 ])
 
 async function storeResponse(url: string, text: string) {
-  const origin = await getSyncOrigin()
+  const origin = await getSynchronizationOrigin()
   const items = text.split('&').filter((item) => item.length > 0)
 
   if (!origin || items.length === 0) return
@@ -148,14 +149,14 @@ async function storeResponse(url: string, text: string) {
 }
 
 async function sendGame(origin: string, game: GameData) {
-  for (const tab of await findSimulatorTabs(origin)) {
+  for (const tab of await findToolTabs(origin)) {
     if (tab.id !== undefined) {
       void gameMessage.send(game, tab.id)
     }
   }
 }
 
-async function findSimulatorTabs(origin: string) {
+async function findToolTabs(origin: string) {
   const target = new URL(origin)
 
   // Match patterns take no port
@@ -166,21 +167,22 @@ async function findSimulatorTabs(origin: string) {
 
     const url = new URL(tab.url)
 
-    return url.origin === origin && url.pathname === '/dungeons.html' && url.searchParams.has('sync')
+    return url.origin === origin && TOOLS.some((tool) => `/${tool.href}` === url.pathname) && url.searchParams.has('sync')
   })
 }
 
-async function openSimulator() {
-  const origin = await getSyncOrigin()
+async function openTool(key: ToolKey) {
+  const origin = await getSynchronizationOrigin()
+  const tool = TOOLS.find((entry) => entry.key === key)
 
-  if (!origin) return
+  if (!origin || !tool) return
 
-  const tab = (await findSimulatorTabs(origin)).at(0)
+  const tab = (await findToolTabs(origin)).find((entry) => entry.url && new URL(entry.url).pathname === `/${tool.href}`)
 
   if (tab?.id !== undefined) {
     await chrome.tabs.update(tab.id, { active: true })
     await chrome.windows.update(tab.windowId, { focused: true })
   } else {
-    await chrome.tabs.create({ url: `${origin}/dungeons.html?sync` })
+    await chrome.tabs.create({ url: `${origin}/${tool.href}?sync` })
   }
 }

@@ -1,7 +1,8 @@
 <template>
   <Page>
     <template #nav-left>
-      <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="listPlayers" @select="fillFromPlayer" />
+      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <StatisticsIntegration v-else type="players" :profile="SELF_PROFILE" :scope="listPlayers" @select="fillFromPlayer" />
       <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs @log="runLogged" />
     </template>
@@ -67,6 +68,7 @@ import SFTooltip from '@library/SFTooltip.vue'
 import { type DropdownItem } from '@utils/components'
 import { useDialog } from '@utils/dialogs'
 import { useLocalize } from '@utils/localization'
+import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
 import { useToast } from '@utils/toasts'
 import { sequence, sortDescending, useSubmit } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
@@ -75,6 +77,7 @@ import { ModelUtils } from '~/core/models/utils'
 import { SELF_PROFILE } from '~/core/profiles'
 import { Store } from '~/core/store'
 import { DatabaseManager } from '~/data/database-manager'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
@@ -134,6 +137,11 @@ const canSimulate = computed(() => isSettingsValid.value && petA.value !== null 
 const canGenerate = computed(() => isMapSettingsValid.value && petA.value?.Boss === 0 && petB.value?.Boss === 1)
 
 const canSimulateDungeons = computed(() => isSettingsValid.value && hasDungeonsLeft(player.value))
+
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: (entry) => [entry.Pets, entry.Fortress?.Gladiator],
+  onChange: fillFromPlayer
+})
 
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(async () => {
   if (!settings.value) return

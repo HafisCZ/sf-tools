@@ -1,6 +1,6 @@
 # SFTools browser extension
 
-Connects the Shakes & Fidget browser game (sfgame.net) to the [SFTools Dungeon Simulator](https://sftools.mar21.eu/dungeons.html). It reads the game's own server responses and passes the player's character data to the simulator tab. The extension sends nothing to any server.
+Connects the Shakes & Fidget browser game (sfgame.net) to [SFTools](https://sftools.mar21.eu). It reads the game's own server responses and passes the player's character data to the SFTools tabs it opens. The extension sends nothing to any server.
 
 ## Build
 
@@ -10,14 +10,14 @@ Connects the Shakes & Fidget browser game (sfgame.net) to the [SFTools Dungeon S
 
 The content scripts and the background script are bundled with Bun.build. The popup is built with Vite (Vue + Tailwind) and uses shared components from `src/library` and `src/utils`.
 
-The source archive sent to the stores leaves out the game art in `res`, which the extension does not use, except `res/favicon.png` and the two Lato fonts the build copies.
+The source archive sent to the stores leaves out the game art in `res`, which the extension does not use, except `res/favicon.png`, the tool pictures and the two Lato fonts the build copies.
 
 ## Test
 
 1. Load the extension and open https://sfgame.net. Log in, or register a free account.
-2. A small penguin appears in the top right corner of the game. Click it.
-3. A new tab opens at https://sftools.mar21.eu/dungeons.html?sync. It shows the character at the top and fills the simulator with it.
-4. Reload the game and log in again. The simulator tab picks up the new data.
+2. A small penguin appears in the top right corner of the game. Click it, the tool icons open in a line next to it.
+3. Click the Dungeon Simulator icon. A new tab opens at https://sftools.mar21.eu/dungeons.html?sync. It shows the character at the top and fills the simulator with it. The other icons do the same for their pages, and clicking an icon again switches to the tab that is already open.
+4. Reload the game and log in again. Every open SFTools tab picks up the new data.
 5. The toolbar popup turns the extension on or off and picks the SFTools site (Live, Beta, Local). Off hides the penguin and clears the stored game data.
 
 ## Code notes

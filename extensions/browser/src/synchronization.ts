@@ -11,7 +11,7 @@ if (new URLSearchParams(window.location.search).has('sync')) {
     }
   }
 
-  useWindowMessage('sftools-dungeons').receive(() => {
+  useWindowMessage('sftools-page').receive(() => {
     void readMessage.send().then(forward)
   })
 

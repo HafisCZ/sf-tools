@@ -75,6 +75,7 @@ import SFParagraph from '@library/SFParagraph.vue'
 import { useLocalize } from '@utils/localization'
 import IndexCredits from './components/IndexCredits.vue'
 import ToolCard from './components/ToolCard.vue'
+import { TOOLS } from './tools'
 import { MODULE_VERSION_MAJOR, Site } from '~/core/site'
 import FooterCopyright from '~/pages/components/FooterCopyright.vue'
 import FooterLink from '~/pages/components/FooterLink.vue'
@@ -102,47 +103,6 @@ type IndexEntry = {
   tool?: IndexTool
   top?: boolean
 }
-
-const TOOLS = [
-  { key: 'stats', href: 'stats.html', group: 'planning' },
-  { key: 'dungeons', href: 'dungeons.html', group: 'simulators' },
-  { key: 'pets', href: 'pets.html', group: 'simulators' },
-  { key: 'hellevator', href: 'hellevator.html', group: 'simulators' },
-  { key: 'scrapbook', href: 'scrapbook.html', group: 'planning' },
-  { key: 'simulator', href: 'simulator.html', group: 'simulators' },
-  { key: 'inventory', href: 'inventory.html', group: 'planning' },
-  { key: 'guilds', href: 'guilds.html', group: 'simulators' },
-  { key: 'hydra', href: 'hydra.html', group: 'simulators' },
-  { key: 'underworld', href: 'underworld.html', group: 'simulators' },
-  { key: 'blacksmith', href: 'blacksmith.html', group: 'planning' },
-  { key: 'attributes', href: 'attributes.html', group: 'planning' },
-  { key: 'fortress', href: 'fortress.html', group: 'simulators' },
-  { key: 'raids', href: 'raids.html', group: 'simulators' },
-  { key: 'idle', href: 'idle.html', group: 'planning' },
-  { key: 'calendar', href: 'calendar.html', group: 'planning' },
-  { key: 'build_planner', href: 'build-planner.html', group: 'planning' },
-  { key: 'dungeon_break', href: 'dungeon-break.html', author: 'Borro', group: 'planning' },
-  { key: 'hell_raids', href: 'hell-raids.html', group: 'planning' },
-  { key: 'portal', href: 'portal.html', group: 'simulators', wip: true },
-  { key: 'hellevator_rewards', href: 'https://hellevatorrewards.12hp.de/', author: 'ÐonMuErte', icon: '/res/tools/hellevator-rewards.webp', group: 'community' },
-  { key: 'smith_simulator', href: 'https://snfsmithsim.12hp.de/', author: 'ÐonMuErte', icon: '/res/tools/smith-simulator.webp', group: 'community' },
-  { key: 'portrait_maker', href: 'https://sfportrait.12hp.de/', author: 'ÐonMuErte', icon: '/res/tools/portrait-maker.webp', group: 'community' },
-  { key: 'top_list', href: 'https://sfboard.net/', author: 'Deinnachbar', icon: '/res/tools/top-list.webp', group: 'community' },
-  { key: 'sf_poradnik', href: 'https://en.sfporadnik.pl/', author: 'ThreeG', icon: '/res/tools/sf-poradnik.webp', group: 'community' },
-  { key: 'rune_bonuses', href: 'https://bit.ly/Rune-bonuses', author: 'Zorago', icon: '/res/tools/rune-bonuses.webp', group: 'community' },
-  { key: 'gold_pit', href: 'https://goldpit.12hp.de/', author: 'ÐonMuErte & KaYa43v3r', icon: '/res/tools/gold-pit.webp', group: 'community' },
-  { key: 'ld_gadget', href: 'https://ldgadget.12hp.de/', author: 'ÐonMuErte & KaYa43v3r & AyWolf', icon: '/res/tools/ld-gadget.webp', group: 'community' },
-  { key: 'enfants_du_chaos', href: 'https://www.enfantsduchaos.fr/', author: 'Demetra', icon: '/res/tools/enfants-du-chaos.webp', group: 'community' },
-  { key: 'sfsimulator', href: 'https://sfsimulator.xyz/', author: 'Abus3r', icon: '/res/tools/sfsimulator.webp', group: 'community' },
-  { key: 'aura_calculator', href: 'https://aura.sfboard.net/', author: 'Deinnachbar', icon: '/res/tools/aura-calculator.webp', group: 'community' },
-  { key: 'guide_hub', href: 'https://docs.google.com/spreadsheets/d/1xYTdmUvjcJXAjCE9BCPIPwMnsqXGcJf2jW6o9Z3b8gY', author: 'Vaaz & Darth Monk', icon: '/res/tools/guide-hub.webp', group: 'community' },
-  { key: 'bestiary', href: 'bestiary.html', group: 'info' },
-  { key: 'wiki', href: 'https://github.com/HafisCZ/sf-tools/wiki', group: 'info' },
-  { key: 'analyzer', href: 'analyzer.html', group: 'planning' },
-  { key: 'changelog', href: 'changelog.html', group: 'info' },
-  { key: 'sf_tavern', href: 'https://discord.gg/sftavern', icon: '/res/tools/sf-tavern.webp', group: 'info', external: true },
-  { key: 'sf_discord', href: 'https://discord.gg/shakesandfidget', icon: '/res/tools/sf-discord.webp', group: 'info', external: true }
-]
 
 const IMAGE = (() => {
   if (Site.isEvent('winter')) {

@@ -1,7 +1,8 @@
 <template>
   <Page>
     <template #nav-left>
-      <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="listOwnPlayers" cheats @select="insertPlayer" />
+      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <StatisticsIntegration v-else type="players" :profile="SELF_PROFILE" :scope="listOwnPlayers" cheats @select="insertPlayer" />
       <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs @log="runLogged" />
     </template>
@@ -82,13 +83,16 @@ import SFTableCell from '@library/SFTableCell.vue'
 import SFTableHeader from '@library/SFTableHeader.vue'
 import SFTableRow from '@library/SFTableRow.vue'
 import { useLocalize } from '@utils/localization'
+import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
 import { useToast } from '@utils/toasts'
 import { copyJson, formatDuration, getClassImageUrl, getValueAtPath, setValueAtPath, useSubmit } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
 import { PlayerModel } from '~/core/models/player'
+import { ModelUtils } from '~/core/models/utils'
 import { SELF_PROFILE } from '~/core/profiles'
 import { DatabaseManager } from '~/data/database-manager'
 import { type Cheats } from '~/integration/cheats'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
@@ -143,6 +147,11 @@ const editor = useTemplateRef('editor-ref')
 const settings = useTemplateRef('settings-ref')
 
 const isValid = useComponentValidation(editor, useTemplateRef('range-start-ref'), useTemplateRef('range-end-ref'), settings)
+
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: (player) => [ModelUtils.toSimulatorData(player, true), player.GroupTournament, player.Inventory],
+  onChange: insertPlayer
+})
 
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(async () => {
   if (!settings.value) return

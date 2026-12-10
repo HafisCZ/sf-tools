@@ -1,22 +1,8 @@
 <template>
   <Page>
     <template #nav-left>
-      <template v-if="syncSource !== null">
-        <span class="inline-flex min-h-9.5 items-center gap-2 rounded-md border border-transparent px-4 py-2 leading-5 font-bold text-body">
-          <template v-if="syncedPlayer">
-            <span class="size-[29px] shrink-0 overflow-hidden rounded bg-[#0c1a20] bg-[radial-gradient(closest-side,rgb(5_121_160/0.9),rgb(5_121_160/0))]">
-              <CharacterRenderer :data="syncedPlayer" />
-            </span>
-            <span class="max-w-40 truncate">{{ syncedPlayer.Name }}</span>
-            <span class="text-xs text-[#7fc8e0] uppercase">{{ formatWorldName(syncedPlayer.Data.prefix) }}</span>
-          </template>
-          <template v-else>
-            <span class="flex size-[29px] shrink-0 items-center justify-center">
-              <SFIcon name="spinner" class="animate-spin text-lg" />
-            </span>
-            <span class="text-muted">{{ localize('sync_waiting') }}</span>
-          </template>
-        </span>
+      <template v-if="SYNCHRONIZATION_SOURCE !== null">
+        <CharacterSynchronization :player="synchronizedPlayer" />
         <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       </template>
       <template v-else>
@@ -100,21 +86,19 @@ import SFIcon from '@library/SFIcon.vue'
 import SFSelect from '@library/SFSelect.vue'
 import { type SelectOption } from '@utils/components'
 import { useDialog } from '@utils/dialogs'
-import { useServerMessage, useWindowMessage, type GameData } from '@utils/extension'
-import { formatWorldName } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
+import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
 import { useToast } from '@utils/toasts'
 import { compact, copyJson, getClassImageUrl, sum, useSubmit } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
-import CharacterRenderer from '~/components/CharacterRenderer.vue'
 import { PlayerModel } from '~/core/models/player'
 import { ModelUtils } from '~/core/models/utils'
 import { OptionsHandler } from '~/core/options'
 import { SELF_PROFILE } from '~/core/profiles'
 import { Site } from '~/core/site'
 import { DatabaseManager } from '~/data/database-manager'
-import { PlayaResponse } from '~/data/playa-response'
 import { type Cheats } from '~/integration/cheats'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
@@ -209,15 +193,8 @@ const decimals = ref(options.decimals)
 let filledSnapshot = ''
 let isFillPending = false
 
-// Empty when the browser extension sends the character, otherwise the address of a local server that does
-const syncSource = new URLSearchParams(window.location.search).get('sync')
-const syncedPlayer = shallowRef<PlayerModel | null>(null)
-
-let syncedSnapshot = ''
-
 let resultsDialog: ResultsDialog | null = null
 let isRerunPending = false
-let rerunTimer: ReturnType<typeof setTimeout> | undefined
 
 const editor = useTemplateRef('editor-ref')
 const settings = useTemplateRef('settings-ref')
@@ -294,18 +271,15 @@ watch(editedPlayer, (player) => {
   isChartOutdated.value = true
 })
 
-if (syncSource) {
-  useServerMessage(syncSource).receive(readSyncMessage)
-} else if (syncSource === '') {
-  useWindowMessage('sftools-extension').receive(readSyncMessage)
-}
-
 onMounted(() => {
   fillEditor()
+})
 
-  if (syncSource === '') {
-    useWindowMessage('sftools-dungeons').send()
-  }
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: (player) => [ModelUtils.toSimulatorData(player, true), player.Dungeons, player.Inventory],
+  onChange: insertPlayer,
+  afterChange: requestRerun,
+  afterChangeDebounce: 1000
 })
 
 Site.data = {
@@ -468,30 +442,6 @@ function insertPlayer(entry: PlayerModel, cheats?: Cheats) {
 
   openBosses.value = entry.Dungeons ? getOpenBosses(entry.Dungeons) : []
   openIndex.value = ''
-}
-
-function readSyncMessage(game: GameData) {
-  const data = PlayaResponse.importData({ log: { entries: [{ startedDateTime: new Date().toISOString(), request: { url: game.url }, response: { content: { text: game.text } } }] } })
-
-  const raw = data.players.find((player) => player.own)
-  if (!raw) return
-
-  const player = new PlayerModel(raw)
-
-  // Most responses change nothing the simulator reads and would only reset the editor
-  const snapshot = JSON.stringify([ModelUtils.toSimulatorData(player, true), player.Dungeons, player.Inventory])
-
-  if (snapshot === syncedSnapshot) return
-
-  syncedSnapshot = snapshot
-  syncedPlayer.value = player
-
-  insertPlayer(player)
-
-  clearTimeout(rerunTimer)
-  rerunTimer = setTimeout(() => {
-    void requestRerun()
-  }, 1000)
 }
 
 async function requestRerun() {
