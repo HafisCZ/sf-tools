@@ -19,5 +19,5 @@
       "~/*": ["./src/*"]
     }
   },
-  "include": ["extensions/browser/build.ts", "extensions/browser/vite.config.ts", "extensions/browser/src/**/*.ts", "extensions/browser/popup/**/*.ts", "extensions/browser/popup/**/*.vue","src/types/globals.d.ts"]
+  "include": ["extensions/browser/build.ts", "extensions/browser/vite.config.ts", "extensions/browser/src/**/*.ts", "extensions/browser/popup/**/*.ts", "extensions/browser/popup/**/*.vue", "src/types/globals.d.ts", "src/env.d.ts"]
 }

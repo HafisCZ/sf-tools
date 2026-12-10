@@ -1,4 +1,3 @@
-import { getCurrentScope, onScopeDispose } from 'vue'
 import { type GameData } from '../../../src/utils/extension'
 
 type ExtensionMessages = {
@@ -59,10 +58,6 @@ export function useExtensionMessage<TName extends keyof ExtensionMessages>(name:
       }
 
       chrome.runtime.onMessage.addListener(handleMessage)
-
-      if (getCurrentScope()) {
-        onScopeDispose(() => chrome.runtime.onMessage.removeListener(handleMessage))
-      }
     }
   }
 }

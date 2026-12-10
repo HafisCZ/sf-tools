@@ -1,5 +1,3 @@
-import { getCurrentScope, onScopeDispose } from 'vue'
-
 export type GameData = {
   url: string
   text: string
@@ -32,10 +30,6 @@ export function useWindowMessage<TName extends keyof WindowMessages>(name: TName
       }
 
       window.addEventListener('message', handleMessage)
-
-      if (getCurrentScope()) {
-        onScopeDispose(() => window.removeEventListener('message', handleMessage))
-      }
     }
   }
 }
@@ -48,10 +42,6 @@ export function useServerMessage(address: string) {
       source.addEventListener('message', (event: MessageEvent<string>) => {
         listener(JSON.parse(event.data) as GameData)
       })
-
-      if (getCurrentScope()) {
-        onScopeDispose(() => source.close())
-      }
     }
   }
 }

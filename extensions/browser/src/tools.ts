@@ -1,28 +1,6 @@
-export type Tool = {
-  name: string
-  url: string
-  icon: string
-}
-
-export type ToolList = {
-  origin: string
-  // null while reading, after a failed read and for an empty list
-  tools: Tool[] | null
-}
-
-export async function readToolList() {
-  const stored = await chrome.storage.local.get('toolList')
-
-  return (stored.toolList as ToolList | undefined) ?? null
-}
-
-export function onToolListChange(listener: (toolList: ToolList | null) => void) {
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !changes.toolList) return
-
-    listener((changes.toolList.newValue as ToolList | undefined) ?? null)
-  })
-}
+import { getSynchronizationOrigin } from './sites'
+import { readStorage, writeStorage } from './storage'
+import { type Tool } from './types'
 
 type ListedTool = {
   name: string
@@ -61,7 +39,7 @@ async function readTool(origin: string, entry: ListedTool): Promise<Tool | null>
   return icon ? { name: entry.name, url: url.href, icon } : null
 }
 
-export async function readTools(origin: string) {
+async function readTools(origin: string) {
   try {
     const response = await fetch(`${origin}/extension.json`)
     if (!response.ok) return null
@@ -75,4 +53,30 @@ export async function readTools(origin: string) {
   } catch {
     return null
   }
+}
+
+let readingOrigin: string | null = null
+
+// Reads the list when none is kept for the site, always when forced
+export async function updateToolList(isForced: boolean) {
+  const origin = await getSynchronizationOrigin()
+  if (!origin || readingOrigin === origin) return
+
+  const kept = await readStorage('tools')
+  if (!isForced && kept?.origin === origin && kept.tools) return
+
+  readingOrigin = origin
+
+  await writeStorage('tools', { origin, tools: null })
+
+  const tools = await readTools(origin)
+
+  if (readingOrigin === origin) {
+    readingOrigin = null
+  }
+
+  // The site may have changed while reading
+  if ((await getSynchronizationOrigin()) !== origin) return
+
+  await writeStorage('tools', { origin, tools: tools?.length ? tools : null })
 }

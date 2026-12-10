@@ -33,7 +33,9 @@ import SFButton from '@library/SFButton.vue'
 import SFIcon from '@library/SFIcon.vue'
 import SFInput from '@library/SFInput.vue'
 import { type IconName } from '@utils/icons'
-import { getOrigin, readSettings, type Settings, type Site } from '../src/sites'
+import { getOrigin, readSettings } from '../src/sites'
+import { writeStorage } from '../src/storage'
+import { type Settings, type Site } from '../src/types'
 
 defineOptions({
   name: 'ExtensionPopup'
@@ -80,6 +82,6 @@ onMounted(async () => {
 function save(values: Partial<Settings>) {
   settings.value = Object.assign({}, settings.value, values)
 
-  void chrome.storage.local.set({ settings: settings.value })
+  void writeStorage('settings', settings.value)
 }
 </script>

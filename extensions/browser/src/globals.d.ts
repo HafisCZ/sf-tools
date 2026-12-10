@@ -21,7 +21,6 @@ declare const chrome: {
     sendMessage(message: unknown): Promise<unknown>
     onMessage: {
       addListener<T>(listener: (message: T, sender: { tab?: ChromeTab }, sendResponse: (response: unknown) => void) => boolean | void): void
-      removeListener<T>(listener: (message: T, sender: { tab?: ChromeTab }, sendResponse: (response: unknown) => void) => boolean | void): void
     }
   }
   tabs: {

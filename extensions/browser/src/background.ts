@@ -1,12 +1,9 @@
 import { type GameData } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
-import { getOrigin, onSettingsChange, readSettings, type Settings } from './sites'
-import { readToolList, readTools } from './tools'
-
-type GameState = {
-  url: string
-  entries: Record<string, string>
-}
+import { getOrigin, getSynchronizationOrigin, onSettingsChange } from './sites'
+import { readStorage, removeStorage, writeStorage } from './storage'
+import { updateToolList } from './tools'
+import { type Settings } from './types'
 
 const gameMessage = useExtensionMessage('game')
 
@@ -32,61 +29,19 @@ onSettingsChange((settings) => {
   void updateToolList(false)
 })
 
-let readingOrigin: string | null = null
-
-// Reads the list when none is kept for the site, always when forced
-async function updateToolList(isForced: boolean) {
-  const origin = await getSynchronizationOrigin()
-  if (!origin || readingOrigin === origin) return
-
-  const kept = await readToolList()
-  if (!isForced && kept?.origin === origin && kept.tools) return
-
-  readingOrigin = origin
-
-  await chrome.storage.local.set({ toolList: { origin, tools: null } })
-
-  const tools = await readTools(origin)
-
-  if (readingOrigin === origin) {
-    readingOrigin = null
-  }
-
-  // The site may have changed while reading
-  if ((await getSynchronizationOrigin()) !== origin) return
-
-  await chrome.storage.local.set({ toolList: { origin, tools: tools?.length ? tools : null } })
-}
-
-// Session storage starts empty after a browser start, an install, an update or a reload
+// The start mark is in session storage, which is empty after a browser start, an install, an update or a reload
 async function initialize() {
-  const stored = await chrome.storage.session.get('initialized')
-  if (stored.initialized) return
+  const isInitialized = await readStorage('initialized')
+  if (isInitialized) return
 
-  await chrome.storage.session.set({ initialized: true })
+  await writeStorage('initialized', true)
   await updateToolList(true)
 }
 
 void initialize()
 
-// Same keys as PlayaResponse.fromText, so achievement(284) and achievement(285) are one entry
-function getKey(item: string) {
-  return item
-    .split(':')[0]
-    .replace(/\(\d+?\)| /g, '')
-    .split('.')[0]
-    .toLowerCase()
-}
-
-async function getSynchronizationOrigin() {
-  const settings = await readSettings()
-
-  return settings.enabled ? getOrigin(settings) : null
-}
-
 async function readGame(): Promise<GameData | null> {
-  const stored = await chrome.storage.session.get('game')
-  const game = stored.game as GameState | undefined
+  const game = await readStorage('game')
 
   return game ? { url: game.url, text: Object.values(game.entries).join('&') } : null
 }
@@ -101,7 +56,7 @@ async function readGameFor(tab: ChromeTab | undefined) {
 
 async function applySettings(settings: Settings) {
   if (!settings.enabled) {
-    await chrome.storage.session.remove('game')
+    await removeStorage('game')
 
     return
   }
@@ -162,6 +117,15 @@ const KEPT_KEYS = new Set([
   'gtsave'
 ])
 
+// Same keys as PlayaResponse.fromText, so achievement(284) and achievement(285) are one entry
+function getKey(item: string) {
+  return item
+    .split(':')[0]
+    .replace(/\(\d+?\)| /g, '')
+    .split('.')[0]
+    .toLowerCase()
+}
+
 async function storeResponse(url: string, text: string) {
   const origin = await getSynchronizationOrigin()
   const items = text.split('&').filter((item) => item.length > 0)
@@ -170,8 +134,7 @@ async function storeResponse(url: string, text: string) {
 
   const keys = items.map(getKey)
 
-  const stored = await chrome.storage.session.get('game')
-  const game = stored.game as GameState | undefined
+  const game = await readStorage('game')
 
   // Only the login response has the server version, it holds the whole save
   const entries = keys.includes('serverversion') ? {} : Object.assign({}, game?.entries)
@@ -186,7 +149,7 @@ async function storeResponse(url: string, text: string) {
   const address = new URL(url)
   const serverUrl = `${address.origin}${address.pathname}`
 
-  await chrome.storage.session.set({ game: { url: serverUrl, entries } })
+  await writeStorage('game', { url: serverUrl, entries })
 
   await sendGame(origin, { url: serverUrl, text: Object.values(entries).join('&') })
 }

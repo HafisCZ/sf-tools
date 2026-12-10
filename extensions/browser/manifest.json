@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SFTools",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "minimum_chrome_version": "121",
   "description": "Keeps SFTools in sync with your character in the game",
   "icons": {

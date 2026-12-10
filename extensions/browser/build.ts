@@ -11,10 +11,7 @@ const result = await Bun.build({
   entrypoints: ['hook', 'game', 'background', 'synchronization'].map((name) => path.join(directory, 'src', `${name}.ts`)),
   outdir: output,
   target: 'browser',
-  format: 'iife',
-  define: {
-    'process.env.NODE_ENV': JSON.stringify('production')
-  }
+  format: 'iife'
 })
 
 if (!result.success) {

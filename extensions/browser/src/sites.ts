@@ -1,10 +1,5 @@
-export type Site = 'live' | 'beta' | 'local'
-
-export type Settings = {
-  enabled: boolean
-  site: Site
-  local: string
-}
+import { onStorageChange, readStorage } from './storage'
+import { type Settings } from './types'
 
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
@@ -31,15 +26,16 @@ export function getOrigin(settings: Settings) {
 }
 
 export async function readSettings(): Promise<Settings> {
-  const stored = await chrome.storage.local.get('settings')
-
-  return Object.assign({}, DEFAULT_SETTINGS, stored.settings)
+  return Object.assign({}, DEFAULT_SETTINGS, await readStorage('settings'))
 }
 
 export function onSettingsChange(listener: (settings: Settings) => void) {
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !changes.settings) return
+  onStorageChange('settings', (settings) => listener(Object.assign({}, DEFAULT_SETTINGS, settings)))
+}
 
-    listener(Object.assign({}, DEFAULT_SETTINGS, changes.settings.newValue))
-  })
+// The site that gets the game data, null while the extension is off
+export async function getSynchronizationOrigin() {
+  const settings = await readSettings()
+
+  return settings.enabled ? getOrigin(settings) : null
 }

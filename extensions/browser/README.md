@@ -15,7 +15,7 @@ The source archive sent to the stores leaves out the game art in `res`, which th
 ## Test
 
 1. Load the extension and open https://sfgame.net. Log in, or register a free account.
-2. A small penguin appears in the top right corner of the game. Click it, the icons of the tools the site lists open in a line next to it.
+2. A small penguin appears in the top right corner of the game. Click it, the tools the site lists open as round buttons below or above it, each with its name beside it.
 3. Click the Dungeon Simulator icon. A new tab opens at https://sftools.mar21.eu/dungeons.html?sync. It shows the character at the top and fills the simulator with it. The other icons do the same for their pages, and clicking an icon again switches to the tab that is already open.
 4. Reload the game and log in again. Every open SFTools tab picks up the new data.
 5. The toolbar popup turns the extension on or off and picks the SFTools site (Live, Beta, Local). Off hides the penguin and clears the stored game data.
