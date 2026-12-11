@@ -21,8 +21,10 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
+use steam_shared::wide;
+
 use crate::paint::{self, rgb, Area, Canvas, Color, Point};
-use crate::penguin::{self, get_cursor, wide};
+use crate::penguin::{self, get_cursor};
 use crate::tools::Tool;
 
 #[derive(Default)]

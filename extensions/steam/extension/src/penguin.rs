@@ -28,6 +28,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WNDPROC, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
+use steam_shared::wide;
+
 use crate::settings::{self, Place, Site};
 use crate::tools::{self, Tool};
 use crate::{dial, hook, server};
@@ -50,10 +52,6 @@ struct State {
 }
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
-
-pub(crate) fn wide(text: &str) -> Vec<u16> {
-    text.encode_utf16().chain(std::iter::once(0)).collect()
-}
 
 unsafe extern "system" fn check_game_window(window: HWND, found: LPARAM) -> i32 {
     let mut process = 0;
@@ -235,7 +233,7 @@ unsafe fn click(window: HWND) {
     }
 }
 
-const ICON: &[u8] = include_bytes!("../../../res/favicon.png");
+const ICON: &[u8] = include_bytes!("../../../../res/favicon.png");
 
 // The picture scaled to fit and centred, as premultiplied BGRA rows
 fn draw(width: i32, height: i32) -> Vec<u8> {

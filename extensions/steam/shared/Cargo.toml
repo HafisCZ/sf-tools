@@ -1,0 +1,12 @@
+[package]
+name = "steam-shared"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Code the SFTools Steam extension and launcher share"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Networking_WinHttp"
+] }

@@ -7,7 +7,7 @@
     "dev:wsl": "WATCH_POLLING=1 vite",
     "build": "vue-tsc -b && vite build",
     "build:extension:browser": "bun run extensions/browser/build.ts",
-    "build:extension:steam": "cargo build --release --target x86_64-pc-windows-gnu --manifest-path extensions/steam/Cargo.toml",
+    "build:extension:steam": "cargo build --target x86_64-pc-windows-gnu --manifest-path extensions/steam/Cargo.toml",
     "preview": "vite preview",
     "typecheck": "vue-tsc -b",
     "test": "bun test --tsconfig-override=tsconfig.test.json",

@@ -1,0 +1,84 @@
+name: Release Steam extension
+
+on:
+  push:
+    branches: [gh-pages]
+    paths: [extensions/steam/Cargo.toml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extension-steam
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/gh-pages'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+      # Only a version the Steam release doesn't hold yet is released, so the files of one version never change
+      - id: version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' extensions/steam/Cargo.toml | head -n 1)
+          status=$(curl -sSL -o "$RUNNER_TEMP/release.json" -w '%{http_code}' "https://github.com/$GITHUB_REPOSITORY/releases/download/steam/release.json")
+
+          # No Steam release yet is a 404, anything else unexpected stops before a rebuild of a released version
+          case "$status" in
+            200) released=$(jq -r .version "$RUNNER_TEMP/release.json") ;;
+            404) released= ;;
+            *) echo "::error::The Steam release answered $status"; exit 1 ;;
+          esac
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          if [ "$version" != "$released" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: check
+    if: needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y mingw-w64
+      - run: rustup target add x86_64-pc-windows-gnu
+      - run: cargo build --release --target x86_64-pc-windows-gnu --manifest-path extensions/steam/Cargo.toml
+      # The hash and size of each file let the launcher catch broken downloads and files of another version
+      - working-directory: extensions/steam/target/x86_64-pc-windows-gnu/release
+        run: |
+          set -euo pipefail
+
+          entry() { jq -n --arg sha256 "$(sha256sum "$1" | cut -d ' ' -f 1)" --argjson size "$(stat -c %s "$1")" '{sha256: $sha256, size: $size}'; }
+          jq -cn --arg version "$VERSION" --argjson dll "$(entry sftools.dll)" --argjson exe "$(entry sftools.exe)" '{version: $version, files: {"sftools.dll": $dll, "sftools.exe": $exe}}' > release.json
+      # One Steam release holds the current version, its tag follows the commit it was built from
+      - working-directory: extensions/steam/target/x86_64-pc-windows-gnu/release
+        run: |
+          set -euo pipefail
+
+          git tag -f steam "$GITHUB_SHA"
+          git push -f origin steam
+
+          if ! gh release view steam > /dev/null 2>&1; then
+            gh release create steam --title "Steam $VERSION" --notes "Download sftools.exe and run it to install SFTools for Steam." --latest=false
+          fi
+
+          gh release edit steam --title "Steam $VERSION" --latest=false
+
+          # Files first, so a launcher never reads a list whose files aren't there yet
+          gh release upload steam sftools.dll sftools.exe --clobber
+          gh release upload steam release.json --clobber
