@@ -7,8 +7,16 @@ use windows::Win32::System::Com::{
 };
 use windows::Win32::UI::Shell::{
     FOLDERID_Desktop, FOLDERID_Programs, FileOpenDialog, IFileOpenDialog, IShellLinkW,
-    SHGetKnownFolderPath, ShellLink, FOS_PICKFOLDERS, KF_FLAG_DEFAULT, SIGDN_FILESYSPATH,
+    SHChangeNotify, SHGetKnownFolderPath, ShellLink, FOS_PICKFOLDERS, KF_FLAG_DEFAULT,
+    SHCNE_ASSOCCHANGED, SHCNF_IDLIST, SIGDN_FILESYSPATH,
 };
+
+// Windows keeps the old icon of a replaced exe until it is told to read icons again
+pub fn refresh_icons() {
+    unsafe {
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None);
+    }
+}
 
 fn start_com() {
     unsafe {

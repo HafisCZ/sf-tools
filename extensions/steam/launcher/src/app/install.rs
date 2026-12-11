@@ -214,6 +214,8 @@ fn run_install() -> Option<PathBuf> {
 
     write_uninstall_entry(&folder, &downloaded.fetched.release.version);
 
+    shell::refresh_icons();
+
     let shortcut_place = if answer.is_checked {
         "on your desktop or in the Start menu"
     } else {
@@ -309,7 +311,6 @@ fn run_uninstall() -> bool {
     dialog::ask(&Dialog {
         heading: "SFTools extension uninstalled",
         info: &info,
-        text: "You can start Shakes & Fidget from Steam as usual.",
         buttons: &[CLOSE],
         ..Default::default()
     });

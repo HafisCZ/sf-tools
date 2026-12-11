@@ -124,6 +124,8 @@ fn run_update(folder: &Path, settings_path: &Path) -> Updated {
     settings::write(settings_path, &current);
 
     if update::has_new_launcher(&downloaded) {
+        shell::refresh_icons();
+
         let arguments: Vec<String> = std::env::args().skip(1).collect();
         let is_started = std::process::Command::new(folder.join(release::LAUNCHER_FILE))
             .args(arguments)

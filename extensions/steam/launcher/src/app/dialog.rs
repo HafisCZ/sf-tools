@@ -146,9 +146,10 @@ fn get_buttons() -> Vec<HWND> {
 unsafe fn load_icon(size: i32) -> HICON {
     let mut icon = null_mut();
 
+    // Icon 2 is the plain penguin. Icon 1 is the blue tile Windows shows for the exe and shortcuts
     LoadIconWithScaleDown(
         GetModuleHandleW(null()),
-        std::ptr::without_provenance(1),
+        std::ptr::without_provenance(2),
         size,
         size,
         &mut icon,

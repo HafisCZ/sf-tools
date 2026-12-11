@@ -9,12 +9,14 @@ fn main() {
 
     let numbers = format!("{},0", version.replace('.', ","));
 
+    let shortcut = directory.join("res/shortcut.ico");
     let icon = directory.join("res/sftools.ico");
     let manifest = directory.join("res/sftools.exe.manifest");
 
     let rc = format!(
         r#"#include <winver.h>
-1 ICON "{icon}"
+1 ICON "{shortcut}"
+2 ICON "{icon}"
 1 24 "{manifest}"
 1 VERSIONINFO
 FILEVERSION {numbers}
@@ -39,6 +41,7 @@ BEGIN
   END
 END
 "#,
+        shortcut = shortcut.display().to_string().replace('\\', "/"),
         icon = icon.display().to_string().replace('\\', "/"),
         manifest = manifest.display().to_string().replace('\\', "/"),
     );
