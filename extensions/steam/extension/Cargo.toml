@@ -6,7 +6,6 @@ publish.workspace = true
 description = "Keeps SFTools in sync with your character in the game"
 
 [lib]
-# The launcher loads it into the game
 name = "sftools"
 crate-type = ["cdylib", "rlib"]
 

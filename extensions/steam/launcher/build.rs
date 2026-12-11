@@ -7,13 +7,11 @@ fn main() {
     let output = PathBuf::from(env::var("OUT_DIR").unwrap());
     let version = env::var("CARGO_PKG_VERSION").unwrap();
 
-    // Windows wants four numbers, the build number stays 0
     let numbers = format!("{},0", version.replace('.', ","));
 
     let icon = directory.join("res/sftools.ico");
     let manifest = directory.join("res/sftools.exe.manifest");
 
-    // Resource files take forward slashes on every host
     let rc = format!(
         r#"#include <winver.h>
 1 ICON "{icon}"

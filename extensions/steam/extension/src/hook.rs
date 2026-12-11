@@ -20,7 +20,6 @@ static GET_TEXT: AtomicUsize = AtomicUsize::new(0);
 static GET_URL: AtomicUsize = AtomicUsize::new(0);
 static GET_HANDLER: AtomicUsize = AtomicUsize::new(0);
 
-// Download handlers of game requests that have not been read yet, with the request address
 static PENDING: Mutex<Option<HashMap<usize, String>>> = Mutex::new(None);
 
 static GAME: Mutex<Option<Game>> = Mutex::new(None);
@@ -41,14 +40,12 @@ unsafe fn detour(target: usize, hook: usize, slot: &AtomicUsize, name: &str) {
                 log(&format!("Could not enable the {name} hook: {error}"));
             }
 
-            // The hook stays for the whole life of the game
             std::mem::forget(detour);
         }
         Err(error) => log(&format!("Could not hook {name}: {error}")),
     }
 }
 
-// False when this process never loads the game code
 pub fn install() -> bool {
     unsafe {
         let mut waited = 0;
@@ -75,7 +72,7 @@ pub fn install() -> bool {
             "il2cpp_init",
         );
 
-        // In case the game started its code before the hook was in place
+        // Fallback for when il2cpp_init already ran before the hook was in place
         std::thread::spawn(|| {
             std::thread::sleep(Duration::from_secs(20));
 
@@ -117,7 +114,7 @@ unsafe fn find_method(image: usize, class: &CStr, name: &CStr) -> usize {
         method_from_name(klass, name.as_ptr(), 0)
     };
 
-    // A method starts with the address of its code
+    // The first field of an il2cpp method is the address of its code
     let code = if method == 0 {
         0
     } else {
@@ -198,7 +195,7 @@ unsafe fn setup() {
     log("Hooks are in place");
 }
 
-// A game string holds its length at 0x10 and UTF-16 text from 0x14
+// An il2cpp string has its length at 0x10 and its UTF-16 text at 0x14
 unsafe fn read_string(string: usize) -> String {
     if string == 0 {
         return String::new();
@@ -212,7 +209,6 @@ unsafe fn read_string(string: usize) -> String {
     ))
 }
 
-// Same addresses as the fetch hook in extensions/browser/src/hook.ts
 fn is_game_request(url: &str) -> bool {
     let Some(rest) = url.strip_prefix("https://") else {
         return false;
@@ -249,7 +245,6 @@ unsafe extern "C" fn send_hook(request: usize, method: usize) -> usize {
         let mut guard = PENDING.lock().unwrap();
         let pending = guard.get_or_insert_with(HashMap::new);
 
-        // Requests that are never read would pile up
         if pending.len() > 256 {
             pending.clear();
         }
@@ -292,7 +287,6 @@ unsafe extern "C" fn get_text_hook(handler: usize, method: usize) -> usize {
     result
 }
 
-// Switching off drops what was caught
 pub fn clear() {
     *GAME.lock().unwrap() = None;
 

@@ -6,7 +6,6 @@ use std::time::Duration;
 
 use crate::settings::{self, log};
 
-// The simulator tab gets this address in its sync parameter
 pub const ADDRESS: &str = "127.0.0.1:47810";
 
 struct State {
@@ -36,7 +35,6 @@ pub fn publish(game: Option<String>) {
     CHANGED.notify_all();
 }
 
-// Wakes the open connections so they check the selected site again
 pub fn refresh() {
     STATE.lock().unwrap().version += 1;
 
@@ -88,7 +86,7 @@ fn serve(mut stream: TcpStream) -> std::io::Result<()> {
         .map(|header| header.1.trim().to_string())
         .unwrap_or_default();
 
-    // Only the selected site may read the data
+    // Only the selected site may read the game data
     if !request.starts_with("GET / ")
         || settings::get_origin(&settings::read()) != Some(origin.clone())
     {
@@ -128,7 +126,6 @@ fn stream_game(stream: &mut TcpStream, origin: &str) -> std::io::Result<()> {
         }
 
         if version == seen {
-            // Nothing new, the empty line shows if the tab is still there
             stream.write_all(b": waiting\n\n")?;
         } else if let Some(game) = game {
             stream.write_all(format!("data: {game}\n\n").as_bytes())?;

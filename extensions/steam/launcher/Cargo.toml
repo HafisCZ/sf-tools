@@ -3,7 +3,7 @@ name = "steam-launcher"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
-description = "Starts Shakes & Fidget with SFTools"
+description = "Starts Shakes & Fidget with the SFTools extension"
 
 [[bin]]
 name = "sftools"

@@ -15,7 +15,7 @@ use windows_sys::Win32::System::Registry::{
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
-use crate::vdf;
+use super::vdf;
 
 pub const APP_ID: &str = "438040";
 pub const GAME_FILE: &str = "shakesandfidget.exe";
@@ -38,7 +38,7 @@ fn read_text(key: &str, value: &str) -> Option<String> {
         )
     };
 
-    // The size counts bytes and the closing null
+    // The size is in bytes and includes the closing null
     (status == 0)
         .then(|| String::from_utf16_lossy(&buffer[..(size as usize / 2).saturating_sub(1)]))
 }
@@ -100,7 +100,6 @@ fn is_logged_in() -> bool {
         && read_number(&format!("{STEAM_KEY}\\ActiveProcess"), "ActiveUser").unwrap_or(0) != 0
 }
 
-// Starts Steam when it isn't running, then waits until someone is logged in
 pub fn wait_for_steam() -> bool {
     if is_logged_in() {
         return true;
@@ -136,7 +135,6 @@ pub fn wait_for_steam() -> bool {
     false
 }
 
-// The game's folder in whichever Steam library holds it
 pub fn find_game() -> Option<PathBuf> {
     let steam = read_text(STEAM_KEY, "SteamPath")?;
     let libraries = fs::read_to_string(

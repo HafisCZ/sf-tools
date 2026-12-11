@@ -1,4 +1,3 @@
-// Our own window in the light Windows App Installer look, one window for every step of a flow
 use std::cell::{Cell, RefCell};
 use std::ffi::c_void;
 use std::ptr::{null, null_mut};
@@ -11,7 +10,7 @@ use windows_sys::Win32::Graphics::Gdi::{
     CreateFontW, CreatePen, CreateSolidBrush, DeleteObject, DrawFocusRect, DrawTextW, FillRect,
     GetDC, InvalidateRect, ReleaseDC, RoundRect, SelectObject, SetBkMode, SetTextColor,
     CLEARTYPE_QUALITY, DEFAULT_CHARSET, DT_CALCRECT, DT_CENTER, DT_NOPREFIX, DT_SINGLELINE,
-    DT_VCENTER, DT_WORDBREAK, FW_NORMAL, FW_SEMIBOLD, HDC, PS_SOLID, TRANSPARENT,
+    DT_VCENTER, DT_WORDBREAK, FW_NORMAL, FW_SEMIBOLD, HBRUSH, HDC, HFONT, PS_SOLID, TRANSPARENT,
 };
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::SystemServices::{SS_NOPREFIX, SS_OWNERDRAW};
@@ -33,7 +32,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WS_EX_CONTROLPARENT, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE,
 };
 
-use crate::NAME;
+use super::NAME;
 
 pub struct Button {
     pub id: i32,
@@ -45,11 +44,10 @@ pub const CLOSE: Button = Button {
     label: "Close",
 };
 
-// The first button is the blue one, Cancel comes last when has_cancel is set
+// The first button is the blue one, Cancel is added last when has_cancel is set
 #[derive(Default)]
 pub struct Dialog<'a> {
     pub heading: &'a str,
-    // The line under Publisher, like the version
     pub info: &'a str,
     pub text: &'a str,
     pub buttons: &'a [Button],
@@ -77,7 +75,6 @@ const TEXT_STRONG: COLORREF = rgb(26, 26, 26);
 const TEXT_BODY: COLORREF = rgb(59, 59, 59);
 const TEXT_MUTED: COLORREF = rgb(95, 95, 95);
 
-// Client size at 100% display scale
 const WIDTH: i32 = 560;
 const HEIGHT: i32 = 328;
 
@@ -92,26 +89,36 @@ const PROGRESS_BAR_ID: i32 = 17;
 
 const TICK: usize = 1;
 
-// Handles live in cells, the window procedure reads them while the flow code changes them
+#[derive(Clone, Copy)]
+struct Controls {
+    window: HWND,
+    icon: HWND,
+    heading: HWND,
+    publisher: HWND,
+    info: HWND,
+    text: HWND,
+    checkbox: HWND,
+    progress_label: HWND,
+    progress_bar: HWND,
+    background: HBRUSH,
+}
+
+#[derive(Clone, Copy)]
+struct Fonts {
+    heading: HFONT,
+    body: HFONT,
+    small: HFONT,
+    big_icon: HICON,
+}
+
+// Cells, because the window procedure runs in the middle of the calls that change these
 #[derive(Default)]
 struct State {
-    window: Cell<usize>,
+    controls: Cell<Option<Controls>>,
+    fonts: Cell<Option<Fonts>>,
+    buttons: RefCell<Vec<HWND>>,
     dpi: Cell<i32>,
-    icon: Cell<usize>,
-    heading: Cell<usize>,
-    publisher: Cell<usize>,
-    info: Cell<usize>,
-    text: Cell<usize>,
-    checkbox: Cell<usize>,
-    progress_label: Cell<usize>,
-    progress_bar: Cell<usize>,
-    buttons: RefCell<Vec<usize>>,
     primary: Cell<i32>,
-    heading_font: Cell<usize>,
-    body_font: Cell<usize>,
-    small_font: Cell<usize>,
-    big_icon: Cell<usize>,
-    background: Cell<usize>,
     percent: Cell<u64>,
     answer: Cell<Option<i32>>,
 }
@@ -124,43 +131,21 @@ fn scale(value: i32) -> i32 {
     STATE.with(|state| value * state.dpi.get() / 96)
 }
 
-fn handle(cell: &Cell<usize>) -> HWND {
-    cell.get() as HWND
+fn get_controls() -> Controls {
+    STATE.with(|state| state.controls.get()).unwrap()
 }
 
-#[derive(Clone, Copy)]
-struct Controls {
-    window: HWND,
-    icon: HWND,
-    heading: HWND,
-    publisher: HWND,
-    info: HWND,
-    text: HWND,
-    checkbox: HWND,
-    progress_label: HWND,
-    progress_bar: HWND,
-    body_font: usize,
+fn get_fonts() -> Fonts {
+    STATE.with(|state| state.fonts.get()).unwrap()
 }
 
-fn read_controls() -> Controls {
-    STATE.with(|state| Controls {
-        window: handle(&state.window),
-        icon: handle(&state.icon),
-        heading: handle(&state.heading),
-        publisher: handle(&state.publisher),
-        info: handle(&state.info),
-        text: handle(&state.text),
-        checkbox: handle(&state.checkbox),
-        progress_label: handle(&state.progress_label),
-        progress_bar: handle(&state.progress_bar),
-        body_font: state.body_font.get(),
-    })
+fn get_buttons() -> Vec<HWND> {
+    STATE.with(|state| state.buttons.borrow().clone())
 }
 
 unsafe fn load_icon(size: i32) -> HICON {
     let mut icon = null_mut();
 
-    // The exe's own SFTools icon, resource 1
     LoadIconWithScaleDown(
         GetModuleHandleW(null()),
         std::ptr::without_provenance(1),
@@ -172,7 +157,7 @@ unsafe fn load_icon(size: i32) -> HICON {
     icon
 }
 
-unsafe fn create_font(size: i32, weight: u32) -> usize {
+unsafe fn create_font(size: i32, weight: u32) -> HFONT {
     CreateFontW(
         -scale(size),
         0,
@@ -188,60 +173,53 @@ unsafe fn create_font(size: i32, weight: u32) -> usize {
         CLEARTYPE_QUALITY as u32,
         0,
         wide("Segoe UI").as_ptr(),
-    ) as usize
+    )
 }
 
 unsafe fn delete_fonts_and_icon() {
-    STATE.with(|state| {
-        for font in [&state.heading_font, &state.body_font, &state.small_font] {
-            if font.get() != 0 {
-                DeleteObject(font.get() as *mut c_void);
-                font.set(0);
-            }
-        }
+    let Some(fonts) = STATE.with(|state| state.fonts.take()) else {
+        return;
+    };
 
-        if state.big_icon.get() != 0 {
-            DestroyIcon(state.big_icon.get() as HICON);
-            state.big_icon.set(0);
-        }
-    });
+    for font in [fonts.heading, fonts.body, fonts.small] {
+        DeleteObject(font);
+    }
+
+    DestroyIcon(fonts.big_icon);
 }
 
-// Fonts and the big icon follow the display scale
 unsafe fn create_fonts_and_icon() {
     delete_fonts_and_icon();
 
-    let heading = create_font(24, FW_SEMIBOLD);
-    let body = create_font(14, FW_NORMAL);
-    let small = create_font(13, FW_NORMAL);
-    let icon = load_icon(scale(80)) as usize;
+    let fonts = Fonts {
+        heading: create_font(24, FW_SEMIBOLD),
+        body: create_font(14, FW_NORMAL),
+        small: create_font(13, FW_NORMAL),
+        big_icon: load_icon(scale(80)),
+    };
 
-    STATE.with(|state| {
-        state.heading_font.set(heading);
-        state.body_font.set(body);
-        state.small_font.set(small);
-        state.big_icon.set(icon);
+    STATE.with(|state| state.fonts.set(Some(fonts)));
 
-        let fonts = [
-            (&state.heading, heading),
-            (&state.publisher, small),
-            (&state.info, small),
-            (&state.text, body),
-            (&state.checkbox, body),
-            (&state.progress_label, small),
-        ];
+    let controls = get_controls();
+    let assigned = [
+        (controls.heading, fonts.heading),
+        (controls.publisher, fonts.small),
+        (controls.info, fonts.small),
+        (controls.text, fonts.body),
+        (controls.checkbox, fonts.body),
+        (controls.progress_label, fonts.small),
+    ];
 
-        for entry in fonts {
-            SendMessageW(handle(entry.0), WM_SETFONT, entry.1, 1);
-        }
+    for entry in assigned {
+        SendMessageW(entry.0, WM_SETFONT, entry.1 as usize, 1);
+    }
 
-        for button in state.buttons.borrow().iter() {
-            SendMessageW(*button as HWND, WM_SETFONT, body, 1);
-        }
-    });
+    for button in get_buttons() {
+        SendMessageW(button, WM_SETFONT, fonts.body as usize, 1);
+    }
 }
 
-unsafe fn create_child(class: &str, style: u32, id: i32) -> usize {
+unsafe fn create_child(window: HWND, class: &str, style: u32, id: i32) -> HWND {
     CreateWindowExW(
         0,
         wide(class).as_ptr(),
@@ -251,11 +229,11 @@ unsafe fn create_child(class: &str, style: u32, id: i32) -> usize {
         0,
         0,
         0,
-        STATE.with(|state| handle(&state.window)),
+        window,
         id as isize as HMENU,
         GetModuleHandleW(null()),
         null(),
-    ) as usize
+    )
 }
 
 unsafe fn create_window() {
@@ -264,10 +242,7 @@ unsafe fn create_window() {
     let dpi = GetDpiForSystem() as i32;
     let background = CreateSolidBrush(BACKGROUND);
 
-    STATE.with(|state| {
-        state.dpi.set(dpi);
-        state.background.set(background as usize);
-    });
+    STATE.with(|state| state.dpi.set(dpi));
 
     let mut class: WNDCLASSEXW = std::mem::zeroed();
 
@@ -314,29 +289,27 @@ unsafe fn create_window() {
         null(),
     );
 
-    STATE.with(|state| state.window.set(window as usize));
+    let controls = Controls {
+        window,
+        icon: create_child(window, "STATIC", SS_OWNERDRAW, ICON_ID),
+        heading: create_child(window, "STATIC", SS_NOPREFIX, HEADING_ID),
+        publisher: create_child(window, "STATIC", SS_NOPREFIX, PUBLISHER_ID),
+        info: create_child(window, "STATIC", SS_NOPREFIX, INFO_ID),
+        text: create_child(window, "STATIC", SS_NOPREFIX, TEXT_ID),
+        checkbox: create_child(
+            window,
+            "BUTTON",
+            BS_AUTOCHECKBOX as u32 | WS_TABSTOP,
+            CHECKBOX_ID,
+        ),
+        progress_label: create_child(window, "STATIC", SS_NOPREFIX, PROGRESS_LABEL_ID),
+        progress_bar: create_child(window, "STATIC", SS_OWNERDRAW, PROGRESS_BAR_ID),
+        background,
+    };
 
-    let icon = create_child("STATIC", SS_OWNERDRAW, ICON_ID);
-    let heading = create_child("STATIC", SS_NOPREFIX, HEADING_ID);
-    let publisher = create_child("STATIC", SS_NOPREFIX, PUBLISHER_ID);
-    let info = create_child("STATIC", SS_NOPREFIX, INFO_ID);
-    let text = create_child("STATIC", SS_NOPREFIX, TEXT_ID);
-    let checkbox = create_child("BUTTON", BS_AUTOCHECKBOX as u32 | WS_TABSTOP, CHECKBOX_ID);
-    let progress_label = create_child("STATIC", SS_NOPREFIX, PROGRESS_LABEL_ID);
-    let progress_bar = create_child("STATIC", SS_OWNERDRAW, PROGRESS_BAR_ID);
+    SetWindowTextW(controls.publisher, wide("Publisher: SFTools").as_ptr());
 
-    SetWindowTextW(publisher as HWND, wide("Publisher: SFTools").as_ptr());
-
-    STATE.with(|state| {
-        state.icon.set(icon);
-        state.heading.set(heading);
-        state.publisher.set(publisher);
-        state.info.set(info);
-        state.text.set(text);
-        state.checkbox.set(checkbox);
-        state.progress_label.set(progress_label);
-        state.progress_bar.set(progress_bar);
-    });
+    STATE.with(|state| state.controls.set(Some(controls)));
 
     create_fonts_and_icon();
 }
@@ -348,10 +321,10 @@ unsafe fn read_text(control: HWND) -> Vec<u16> {
     text[..length.max(0) as usize].to_vec()
 }
 
-unsafe fn measure(text: &[u16], font: usize, width: i32, format: u32) -> RECT {
-    let window = STATE.with(|state| handle(&state.window));
+unsafe fn measure(text: &[u16], font: HFONT, width: i32, format: u32) -> RECT {
+    let window = get_controls().window;
     let context = GetDC(window);
-    let previous = SelectObject(context, font as *mut c_void);
+    let previous = SelectObject(context, font);
 
     let mut rect = RECT {
         left: 0,
@@ -374,7 +347,6 @@ unsafe fn measure(text: &[u16], font: usize, width: i32, format: u32) -> RECT {
     rect
 }
 
-// Sizes at 100% display scale
 unsafe fn place(control: HWND, left: i32, top: i32, width: i32, height: i32) {
     MoveWindow(
         control,
@@ -386,9 +358,9 @@ unsafe fn place(control: HWND, left: i32, top: i32, width: i32, height: i32) {
     );
 }
 
-// Places everything like the G artboards
 unsafe fn layout() {
-    let controls = read_controls();
+    let controls = get_controls();
+    let fonts = get_fonts();
 
     place(controls.icon, 32, 16, 80, 80);
     place(controls.heading, 132, 19, 396, 32);
@@ -398,7 +370,7 @@ unsafe fn layout() {
     let left = scale(32);
     let width = scale(496);
     let text = read_text(controls.text);
-    let text_height = measure(&text, controls.body_font, width, DT_WORDBREAK).bottom;
+    let text_height = measure(&text, fonts.body, width, DT_WORDBREAK).bottom;
 
     MoveWindow(controls.text, left, scale(112), width, text_height, 1);
 
@@ -406,20 +378,20 @@ unsafe fn layout() {
 
     MoveWindow(controls.checkbox, left, below, width, scale(22), 1);
     MoveWindow(controls.progress_label, left, below, width, scale(18), 1);
-    let bar_top = below + scale(24);
+    MoveWindow(
+        controls.progress_bar,
+        left,
+        below + scale(24),
+        width,
+        scale(4),
+        1,
+    );
 
-    MoveWindow(controls.progress_bar, left, bar_top, width, scale(4), 1);
-
-    let buttons = STATE.with(|state| state.buttons.borrow().clone());
+    let buttons = get_buttons();
     let widths: Vec<i32> = buttons
         .iter()
         .map(|button| {
-            let label = measure(
-                &read_text(*button as HWND),
-                controls.body_font,
-                0,
-                DT_SINGLELINE,
-            );
+            let label = measure(&read_text(*button), fonts.body, 0, DT_SINGLELINE);
 
             (label.right + scale(28)).max(scale(112))
         })
@@ -430,7 +402,7 @@ unsafe fn layout() {
 
     for index in 0..buttons.len() {
         MoveWindow(
-            buttons[index] as HWND,
+            buttons[index],
             left,
             scale(HEIGHT - 52),
             widths[index],
@@ -442,12 +414,22 @@ unsafe fn layout() {
     }
 }
 
+unsafe fn create_button(window: HWND, style: i32, id: i32, label: &str, font: HFONT) -> HWND {
+    let button = create_child(window, "BUTTON", style as u32 | WS_TABSTOP, id);
+
+    SetWindowTextW(button, wide(label).as_ptr());
+    SendMessageW(button, WM_SETFONT, font as usize, 1);
+
+    button
+}
+
 unsafe fn present(dialog: &Dialog, has_progress: bool) {
-    if STATE.with(|state| state.window.get()) == 0 {
+    if STATE.with(|state| state.controls.get()).is_none() {
         create_window();
     }
 
-    let controls = read_controls();
+    let controls = get_controls();
+    let fonts = get_fonts();
 
     SetWindowTextW(controls.heading, wide(dialog.heading).as_ptr());
     SetWindowTextW(controls.info, wide(dialog.info).as_ptr());
@@ -483,7 +465,7 @@ unsafe fn present(dialog: &Dialog, has_progress: bool) {
     }
 
     for button in STATE.with(|state| state.buttons.take()) {
-        DestroyWindow(button as HWND);
+        DestroyWindow(button);
     }
 
     let mut buttons = Vec::new();
@@ -494,31 +476,29 @@ unsafe fn present(dialog: &Dialog, has_progress: bool) {
         } else {
             BS_PUSHBUTTON
         };
-        let button = create_child(
-            "BUTTON",
-            style as u32 | WS_TABSTOP,
+        let button = create_button(
+            controls.window,
+            style,
             dialog.buttons[index].id,
+            dialog.buttons[index].label,
+            fonts.body,
         );
 
-        SetWindowTextW(button as HWND, wide(dialog.buttons[index].label).as_ptr());
-
         if dialog.are_buttons_disabled {
-            EnableWindow(button as HWND, 0);
+            EnableWindow(button, 0);
         }
 
         buttons.push(button);
     }
 
     if dialog.has_cancel {
-        let button = create_child("BUTTON", BS_PUSHBUTTON as u32 | WS_TABSTOP, IDCANCEL);
-
-        SetWindowTextW(button as HWND, wide("Cancel").as_ptr());
-
-        buttons.push(button);
-    }
-
-    for button in &buttons {
-        SendMessageW(*button as HWND, WM_SETFONT, controls.body_font, 1);
+        buttons.push(create_button(
+            controls.window,
+            BS_PUSHBUTTON,
+            IDCANCEL,
+            "Cancel",
+            fonts.body,
+        ));
     }
 
     let primary = dialog
@@ -549,13 +529,34 @@ unsafe fn present(dialog: &Dialog, has_progress: bool) {
     }
 
     if let Some(button) = focused {
-        SetFocus(button as HWND);
+        SetFocus(button);
     }
 }
 
-unsafe fn draw_button(item: &DRAWITEMSTRUCT, background: *mut c_void, font: usize) {
-    let is_disabled = item.itemState & ODS_DISABLED != 0;
-    let color = if is_disabled {
+unsafe fn draw_rounded(context: HDC, rect: RECT, diameter: i32, color: COLORREF) {
+    let brush = CreateSolidBrush(color);
+    let pen = CreatePen(PS_SOLID, 1, color);
+    let previous_brush = SelectObject(context, brush);
+    let previous_pen = SelectObject(context, pen);
+
+    RoundRect(
+        context,
+        rect.left,
+        rect.top,
+        rect.right,
+        rect.bottom,
+        diameter,
+        diameter,
+    );
+
+    SelectObject(context, previous_brush);
+    SelectObject(context, previous_pen);
+    DeleteObject(brush);
+    DeleteObject(pen);
+}
+
+unsafe fn draw_button(item: &DRAWITEMSTRUCT, background: HBRUSH, font: HFONT) {
+    let color = if item.itemState & ODS_DISABLED != 0 {
         ACCENT_DISABLED
     } else if item.itemState & ODS_SELECTED != 0 {
         ACCENT_PRESSED
@@ -563,31 +564,13 @@ unsafe fn draw_button(item: &DRAWITEMSTRUCT, background: *mut c_void, font: usiz
         ACCENT
     };
 
-    FillRect(item.hDC, &item.rcItem, background);
-
-    let brush = CreateSolidBrush(color);
-    let pen = CreatePen(PS_SOLID, 1, color);
-    let previous_brush = SelectObject(item.hDC, brush);
-    let previous_pen = SelectObject(item.hDC, pen);
     let rect = item.rcItem;
 
-    RoundRect(
-        item.hDC,
-        rect.left,
-        rect.top,
-        rect.right,
-        rect.bottom,
-        scale(8),
-        scale(8),
-    );
-
-    SelectObject(item.hDC, previous_brush);
-    SelectObject(item.hDC, previous_pen);
-    DeleteObject(brush);
-    DeleteObject(pen);
+    FillRect(item.hDC, &rect, background);
+    draw_rounded(item.hDC, rect, scale(8), color);
 
     let label = read_text(item.hwndItem);
-    let previous_font = SelectObject(item.hDC, font as *mut c_void);
+    let previous_font = SelectObject(item.hDC, font);
     let mut text_rect = rect;
 
     SetBkMode(item.hDC, TRANSPARENT as i32);
@@ -614,60 +597,31 @@ unsafe fn draw_button(item: &DRAWITEMSTRUCT, background: *mut c_void, font: usiz
     }
 }
 
-unsafe fn draw_rounded(context: HDC, rect: RECT, color: COLORREF) {
-    let brush = CreateSolidBrush(color);
-    let pen = CreatePen(PS_SOLID, 1, color);
-    let previous_brush = SelectObject(context, brush);
-    let previous_pen = SelectObject(context, pen);
-    let radius = rect.bottom - rect.top;
-
-    RoundRect(
-        context,
-        rect.left,
-        rect.top,
-        rect.right,
-        rect.bottom,
-        radius,
-        radius,
-    );
-
-    SelectObject(context, previous_brush);
-    SelectObject(context, previous_pen);
-    DeleteObject(brush);
-    DeleteObject(pen);
-}
-
-unsafe fn draw_item(item: &DRAWITEMSTRUCT) {
-    let (background, font, icon, percent) = STATE.with(|state| {
-        (
-            state.background.get() as *mut c_void,
-            state.body_font.get(),
-            state.big_icon.get(),
-            state.percent.get(),
-        )
-    });
+unsafe fn draw_item(item: &DRAWITEMSTRUCT, controls: Controls, fonts: Fonts) {
+    let rect = item.rcItem;
 
     match item.CtlID as i32 {
         ICON_ID => {
-            FillRect(item.hDC, &item.rcItem, background);
+            FillRect(item.hDC, &rect, controls.background);
             DrawIconEx(
                 item.hDC,
-                item.rcItem.left,
-                item.rcItem.top,
-                icon as HICON,
-                item.rcItem.right - item.rcItem.left,
-                item.rcItem.bottom - item.rcItem.top,
+                rect.left,
+                rect.top,
+                fonts.big_icon,
+                rect.right - rect.left,
+                rect.bottom - rect.top,
                 0,
                 null_mut(),
                 DI_NORMAL,
             );
         }
         PROGRESS_BAR_ID => {
-            let rect = item.rcItem;
             let width = (rect.right - rect.left) as u64;
+            let height = rect.bottom - rect.top;
+            let percent = STATE.with(|state| state.percent.get());
 
-            FillRect(item.hDC, &rect, background);
-            draw_rounded(item.hDC, rect, TRACK);
+            FillRect(item.hDC, &rect, controls.background);
+            draw_rounded(item.hDC, rect, height, TRACK);
 
             if percent > 0 {
                 let done = RECT {
@@ -675,10 +629,10 @@ unsafe fn draw_item(item: &DRAWITEMSTRUCT) {
                     ..rect
                 };
 
-                draw_rounded(item.hDC, done, ACCENT);
+                draw_rounded(item.hDC, done, height, ACCENT);
             }
         }
-        _ => draw_button(item, background, font),
+        _ => draw_button(item, controls.background, fonts.body),
     }
 }
 
@@ -688,6 +642,9 @@ unsafe extern "system" fn handle_message(
     wparam: WPARAM,
     lparam: LPARAM,
 ) -> LRESULT {
+    let controls = STATE.with(|state| state.controls.get());
+    let fonts = STATE.with(|state| state.fonts.get());
+
     match message {
         WM_COMMAND => {
             let id = (wparam & 0xFFFF) as i32;
@@ -695,7 +652,7 @@ unsafe extern "system" fn handle_message(
 
             if code == BN_CLICKED && id != CHECKBOX_ID {
                 STATE.with(|state| {
-                    // Enter gives IDOK, which means the blue button
+                    // Enter arrives as IDOK and stands for the blue button
                     let answer = if id == IDOK { state.primary.get() } else { id };
 
                     if answer != 0 {
@@ -712,12 +669,11 @@ unsafe extern "system" fn handle_message(
             return 0;
         }
         WM_CTLCOLORSTATIC | WM_CTLCOLORBTN => {
-            let control = lparam as usize;
-
-            return STATE.with(|state| {
-                let color = if control == state.heading.get() || control == state.checkbox.get() {
+            if let Some(controls) = controls {
+                let control = lparam as HWND;
+                let color = if control == controls.heading || control == controls.checkbox {
                     TEXT_STRONG
-                } else if control == state.text.get() {
+                } else if control == controls.text {
                     TEXT_BODY
                 } else {
                     TEXT_MUTED
@@ -726,32 +682,36 @@ unsafe extern "system" fn handle_message(
                 SetTextColor(wparam as HDC, color);
                 SetBkMode(wparam as HDC, TRANSPARENT as i32);
 
-                state.background.get() as LRESULT
-            });
+                return controls.background as LRESULT;
+            }
         }
         WM_DRAWITEM => {
-            draw_item(&*(lparam as *const DRAWITEMSTRUCT));
+            if let (Some(controls), Some(fonts)) = (controls, fonts) {
+                draw_item(&*(lparam as *const DRAWITEMSTRUCT), controls, fonts);
 
-            return 1;
+                return 1;
+            }
         }
         WM_DPICHANGED => {
-            let suggested = &*(lparam as *const RECT);
+            if controls.is_some() {
+                let suggested = &*(lparam as *const RECT);
 
-            STATE.with(|state| state.dpi.set(((wparam >> 16) & 0xFFFF) as i32));
+                STATE.with(|state| state.dpi.set(((wparam >> 16) & 0xFFFF) as i32));
 
-            create_fonts_and_icon();
-            SetWindowPos(
-                window,
-                null_mut(),
-                suggested.left,
-                suggested.top,
-                suggested.right - suggested.left,
-                suggested.bottom - suggested.top,
-                SWP_NOZORDER | SWP_NOACTIVATE,
-            );
-            layout();
+                create_fonts_and_icon();
+                SetWindowPos(
+                    window,
+                    null_mut(),
+                    suggested.left,
+                    suggested.top,
+                    suggested.right - suggested.left,
+                    suggested.bottom - suggested.top,
+                    SWP_NOZORDER | SWP_NOACTIVATE,
+                );
+                layout();
 
-            return 0;
+                return 0;
+            }
         }
         _ => {}
     }
@@ -759,13 +719,10 @@ unsafe extern "system" fn handle_message(
     DefWindowProcW(window, message, wparam, lparam)
 }
 
-// Waits for a button, or until on_tick says the step is done, which gives None
 unsafe fn run_loop(on_tick: &mut dyn FnMut() -> bool) -> Option<i32> {
-    let window = STATE.with(|state| {
-        state.answer.set(None);
+    let window = get_controls().window;
 
-        handle(&state.window)
-    });
+    STATE.with(|state| state.answer.set(None));
 
     SetTimer(window, TICK, 100, None);
 
@@ -804,7 +761,7 @@ pub fn ask(dialog: &Dialog) -> Answer {
         present(dialog, false);
 
         let button = run_loop(&mut || false).unwrap_or(IDCANCEL);
-        let checkbox = STATE.with(|state| handle(&state.checkbox));
+        let checkbox = get_controls().checkbox;
 
         Answer {
             button,
@@ -813,7 +770,6 @@ pub fn ask(dialog: &Dialog) -> Answer {
     }
 }
 
-// Moves on by itself once is_done says so, false when the player cancels first
 pub fn wait_until(dialog: &Dialog, is_done: &dyn Fn() -> bool) -> bool {
     unsafe {
         present(dialog, false);
@@ -835,15 +791,14 @@ impl Progress {
 }
 
 unsafe fn show_progress(done: u64, total: u64) {
-    let (label, bar) = STATE.with(|state| {
-        state.percent.set(if total > 0 {
-            done.min(total) * 100 / total
-        } else {
-            0
-        });
+    let controls = get_controls();
+    let percent = if total > 0 {
+        done.min(total) * 100 / total
+    } else {
+        0
+    };
 
-        (handle(&state.progress_label), handle(&state.progress_bar))
-    });
+    STATE.with(|state| state.percent.set(percent));
 
     let megabytes = |bytes: u64| bytes as f64 / 1_048_576.0;
     let text = if total > 0 {
@@ -852,11 +807,11 @@ unsafe fn show_progress(done: u64, total: u64) {
         String::new()
     };
 
-    SetWindowTextW(label, wide(&text).as_ptr());
-    InvalidateRect(bar, null(), 0);
+    SetWindowTextW(controls.progress_label, wide(&text).as_ptr());
+    InvalidateRect(controls.progress_bar, null(), 0);
 }
 
-// Runs the work beside the window, None when the player cancels first
+// None when the player cancels. The work then finishes in the background and is thrown away
 pub fn run_with_progress<T: Send + 'static>(
     dialog: &Dialog,
     work: impl FnOnce(&Progress) -> T + Send + 'static,
@@ -871,7 +826,6 @@ pub fn run_with_progress<T: Send + 'static>(
     };
     let slot = result.clone();
 
-    // A cancelled download finishes in the background and is thrown away
     std::thread::spawn(move || {
         let value = work(&progress);
 
@@ -900,12 +854,11 @@ pub fn run_with_progress<T: Send + 'static>(
 
 pub fn close() {
     unsafe {
-        let window = STATE.with(|state| state.window.replace(0));
-        if window == 0 {
+        let Some(controls) = STATE.with(|state| state.controls.take()) else {
             return;
-        }
+        };
 
-        DestroyWindow(window as HWND);
+        DestroyWindow(controls.window);
         delete_fonts_and_icon();
 
         STATE.with(|state| state.buttons.replace(Vec::new()));

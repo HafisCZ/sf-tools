@@ -74,7 +74,7 @@ jobs:
           git push -f origin steam
 
           if ! gh release view steam > /dev/null 2>&1; then
-            gh release create steam --title "Steam $VERSION" --notes "Download sftools.exe and run it to install SFTools for Steam." --latest=false
+            gh release create steam --title "Steam $VERSION" --notes "The SFTools extension for Shakes & Fidget on Steam. Download sftools.exe and run it to install." --latest=false
           fi
 
           gh release edit steam --title "Steam $VERSION" --latest=false

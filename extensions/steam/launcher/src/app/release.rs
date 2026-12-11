@@ -1,8 +1,6 @@
-// What each Steam release carries in release.json
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-// Only these files are ever downloaded, whatever else the list names
 pub const EXTENSION_FILE: &str = "sftools.dll";
 pub const LAUNCHER_FILE: &str = "sftools.exe";
 

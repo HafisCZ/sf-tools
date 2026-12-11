@@ -4,24 +4,25 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::ptr::{null, null_mut};
 
-use steam_shared::wide;
+use steam_shared::{
+    data_folder, wide, EXTENSION_LOG_FILE, EXTENSION_SETTINGS_FILE, LAUNCHER_SETTINGS_FILE,
+};
 use windows_sys::Win32::System::Registry::{
     RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegSetValueExW, HKEY, HKEY_CURRENT_USER,
     KEY_WRITE, REG_DWORD, REG_OPTION_NON_VOLATILE, REG_SZ,
 };
 use windows_sys::Win32::System::Threading::CREATE_NO_WINDOW;
 
-use crate::dialog::{self, Button, Dialog, CLOSE};
-use crate::release::{EXTENSION_FILE, LAUNCHER_FILE};
-use crate::steam::{self, GAME_FILE};
-use crate::{
-    data_folder, install_folder, installed_version, shell, update, version_line,
-    wait_for_game_to_close, NAME,
+use super::dialog::{self, Button, Dialog, CLOSE};
+use super::release::{EXTENSION_FILE, LAUNCHER_FILE};
+use super::steam::{self, GAME_FILE};
+use super::{
+    install_folder, installed_version, shell, update, version_line, wait_for_game_to_close, NAME,
 };
 
 const UNINSTALL_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SFTools";
 const SHORTCUT_FILE: &str = "SFTools.lnk";
-const SHORTCUT_TEXT: &str = "Starts Shakes & Fidget with SFTools";
+const SHORTCUT_TEXT: &str = "Starts Shakes & Fidget with the SFTools extension";
 
 pub fn is_installed_copy() -> bool {
     let Ok(program) = std::env::current_exe() else {
@@ -59,7 +60,6 @@ unsafe fn set_number(key: HKEY, name: &str, value: u32) {
     );
 }
 
-// The entry in Windows' installed apps list
 fn write_uninstall_entry(folder: &Path, version: &str) {
     let program = folder.join(LAUNCHER_FILE).display().to_string();
     let size: u64 = fs::read_dir(folder)
@@ -104,21 +104,6 @@ fn write_uninstall_entry(folder: &Path, version: &str) {
     }
 }
 
-// The version.dll test build that sat in the game folder before the launcher
-fn remove_test_build(game: &Path) {
-    let path = game.join("version.dll");
-
-    let is_ours = fs::read(&path).is_ok_and(|bytes| {
-        bytes
-            .windows(b"SFToolsPenguin".len())
-            .any(|window| window == b"SFToolsPenguin")
-    });
-
-    if is_ours {
-        let _ = fs::remove_file(path);
-    }
-}
-
 const INSTALL: Button = Button {
     id: 100,
     label: "Install",
@@ -136,9 +121,9 @@ fn download_with_retries(info: &str) -> Option<update::Downloaded> {
     loop {
         let result = dialog::run_with_progress(
             &Dialog {
-                heading: "Installing SFTools",
+                heading: "Installing SFTools extension",
                 info,
-                text: "Downloading the extension from GitHub.",
+                text: "Downloading the SFTools extension from GitHub.",
                 buttons: &[INSTALL],
                 are_buttons_disabled: true,
                 has_cancel: true,
@@ -158,7 +143,7 @@ fn download_with_retries(info: &str) -> Option<update::Downloaded> {
         let answer = dialog::ask(&Dialog {
             heading: "Download failed",
             info,
-            text: "The extension couldn't be downloaded from GitHub. Check your connection and try again.",
+            text: "The SFTools extension could not be downloaded from GitHub. Check your internet connection and try again.",
             buttons: &[TRY_AGAIN],
             has_cancel: true,
             ..Default::default()
@@ -170,14 +155,13 @@ fn download_with_retries(info: &str) -> Option<update::Downloaded> {
     }
 }
 
-// The installer's own version until the downloaded one is known
 fn run_install() -> Option<PathBuf> {
     let info = version_line(env!("CARGO_PKG_VERSION"));
 
     let answer = dialog::ask(&Dialog {
-        heading: "Install SFTools?",
+        heading: "Install SFTools extension?",
         info: &info,
-        text: "Adds the SFTools penguin to Shakes & Fidget on Steam. Start the game with the SFTools shortcut, Steam's Play button starts it without SFTools.",
+        text: "The SFTools extension adds a penguin button to Shakes & Fidget on Steam. Click it in the game to open SFTools with your character already loaded. To use the extension, start the game with the SFTools shortcut instead of the Play button in Steam.",
         buttons: &[INSTALL],
         has_cancel: true,
         checkbox: Some("Add a desktop shortcut"),
@@ -190,7 +174,10 @@ fn run_install() -> Option<PathBuf> {
     }
 
     if steam::is_running(GAME_FILE)
-        && !wait_for_game_to_close(&info, "Installing continues as soon as it closes.")
+        && !wait_for_game_to_close(
+            &info,
+            "Close the game to continue installing the SFTools extension.",
+        )
     {
         return None;
     }
@@ -200,9 +187,12 @@ fn run_install() -> Option<PathBuf> {
 
     if update::write_files(&folder, &downloaded).is_err() {
         dialog::ask(&Dialog {
-            heading: "SFTools couldn't be installed",
+            heading: "Installation failed",
             info: &info,
-            text: &format!("Windows didn't allow writing to {}.", folder.display()),
+            text: &format!(
+                "The SFTools extension could not be saved to {}.",
+                folder.display()
+            ),
             buttons: &[CLOSE],
             ..Default::default()
         });
@@ -224,14 +214,16 @@ fn run_install() -> Option<PathBuf> {
 
     write_uninstall_entry(&folder, &downloaded.fetched.release.version);
 
-    if let Some(game) = steam::find_game() {
-        remove_test_build(&game);
-    }
+    let shortcut_place = if answer.is_checked {
+        "on your desktop or in the Start menu"
+    } else {
+        "in the Start menu"
+    };
 
     let done = dialog::ask(&Dialog {
-        heading: "SFTools is installed",
+        heading: "SFTools extension installed",
         info: &version_line(&downloaded.fetched.release.version),
-        text: "Start the game with the SFTools shortcut in the Start menu. Steam's Play button starts it without SFTools.",
+        text: &format!("Start the game with the SFTools shortcut {shortcut_place}. The Play button in Steam starts it without the extension."),
         buttons: &[START, CLOSE],
         ..Default::default()
     });
@@ -249,31 +241,33 @@ pub fn install() {
     }
 }
 
-const REMOVE: Button = Button {
+const UNINSTALL: Button = Button {
     id: 104,
-    label: "Remove",
+    label: "Uninstall",
 };
 
-// True once everything but the running launcher is gone
 fn run_uninstall() -> bool {
     let info = version_line(&installed_version());
 
     let answer = dialog::ask(&Dialog {
-        heading: "Remove SFTools?",
+        heading: "Uninstall SFTools extension?",
         info: &info,
-        text: "Removes SFTools, its shortcuts and the extension. The game itself stays as it is.",
-        buttons: &[REMOVE],
+        text: "This removes the SFTools extension and its shortcuts from your computer. Shakes & Fidget itself is not changed.",
+        buttons: &[UNINSTALL],
         has_cancel: true,
-        checkbox: Some("Also delete the settings"),
+        checkbox: Some("Also delete the extension settings"),
         ..Default::default()
     });
 
-    if answer.button != REMOVE.id {
+    if answer.button != UNINSTALL.id {
         return false;
     }
 
     if steam::is_running(GAME_FILE)
-        && !wait_for_game_to_close(&info, "Removing continues as soon as it closes.")
+        && !wait_for_game_to_close(
+            &info,
+            "Close the game to continue uninstalling the SFTools extension.",
+        )
     {
         return false;
     }
@@ -301,18 +295,21 @@ fn run_uninstall() -> bool {
     if answer.is_checked {
         let data = data_folder();
 
-        for file in ["steam.txt", "steam.log", "launcher.txt"] {
+        for file in [
+            EXTENSION_SETTINGS_FILE,
+            EXTENSION_LOG_FILE,
+            LAUNCHER_SETTINGS_FILE,
+        ] {
             let _ = fs::remove_file(data.join(file));
         }
 
-        // Only goes when nothing else of SFTools is left in it
         let _ = fs::remove_dir(&data);
     }
 
     dialog::ask(&Dialog {
-        heading: "SFTools was removed",
+        heading: "SFTools extension uninstalled",
         info: &info,
-        text: "Shakes & Fidget starts from Steam as before.",
+        text: "You can start Shakes & Fidget from Steam as usual.",
         buttons: &[CLOSE],
         ..Default::default()
     });
@@ -329,7 +326,7 @@ pub fn uninstall() {
         return;
     }
 
-    // The running launcher can't delete itself, cmd removes the folder once it has closed
+    // A running exe cannot delete itself, so cmd removes the folder a moment later
     let _ = Command::new("cmd.exe")
         .raw_arg(format!(
             "/c ping -n 3 127.0.0.1 > NUL & rmdir /s /q \"{}\"",

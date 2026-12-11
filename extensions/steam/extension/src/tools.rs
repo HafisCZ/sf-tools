@@ -7,22 +7,17 @@ use steam_shared::download;
 pub struct Picture {
     pub width: usize,
     pub height: usize,
-    // Red, green, blue and alpha bytes, row by row
     pub pixels: Vec<u8>,
 }
 
 #[derive(Clone)]
 pub struct Tool {
     pub name: String,
-    // Page on the site, like /dungeons.html
     pub path: String,
-    // None when the picture is a kind the extension can't read
     pub picture: Option<Picture>,
 }
 
-// Path and query of a link on the site, None when it leads off the site
 fn resolve(origin: &str, link: &str) -> Option<String> {
-    // Spaces and quotes would break the address handed to the browser
     if link
         .chars()
         .any(|character| !character.is_ascii_graphic() || "\"<>\\^`{|}".contains(character))
@@ -66,7 +61,6 @@ fn resolve(origin: &str, link: &str) -> Option<String> {
     })
 }
 
-// Gray, gray with alpha and RGB pixels as RGBA
 fn into_rgba(pixels: Vec<u8>, channels: usize) -> Vec<u8> {
     if channels == 4 {
         return pixels;
@@ -82,7 +76,7 @@ fn into_rgba(pixels: Vec<u8>, channels: usize) -> Vec<u8> {
         .collect()
 }
 
-fn decode_png(body: &[u8]) -> Option<Picture> {
+pub fn decode_png(body: &[u8]) -> Option<Picture> {
     let mut decoder = png::Decoder::new(body);
 
     decoder.set_transformations(png::Transformations::normalize_to_color8());
@@ -134,7 +128,6 @@ fn read_link(origin: &str, entry: &Value) -> Option<Link> {
     })
 }
 
-// Err when a picture can't be downloaded at all, that fails the whole list like in the browser
 fn read_tool(origin: &str, entry: &Value) -> Result<Option<Tool>, ()> {
     let Some(link) = read_link(origin, entry) else {
         return Ok(None);
@@ -163,7 +156,6 @@ fn read_tool(origin: &str, entry: &Value) -> Result<Option<Tool>, ()> {
     }))
 }
 
-// The list the site gives in extension.json, None when it can't be read
 pub fn read_tools(origin: &str) -> Option<Vec<Tool>> {
     let response = download(&format!("{origin}/extension.json"))?;
     if !(200..300).contains(&response.status) {

@@ -36,7 +36,6 @@ unsafe fn read_part(text: *mut u16, length: u32) -> String {
     String::from_utf16_lossy(std::slice::from_raw_parts(text, length as usize))
 }
 
-// One session for the whole run, so later downloads reuse its connections
 fn get_session() -> *mut c_void {
     static SESSION: OnceLock<usize> = OnceLock::new();
 
@@ -71,7 +70,6 @@ pub fn download(url: &str) -> Option<Response> {
     download_with(url, None, &mut |_, _| {})
 }
 
-// Progress gets the bytes read so far and the size the server announced
 pub fn download_with(
     url: &str,
     timeout_ms: Option<i32>,
@@ -81,7 +79,7 @@ pub fn download_with(
         let address = wide(url);
         let mut parts: URL_COMPONENTS = std::mem::zeroed();
 
-        // A length with no text asks for that part as a place in the address
+        // A length without a buffer makes WinHttpCrackUrl point into the address instead of copying
         parts.dwStructSize = std::mem::size_of::<URL_COMPONENTS>() as u32;
         parts.dwHostNameLength = u32::MAX;
         parts.dwUrlPathLength = u32::MAX;

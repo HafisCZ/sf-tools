@@ -1,5 +1,3 @@
-// Steam's key value text files, like libraryfolders.vdf and the app manifests
-
 enum Value {
     Text(String),
     Group(Vec<Entry>),
@@ -20,7 +18,6 @@ impl Reader<'_> {
             if character.is_whitespace() {
                 self.characters.next();
             } else if character == '/' {
-                // Comments run to the end of the line
                 while self.characters.next().is_some_and(|next| next != '\n') {}
             } else {
                 break;
@@ -111,7 +108,6 @@ fn as_text(value: Option<&Value>) -> Option<&str> {
     }
 }
 
-// Folders of the Steam libraries that hold the app, from libraryfolders.vdf
 pub fn find_libraries_with_app(text: &str, app_id: &str) -> Vec<String> {
     let Some(entries) = parse(text) else {
         return Vec::new();
@@ -136,7 +132,6 @@ pub fn find_libraries_with_app(text: &str, app_id: &str) -> Vec<String> {
         .collect()
 }
 
-// Folder name under steamapps\common, from an appmanifest file
 pub fn read_install_dir(text: &str) -> Option<String> {
     let entries = parse(text)?;
     let state = as_group(find(&entries, "AppState"))?;

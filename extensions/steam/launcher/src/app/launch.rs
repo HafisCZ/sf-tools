@@ -16,7 +16,7 @@ use windows_sys::Win32::System::Threading::{
     STARTUPINFOW,
 };
 
-use crate::steam::{APP_ID, GAME_FILE};
+use super::steam::{APP_ID, GAME_FILE};
 
 pub struct Started {
     pub process: HANDLE,
@@ -27,7 +27,7 @@ fn to_wide(text: &OsStr) -> Vec<u16> {
     text.encode_wide().collect()
 }
 
-// Steam passes these to the games it starts, the game's Steam login needs them
+// The game's Steam login only works with SteamAppId and SteamGameId set, like Steam sets them
 fn build_environment() -> Vec<u16> {
     let mut entries: Vec<Vec<u16>> = std::env::vars_os()
         .filter(|variable| {
@@ -48,7 +48,7 @@ fn build_environment() -> Vec<u16> {
         entries.push(format!("{name}={APP_ID}").encode_utf16().collect());
     }
 
-    // Windows wants the block sorted by name
+    // Windows expects the environment block sorted by name
     entries.sort_by_key(|entry| String::from_utf16_lossy(entry).to_uppercase());
 
     let mut block = Vec::new();
@@ -86,7 +86,7 @@ unsafe fn load_library(process: HANDLE, library: &Path) -> bool {
         &mut written,
     ) != 0;
 
-    // Kernel32 sits at the same address in every process of this Windows session
+    // Kernel32 is loaded at the same address in every process, so our address is valid in the game
     let load = GetProcAddress(
         GetModuleHandleW(wide("kernel32.dll").as_ptr()),
         c"LoadLibraryW".as_ptr() as *const u8,
@@ -105,7 +105,7 @@ unsafe fn load_library(process: HANDLE, library: &Path) -> bool {
             GetExitCodeThread(thread, &mut code);
             CloseHandle(thread);
 
-            // The low half of the module address, never 0 for a loaded file
+            // The exit code is the low half of the module address, 0 when loading failed
             is_loaded = code != 0;
         }
     }
@@ -115,7 +115,6 @@ unsafe fn load_library(process: HANDLE, library: &Path) -> bool {
     is_loaded
 }
 
-// Starts the game held at its first line, loads the extension, then lets it run
 pub fn start(game: &Path, library: Option<&Path>) -> Option<Started> {
     unsafe {
         let program = game.join(GAME_FILE);
@@ -157,7 +156,6 @@ pub fn start(game: &Path, library: Option<&Path>) -> Option<Started> {
     }
 }
 
-// True when the game closes with an error within its first minute
 pub fn did_crash_early(process: HANDLE) -> bool {
     unsafe {
         let has_closed = WaitForSingleObject(process, 60_000) == WAIT_OBJECT_0;

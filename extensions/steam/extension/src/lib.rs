@@ -21,7 +21,6 @@ const DLL_PROCESS_ATTACH: u32 = 1;
 #[no_mangle]
 pub unsafe extern "system" fn DllMain(_module: usize, reason: u32, _reserved: usize) -> i32 {
     if reason == DLL_PROCESS_ATTACH {
-        // Everything waits on its own thread, nothing may block the loader here
         std::thread::spawn(start);
     }
 
@@ -30,7 +29,6 @@ pub unsafe extern "system" fn DllMain(_module: usize, reason: u32, _reserved: us
 
 #[cfg(windows)]
 fn start() {
-    // Gives up when the game code never loads
     if !hook::install() {
         return;
     }

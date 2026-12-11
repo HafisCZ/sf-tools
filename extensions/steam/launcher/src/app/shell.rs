@@ -1,4 +1,3 @@
-// Shortcuts, known folders and the folder picker, which Windows only offers as COM objects
 use std::path::{Path, PathBuf};
 
 use windows::core::{Interface, HSTRING};

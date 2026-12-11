@@ -1,7 +1,10 @@
 use std::fs;
 use std::io::Write;
-use std::path::PathBuf;
 use std::sync::Mutex;
+
+use steam_shared::{
+    data_folder, read_values, write_values, EXTENSION_LOG_FILE, EXTENSION_SETTINGS_FILE,
+};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Site {
@@ -26,10 +29,6 @@ pub struct Settings {
 
 static SETTINGS: Mutex<Option<Settings>> = Mutex::new(None);
 
-fn folder() -> PathBuf {
-    PathBuf::from(std::env::var("APPDATA").unwrap_or_default()).join("SFTools")
-}
-
 fn load() -> Settings {
     let mut settings = Settings {
         enabled: true,
@@ -41,26 +40,19 @@ fn load() -> Settings {
     let mut top = None;
     let mut left = None;
 
-    for line in fs::read_to_string(folder().join("steam.txt"))
-        .unwrap_or_default()
-        .lines()
-    {
-        let Some((name, value)) = line.split_once('=') else {
-            continue;
-        };
-
-        match name {
-            "enabled" => settings.enabled = value == "true",
+    for value in read_values(&data_folder().join(EXTENSION_SETTINGS_FILE)) {
+        match value.0.as_str() {
+            "enabled" => settings.enabled = value.1 == "true",
             "site" => {
-                settings.site = match value {
+                settings.site = match value.1.as_str() {
                     "beta" => Site::Beta,
                     "local" => Site::Local,
                     _ => Site::Live,
                 }
             }
-            "local" => settings.local = value.to_string(),
-            "top" => top = value.parse().ok(),
-            "left" => left = value.parse().ok(),
+            "local" => settings.local = value.1,
+            "top" => top = value.1.parse().ok(),
+            "left" => left = value.1.parse().ok(),
             _ => {}
         }
     }
@@ -72,28 +64,37 @@ fn load() -> Settings {
     settings
 }
 
-fn save(settings: &Settings) {
+fn write(settings: &Settings) {
     let site = match settings.site {
         Site::Live => "live",
         Site::Beta => "beta",
         Site::Local => "local",
     };
 
-    let mut text = format!(
-        "enabled={}\nsite={}\nlocal={}\n",
-        settings.enabled, site, settings.local
-    );
+    let mut values = vec![
+        ("enabled", settings.enabled.to_string()),
+        ("site", site.to_string()),
+        ("local", settings.local.clone()),
+    ];
 
     if let Some(place) = &settings.place {
-        text.push_str(&format!("top={}\nleft={}\n", place.top, place.left));
+        values.push(("top", place.top.to_string()));
+        values.push(("left", place.left.to_string()));
     }
 
-    let _ = fs::create_dir_all(folder());
-    let _ = fs::write(folder().join("steam.txt"), text);
+    write_values(&data_folder().join(EXTENSION_SETTINGS_FILE), &values);
 }
 
 pub fn read() -> Settings {
     SETTINGS.lock().unwrap().get_or_insert_with(load).clone()
+}
+
+pub fn change(change: impl FnOnce(&mut Settings)) {
+    change(SETTINGS.lock().unwrap().get_or_insert_with(load));
+}
+
+pub fn save() {
+    write(SETTINGS.lock().unwrap().get_or_insert_with(load));
 }
 
 pub fn update(change: impl FnOnce(&mut Settings)) {
@@ -101,10 +102,9 @@ pub fn update(change: impl FnOnce(&mut Settings)) {
     let settings = guard.get_or_insert_with(load);
 
     change(settings);
-    save(settings);
+    write(settings);
 }
 
-// The site that gets the data, as the browser writes it in its Origin header
 pub fn get_origin(settings: &Settings) -> Option<String> {
     match settings.site {
         Site::Live => Some("https://sftools.mar21.eu".to_string()),
@@ -129,14 +129,14 @@ pub fn get_origin(settings: &Settings) -> Option<String> {
     }
 }
 
-// Setup notes only, never game data. Starts empty on every game start
 pub fn log(text: &str) {
     static STARTED: Mutex<bool> = Mutex::new(false);
 
     let mut started = STARTED.lock().unwrap();
-    let path = folder().join("steam.log");
+    let folder = data_folder();
+    let path = folder.join(EXTENSION_LOG_FILE);
 
-    let _ = fs::create_dir_all(folder());
+    let _ = fs::create_dir_all(folder);
 
     if !*started {
         let _ = fs::write(&path, "");

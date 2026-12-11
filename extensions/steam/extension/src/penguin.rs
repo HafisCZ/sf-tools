@@ -4,11 +4,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
-use windows_sys::Win32::Graphics::Gdi::{
-    ClientToScreen, CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetDC, ReleaseDC,
-    SelectObject, AC_SRC_ALPHA, AC_SRC_OVER, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, BLENDFUNCTION,
-    DIB_RGB_COLORS,
-};
+use windows_sys::Win32::Graphics::Gdi::ClientToScreen;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Threading::GetCurrentProcessId;
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
@@ -19,17 +15,18 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     DefWindowProcW, DestroyMenu, EnumWindows, GetClassNameW, GetClientRect, GetCursorPos,
     GetWindowLongPtrW, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, IsIconic,
     IsWindowVisible, LoadCursorW, PostMessageW, RegisterClassW, RegisterWindowMessageW,
-    SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow, TrackPopupMenu,
-    UpdateLayeredWindow, GWLP_WNDPROC, IDC_HAND, MA_NOACTIVATE, MF_BYCOMMAND, MF_CHECKED,
-    MF_SEPARATOR, MF_STRING, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SW_HIDE, SW_RESTORE,
-    SW_SHOWNOACTIVATE, SW_SHOWNORMAL, TPM_RETURNCMD, TPM_RIGHTBUTTON, ULW_ALPHA, WM_APP,
-    WM_CAPTURECHANGED, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MOUSEACTIVATE,
-    WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_WINDOWPOSCHANGED, WM_XBUTTONDOWN, WNDCLASSW,
-    WNDPROC, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
+    SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow, TrackPopupMenu, GWLP_WNDPROC,
+    IDC_HAND, MA_NOACTIVATE, MF_BYCOMMAND, MF_CHECKED, MF_SEPARATOR, MF_STRING, SWP_NOACTIVATE,
+    SWP_NOSIZE, SWP_NOZORDER, SW_HIDE, SW_RESTORE, SW_SHOWNOACTIVATE, SW_SHOWNORMAL, TPM_RETURNCMD,
+    TPM_RIGHTBUTTON, WM_APP, WM_CAPTURECHANGED, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP,
+    WM_MBUTTONDOWN, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP,
+    WM_WINDOWPOSCHANGED, WM_XBUTTONDOWN, WNDCLASSW, WNDPROC, WS_EX_LAYERED, WS_EX_NOACTIVATE,
+    WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
 use steam_shared::wide;
 
+use crate::paint::{self, Canvas};
 use crate::settings::{self, Place, Site};
 use crate::tools::{self, Tool};
 use crate::{dial, hook, server};
@@ -119,7 +116,6 @@ pub(crate) unsafe fn open_tool(name: &str, path: &str) {
     };
 
     if server::has_clients() {
-        // Tool pages are titled like this, the browser shows the title of the visible tab
         let mut search = BrowserSearch {
             title: format!("SFTools - {name}"),
             found: 0,
@@ -141,7 +137,7 @@ pub(crate) unsafe fn open_tool(name: &str, path: &str) {
         }
     }
 
-    // Opened through the desktop shell. A browser started by the game itself counts as the game for Steam
+    // Opened through explorer.exe, because Steam counts a browser started by the game as the game
     ShellExecuteW(
         null_mut(),
         wide("open").as_ptr(),
@@ -153,16 +149,13 @@ pub(crate) unsafe fn open_tool(name: &str, path: &str) {
 }
 
 struct ToolList {
-    // Site the list is read from
     origin: String,
-    // None while reading, after a failed read and for an empty list
     tools: Option<Vec<Tool>>,
     is_reading: bool,
 }
 
 static TOOL_LIST: Mutex<Option<ToolList>> = Mutex::new(None);
 
-// Tools kept for the selected site, without them the penguin is gray
 fn get_kept_tools() -> Option<Vec<Tool>> {
     let origin = settings::get_origin(&settings::read())?;
     let guard = TOOL_LIST.lock().unwrap();
@@ -174,7 +167,6 @@ fn get_kept_tools() -> Option<Vec<Tool>> {
         .clone()
 }
 
-// Reads the list away from the game thread, the penguin gets WM_APP when it is done
 unsafe fn update_tool_list(window: HWND, is_forced: bool) {
     let current = settings::read();
     if !current.enabled {
@@ -206,7 +198,6 @@ unsafe fn update_tool_list(window: HWND, is_forced: bool) {
     std::thread::spawn(move || {
         let tools = tools::read_tools(&origin).filter(|tools| !tools.is_empty());
 
-        // The site may have changed while reading
         if let Some(list) = TOOL_LIST
             .lock()
             .unwrap()
@@ -221,7 +212,6 @@ unsafe fn update_tool_list(window: HWND, is_forced: bool) {
     });
 }
 
-// A gray penguin only reads the list again, a finished read never opens the dial
 unsafe fn click(window: HWND) {
     if !settings::read().enabled {
         return;
@@ -235,55 +225,23 @@ unsafe fn click(window: HWND) {
 
 const ICON: &[u8] = include_bytes!("../../../../res/favicon.png");
 
-// The picture scaled to fit and centred, as premultiplied BGRA rows
 fn draw(width: i32, height: i32) -> Vec<u8> {
-    let mut reader = png::Decoder::new(ICON).read_info().unwrap();
-    let mut source = vec![0u8; reader.output_buffer_size()];
+    let picture = tools::decode_png(ICON).unwrap();
+    let side = width.min(height);
 
-    let info = reader.next_frame(&mut source).unwrap();
-    let source_width = info.width as usize;
-    let source_height = info.height as usize;
+    let mut canvas = Canvas::new(width as usize, height as usize);
 
-    let side = width.min(height) as usize;
-    let left = (width as usize - side) / 2;
-    let top = (height as usize - side) / 2;
+    canvas.picture(
+        &picture,
+        ((width - side) / 2) as i64,
+        ((height - side) / 2) as i64,
+        side as usize,
+        side as usize,
+    );
 
-    let mut pixels = vec![0u8; (width * height * 4) as usize];
-
-    for y in 0..side {
-        for x in 0..side {
-            let from_x = x * source_width / side;
-            let from_y = y * source_height / side;
-            let to_x = ((x + 1) * source_width / side).max(from_x + 1);
-            let to_y = ((y + 1) * source_height / side).max(from_y + 1);
-
-            let mut sum = [0u32; 4];
-
-            for source_y in from_y..to_y {
-                for source_x in from_x..to_x {
-                    let index = (source_y * source_width + source_x) * 4;
-                    let alpha = source[index + 3] as u32;
-
-                    sum[0] += source[index + 2] as u32 * alpha / 255;
-                    sum[1] += source[index + 1] as u32 * alpha / 255;
-                    sum[2] += source[index] as u32 * alpha / 255;
-                    sum[3] += alpha;
-                }
-            }
-
-            let count = ((to_x - from_x) * (to_y - from_y)) as u32;
-            let index = ((top + y) * width as usize + left + x) * 4;
-
-            for channel in 0..4 {
-                pixels[index + channel] = (sum[channel] / count) as u8;
-            }
-        }
-    }
-
-    pixels
+    canvas.to_bgra()
 }
 
-// Same weights as CSS grayscale(1), the sums stay premultiplied
 fn to_gray(pixels: &[u8]) -> Vec<u8> {
     pixels
         .chunks(4)
@@ -297,7 +255,6 @@ fn to_gray(pixels: &[u8]) -> Vec<u8> {
         .collect()
 }
 
-// Switched off shows as half transparent, without a tool list as black and white
 unsafe fn render(window: HWND) {
     let is_enabled = settings::read().enabled;
     let is_gray = is_enabled && get_kept_tools().is_none();
@@ -313,62 +270,24 @@ unsafe fn render(window: HWND) {
         &state.pixels
     };
 
-    let screen = GetDC(null_mut());
-    let context = CreateCompatibleDC(screen);
-
-    let mut info: BITMAPINFO = std::mem::zeroed();
-
-    info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
-    info.bmiHeader.biWidth = state.width;
-    info.bmiHeader.biHeight = -state.height;
-    info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
-    info.bmiHeader.biCompression = BI_RGB;
-
-    let mut bits = null_mut();
-    let bitmap = CreateDIBSection(context, &info, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
-
-    std::ptr::copy_nonoverlapping(pixels.as_ptr(), bits as *mut u8, pixels.len());
-
-    let previous = SelectObject(context, bitmap);
-
     let size = SIZE {
         cx: state.width,
         cy: state.height,
     };
 
-    let start = POINT { x: 0, y: 0 };
-
-    let blend = BLENDFUNCTION {
-        BlendOp: AC_SRC_OVER as u8,
-        BlendFlags: 0,
-        SourceConstantAlpha: if is_enabled { 255 } else { 128 },
-        AlphaFormat: AC_SRC_ALPHA as u8,
-    };
-
-    UpdateLayeredWindow(
+    paint::present(
         window,
-        screen,
-        null(),
-        &size,
-        context,
-        &start,
-        0,
-        &blend,
-        ULW_ALPHA,
+        None,
+        size,
+        pixels,
+        if is_enabled { 255 } else { 128 },
     );
-
-    SelectObject(context, previous);
-    DeleteObject(bitmap);
-    DeleteDC(context);
-    ReleaseDC(null_mut(), screen);
 }
 
 const PENGUIN_WIDTH: i32 = 36;
 const PENGUIN_HEIGHT: i32 = 40;
 const PENGUIN_EDGE: i32 = 16;
 
-// Where the game picture starts on the screen and how big it is
 unsafe fn get_game_area(game: usize) -> (POINT, RECT) {
     let mut area: RECT = std::mem::zeroed();
 
@@ -380,7 +299,6 @@ unsafe fn get_game_area(game: usize) -> (POINT, RECT) {
     (start, area)
 }
 
-// Keeps the penguin on its saved spot inside the game window, top right corner when nothing is saved
 unsafe fn update_penguin(window: HWND) {
     let guard = STATE.lock().unwrap();
     let state = guard.as_ref().unwrap();
@@ -415,12 +333,10 @@ unsafe fn update_penguin(window: HWND) {
 pub(crate) struct Spot {
     pub game: usize,
     pub scale: f32,
-    // Game picture on the screen
     pub left: i32,
     pub top: i32,
     pub width: i32,
     pub height: i32,
-    // Penguin centre in the game picture
     pub x: f32,
     pub y: f32,
 }
@@ -506,7 +422,7 @@ unsafe fn open_menu(window: HWND) {
 
     let cursor = get_cursor();
 
-    // A menu only closes on an outside click when its window is in front
+    // Without this the menu stays open on an outside click
     SetForegroundWindow(window);
 
     let picked = TrackPopupMenu(
@@ -558,7 +474,6 @@ unsafe extern "system" fn handle_message(
     lparam: LPARAM,
 ) -> LRESULT {
     match message {
-        // A click on the penguin must not take the keyboard away from the game
         WM_MOUSEACTIVATE => return MA_NOACTIVATE as LRESULT,
         WM_LBUTTONDOWN => {
             let cursor = get_cursor();
@@ -603,7 +518,7 @@ unsafe extern "system" fn handle_message(
 
                     drop(guard);
 
-                    settings::update(|settings| {
+                    settings::change(|settings| {
                         settings.place = Some(Place {
                             top: (top as f32 / scale).round() as i32,
                             left: (left as f32 / scale).round() as i32,
@@ -625,12 +540,23 @@ unsafe extern "system" fn handle_message(
 
             ReleaseCapture();
 
-            if was_pressed && !was_dragging {
+            if was_pressed && was_dragging {
+                settings::save();
+            } else if was_pressed {
                 click(window);
             }
         }
         WM_CAPTURECHANGED => {
-            STATE.lock().unwrap().as_mut().unwrap().drag = None;
+            let mut guard = STATE.lock().unwrap();
+            let state = guard.as_mut().unwrap();
+
+            let was_dragging = state.drag.take().is_some() && state.is_dragging;
+
+            drop(guard);
+
+            if was_dragging {
+                settings::save();
+            }
         }
         WM_RBUTTONUP => open_menu(window),
         WM_APP => render(window),
@@ -662,7 +588,7 @@ pub fn run() {
             Ordering::SeqCst,
         );
 
-        // Stored first, the game thread can call the new one right away
+        // Stored before the swap, the game thread calls the new procedure right away
         GAME_PROCEDURE.store(
             GetWindowLongPtrW(game as HWND, GWLP_WNDPROC) as usize,
             Ordering::SeqCst,
@@ -682,7 +608,6 @@ static CREATE_MESSAGE: AtomicU32 = AtomicU32::new(0);
 static GAME_PROCEDURE: AtomicUsize = AtomicUsize::new(0);
 static PENGUIN: AtomicUsize = AtomicUsize::new(0);
 
-// Runs on the thread of the game window, so the penguin follows the window without a delay
 unsafe extern "system" fn handle_game_message(
     window: HWND,
     message: u32,
@@ -700,7 +625,6 @@ unsafe extern "system" fn handle_game_message(
         return 0;
     }
 
-    // Like a press anywhere on the page, the game still gets it
     if matches!(
         message,
         WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_XBUTTONDOWN
@@ -740,7 +664,6 @@ unsafe fn create_penguin() {
 
     RegisterClassW(&class);
 
-    // Owned by the game window, so it stays above the game and hides with it
     let window = CreateWindowExW(
         WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
         class_name.as_ptr(),

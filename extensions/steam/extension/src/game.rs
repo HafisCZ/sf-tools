@@ -1,4 +1,4 @@
-// Same list as KEPT_KEYS in extensions/browser/src/background.ts, keep both in step
+// Keep in step with KEPT_KEYS in extensions/browser/src/background.ts
 const KEPT_KEYS: [&str; 44] = [
     "serverversion",
     "ownplayername",
@@ -53,7 +53,6 @@ pub struct Game {
 }
 
 impl Game {
-    // Merges one game response, false when it held nothing
     pub fn store(&mut self, url: &str, text: &str) -> bool {
         let items: Vec<&str> = text.split('&').filter(|item| !item.is_empty()).collect();
 
@@ -63,7 +62,6 @@ impl Game {
 
         let keys: Vec<String> = items.iter().map(|item| get_key(item)).collect();
 
-        // Only the login response has the server version, it holds the whole save
         if keys.iter().any(|key| key == "serverversion") {
             self.entries.clear();
         }
@@ -79,7 +77,7 @@ impl Game {
             }
         }
 
-        // The request address carries the session id, the site only needs the server from it
+        // The query holds the session id, which must not leave the game
         self.url = url.split(['?', '#']).next().unwrap_or_default().to_string();
 
         true
@@ -100,7 +98,6 @@ impl Game {
     }
 }
 
-// Same keys as getKey in extensions/browser/src/background.ts, so achievement(284) and achievement(285) are one entry
 fn get_key(item: &str) -> String {
     let name = item.split(':').next().unwrap_or_default();
     let characters: Vec<char> = name.chars().collect();

@@ -4,10 +4,6 @@ use std::sync::Mutex;
 use std::time::Instant;
 
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
-use windows_sys::Win32::Graphics::Gdi::{
-    CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetDC, ReleaseDC, SelectObject,
-    AC_SRC_ALPHA, AC_SRC_OVER, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, BLENDFUNCTION, DIB_RGB_COLORS,
-};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::Controls::WM_MOUSELEAVE;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
@@ -15,10 +11,9 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, KillTimer, LoadCursorW, RegisterClassW, SetTimer, ShowWindow,
-    UpdateLayeredWindow, HTCLIENT, HTTRANSPARENT, IDC_HAND, MA_NOACTIVATE, SW_HIDE,
-    SW_SHOWNOACTIVATE, ULW_ALPHA, WM_CAPTURECHANGED, WM_LBUTTONDOWN, WM_LBUTTONUP,
-    WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_NCHITTEST, WM_TIMER, WNDCLASSW, WS_EX_LAYERED,
-    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
+    HTCLIENT, HTTRANSPARENT, IDC_HAND, MA_NOACTIVATE, SW_HIDE, SW_SHOWNOACTIVATE,
+    WM_CAPTURECHANGED, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_NCHITTEST,
+    WM_TIMER, WNDCLASSW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
 use steam_shared::wide;
@@ -30,16 +25,12 @@ use crate::tools::Tool;
 #[derive(Default)]
 struct Sprite {
     canvas: Canvas,
-    // Button centre on the canvas
     origin: Point,
 }
 
 struct Button {
-    // None for the close button
     tool: Option<Tool>,
-    // Centre in the game picture
     center: Point,
-    // Name chip around the centre
     chip: Option<Chip>,
     sprite: Sprite,
     hover_sprite: Sprite,
@@ -48,11 +39,8 @@ struct Button {
 struct Dial {
     buttons: Vec<Button>,
     scale: f32,
-    // Side the chips were drawn on, None before the first drawing
     drawn_right: Option<bool>,
-    // Game picture start on the screen
     game: POINT,
-    // Window box inside the game picture
     area: RECT,
     hovered: Option<usize>,
     pressed: Option<usize>,
@@ -66,17 +54,13 @@ const BUTTON_RADIUS: f32 = 22.0;
 
 #[derive(Clone, Copy)]
 struct Chip {
-    // Snapped across like the browser layout, not down where CSS moves it with a translate
     area: Area,
-    // The browser leaves the text where the layout put it
     text_left: f32,
 }
 
 fn get_chip(name: &str, scale: f32, is_right: bool) -> Chip {
     let width = paint::measure_text(name, 13.0 * scale) + 18.0 * scale;
     let height = 27.0 * scale;
-
-    // 10px past the 1px border of the button
     let gap = (BUTTON_RADIUS - 1.0 + 10.0) * scale;
 
     let left = if is_right { gap } else { -gap - width };
@@ -98,8 +82,6 @@ fn draw_button(tool: Option<&Tool>, scale: f32, is_right: bool, background: Colo
     let radius = BUTTON_RADIUS * scale;
     let blur = 16.0 * scale;
     let offset = 6.0 * scale;
-
-    // The shadow fades out within three deviations of half the blur
     let reach = radius + blur * 1.5;
 
     let chip = tool.map(|tool| get_chip(&tool.name, scale, is_right));
@@ -141,7 +123,6 @@ fn draw_button(tool: Option<&Tool>, scale: f32, is_right: bool, background: Colo
             }
         }
         None => {
-            // The cross is drawn on 10 units shown 14px wide
             let unit = 1.4 * scale;
             let corner = Point {
                 x: origin.x - 7.0 * scale,
@@ -174,7 +155,6 @@ fn draw_button(tool: Option<&Tool>, scale: f32, is_right: bool, background: Colo
         canvas.rounded_box(area, 4.0 * scale, rgb(11, 12, 12, 0.9));
         canvas.rounded_border(area, 4.0 * scale, scale, rgb(255, 255, 255, 0.08));
 
-        // Chrome puts the baseline on a whole pixel
         let baseline =
             (area.top + 5.0 * scale + paint::get_baseline(13.0 * scale, 17.0 * scale) + 0.5)
                 .floor();
@@ -197,7 +177,6 @@ fn get_progress(dial: &Dial) -> f32 {
     (dial.opened.elapsed().as_secs_f32() / 0.06).min(1.0)
 }
 
-// CSS ease-out, cubic-bezier(0, 0, 0.58, 1)
 fn ease_out(progress: f32) -> f32 {
     let mut low = 0.0f32;
     let mut high = 1.0f32;
@@ -218,50 +197,7 @@ fn ease_out(progress: f32) -> f32 {
     3.0 * (1.0 - t) * t * t + t.powi(3)
 }
 
-unsafe fn present(window: HWND, position: POINT, size: SIZE, pixels: &[u8]) {
-    if size.cx <= 0 || size.cy <= 0 {
-        return;
-    }
-
-    let screen = GetDC(null_mut());
-    let context = CreateCompatibleDC(screen);
-
-    let mut info: BITMAPINFO = std::mem::zeroed();
-
-    info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
-    info.bmiHeader.biWidth = size.cx;
-    info.bmiHeader.biHeight = -size.cy;
-    info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
-    info.bmiHeader.biCompression = BI_RGB;
-
-    let mut bits = null_mut();
-    let bitmap = CreateDIBSection(context, &info, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
-
-    std::ptr::copy_nonoverlapping(pixels.as_ptr(), bits as *mut u8, pixels.len());
-
-    let previous = SelectObject(context, bitmap);
-
-    let start = POINT { x: 0, y: 0 };
-
-    let blend = BLENDFUNCTION {
-        BlendOp: AC_SRC_OVER as u8,
-        BlendFlags: 0,
-        SourceConstantAlpha: 255,
-        AlphaFormat: AC_SRC_ALPHA as u8,
-    };
-
-    UpdateLayeredWindow(
-        window, screen, &position, &size, context, &start, 0, &blend, ULW_ALPHA,
-    );
-
-    SelectObject(context, previous);
-    DeleteObject(bitmap);
-    DeleteDC(context);
-    ReleaseDC(null_mut(), screen);
-}
-
-// Never holds the lock while Windows calls back into the dial window
+// The lock must be free while Windows calls back into the dial window
 unsafe fn render() {
     let guard = DIAL.lock().unwrap();
 
@@ -302,15 +238,15 @@ unsafe fn render() {
 
     drop(guard);
 
-    present(
+    paint::present(
         WINDOW.load(Ordering::SeqCst) as HWND,
-        position,
+        Some(position),
         size,
         &pixels,
+        255,
     );
 }
 
-// Lays the dial out from the penguin, like the page does on every resize
 pub unsafe fn place() {
     let is_open = DIAL.lock().unwrap().is_some();
     if !is_open {
@@ -367,7 +303,6 @@ pub unsafe fn place() {
         area.bottom = area.bottom.max(top + button.sprite.canvas.height as i32);
     }
 
-    // Cut to the game picture, like the page cuts it at its edge
     dial.area = RECT {
         left: area.left.max(0),
         top: area.top.max(0),
@@ -423,7 +358,6 @@ unsafe fn get_window(game: usize) -> HWND {
     window
 }
 
-// Runs on the game thread, the close button comes first like in the page
 pub unsafe fn open(tools: Vec<Tool>) {
     let spot = penguin::get_spot();
     let window = get_window(spot.game);
@@ -475,7 +409,6 @@ pub unsafe fn close() {
     penguin::set_visible(true);
 }
 
-// Button under the screen point, a later one wins like it is painted later
 fn find_button(point: POINT) -> Option<usize> {
     let guard = DIAL.lock().unwrap();
     let dial = guard.as_ref()?;
@@ -541,9 +474,7 @@ unsafe extern "system" fn handle_message(
     lparam: LPARAM,
 ) -> LRESULT {
     match message {
-        // A click on the dial must not take the keyboard away from the game
         WM_MOUSEACTIVATE => return MA_NOACTIVATE as LRESULT,
-        // Outside the buttons the game gets the mouse, like the page under the dial
         WM_NCHITTEST => {
             let point = POINT {
                 x: (lparam & 0xFFFF) as i16 as i32,
@@ -587,7 +518,6 @@ unsafe extern "system" fn handle_message(
 
             ReleaseCapture();
 
-            // A click needs the press and the release on the same button, like in the page
             if let Some(index) = pressed {
                 if find_button(get_cursor()) == Some(index) {
                     press(index);

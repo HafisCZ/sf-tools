@@ -1,8 +1,74 @@
 use std::f32::consts::SQRT_2;
+use std::ptr::{null, null_mut};
 
 use ab_glyph::{point, Font, FontRef, Glyph, PxScale, ScaleFont};
+use windows_sys::Win32::Foundation::{HWND, POINT, SIZE};
+use windows_sys::Win32::Graphics::Gdi::{
+    CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetDC, ReleaseDC, SelectObject,
+    AC_SRC_ALPHA, AC_SRC_OVER, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, BLENDFUNCTION, DIB_RGB_COLORS,
+};
+use windows_sys::Win32::UI::WindowsAndMessaging::{UpdateLayeredWindow, ULW_ALPHA};
 
 use crate::tools::Picture;
+
+pub unsafe fn present(
+    window: HWND,
+    position: Option<POINT>,
+    size: SIZE,
+    pixels: &[u8],
+    opacity: u8,
+) {
+    if size.cx <= 0 || size.cy <= 0 {
+        return;
+    }
+
+    let screen = GetDC(null_mut());
+    let context = CreateCompatibleDC(screen);
+
+    let mut info: BITMAPINFO = std::mem::zeroed();
+
+    info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
+    info.bmiHeader.biWidth = size.cx;
+    info.bmiHeader.biHeight = -size.cy;
+    info.bmiHeader.biPlanes = 1;
+    info.bmiHeader.biBitCount = 32;
+    info.bmiHeader.biCompression = BI_RGB;
+
+    let mut bits = null_mut();
+    let bitmap = CreateDIBSection(context, &info, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
+
+    std::ptr::copy_nonoverlapping(pixels.as_ptr(), bits as *mut u8, pixels.len());
+
+    let previous = SelectObject(context, bitmap);
+
+    let start = POINT { x: 0, y: 0 };
+
+    let blend = BLENDFUNCTION {
+        BlendOp: AC_SRC_OVER as u8,
+        BlendFlags: 0,
+        SourceConstantAlpha: opacity,
+        AlphaFormat: AC_SRC_ALPHA as u8,
+    };
+
+    UpdateLayeredWindow(
+        window,
+        screen,
+        position
+            .as_ref()
+            .map_or(null(), |position| position as *const POINT),
+        &size,
+        context,
+        &start,
+        0,
+        &blend,
+        ULW_ALPHA,
+    );
+
+    SelectObject(context, previous);
+    DeleteObject(bitmap);
+    DeleteDC(context);
+    ReleaseDC(null_mut(), screen);
+}
 
 #[derive(Clone, Copy)]
 pub struct Color {
@@ -12,7 +78,6 @@ pub struct Color {
     alpha: f32,
 }
 
-// Same as CSS rgb(red green blue / alpha)
 pub const fn rgb(red: u8, green: u8, blue: u8, alpha: f32) -> Color {
     Color {
         red: red as f32 / 255.0,
@@ -66,7 +131,6 @@ fn get_line_distance(line: &[Point; 2], x: f32, y: f32) -> f32 {
     ((x - line[0].x - along * width).powi(2) + (y - line[0].y - along * height).powi(2)).sqrt()
 }
 
-// Abramowitz and Stegun 7.1.26
 fn erf(value: f32) -> f32 {
     let t = 1.0 / (1.0 + 0.3275911 * value.abs());
     let polynomial =
@@ -81,7 +145,6 @@ fn get_font() -> FontRef<'static> {
     FontRef::try_from_slice(FONT).unwrap()
 }
 
-// ab_glyph scales by the font height, CSS sizes by the em
 fn get_scale(font: &FontRef, size: f32) -> PxScale {
     PxScale::from(size * font.height_unscaled() / font.units_per_em().unwrap_or(1000.0))
 }
@@ -122,7 +185,6 @@ pub fn measure_text(text: &str, size: f32) -> f32 {
     layout_text(&get_font(), text, size, 0.0, 0.0).width
 }
 
-// Baseline below the top of a CSS line box, Chrome rounds the ascent and descent first
 pub fn get_baseline(size: f32, line_height: f32) -> f32 {
     let font = get_font();
     let scaled = font.as_scaled(get_scale(&font, size));
@@ -137,7 +199,6 @@ pub fn get_baseline(size: f32, line_height: f32) -> f32 {
 pub struct Canvas {
     pub width: usize,
     pub height: usize,
-    // Premultiplied red, green, blue and alpha from 0 to 1
     pixels: Vec<[f32; 4]>,
 }
 
@@ -188,7 +249,6 @@ impl Canvas {
         }
     }
 
-    // Shape gives how much of the pixel centred on x and y it covers
     fn fill(&mut self, area: Area, color: Color, shape: impl Fn(f32, f32) -> f32) {
         for y in area.top.floor() as i64..(area.top + area.height).ceil() as i64 {
             for x in area.left.floor() as i64..(area.left + area.width).ceil() as i64 {
@@ -208,7 +268,6 @@ impl Canvas {
         self.fill(area, color, |x, y| cover_circle(center, radius, x, y));
     }
 
-    // Border along the inside of the circle edge
     pub fn circle_border(&mut self, center: Point, radius: f32, width: f32, color: Color) {
         let area = Area {
             left: center.x - radius - 1.0,
@@ -222,7 +281,6 @@ impl Canvas {
         });
     }
 
-    // CSS box shadow, which is not drawn under the circle itself
     pub fn circle_shadow(
         &mut self,
         center: Point,
@@ -258,7 +316,6 @@ impl Canvas {
         self.fill(area, color, |x, y| cover_rounded(&area, radius, x, y));
     }
 
-    // Border along the inside of the box edge
     pub fn rounded_border(&mut self, area: Area, radius: f32, width: f32, color: Color) {
         let inner = Area {
             left: area.left + width,
@@ -273,7 +330,6 @@ impl Canvas {
         });
     }
 
-    // Round ended lines painted as one shape, so a crossing is not darker
     pub fn lines(&mut self, lines: &[[Point; 2]], width: f32, color: Color) {
         let points = lines.iter().flatten();
 
@@ -297,7 +353,6 @@ impl Canvas {
         });
     }
 
-    // Stretched over the box, every pixel the average of the picture pixels under it
     pub fn picture(&mut self, picture: &Picture, left: i64, top: i64, width: usize, height: usize) {
         for y in 0..height {
             for x in 0..width {
@@ -352,7 +407,6 @@ impl Canvas {
         }
     }
 
-    // Puts the point from of the other canvas on the point to, scaled about it and faded
     pub fn draw(&mut self, other: &Canvas, from: Point, to: Point, scale: f32, opacity: f32) {
         let left = to.x - from.x * scale;
         let top = to.y - from.y * scale;
@@ -402,7 +456,6 @@ impl Canvas {
         color
     }
 
-    // Premultiplied blue, green, red and alpha bytes, as a layered window takes them
     pub fn to_bgra(&self) -> Vec<u8> {
         let mut bytes = Vec::with_capacity(self.pixels.len() * 4);
 
