@@ -164,7 +164,7 @@ pub fn start() {
     if !steam::wait_for_steam() {
         tell(
             "Steam is not ready",
-            "The game needs Steam to be running and logged in. Start Steam, log in and then use the SFTools shortcut again.",
+            "The game needs Steam to be running and logged in. Start Steam, log in and then use the Shakes & Fidget (SFTools) shortcut again.",
         );
 
         return;
@@ -208,7 +208,7 @@ pub fn start() {
     if library.is_some() && !started.is_extension_loaded {
         tell(
             "Extension could not be loaded",
-            "The game started without the SFTools extension. To try again, close the game and use the SFTools shortcut.",
+            "The game started without the SFTools extension. To try again, close the game and use the Shakes & Fidget (SFTools) shortcut.",
         );
     }
 

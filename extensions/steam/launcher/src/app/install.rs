@@ -21,7 +21,7 @@ use super::{
 };
 
 const UNINSTALL_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SFTools";
-const SHORTCUT_FILE: &str = "SFTools.lnk";
+const SHORTCUT_FILE: &str = "Shakes & Fidget (SFTools).lnk";
 const SHORTCUT_TEXT: &str = "Starts Shakes & Fidget with the SFTools extension";
 
 pub fn is_installed_copy() -> bool {
@@ -161,7 +161,7 @@ fn run_install() -> Option<PathBuf> {
     let answer = dialog::ask(&Dialog {
         heading: "Install SFTools extension?",
         info: &info,
-        text: "The SFTools extension adds a penguin button to Shakes & Fidget on Steam. Click it in the game to open SFTools with your character already loaded. To use the extension, start the game with the SFTools shortcut instead of the Play button in Steam.",
+        text: "Keeps SFTools in sync with your character in the game",
         buttons: &[INSTALL],
         has_cancel: true,
         checkbox: Some("Add a desktop shortcut"),
@@ -223,7 +223,7 @@ fn run_install() -> Option<PathBuf> {
     let done = dialog::ask(&Dialog {
         heading: "SFTools extension installed",
         info: &version_line(&downloaded.fetched.release.version),
-        text: &format!("Start the game with the SFTools shortcut {shortcut_place}. The Play button in Steam starts it without the extension."),
+        text: &format!("Start the game with the Shakes & Fidget (SFTools) shortcut {shortcut_place}. The Play button in Steam starts it without the extension."),
         buttons: &[START, CLOSE],
         ..Default::default()
     });

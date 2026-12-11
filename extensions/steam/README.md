@@ -8,7 +8,7 @@ Connects the Steam version of Shakes & Fidget to [SFTools](https://sftools.mar21
 - `launcher` builds `sftools.exe`. The same file installs, updates, starts the game with the extension, and uninstalls. Outside the install folder it runs as the installer, inside it starts the game, and with `/uninstall` it uninstalls.
 - `shared` holds the code both use (downloads, the data folder, the settings file format).
 
-Nothing is written to the game folder. The game only gets the extension when it is started through the SFTools shortcut. The Play button in Steam starts it without the extension.
+Nothing is written to the game folder. The game only gets the extension when it is started through the "Shakes & Fidget (SFTools)" shortcut. The Play button in Steam starts it without the extension.
 
 Files on the player's computer:
 
@@ -27,7 +27,7 @@ This is a debug build. It downloads from a local dev server instead of GitHub. R
 
 1. Build, then start the dev server (`bun run dev`, or `bun run dev:wsl` in WSL). It serves the debug build under `http://localhost:5173/steam/`. For another address, set `SFTOOLS_STEAM_SITE` (for example `http://localhost:5174`) before starting the exe.
 2. Close the game. In Windows, run `sftools.exe` from the `debug` folder. It opens as the installer and downloads the files from the dev server.
-3. With Steam running and logged in, start the game with the SFTools shortcut. A small penguin appears in the top right corner of the game.
+3. With Steam running and logged in, start the game with the "Shakes & Fidget (SFTools)" shortcut. A small penguin appears in the top right corner of the game.
 4. Right-click the penguin and pick Local to use the local site. The address is the `local` line in `%APPDATA%\SFTools\steam.txt`, `http://localhost:5173` by default.
 5. Click the penguin. The tools the site lists open as round buttons below or above it. Click one, a browser tab opens with the character loaded. Clicking it again brings that tab's window forward.
 6. Uninstall from the Windows installed apps list, or run `sftools.exe /uninstall` in the install folder.
