@@ -4,24 +4,18 @@ use std::path::Path;
 use std::ptr::{null, null_mut};
 
 use steam_shared::wide;
-use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0};
+use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
 use windows_sys::Win32::System::Diagnostics::Debug::WriteProcessMemory;
 use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
 use windows_sys::Win32::System::Memory::{
     VirtualAllocEx, VirtualFreeEx, MEM_COMMIT, MEM_RELEASE, MEM_RESERVE, PAGE_READWRITE,
 };
 use windows_sys::Win32::System::Threading::{
-    CreateProcessW, CreateRemoteThread, GetExitCodeProcess, GetExitCodeThread, ResumeThread,
-    WaitForSingleObject, CREATE_SUSPENDED, CREATE_UNICODE_ENVIRONMENT, PROCESS_INFORMATION,
-    STARTUPINFOW,
+    CreateProcessW, CreateRemoteThread, GetExitCodeThread, ResumeThread, WaitForSingleObject,
+    CREATE_SUSPENDED, CREATE_UNICODE_ENVIRONMENT, PROCESS_INFORMATION, STARTUPINFOW,
 };
 
 use super::steam::{APP_ID, GAME_FILE};
-
-pub struct Started {
-    pub process: HANDLE,
-    pub is_extension_loaded: bool,
-}
 
 fn to_wide(text: &OsStr) -> Vec<u16> {
     text.encode_wide().collect()
@@ -115,7 +109,8 @@ unsafe fn load_library(process: HANDLE, library: &Path) -> bool {
     is_loaded
 }
 
-pub fn start(game: &Path, library: Option<&Path>) -> Option<Started> {
+// None when the game did not start, otherwise whether the extension was loaded into it
+pub fn start(game: &Path, library: &Path) -> Option<bool> {
     unsafe {
         let program = game.join(GAME_FILE);
         let mut command = wide(&format!("\"{}\"", program.display()));
@@ -143,27 +138,12 @@ pub fn start(game: &Path, library: Option<&Path>) -> Option<Started> {
             return None;
         }
 
-        let is_extension_loaded =
-            library.is_some_and(|library| load_library(info.hProcess, library));
+        let is_extension_loaded = load_library(info.hProcess, library);
 
         ResumeThread(info.hThread);
         CloseHandle(info.hThread);
+        CloseHandle(info.hProcess);
 
-        Some(Started {
-            process: info.hProcess,
-            is_extension_loaded,
-        })
-    }
-}
-
-pub fn did_crash_early(process: HANDLE) -> bool {
-    unsafe {
-        let has_closed = WaitForSingleObject(process, 60_000) == WAIT_OBJECT_0;
-        let mut code = 0u32;
-
-        GetExitCodeProcess(process, &mut code);
-        CloseHandle(process);
-
-        has_closed && code != 0
+        Some(is_extension_loaded)
     }
 }

@@ -5,9 +5,9 @@ use std::sync::OnceLock;
 use windows_sys::Win32::Networking::WinHttp::{
     WinHttpCloseHandle, WinHttpConnect, WinHttpCrackUrl, WinHttpOpen, WinHttpOpenRequest,
     WinHttpQueryHeaders, WinHttpReadData, WinHttpReceiveResponse, WinHttpSendRequest,
-    WinHttpSetTimeouts, URL_COMPONENTS, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_FLAG_SECURE,
-    WINHTTP_INTERNET_SCHEME_HTTPS, WINHTTP_QUERY_CONTENT_LENGTH, WINHTTP_QUERY_CONTENT_TYPE,
-    WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_STATUS_CODE,
+    URL_COMPONENTS, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_FLAG_SECURE,
+    WINHTTP_INTERNET_SCHEME_HTTPS, WINHTTP_QUERY_CONTENT_TYPE, WINHTTP_QUERY_FLAG_NUMBER,
+    WINHTTP_QUERY_STATUS_CODE,
 };
 
 use crate::wide;
@@ -67,14 +67,6 @@ unsafe fn query_number(request: *mut c_void, header: u32) -> Option<u32> {
 }
 
 pub fn download(url: &str) -> Option<Response> {
-    download_with(url, None, &mut |_, _| {})
-}
-
-pub fn download_with(
-    url: &str,
-    timeout_ms: Option<i32>,
-    on_progress: &mut dyn FnMut(usize, Option<usize>),
-) -> Option<Response> {
     unsafe {
         let address = wide(url);
         let mut parts: URL_COMPONENTS = std::mem::zeroed();
@@ -116,10 +108,6 @@ pub fn download_with(
             return None;
         }
 
-        if let Some(timeout) = timeout_ms {
-            WinHttpSetTimeouts(request.0, timeout, timeout, timeout, timeout);
-        }
-
         if WinHttpSendRequest(request.0, null(), 0, null(), 0, 0, 0) == 0
             || WinHttpReceiveResponse(request.0, null_mut()) == 0
         {
@@ -127,8 +115,6 @@ pub fn download_with(
         }
 
         let status = query_number(request.0, WINHTTP_QUERY_STATUS_CODE).unwrap_or(0);
-        let total =
-            query_number(request.0, WINHTTP_QUERY_CONTENT_LENGTH).map(|total| total as usize);
 
         let mut content_type = [0u16; 256];
         let mut content_type_size = (content_type.len() * 2) as u32;
@@ -163,8 +149,6 @@ pub fn download_with(
             }
 
             body.extend_from_slice(&chunk[..length as usize]);
-
-            on_progress(body.len(), total);
         }
 
         Some(Response {

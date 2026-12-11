@@ -3,15 +3,14 @@ use std::path::{Path, PathBuf};
 use steam_shared::{data_folder, LAUNCHER_SETTINGS_FILE};
 
 use super::settings::{self, Settings};
-use super::{
-    dialog, install_folder, installed_version, launch, release, shell, steam, update, version_line,
-    wait_for_game_to_close,
-};
+use super::{dialog, launch, package, shell, steam, EXTENSION_FILE};
+
+const INFO: &str = concat!("Version: ", env!("CARGO_PKG_VERSION"));
 
 fn tell(heading: &str, text: &str) {
     dialog::ask(&dialog::Dialog {
         heading,
-        info: &version_line(&installed_version()),
+        info: INFO,
         text,
         buttons: &[dialog::CLOSE],
         ..Default::default()
@@ -26,19 +25,16 @@ const CHOOSE_FOLDER: dialog::Button = dialog::Button {
 };
 
 fn ask_for_game() -> Option<PathBuf> {
-    let info = version_line(&installed_version());
-
     loop {
         let answer = dialog::ask(&dialog::Dialog {
             heading: "Shakes & Fidget not found",
-            info: &info,
+            info: INFO,
             text: "The SFTools extension could not find the game in your Steam libraries. Install it in Steam first, or choose the folder where it is installed.",
             buttons: &[CHOOSE_FOLDER],
             has_cancel: true,
-            ..Default::default()
         });
 
-        if answer.button != CHOOSE_FOLDER.id {
+        if answer != CHOOSE_FOLDER.id {
             return None;
         }
 
@@ -74,104 +70,35 @@ fn find_game(current: &mut Settings, settings_path: &Path) -> Option<PathBuf> {
     Some(game)
 }
 
-enum Updated {
-    Restarted,
-    Continue,
-}
+fn find_extension() -> Option<PathBuf> {
+    let program = std::env::current_exe().ok()?;
+    let library = program.parent()?.join(EXTENSION_FILE);
 
-fn run_update(folder: &Path, settings_path: &Path) -> Updated {
-    let Some(fetched) = update::fetch_release(Some(4_000)) else {
-        return Updated::Continue;
-    };
-
-    let installed = update::read_installed_version(folder).unwrap_or_default();
-    if !release::is_newer(&fetched.release.version, &installed) {
-        return Updated::Continue;
+    if !package::is_packaged() {
+        return library.is_file().then_some(library);
     }
 
-    let names = update::find_changed(&fetched.release, folder);
-    let info = format!(
-        "Version: {} to {}",
-        installed_version(),
-        fetched.release.version
-    );
+    // The game cannot load the file from the Store package folder, so it gets a copy outside of it
+    let folder = package::storage_folder()?;
+    let copy = folder.join(EXTENSION_FILE);
 
-    let downloaded = dialog::run_with_progress(
-        &dialog::Dialog {
-            heading: "Updating SFTools extension",
-            info: &info,
-            text: "Downloading the new version of the SFTools extension. The game starts right after.",
-            has_cancel: true,
-            ..Default::default()
-        },
-        move |progress| update::download_files(fetched, &names, progress),
-    )
-    .flatten();
+    std::fs::create_dir_all(&folder).ok()?;
+    std::fs::copy(library, &copy).ok()?;
 
-    dialog::close();
-
-    let Some(downloaded) = downloaded else {
-        return Updated::Continue;
-    };
-
-    if update::write_files(folder, &downloaded).is_err() {
-        return Updated::Continue;
-    }
-
-    let mut current = settings::read(settings_path);
-
-    current.failed = None;
-    settings::write(settings_path, &current);
-
-    if update::has_new_launcher(&downloaded) {
-        shell::refresh_icons();
-
-        let arguments: Vec<String> = std::env::args().skip(1).collect();
-        let is_started = std::process::Command::new(folder.join(release::LAUNCHER_FILE))
-            .args(arguments)
-            .spawn()
-            .is_ok();
-
-        if is_started {
-            return Updated::Restarted;
-        }
-    }
-
-    Updated::Continue
-}
-
-// An extension version that crashed the game is skipped for the previous one
-fn pick_extension(folder: &Path, is_bad: bool) -> Option<PathBuf> {
-    let previous = folder.join(update::PREVIOUS_EXTENSION_FILE);
-
-    if !is_bad {
-        Some(folder.join(release::EXTENSION_FILE))
-    } else if previous.is_file() {
-        Some(previous)
-    } else {
-        None
-    }
+    Some(copy)
 }
 
 pub fn start() {
-    let folder = install_folder();
-    let settings_path = data_folder().join(LAUNCHER_SETTINGS_FILE);
-
-    let _ = std::fs::remove_file(folder.join(update::OLD_LAUNCHER_FILE));
-
-    if let Updated::Restarted = run_update(&folder, &settings_path) {
-        return;
-    }
-
     if !steam::wait_for_steam() {
         tell(
             "Steam is not ready",
-            "The game needs Steam to be running and logged in. Start Steam, log in and then use the Shakes & Fidget (SFTools) shortcut again.",
+            "The game needs Steam to be running and logged in. Start Steam, log in and then start Shakes & Fidget (SFTools) again.",
         );
 
         return;
     }
 
+    let settings_path = data_folder().join(LAUNCHER_SETTINGS_FILE);
     let mut current = settings::read(&settings_path);
 
     let Some(game) = find_game(&mut current, &settings_path) else {
@@ -179,9 +106,15 @@ pub fn start() {
     };
 
     if steam::is_running(steam::GAME_FILE) {
-        let has_closed = wait_for_game_to_close(
-            &version_line(&installed_version()),
-            "Close the game. It will start again with the SFTools extension right after.",
+        let has_closed = dialog::wait_until(
+            &dialog::Dialog {
+                heading: "Shakes & Fidget is running",
+                info: INFO,
+                text: "Close the game. It will start again with the SFTools extension right after.",
+                has_cancel: true,
+                ..Default::default()
+            },
+            &|| !steam::is_running(steam::GAME_FILE),
         );
 
         dialog::close();
@@ -191,11 +124,16 @@ pub fn start() {
         }
     }
 
-    let version = update::read_installed_version(&folder).unwrap_or_default();
-    let is_bad = current.failed.as_deref() == Some(version.as_str());
-    let library = pick_extension(&folder, is_bad);
+    let Some(library) = find_extension() else {
+        tell(
+            "Extension file is missing",
+            "The SFTools extension file could not be found or copied. Install Shakes & Fidget (SFTools) again.",
+        );
 
-    let Some(started) = launch::start(&game, library.as_deref()) else {
+        return;
+    };
+
+    let Some(is_extension_loaded) = launch::start(&game, &library) else {
         tell(
             "Shakes & Fidget did not start",
             &format!(
@@ -207,21 +145,10 @@ pub fn start() {
         return;
     };
 
-    if library.is_some() && !started.is_extension_loaded {
+    if !is_extension_loaded {
         tell(
             "Extension could not be loaded",
-            "The game started without the SFTools extension. To try again, close the game and use the Shakes & Fidget (SFTools) shortcut.",
+            "The game started without the SFTools extension. To try again, close the game and start Shakes & Fidget (SFTools).",
         );
-    }
-
-    let has_previous = folder.join(update::PREVIOUS_EXTENSION_FILE).is_file();
-
-    if started.is_extension_loaded
-        && !is_bad
-        && has_previous
-        && launch::did_crash_early(started.process)
-    {
-        current.failed = Some(version);
-        settings::write(&settings_path, &current);
     }
 }
