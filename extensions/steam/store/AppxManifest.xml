@@ -6,7 +6,7 @@
   IgnorableNamespaces="uap rescap">
   <Identity Name="mar21.SFTools" Publisher="CN=E2D87BFC-65B0-4C73-879A-DB99451CB018" Version="1.0.0.0" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>Shakes &amp; Fidget (SFTools)</DisplayName>
+    <DisplayName>SFTools</DisplayName>
     <PublisherDisplayName>mar21</PublisherDisplayName>
     <Logo>assets\StoreLogo.png</Logo>
   </Properties>
