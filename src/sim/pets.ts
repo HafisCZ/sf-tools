@@ -5,7 +5,7 @@ import { WorkerBatch } from './workers'
 import { SimulatorModel } from './workers/base'
 import { PetModel, type PetFightResponse, type PetMapResponse, type PetsMessage, type SimulatorPet } from './workers/pets'
 
-type PetResult = {
+export type PetResult = {
   chance: number
   pet: SimulatorPet
   boss: SimulatorPet

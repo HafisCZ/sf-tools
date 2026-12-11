@@ -1,4 +1,4 @@
-import { onMounted, shallowRef } from 'vue'
+import { onMounted, ref, shallowRef, watch } from 'vue'
 import { useServerMessage, useWindowMessage, type GameData } from '@utils/extension'
 import { PlayerModel } from '~/core/models/player'
 import { PlayaResponse } from '~/data/playa-response'
@@ -8,15 +8,25 @@ type GameSynchronizationOptions = {
   onChange: (player: PlayerModel) => void
   afterChange?: () => unknown
   afterChangeDebounce?: number
+  isBusy?: () => boolean
 }
 
 export const SYNCHRONIZATION_SOURCE = new URLSearchParams(window.location.search).get('sync')
 
 export function useGameSynchronization(options: GameSynchronizationOptions) {
   const player = shallowRef<PlayerModel | null>(null)
+  const isAfterChangeDue = ref(false)
 
   let lastSnapshot = ''
   let afterChangeTimer: ReturnType<typeof setTimeout> | undefined
+
+  watch([isAfterChangeDue, () => options.isBusy?.() ?? false], ([isDue, isBusy]) => {
+    if (!isDue || isBusy) return
+
+    isAfterChangeDue.value = false
+
+    void options.afterChange?.()
+  })
 
   function readGame(game: GameData) {
     const data = PlayaResponse.importData({ log: { entries: [{ startedDateTime: new Date().toISOString(), request: { url: game.url }, response: { content: { text: game.text } } }] } })
@@ -34,13 +44,11 @@ export function useGameSynchronization(options: GameSynchronizationOptions) {
 
     options.onChange(model)
 
-    const afterChange = options.afterChange
+    clearTimeout(afterChangeTimer)
 
-    if (afterChange) {
-      clearTimeout(afterChangeTimer)
-
-      afterChangeTimer = setTimeout(() => void afterChange(), options.afterChangeDebounce ?? 0)
-    }
+    afterChangeTimer = setTimeout(() => {
+      isAfterChangeDue.value = true
+    }, options.afterChangeDebounce ?? 0)
   }
 
   if (SYNCHRONIZATION_SOURCE) {

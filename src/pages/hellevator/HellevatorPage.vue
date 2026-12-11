@@ -148,11 +148,6 @@ const settings = useTemplateRef('settings-ref')
 
 const isValid = useComponentValidation(editor, useTemplateRef('range-start-ref'), useTemplateRef('range-end-ref'), settings)
 
-const synchronizedPlayer = useGameSynchronization({
-  snapshot: (player) => [ModelUtils.toSimulatorData(player, true), player.GroupTournament, player.Inventory],
-  onChange: insertPlayer
-})
-
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(async () => {
   if (!settings.value) return
 
@@ -164,6 +159,14 @@ const { submit: simulate, isSubmitting: isSimulating } = useSubmit(async () => {
 
 const { submit: runLogged, isSubmitting: isLogging } = useSubmit(async (target: SimulatorLogTarget) => {
   await runSimulation(1, 50, target)
+})
+
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: (player) => [ModelUtils.toSimulatorData(player, true), player.GroupTournament?.Floor, player.Inventory],
+  onChange: insertPlayer,
+  afterChange: updateResults,
+  afterChangeDebounce: 1000,
+  isBusy: () => isSimulating.value || isLogging.value
 })
 
 const resultRows = computed(() => {
@@ -240,17 +243,23 @@ function insertPlayer(entry: PlayerModel, cheats?: Cheats) {
   characterState.value = createCharacterState(entry)
 }
 
+async function updateResults() {
+  if (enemies.value.length === 0) return
+
+  await simulate()
+}
+
 function fillPlayer(data: unknown) {
   source.value = null
   swaps.value = {}
 
   rangeStart.value = readRangeValue(data, 'GroupTournament.Floor', 1)
-  rangeEnd.value = readRangeValue(data, 'RangeEnd', 600)
+  rangeEnd.value = readRangeValue(data, 'RangeEnd', rangeEnd.value)
 
   editor.value?.fill(data)
 }
 
-function readRangeValue(data: unknown, path: string, defaultValue: number) {
+function readRangeValue(data: unknown, path: string, defaultValue: number | null) {
   const value = getValueAtPath(data, path)
 
   if (value === undefined) {

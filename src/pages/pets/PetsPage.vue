@@ -85,7 +85,7 @@ import SimulatorDebug from '~/sim/components/SimulatorDebug.vue'
 import SimulatorDebugLink from '~/sim/components/SimulatorDebugLink.vue'
 import SimulatorSettings from '~/sim/components/SimulatorSettings.vue'
 import { isSimulatorDebug, simulatorConfig, type SimulatorLogTarget } from '~/sim/debug'
-import { usePetSimulator } from '~/sim/pets'
+import { usePetSimulator, type PetResult } from '~/sim/pets'
 import { CONFIG, type SimulatorModel } from '~/sim/workers/base'
 import { PetModel, type SimulatorPet } from '~/sim/workers/pets'
 import PetEditor from './components/PetEditor.vue'
@@ -97,6 +97,10 @@ import { formatPetChance } from './pets'
 defineOptions({
   name: 'PetsPage'
 })
+
+type ResultsDialog = {
+  update: (values: { results: PetResult[] }) => void
+}
 
 const MAP_ITERATIONS_KEY = 'pet_sim/map_iterations'
 
@@ -121,6 +125,8 @@ const player = shallowRef<PlayerModel | null>(null)
 
 const models = shallowRef<[SimulatorModel | null, SimulatorModel | null]>([null, null])
 
+let resultsDialog: ResultsDialog | null = null
+
 const editorA = useTemplateRef('editor-a-ref')
 const editorB = useTemplateRef('editor-b-ref')
 const settings = useTemplateRef('settings-ref')
@@ -137,11 +143,6 @@ const canSimulate = computed(() => isSettingsValid.value && petA.value !== null 
 const canGenerate = computed(() => isMapSettingsValid.value && petA.value?.Boss === 0 && petB.value?.Boss === 1)
 
 const canSimulateDungeons = computed(() => isSettingsValid.value && hasDungeonsLeft(player.value))
-
-const synchronizedPlayer = useGameSynchronization({
-  snapshot: (entry) => [entry.Pets, entry.Fortress?.Gladiator],
-  onChange: fillFromPlayer
-})
 
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(async () => {
   if (!settings.value) return
@@ -160,7 +161,17 @@ const { submit: generate, isSubmitting: isGenerating } = useSubmit(generateMaps)
 
 const { submit: simulateDungeons, isSubmitting: isSimulatingDungeons } = useSubmit(runDungeonSimulation)
 
-const isRunning = computed(() => isSimulating.value || isLogging.value || isGenerating.value || isSimulatingDungeons.value)
+const { submit: rerun, isSubmitting: isRerunning } = useSubmit(updateResults)
+
+const isRunning = computed(() => isSimulating.value || isLogging.value || isGenerating.value || isSimulatingDungeons.value || isRerunning.value)
+
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: (entry) => [entry.Identifier, entry.Pets?.Levels, entry.Pets?.Dungeons, entry.Fortress?.Gladiator],
+  onChange: fillFromPlayer,
+  afterChange: rerun,
+  afterChangeDebounce: 1000,
+  isBusy: () => isRunning.value
+})
 
 const generateItems = computed<DropdownItem[]>(() => [
   { label: localize('generate.one'), action: () => void generate(1) },
@@ -283,26 +294,60 @@ async function generateMaps(count: number) {
   useDialog(PetMapDialog, { pet: a, maps: generated.maps })
 }
 
-async function runDungeonSimulation() {
-  const entry = player.value
-
-  if (!settings.value || !entry || !hasDungeonsLeft(entry)) return
-
-  const instances = Math.max(1, settings.value.threads)
-  const iterations = Math.max(1, settings.value.iterations)
-
-  const matches = sequence(5).flatMap((type) => {
+function getDungeonMatches(entry: PlayerModel) {
+  return sequence(5).flatMap((type) => {
     const [pet, boss] = getPetsFor(entry, type)
 
     return pet && boss ? [{ pet, boss }] : []
   })
+}
 
-  useToast({ title: localize('bulk.toast.title'), message: `${localize('bulk.toast.matches')} ${matches.length}` })
+async function findDungeonResults(matches: ReturnType<typeof getDungeonMatches>) {
+  if (!settings.value) return null
+  if (matches.length === 0) return []
+
+  const instances = Math.max(1, settings.value.threads)
+  const iterations = Math.max(1, settings.value.iterations)
 
   const dungeons = await petSimulator.simulateDungeons(matches, { instances, iterations })
 
-  if (!dungeons) return
+  return dungeons && sortDescending(dungeons.results, (item) => item.chance)
+}
 
-  useDialog(PetResultsDialog, { results: sortDescending(dungeons.results, (item) => item.chance) })
+async function runDungeonSimulation() {
+  const entry = player.value
+
+  if (!entry || !hasDungeonsLeft(entry)) return
+
+  const matches = getDungeonMatches(entry)
+
+  useToast({ title: localize('bulk.toast.title'), message: `${localize('bulk.toast.matches')} ${matches.length}` })
+
+  const results = await findDungeonResults(matches)
+
+  if (!results) return
+
+  resultsDialog = useDialog(
+    PetResultsDialog,
+    { results },
+    {
+      callback: () => {
+        resultsDialog = null
+      }
+    }
+  )
+}
+
+async function updateResults() {
+  const dialog = resultsDialog
+  const entry = player.value
+
+  if (!dialog || !entry) return
+
+  const results = await findDungeonResults(getDungeonMatches(entry))
+
+  if (results && resultsDialog === dialog) {
+    dialog.update({ results })
+  }
 }
 </script>

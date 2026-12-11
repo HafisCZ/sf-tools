@@ -1,7 +1,8 @@
 <template>
   <Page>
     <template #nav-left>
-      <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="listOwnPlayers" cheats @select="insertPlayer" />
+      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <StatisticsIntegration v-else type="players" :profile="SELF_PROFILE" :scope="listOwnPlayers" cheats @select="insertPlayer" />
       <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs @log="runLogged" />
     </template>
@@ -77,14 +78,17 @@ import SFParagraph from '@library/SFParagraph.vue'
 import SFSelect from '@library/SFSelect.vue'
 import { type SelectOption } from '@utils/components'
 import { currentLocale, useLocalize } from '@utils/localization'
+import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
 import { useToast } from '@utils/toasts'
 import { copyJson, formatDuration, getClassImageUrl, getValueAtPath, setValueAtPath, useSubmit } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
 import { PlayerModel } from '~/core/models/player'
+import { ModelUtils } from '~/core/models/utils'
 import { SELF_PROFILE } from '~/core/profiles'
 import { DatabaseManager } from '~/data/database-manager'
 import { type PlayerPortalState } from '~/data/dungeon-helper'
 import { type Cheats } from '~/integration/cheats'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
@@ -175,6 +179,14 @@ const { submit: simulate, isSubmitting: isSimulating } = useSubmit(async () => {
 
 const { submit: runLogged, isSubmitting: isLogging } = useSubmit(async (target: SimulatorLogTarget) => {
   await runSimulation(1, 10, target)
+})
+
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: (player) => [ModelUtils.toSimulatorData(player), player.Dungeons.PlayerState, player.Inventory, new Date().toDateString()],
+  onChange: insertPlayer,
+  afterChange: updateOutcome,
+  afterChangeDebounce: 1000,
+  isBusy: () => isSimulating.value || isLogging.value
 })
 
 const floorOptions = computed<SelectOption[]>(() => PORTAL_BOSSES.map((boss) => ({ value: String(boss.pos), label: `${getPortalFloorName(boss.pos)} ${localize.global(`monsters.${boss.id}`)}`, image: getClassImageUrl(boss.class), imagePosition: 'right' })))
@@ -274,6 +286,12 @@ function insertPlayer(entry: PlayerModel, cheats?: Cheats) {
   if (entry.Dungeons.PlayerState) {
     fillPortal(entry.Dungeons.Player, entry.Dungeons.PlayerState)
   }
+}
+
+async function updateOutcome() {
+  if (!outcome.value) return
+
+  await simulate()
 }
 
 function fillPortal(floorsBeaten: number, state: PlayerPortalState) {

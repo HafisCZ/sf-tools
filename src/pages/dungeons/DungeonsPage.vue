@@ -194,7 +194,6 @@ let filledSnapshot = ''
 let isFillPending = false
 
 let resultsDialog: ResultsDialog | null = null
-let isRerunPending = false
 
 const editor = useTemplateRef('editor-ref')
 const settings = useTemplateRef('settings-ref')
@@ -237,14 +236,6 @@ const { submit: rerun, isSubmitting: isRerunning } = useSubmit(rerunResults)
 
 const isRunning = computed(() => isSimulating.value || isSimulatingRemaining.value || isSimulatingAll.value || isSimulatingNext.value || isLogging.value || isRerunning.value)
 
-watch(isRunning, (running) => {
-  if (running || !isRerunPending) return
-
-  isRerunPending = false
-
-  void requestRerun()
-})
-
 const DUNGEONS = Object.values(DUNGEON_DATA)
   .filter((dungeon) => Object.keys(dungeon.floors).length > 0)
   .sort((a, b) => a.pos - b.pos)
@@ -278,8 +269,9 @@ onMounted(() => {
 const synchronizedPlayer = useGameSynchronization({
   snapshot: (player) => [ModelUtils.toSimulatorData(player, true), player.Dungeons, player.Inventory],
   onChange: insertPlayer,
-  afterChange: requestRerun,
-  afterChangeDebounce: 1000
+  afterChange: updateResults,
+  afterChangeDebounce: 1000,
+  isBusy: () => isRunning.value
 })
 
 Site.data = {
@@ -444,13 +436,11 @@ function insertPlayer(entry: PlayerModel, cheats?: Cheats) {
   openIndex.value = ''
 }
 
-async function requestRerun() {
-  if (isRunning.value) {
-    isRerunPending = true
-  } else if (resultsDialog) {
-    await nextTick()
-    await rerun()
-  }
+async function updateResults() {
+  if (!resultsDialog) return
+
+  await nextTick()
+  await rerun()
 }
 
 async function rerunResults() {
