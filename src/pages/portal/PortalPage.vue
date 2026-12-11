@@ -280,7 +280,7 @@ function fillPortal(floorsBeaten: number, state: PlayerPortalState) {
   const days = getDaysSince(state.Day)
 
   floor.value = String(Math.min(Math.max(floorsBeaten, 0) + 1, PORTAL_BOSSES.length))
-  health.value = Math.min(100, state.Health + 10 * days)
+  health.value = state.Day === 0 ? 100 : Math.min(100, state.Health + 10 * days)
   attackedToday.value = days === 0
 }
 
