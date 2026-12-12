@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { onScopeDispose, ref } from 'vue'
 import { type ToastParams } from './components'
 import { globalLocalize } from './localization'
 import { useErrorToast } from './toasts'
@@ -38,6 +38,12 @@ export function useSubmit<TArguments extends unknown[]>(onSubmit: (...args: TArg
     submit,
     isSubmitting
   }
+}
+
+export function useInterval(callback: () => void, milliseconds: number) {
+  const timer = setInterval(callback, milliseconds)
+
+  onScopeDispose(() => clearInterval(timer))
 }
 
 // Sorts `array` in place

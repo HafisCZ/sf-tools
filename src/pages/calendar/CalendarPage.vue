@@ -1,12 +1,15 @@
 <template>
   <Page>
     <template #nav-left>
-      <StatisticsIntegration type="players" :profile="SELF_PROFILE_WITH_GROUP" :scope="listPlayersWithPets" @select="selectPlayer" />
-      <span class="mx-1.5 h-5 w-px bg-tint-strong" />
-      <SFButton variant="ghost" @click="clear">
-        <SFIcon name="recycle" />
-        {{ localize.global('analyzer.topbar.clear') }}
-      </SFButton>
+      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <template v-else>
+        <StatisticsIntegration type="players" :profile="SELF_PROFILE_WITH_GROUP" :scope="listPlayersWithPets" @select="selectPlayer" />
+        <span class="mx-1.5 h-5 w-px bg-tint-strong" />
+        <SFButton variant="ghost" @click="clear">
+          <SFIcon name="recycle" />
+          {{ localize.global('analyzer.topbar.clear') }}
+        </SFButton>
+      </template>
     </template>
 
     <div class="grid grid-cols-2 gap-7 md:grid-cols-3 min-[62rem]:grid-cols-5">
@@ -31,10 +34,13 @@ import SFButton from '@library/SFButton.vue'
 import SFIcon from '@library/SFIcon.vue'
 import SFParagraph from '@library/SFParagraph.vue'
 import { useLocalize } from '@utils/localization'
+import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
+import { useInterval } from '@utils/utils'
 import PetCard from './components/PetCard.vue'
 import { type PlayerModel } from '~/core/models/player'
 import { SELF_PROFILE_WITH_GROUP } from '~/core/profiles'
 import { DatabaseManager } from '~/data/database-manager'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
@@ -53,21 +59,30 @@ const ownedPets = ref(PetData.map(() => false))
 const COLLECTED_ORDER = 3156000000000
 const LOCKED_ORDER = 315600000000
 
-const NOW = Date.now()
+const now = ref(Date.now())
+
+useInterval(() => {
+  now.value = Date.now()
+}, 60000)
+
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: (entry) => [entry.Identifier, PetData.map((pet, index) => [isOwned(entry, index), isLocked(entry, pet, index)])],
+  onChange: selectPlayer
+})
 
 const pets = computed(() => {
   const entries = PetData.map((pet, index) => {
-    const [start, end] = pet.next as [Date, Date]
+    const [start, end] = pet.next() as [Date, Date]
 
     const owned = ownedPets.value[index]
-    const locked = isLocked(pet, index)
-    const waitTime = Math.trunc(Math.max(0, start.getTime() - NOW) / 1000) * 1000
+    const locked = player.value !== null && isLocked(player.value, pet, index)
+    const waitTime = Math.ceil(Math.max(0, start.getTime() - now.value) / 60000) * 60000
 
     return {
       index,
       owned,
       locked,
-      available: start.getTime() <= NOW && NOW <= end.getTime(),
+      available: start.getTime() <= now.value && now.value <= end.getTime(),
       waitTime,
       order: owned ? COLLECTED_ORDER + index : locked ? LOCKED_ORDER + index : waitTime
     }
@@ -76,14 +91,16 @@ const pets = computed(() => {
   return entries.sort((a, b) => a.order - b.order)
 })
 
+function isOwned(entry: PlayerModel, index: number) {
+  return (entry.Pets?.Levels?.[index] ?? 0) > 0
+}
+
 // The first 3 pets of an element are always open
-function isLocked(pet: Pet, index: number) {
-  if (!player.value) return false
-
+function isLocked(entry: PlayerModel, pet: Pet, index: number) {
   const element = Math.trunc(index / 20)
-  const unlocked = Math.max(player.value.Pets?.Dungeons?.[element] || 0, 3)
+  const unlocked = Math.max(entry.Pets?.Dungeons?.[element] || 0, 3)
 
-  return unlocked <= index % 20 || (typeof pet.condition === 'function' && !pet.condition(player.value))
+  return unlocked <= index % 20 || (typeof pet.condition === 'function' && !pet.condition(entry))
 }
 
 function listPlayersWithPets() {
@@ -92,7 +109,7 @@ function listPlayersWithPets() {
 
 function selectPlayer(entry: PlayerModel) {
   player.value = entry
-  ownedPets.value = PetData.map((_, index) => (entry.Pets?.Levels?.[index] ?? 0) > 0)
+  ownedPets.value = PetData.map((_, index) => isOwned(entry, index))
 }
 
 function togglePet(index: number) {

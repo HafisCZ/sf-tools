@@ -9,7 +9,7 @@ type PetDateGenerator = () => Generator<Date>
 
 export type Pet = {
   location: number
-  next: [Date, Date] | undefined
+  next: () => [Date, Date] | undefined
   time: 'any' | 'day' | 'night' | 'witch'
   condition: true | ((player: PlayerModel) => unknown)
 }
@@ -127,8 +127,9 @@ const PetDateUtils = {
       }
     }
   },
-  weekend: function (type: number | null = null, date = new Date()): PetDateGenerator {
+  weekend: function (type: number | null = null, start?: Date): PetDateGenerator {
     return function* () {
+      const date = start ?? new Date()
       date.setDate(date.getDate() - date.getDay() + (date.getDay() ? 1 : -6))
       date.setHours(0, 0, 0)
 
@@ -224,7 +225,7 @@ const PetDate = {
       yield PetDateUtils.whitsunDay(year + i)
     }
   },
-  special_birthday: (function () {
+  special_birthday: function* () {
     const date = new Date()
     date.setMonth(5, 22)
 
@@ -232,8 +233,8 @@ const PetDate = {
       date.setFullYear(date.getFullYear() + 1)
     }
 
-    return PetDateUtils.weekend(null, date)
-  })(),
+    yield* PetDateUtils.weekend(null, date)()
+  },
   // Events
   event_experience: PetDateUtils.weekend(0),
   event_epic: PetDateUtils.weekend(1),
@@ -241,26 +242,28 @@ const PetDate = {
   event_forest: PetDateUtils.weekend(3)
 }
 
-function isPetAvailable(hours: PetTimeRange[], generator: PetDateGenerator): [Date, Date] | undefined {
-  const today = new Date()
+function isPetAvailable(hours: PetTimeRange[], generator: PetDateGenerator): Pet['next'] {
+  return () => {
+    const today = new Date()
 
-  for (const date of generator()) {
-    for (const { start, end } of hours) {
-      const startDate = new Date(date)
-      startDate.setHours(...start)
+    for (const date of generator()) {
+      for (const { start, end } of hours) {
+        const startDate = new Date(date)
+        startDate.setHours(...start)
 
-      const endDate = new Date(date)
-      endDate.setHours(...end)
+        const endDate = new Date(date)
+        endDate.setHours(...end)
 
-      if (today >= startDate && today <= endDate) {
-        // Can be caught right now
-        return [startDate, endDate]
-      } else if (today > endDate) {
-        // Can't be caught anymore today
-        continue
-      } else if (today < startDate) {
-        // Can be caught in the future
-        return [startDate, endDate]
+        if (today >= startDate && today <= endDate) {
+          // Can be caught right now
+          return [startDate, endDate]
+        } else if (today > endDate) {
+          // Can't be caught anymore today
+          continue
+        } else if (today < startDate) {
+          // Can be caught in the future
+          return [startDate, endDate]
+        }
       }
     }
   }
