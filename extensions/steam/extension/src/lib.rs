@@ -4,7 +4,11 @@ pub mod settings;
 #[cfg(windows)]
 mod dial;
 #[cfg(windows)]
+mod health;
+#[cfg(windows)]
 mod hook;
+#[cfg(windows)]
+mod overlay;
 #[cfg(windows)]
 mod paint;
 #[cfg(windows)]
@@ -13,6 +17,8 @@ mod penguin;
 mod server;
 #[cfg(windows)]
 mod tools;
+#[cfg(windows)]
+mod unity;
 
 #[cfg(windows)]
 const DLL_PROCESS_ATTACH: u32 = 1;

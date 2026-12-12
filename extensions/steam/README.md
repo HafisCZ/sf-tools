@@ -46,7 +46,10 @@ If the penguin does not appear, `%APPDATA%\SFTools\steam.log` says whether the g
 - `extension/src/game.rs` keeps only the character keys listed in `KEPT_KEYS` and cuts the request URL down to the server address. The game session id is never stored or passed on.
 - `extension/src/server.rs` serves the kept data on `127.0.0.1:47810` and answers only the SFTools site picked in the menu. Tool pages are opened with `?sync=127.0.0.1:47810` and read it from there.
 - `extension/src/tools.rs` reads `extension.json` from the picked SFTools site when the game starts and when the picked site changes. While there is no list (reading, or it couldn't be read) the penguin is black and white, and clicking it reads the list again.
-- `extension/src/penguin.rs` and `extension/src/dial.rs` draw the penguin and the tool buttons as windows on top of the game. They are not visible in exclusive fullscreen.
+- `extension/src/penguin.rs` and `extension/src/dial.rs` draw the penguin and the tool buttons and read the mouse from the game window's messages. Only the right-click menu is a normal Windows menu.
+- `extension/src/unity.rs` adds those pictures to the game's own interface (Unity), above everything the game draws and below the Steam overlay. It uses the game's own Unity classes by name.
+- `extension/src/health.rs` checks at the start that everything the extension needs from the game is still there and that the hooks can be set safely. If not, the extension stays off, shows a message and writes the reason to `steam.log`. A new engine function has to be added to its `FUNCTIONS` list, a new Unity function to `check` in `unity.rs`.
+- `extension/src/overlay.rs` opens a tool in the browser of the Steam overlay when "Open in Steam browser" is picked in the penguin's menu. Without a running overlay the tool opens in the normal browser.
 
 ## Release
 

@@ -8,13 +8,14 @@ use retour::RawDetour;
 use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleA, GetProcAddress};
 
 use crate::game::Game;
-use crate::server;
 use crate::settings::{self, log};
+use crate::{health, server};
 
 static GAME_CODE: AtomicUsize = AtomicUsize::new(0);
 static IS_READY: AtomicBool = AtomicBool::new(false);
 
 static INIT: AtomicUsize = AtomicUsize::new(0);
+static SHUTDOWN: AtomicUsize = AtomicUsize::new(0);
 static SEND: AtomicUsize = AtomicUsize::new(0);
 static GET_TEXT: AtomicUsize = AtomicUsize::new(0);
 static GET_URL: AtomicUsize = AtomicUsize::new(0);
@@ -24,7 +25,7 @@ static PENDING: Mutex<Option<HashMap<usize, String>>> = Mutex::new(None);
 
 static GAME: Mutex<Option<Game>> = Mutex::new(None);
 
-unsafe fn export(name: &CStr) -> usize {
+pub unsafe fn export(name: &CStr) -> usize {
     std::mem::transmute(GetProcAddress(
         GAME_CODE.load(Ordering::SeqCst) as _,
         name.as_ptr() as *const u8,
@@ -37,12 +38,12 @@ unsafe fn detour(target: usize, hook: usize, slot: &AtomicUsize, name: &str) {
             slot.store(detour.trampoline() as *const () as usize, Ordering::SeqCst);
 
             if let Err(error) = detour.enable() {
-                log(&format!("Could not enable the {name} hook: {error}"));
+                health::fail(&format!("Could not enable the {name} hook: {error}"));
             }
 
             std::mem::forget(detour);
         }
-        Err(error) => log(&format!("Could not hook {name}: {error}")),
+        Err(error) => health::fail(&format!("Could not hook {name}: {error}")),
     }
 }
 
@@ -56,6 +57,7 @@ pub fn install() -> bool {
             waited += 1;
 
             if waited > 60000 {
+                health::fail("Could not find GameAssembly.dll");
                 return false;
             }
         }
@@ -65,11 +67,24 @@ pub fn install() -> bool {
             Ordering::SeqCst,
         );
 
+        if !health::has_functions() {
+            return false;
+        }
+
+        let init = export(c"il2cpp_init");
+        let shutdown = export(c"il2cpp_shutdown");
+
+        if !health::can_hook(init, "il2cpp_init") || !health::can_hook(shutdown, "il2cpp_shutdown")
+        {
+            return false;
+        }
+
+        detour(init, init_hook as *const () as usize, &INIT, "il2cpp_init");
         detour(
-            export(c"il2cpp_init"),
-            init_hook as *const () as usize,
-            &INIT,
-            "il2cpp_init",
+            shutdown,
+            shutdown_hook as *const () as usize,
+            &SHUTDOWN,
+            "il2cpp_shutdown",
         );
 
         // Fallback for when il2cpp_init already ran before the hook was in place
@@ -101,6 +116,21 @@ unsafe extern "C" fn init_hook(name: *const c_char) -> i32 {
     result
 }
 
+static HAS_ENDED: AtomicBool = AtomicBool::new(false);
+
+// The game's window still gets messages after this, but any call into the game's code crashes
+pub fn has_ended() -> bool {
+    HAS_ENDED.load(Ordering::SeqCst)
+}
+
+unsafe extern "C" fn shutdown_hook() {
+    HAS_ENDED.store(true, Ordering::SeqCst);
+
+    let original: extern "C" fn() = std::mem::transmute(SHUTDOWN.load(Ordering::SeqCst));
+
+    original();
+}
+
 unsafe fn find_method(image: usize, class: &CStr, name: &CStr) -> usize {
     let class_from_name: extern "C" fn(usize, *const c_char, *const c_char) -> usize =
         std::mem::transmute(export(c"il2cpp_class_from_name"));
@@ -122,7 +152,7 @@ unsafe fn find_method(image: usize, class: &CStr, name: &CStr) -> usize {
     };
 
     if code == 0 {
-        log(&format!(
+        health::fail(&format!(
             "Could not find {}.{}",
             class.to_string_lossy(),
             name.to_string_lossy()
@@ -163,7 +193,7 @@ unsafe fn setup() {
     }
 
     if web == 0 {
-        log("Could not find the web request module");
+        health::fail("Could not find the web request module");
         return;
     }
 
@@ -173,6 +203,10 @@ unsafe fn setup() {
     let get_text = find_method(web, c"DownloadHandler", c"get_text");
 
     if send == 0 || get_url == 0 || get_handler == 0 || get_text == 0 {
+        return;
+    }
+
+    if !health::can_hook(send, "SendWebRequest") || !health::can_hook(get_text, "get_text") {
         return;
     }
 
@@ -232,7 +266,16 @@ fn is_game_request(url: &str) -> bool {
         && (path.starts_with("cmd.php") || path.starts_with("req.php"))
 }
 
+static HAS_REQUEST: AtomicBool = AtomicBool::new(false);
+
+// True once the game's own code is running, its first web request comes early on the loading screen
+pub fn has_request() -> bool {
+    HAS_REQUEST.load(Ordering::SeqCst)
+}
+
 unsafe extern "C" fn send_hook(request: usize, method: usize) -> usize {
+    HAS_REQUEST.store(true, Ordering::SeqCst);
+
     let get_url: extern "C" fn(usize, usize) -> usize =
         std::mem::transmute(GET_URL.load(Ordering::SeqCst));
     let get_handler: extern "C" fn(usize, usize) -> usize =

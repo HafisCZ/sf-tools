@@ -24,6 +24,7 @@ pub struct Settings {
     pub enabled: bool,
     pub site: Site,
     pub local: String,
+    pub site_as_overlay: bool,
     pub place: Option<Place>,
 }
 
@@ -34,6 +35,7 @@ fn load() -> Settings {
         enabled: true,
         site: Site::Live,
         local: "http://localhost:5173".to_string(),
+        site_as_overlay: false,
         place: None,
     };
 
@@ -51,6 +53,7 @@ fn load() -> Settings {
                 }
             }
             "local" => settings.local = value.1,
+            "site_as_overlay" => settings.site_as_overlay = value.1 == "true",
             "top" => top = value.1.parse().ok(),
             "left" => left = value.1.parse().ok(),
             _ => {}
@@ -75,6 +78,7 @@ fn write(settings: &Settings) {
         ("enabled", settings.enabled.to_string()),
         ("site", site.to_string()),
         ("local", settings.local.clone()),
+        ("site_as_overlay", settings.site_as_overlay.to_string()),
     ];
 
     if let Some(place) = &settings.place {

@@ -1,54 +1,42 @@
-use std::ptr::{null, null_mut};
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::Instant;
 
-use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
-use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows_sys::Win32::UI::Controls::WM_MOUSELEAVE;
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-    GetCapture, ReleaseCapture, SetCapture, TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT,
-};
-use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, KillTimer, LoadCursorW, RegisterClassW, SetTimer, ShowWindow,
-    HTCLIENT, HTTRANSPARENT, IDC_HAND, MA_NOACTIVATE, SW_HIDE, SW_SHOWNOACTIVATE,
-    WM_CAPTURECHANGED, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_NCHITTEST,
-    WM_TIMER, WNDCLASSW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
-};
-
-use steam_shared::wide;
+use windows_sys::Win32::Foundation::{HWND, POINT};
+use windows_sys::Win32::UI::WindowsAndMessaging::{KillTimer, SetTimer};
 
 use crate::paint::{self, rgb, Area, Canvas, Color, Point};
-use crate::penguin::{self, get_cursor};
+use crate::penguin;
 use crate::tools::Tool;
+use crate::unity::{Padding, Picture, Texture};
 
-#[derive(Default)]
 struct Sprite {
     canvas: Canvas,
     origin: Point,
+}
+
+struct Face {
+    picture: Picture,
+    texture: Texture,
+    hover_texture: Texture,
 }
 
 struct Button {
     tool: Option<Tool>,
     center: Point,
     chip: Option<Chip>,
-    sprite: Sprite,
-    hover_sprite: Sprite,
+    face: Option<Face>,
 }
 
 struct Dial {
     buttons: Vec<Button>,
     scale: f32,
     drawn_right: Option<bool>,
-    game: POINT,
-    area: RECT,
     hovered: Option<usize>,
     pressed: Option<usize>,
     opened: Instant,
 }
 
 static DIAL: Mutex<Option<Dial>> = Mutex::new(None);
-static WINDOW: AtomicUsize = AtomicUsize::new(0);
 
 const BUTTON_RADIUS: f32 = 22.0;
 
@@ -171,8 +159,6 @@ fn draw_button(tool: Option<&Tool>, scale: f32, is_right: bool, background: Colo
     Sprite { canvas, origin }
 }
 
-const ANIMATION_TIMER: usize = 1;
-
 fn get_progress(dial: &Dial) -> f32 {
     (dial.opened.elapsed().as_secs_f32() / 0.06).min(1.0)
 }
@@ -197,59 +183,59 @@ fn ease_out(progress: f32) -> f32 {
     3.0 * (1.0 - t) * t * t + t.powi(3)
 }
 
-// The lock must be free while Windows calls back into the dial window
-unsafe fn render() {
-    let guard = DIAL.lock().unwrap();
-
-    let Some(dial) = guard.as_ref() else {
-        return;
-    };
-
+unsafe fn show_progress(dial: &Dial) {
     let eased = ease_out(get_progress(dial));
 
-    let size = SIZE {
-        cx: dial.area.right - dial.area.left,
-        cy: dial.area.bottom - dial.area.top,
-    };
-
-    let position = POINT {
-        x: dial.game.x + dial.area.left,
-        y: dial.game.y + dial.area.top,
-    };
-
-    let mut canvas = Canvas::new(size.cx.max(0) as usize, size.cy.max(0) as usize);
-
-    for (index, button) in dial.buttons.iter().enumerate() {
-        let sprite = if dial.hovered == Some(index) {
-            &button.hover_sprite
-        } else {
-            &button.sprite
-        };
-
-        let to = Point {
-            x: button.center.x - dial.area.left as f32,
-            y: button.center.y - dial.area.top as f32,
-        };
-
-        canvas.draw(&sprite.canvas, sprite.origin, to, 0.6 + 0.4 * eased, eased);
+    for face in dial
+        .buttons
+        .iter()
+        .filter_map(|button| button.face.as_ref())
+    {
+        face.picture.set_scale(0.6 + 0.4 * eased);
+        face.picture.set_opacity(eased);
     }
+}
 
-    let pixels = canvas.to_bgra();
+unsafe fn create_face(
+    tool: Option<&Tool>,
+    chip: Option<&Chip>,
+    scale: f32,
+    is_right: bool,
+) -> Option<Face> {
+    let sprite = draw_button(tool, scale, is_right, rgb(27, 28, 29, 0.85));
+    let hover_sprite = draw_button(tool, scale, is_right, rgb(60, 61, 62, 0.95));
 
-    drop(guard);
+    let texture = Texture::new(&sprite.canvas)?;
+    let hover_texture = Texture::new(&hover_sprite.canvas)?;
+    let picture = Picture::new(&texture, sprite.origin)?;
 
-    paint::present(
-        WINDOW.load(Ordering::SeqCst) as HWND,
-        Some(position),
-        size,
-        &pixels,
-        255,
-    );
+    let radius = BUTTON_RADIUS * scale;
+    let left = chip.map_or(-radius, |chip| chip.area.left.min(-radius));
+    let right = chip.map_or(radius, |chip| {
+        (chip.area.left + chip.area.width).max(radius)
+    });
+
+    // The shadow does not block clicks
+    picture.set_padding(&Padding {
+        left: sprite.origin.x + left,
+        top: sprite.origin.y - radius,
+        right: sprite.canvas.width as f32 - sprite.origin.x - right,
+        bottom: sprite.canvas.height as f32 - sprite.origin.y - radius,
+    });
+
+    Some(Face {
+        picture,
+        texture,
+        hover_texture,
+    })
+}
+
+pub fn is_open() -> bool {
+    DIAL.lock().unwrap().is_some()
 }
 
 pub unsafe fn place() {
-    let is_open = DIAL.lock().unwrap().is_some();
-    if !is_open {
+    if !is_open() {
         return;
     }
 
@@ -274,19 +260,14 @@ pub unsafe fn place() {
             let tool = button.tool.as_ref();
 
             button.chip = tool.map(|tool| get_chip(&tool.name, scale, is_right));
-            button.sprite = draw_button(tool, scale, is_right, rgb(27, 28, 29, 0.85));
-            button.hover_sprite = draw_button(tool, scale, is_right, rgb(60, 61, 62, 0.95));
+            button.face = create_face(tool, button.chip.as_ref(), scale, is_right);
         }
 
         dial.drawn_right = Some(is_right);
-    }
+        dial.hovered = None;
 
-    let mut area = RECT {
-        left: i32::MAX,
-        top: i32::MAX,
-        right: i32::MIN,
-        bottom: i32::MIN,
-    };
+        show_progress(dial);
+    }
 
     for (index, button) in dial.buttons.iter_mut().enumerate() {
         button.center = Point {
@@ -294,73 +275,30 @@ pub unsafe fn place() {
             y: (spot.y + step * index as f32).round(),
         };
 
-        let left = (button.center.x - button.sprite.origin.x) as i32;
-        let top = (button.center.y - button.sprite.origin.y) as i32;
-
-        area.left = area.left.min(left);
-        area.top = area.top.min(top);
-        area.right = area.right.max(left + button.sprite.canvas.width as i32);
-        area.bottom = area.bottom.max(top + button.sprite.canvas.height as i32);
+        if let Some(face) = &button.face {
+            face.picture.set_position(button.center.x, button.center.y);
+        }
     }
-
-    dial.area = RECT {
-        left: area.left.max(0),
-        top: area.top.max(0),
-        right: area.right.min(spot.width),
-        bottom: area.bottom.min(spot.height),
-    };
-
-    dial.game = POINT {
-        x: spot.left,
-        y: spot.top,
-    };
-
-    drop(guard);
-
-    render();
 }
 
-unsafe fn get_window(game: usize) -> HWND {
-    let existing = WINDOW.load(Ordering::SeqCst);
-    if existing != 0 {
-        return existing as HWND;
+unsafe extern "system" fn animate(window: HWND, _message: u32, timer: usize, _time: u32) {
+    let guard = DIAL.lock().unwrap();
+    let is_done = guard.as_ref().is_none_or(|dial| get_progress(dial) >= 1.0);
+
+    if let Some(dial) = guard.as_ref() {
+        show_progress(dial);
     }
 
-    let instance = GetModuleHandleW(null());
-    let class_name = wide("SFToolsDial");
-
-    let mut class: WNDCLASSW = std::mem::zeroed();
-
-    class.lpfnWndProc = Some(handle_message);
-    class.hInstance = instance;
-    class.hCursor = LoadCursorW(null_mut(), IDC_HAND);
-    class.lpszClassName = class_name.as_ptr();
-
-    RegisterClassW(&class);
-
-    let window = CreateWindowExW(
-        WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
-        class_name.as_ptr(),
-        null(),
-        WS_POPUP,
-        0,
-        0,
-        0,
-        0,
-        game as HWND,
-        null_mut(),
-        instance,
-        null(),
-    );
-
-    WINDOW.store(window as usize, Ordering::SeqCst);
-
-    window
+    if is_done {
+        KillTimer(window, timer);
+    }
 }
+
+// High numbers, so that they don't replace the game's own timers
+const ANIMATION_TIMER: usize = 0x5F7001;
 
 pub unsafe fn open(tools: Vec<Tool>) {
     let spot = penguin::get_spot();
-    let window = get_window(spot.game);
 
     let buttons = std::iter::once(None)
         .chain(tools.into_iter().map(Some))
@@ -368,8 +306,7 @@ pub unsafe fn open(tools: Vec<Tool>) {
             tool,
             center: Point::default(),
             chip: None,
-            sprite: Sprite::default(),
-            hover_sprite: Sprite::default(),
+            face: None,
         })
         .collect();
 
@@ -377,8 +314,6 @@ pub unsafe fn open(tools: Vec<Tool>) {
         buttons,
         scale: spot.scale,
         drawn_right: None,
-        game: POINT { x: 0, y: 0 },
-        area: std::mem::zeroed(),
         hovered: None,
         pressed: None,
         opened: Instant::now(),
@@ -386,164 +321,93 @@ pub unsafe fn open(tools: Vec<Tool>) {
 
     place();
 
-    ShowWindow(window, SW_SHOWNOACTIVATE);
-    SetTimer(window, ANIMATION_TIMER, 10, None);
+    SetTimer(spot.game as HWND, ANIMATION_TIMER, 10, Some(animate));
 
     penguin::set_visible(false);
 }
 
 pub unsafe fn close() {
-    let window = WINDOW.load(Ordering::SeqCst) as HWND;
-    let was_open = DIAL.lock().unwrap().take().is_some();
-    if !was_open {
-        return;
+    let closed = DIAL.lock().unwrap().take();
+
+    if closed.is_some() {
+        penguin::set_visible(true);
     }
-
-    if GetCapture() == window {
-        ReleaseCapture();
-    }
-
-    KillTimer(window, ANIMATION_TIMER);
-    ShowWindow(window, SW_HIDE);
-
-    penguin::set_visible(true);
 }
 
-fn find_button(point: POINT) -> Option<usize> {
+pub fn find_button(point: POINT) -> Option<usize> {
     let guard = DIAL.lock().unwrap();
     let dial = guard.as_ref()?;
-
-    let x = point.x - dial.game.x;
-    let y = point.y - dial.game.y;
-    if x < dial.area.left || x >= dial.area.right || y < dial.area.top || y >= dial.area.bottom {
-        return None;
-    }
 
     let radius = BUTTON_RADIUS * dial.scale;
 
     dial.buttons.iter().rposition(|button| {
-        let from_x = x as f32 + 0.5 - button.center.x;
-        let from_y = y as f32 + 0.5 - button.center.y;
+        let from_x = point.x as f32 + 0.5 - button.center.x;
+        let from_y = point.y as f32 + 0.5 - button.center.y;
 
-        from_x * from_x + from_y * from_y <= radius * radius
-            || button.chip.is_some_and(|chip| {
-                from_x >= chip.area.left
-                    && from_x < chip.area.left + chip.area.width
-                    && from_y >= chip.area.top
-                    && from_y < chip.area.top + chip.area.height
-            })
+        let is_on_chip = button.chip.is_some_and(|chip| {
+            from_x >= chip.area.left
+                && from_x < chip.area.left + chip.area.width
+                && from_y >= chip.area.top
+                && from_y < chip.area.top + chip.area.height
+        });
+
+        button.face.is_some()
+            && (is_on_chip || from_x * from_x + from_y * from_y <= radius * radius)
     })
 }
 
-unsafe fn set_hovered(hovered: Option<usize>) {
+pub unsafe fn hover(point: Option<POINT>) -> bool {
+    let hovered = point.and_then(find_button);
+
     let mut guard = DIAL.lock().unwrap();
 
     let Some(dial) = guard.as_mut() else {
-        return;
+        return false;
     };
 
-    if dial.hovered == hovered {
-        return;
+    if dial.hovered != hovered {
+        for index in [dial.hovered, hovered].into_iter().flatten() {
+            if let Some(face) = &dial.buttons[index].face {
+                face.picture.set_texture(if hovered == Some(index) {
+                    &face.hover_texture
+                } else {
+                    &face.texture
+                });
+            }
+        }
+
+        dial.hovered = hovered;
     }
 
-    dial.hovered = hovered;
-
-    drop(guard);
-
-    render();
+    hovered.is_some()
 }
 
-unsafe fn press(index: usize) {
+pub fn press(button: Option<usize>) {
+    if let Some(dial) = DIAL.lock().unwrap().as_mut() {
+        dial.pressed = button;
+    }
+}
+
+pub fn release(point: POINT) -> Option<usize> {
+    let released = find_button(point);
+
+    DIAL.lock()
+        .unwrap()
+        .as_mut()
+        .and_then(|dial| dial.pressed.take())
+        .filter(|pressed| Some(*pressed) == released)
+}
+
+pub unsafe fn pick(index: usize) {
     let tool = DIAL
         .lock()
         .unwrap()
         .as_ref()
-        .and_then(|dial| dial.buttons[index].tool.clone());
+        .and_then(|dial| dial.buttons.get(index)?.tool.clone());
 
     close();
 
     if let Some(tool) = tool {
         penguin::open_tool(&tool.name, &tool.path);
     }
-}
-
-unsafe extern "system" fn handle_message(
-    window: HWND,
-    message: u32,
-    wparam: WPARAM,
-    lparam: LPARAM,
-) -> LRESULT {
-    match message {
-        WM_MOUSEACTIVATE => return MA_NOACTIVATE as LRESULT,
-        WM_NCHITTEST => {
-            let point = POINT {
-                x: (lparam & 0xFFFF) as i16 as i32,
-                y: ((lparam >> 16) & 0xFFFF) as i16 as i32,
-            };
-
-            return if find_button(point).is_some() {
-                HTCLIENT as LRESULT
-            } else {
-                HTTRANSPARENT as LRESULT
-            };
-        }
-        WM_MOUSEMOVE => {
-            let mut track = TRACKMOUSEEVENT {
-                cbSize: std::mem::size_of::<TRACKMOUSEEVENT>() as u32,
-                dwFlags: TME_LEAVE,
-                hwndTrack: window,
-                dwHoverTime: 0,
-            };
-
-            TrackMouseEvent(&mut track);
-
-            set_hovered(find_button(get_cursor()));
-        }
-        WM_MOUSELEAVE => set_hovered(None),
-        WM_LBUTTONDOWN => {
-            let pressed = find_button(get_cursor());
-
-            if let Some(dial) = DIAL.lock().unwrap().as_mut() {
-                dial.pressed = pressed;
-            }
-
-            SetCapture(window);
-        }
-        WM_LBUTTONUP => {
-            let pressed = DIAL
-                .lock()
-                .unwrap()
-                .as_mut()
-                .and_then(|dial| dial.pressed.take());
-
-            ReleaseCapture();
-
-            if let Some(index) = pressed {
-                if find_button(get_cursor()) == Some(index) {
-                    press(index);
-                }
-            }
-        }
-        WM_CAPTURECHANGED => {
-            if let Some(dial) = DIAL.lock().unwrap().as_mut() {
-                dial.pressed = None;
-            }
-        }
-        WM_TIMER => {
-            render();
-
-            let is_done = DIAL
-                .lock()
-                .unwrap()
-                .as_ref()
-                .is_none_or(|dial| get_progress(dial) >= 1.0);
-
-            if is_done {
-                KillTimer(window, ANIMATION_TIMER);
-            }
-        }
-        _ => {}
-    }
-
-    DefWindowProcW(window, message, wparam, lparam)
 }

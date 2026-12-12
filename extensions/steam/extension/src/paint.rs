@@ -1,74 +1,8 @@
 use std::f32::consts::SQRT_2;
-use std::ptr::{null, null_mut};
 
 use ab_glyph::{point, Font, FontRef, Glyph, PxScale, ScaleFont};
-use windows_sys::Win32::Foundation::{HWND, POINT, SIZE};
-use windows_sys::Win32::Graphics::Gdi::{
-    CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetDC, ReleaseDC, SelectObject,
-    AC_SRC_ALPHA, AC_SRC_OVER, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, BLENDFUNCTION, DIB_RGB_COLORS,
-};
-use windows_sys::Win32::UI::WindowsAndMessaging::{UpdateLayeredWindow, ULW_ALPHA};
 
 use crate::tools::Picture;
-
-pub unsafe fn present(
-    window: HWND,
-    position: Option<POINT>,
-    size: SIZE,
-    pixels: &[u8],
-    opacity: u8,
-) {
-    if size.cx <= 0 || size.cy <= 0 {
-        return;
-    }
-
-    let screen = GetDC(null_mut());
-    let context = CreateCompatibleDC(screen);
-
-    let mut info: BITMAPINFO = std::mem::zeroed();
-
-    info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
-    info.bmiHeader.biWidth = size.cx;
-    info.bmiHeader.biHeight = -size.cy;
-    info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
-    info.bmiHeader.biCompression = BI_RGB;
-
-    let mut bits = null_mut();
-    let bitmap = CreateDIBSection(context, &info, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
-
-    std::ptr::copy_nonoverlapping(pixels.as_ptr(), bits as *mut u8, pixels.len());
-
-    let previous = SelectObject(context, bitmap);
-
-    let start = POINT { x: 0, y: 0 };
-
-    let blend = BLENDFUNCTION {
-        BlendOp: AC_SRC_OVER as u8,
-        BlendFlags: 0,
-        SourceConstantAlpha: opacity,
-        AlphaFormat: AC_SRC_ALPHA as u8,
-    };
-
-    UpdateLayeredWindow(
-        window,
-        screen,
-        position
-            .as_ref()
-            .map_or(null(), |position| position as *const POINT),
-        &size,
-        context,
-        &start,
-        0,
-        &blend,
-        ULW_ALPHA,
-    );
-
-    SelectObject(context, previous);
-    DeleteObject(bitmap);
-    DeleteDC(context);
-    ReleaseDC(null_mut(), screen);
-}
 
 #[derive(Clone, Copy)]
 pub struct Color {
@@ -209,14 +143,6 @@ impl Canvas {
             height,
             pixels: vec![[0.0; 4]; width * height],
         }
-    }
-
-    fn get(&self, x: i64, y: i64) -> [f32; 4] {
-        if x < 0 || y < 0 || x >= self.width as i64 || y >= self.height as i64 {
-            return [0.0; 4];
-        }
-
-        self.pixels[y as usize * self.width + x as usize]
     }
 
     fn put(&mut self, x: i64, y: i64, color: [f32; 4]) {
@@ -407,61 +333,39 @@ impl Canvas {
         }
     }
 
-    pub fn draw(&mut self, other: &Canvas, from: Point, to: Point, scale: f32, opacity: f32) {
-        let left = to.x - from.x * scale;
-        let top = to.y - from.y * scale;
-        let right = left + other.width as f32 * scale;
-        let bottom = top + other.height as f32 * scale;
+    pub fn to_gray(&self) -> Canvas {
+        let pixels = self
+            .pixels
+            .iter()
+            .map(|pixel| {
+                let value = pixel[0] * 0.2126 + pixel[1] * 0.7152 + pixel[2] * 0.0722;
 
-        for y in top.floor() as i64..bottom.ceil() as i64 {
-            for x in left.floor() as i64..right.ceil() as i64 {
-                let source_x = (x as f32 + 0.5 - to.x) / scale + from.x - 0.5;
-                let source_y = (y as f32 + 0.5 - to.y) / scale + from.y - 0.5;
+                [value, value, value, pixel[3]]
+            })
+            .collect();
 
-                let color = other.sample(source_x, source_y);
-
-                self.put(x, y, color.map(|value| value * opacity));
-            }
+        Canvas {
+            width: self.width,
+            height: self.height,
+            pixels,
         }
     }
 
-    fn sample(&self, x: f32, y: f32) -> [f32; 4] {
-        let left = x.floor();
-        let top = y.floor();
-        let right_part = x - left;
-        let bottom_part = y - top;
-
-        let corners = [
-            self.get(left as i64, top as i64),
-            self.get(left as i64 + 1, top as i64),
-            self.get(left as i64, top as i64 + 1),
-            self.get(left as i64 + 1, top as i64 + 1),
-        ];
-
-        let weights = [
-            (1.0 - right_part) * (1.0 - bottom_part),
-            right_part * (1.0 - bottom_part),
-            (1.0 - right_part) * bottom_part,
-            right_part * bottom_part,
-        ];
-
-        let mut color = [0.0; 4];
-
-        for corner in 0..4 {
-            for channel in 0..4 {
-                color[channel] += corners[corner][channel] * weights[corner];
-            }
-        }
-
-        color
-    }
-
-    pub fn to_bgra(&self) -> Vec<u8> {
+    // Unity wants the rows from bottom to top and colors that are not multiplied by their opacity
+    pub fn to_texture(&self) -> Vec<u8> {
         let mut bytes = Vec::with_capacity(self.pixels.len() * 4);
 
-        for pixel in &self.pixels {
-            for channel in [2, 1, 0, 3] {
-                bytes.push((pixel[channel].clamp(0.0, 1.0) * 255.0).round() as u8);
+        for pixel in self.pixels.chunks(self.width).rev().flatten() {
+            let alpha = pixel[3].clamp(0.0, 1.0);
+            let divisor = alpha.max(f32::MIN_POSITIVE);
+
+            for value in [
+                pixel[0] / divisor,
+                pixel[1] / divisor,
+                pixel[2] / divisor,
+                alpha,
+            ] {
+                bytes.push((value.clamp(0.0, 1.0) * 255.0).round() as u8);
             }
         }
 
