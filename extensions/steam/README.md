@@ -40,7 +40,7 @@ If the penguin does not appear, `%APPDATA%\SFTools\steam.log` says whether the g
 
 ## Code notes
 
-- `launcher/src/app/launch.rs` starts the game paused, loads `sftools.dll` into it and lets it run. It sets `SteamAppId` and `SteamGameId`, which the game needs for its Steam login.
+- `launcher/src/app/launch.rs` starts the game paused, loads Steam's `GameOverlayRenderer64.dll` and `sftools.dll` into it and lets it run. Steam only loads its overlay early enough when it starts the game itself. The launcher also sets `SteamAppId`, `SteamGameId` and `SteamOverlayGameId` like Steam does, which the Steam login and the overlay need.
 - `launcher/src/app/start.rs` copies `sftools.dll` out of the Store package into the package's own data folder first, because the game cannot load it from the package folder.
 - `extension/src/hook.rs` hooks the game's web request functions only to read the text of responses from the game's `cmd.php` and `req.php`. The game's own requests and responses are not changed.
 - `extension/src/game.rs` keeps only the character keys listed in `KEPT_KEYS` and cuts the request URL down to the server address. The game session id is never stored or passed on.

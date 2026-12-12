@@ -133,7 +133,9 @@ pub fn start() {
         return;
     };
 
-    let Some(is_extension_loaded) = launch::start(&game, &library) else {
+    let overlay = steam::find_overlay();
+
+    let Some(is_extension_loaded) = launch::start(&game, overlay.as_deref(), &library) else {
         tell(
             "Shakes & Fidget did not start",
             &format!(

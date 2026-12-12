@@ -135,6 +135,14 @@ pub fn wait_for_steam() -> bool {
     false
 }
 
+pub fn find_overlay() -> Option<PathBuf> {
+    // The registry has the path with forward slashes, loading a library needs backslashes
+    let steam = read_text(STEAM_KEY, "SteamPath")?.replace('/', "\\");
+    let overlay = PathBuf::from(steam).join("GameOverlayRenderer64.dll");
+
+    overlay.is_file().then_some(overlay)
+}
+
 pub fn find_game() -> Option<PathBuf> {
     let steam = read_text(STEAM_KEY, "SteamPath")?;
     let libraries = fs::read_to_string(

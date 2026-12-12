@@ -21,13 +21,17 @@ fn to_wide(text: &OsStr) -> Vec<u16> {
     text.encode_wide().collect()
 }
 
-// The game's Steam login only works with SteamAppId and SteamGameId set, like Steam sets them
+// Set like Steam sets them. The game's Steam login needs the first two, the overlay reads the last two
+const STEAM_VARIABLES: [&str; 3] = ["SteamAppId", "SteamGameId", "SteamOverlayGameId"];
+
 fn build_environment() -> Vec<u16> {
     let mut entries: Vec<Vec<u16>> = std::env::vars_os()
         .filter(|variable| {
             let name = variable.0.to_string_lossy();
 
-            !name.eq_ignore_ascii_case("SteamAppId") && !name.eq_ignore_ascii_case("SteamGameId")
+            !STEAM_VARIABLES
+                .iter()
+                .any(|steam_name| name.eq_ignore_ascii_case(steam_name))
         })
         .map(|variable| {
             let mut entry = to_wide(&variable.0);
@@ -38,7 +42,7 @@ fn build_environment() -> Vec<u16> {
         })
         .collect();
 
-    for name in ["SteamAppId", "SteamGameId"] {
+    for name in STEAM_VARIABLES {
         entries.push(format!("{name}={APP_ID}").encode_utf16().collect());
     }
 
@@ -110,7 +114,7 @@ unsafe fn load_library(process: HANDLE, library: &Path) -> bool {
 }
 
 // None when the game did not start, otherwise whether the extension was loaded into it
-pub fn start(game: &Path, library: &Path) -> Option<bool> {
+pub fn start(game: &Path, overlay: Option<&Path>, library: &Path) -> Option<bool> {
     unsafe {
         let program = game.join(GAME_FILE);
         let mut command = wide(&format!("\"{}\"", program.display()));
@@ -136,6 +140,11 @@ pub fn start(game: &Path, library: &Path) -> Option<bool> {
 
         if !is_created {
             return None;
+        }
+
+        // The overlay only works when it is loaded before the game sets up its graphics
+        if let Some(overlay) = overlay {
+            load_library(info.hProcess, overlay);
         }
 
         let is_extension_loaded = load_library(info.hProcess, library);
