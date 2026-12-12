@@ -220,10 +220,10 @@ function load() {
     if (player) {
       const playerReference = DatabaseManager.getPlayer(member.LinkId, reference.value)
 
-      if (playerReference && playerReference.Group.LinkId == identifier.value) {
+      if (playerReference) {
         membersReferences.push(playerReference)
       } else {
-        const entry = [...player.List].reverse().find((entry) => entry.Timestamp >= reference.value && entry.Timestamp <= member.Timestamp && entry.Group.LinkId == identifier.value)
+        const entry = [...player.List].reverse().find((entry) => entry.Timestamp >= reference.value && entry.Timestamp <= member.Timestamp)
 
         if (entry) {
           membersReferences.push(entry)
