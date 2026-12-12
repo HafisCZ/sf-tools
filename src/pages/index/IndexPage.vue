@@ -105,7 +105,11 @@ type IndexEntry = {
 }
 
 const IMAGE = (() => {
-  if (Site.isEvent('winter')) {
+  if (!Site.options.event_sleep_paralysis_demon && Math.random() < 0.05) {
+    Site.options.event_sleep_paralysis_demon = true
+
+    return '/res/goblin.png'
+  } else if (Site.isEvent('winter')) {
     return '/res/drvcs_winter.png'
   } else if (Site.isEvent('halloween')) {
     return '/res/drvcs_halloween.png'

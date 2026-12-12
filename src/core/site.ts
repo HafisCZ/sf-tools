@@ -50,7 +50,8 @@ const SITE_OPTIONS = {
   announcement_accepted: 0,
   announcements_viewed: [] as string[],
   favorite_tools: [] as string[],
-  results_pinned: true
+  results_pinned: true,
+  event_sleep_paralysis_demon: false
 }
 
 export type SiteOptions = typeof SITE_OPTIONS
