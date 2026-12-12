@@ -1,5 +1,6 @@
 import { onMounted, ref, shallowRef, watch } from 'vue'
 import { useServerMessage, useWindowMessage, type GameData } from '@utils/extension'
+import { GroupModel } from '~/core/models/group'
 import { PlayerModel } from '~/core/models/player'
 import { PlayaResponse } from '~/data/playa-response'
 
@@ -35,6 +36,9 @@ export function useGameSynchronization(options: GameSynchronizationOptions) {
     if (!raw) return
 
     const model = new PlayerModel(raw)
+    const group = data.groups.find((entry) => entry.identifier === raw.group)
+
+    model.injectGroup(group && new GroupModel(group))
 
     const current = JSON.stringify(options.snapshot(model))
     if (current === lastSnapshot) return

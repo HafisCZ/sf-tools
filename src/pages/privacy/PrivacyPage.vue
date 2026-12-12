@@ -41,16 +41,16 @@
       <section>
         <SFHeading level="6" class="mb-2">Browser extension</SFHeading>
         <SFParagraph>
-          The SFTools browser extension reads the data the game sends to your browser while you play on sfgame.net, such as your character, items and dungeon progress, and passes it to the SFTools tabs it opens. The extension itself sends nothing to SFTools or anyone else. It only downloads the list of tools it can
-          open from the SFTools site you picked. It keeps the game data in your browser until you close the browser, log in to the game again or switch the extension off.
+          The SFTools browser extension reads the data the game sends to your browser while you play on sfgame.net, such as your character, guild, items and dungeon progress, and passes it to the SFTools tabs it opens. The extension itself sends nothing to SFTools or anyone else. It only downloads the list of tools it
+          can open from the SFTools site you picked. It keeps the game data in your browser until you close the browser, log in to the game again or switch the extension off.
         </SFParagraph>
       </section>
 
       <section>
         <SFHeading level="6" class="mb-2">Steam extension</SFHeading>
         <SFParagraph>
-          The SFTools extension for the Steam version of the game reads the data the game receives while you play, such as your character, items and dungeon progress, and passes it to the SFTools tabs it opens. The data goes from the game to your browser on your own computer. The extension itself sends nothing to
-          SFTools or anyone else. It only downloads the list of tools it can open from the SFTools site you picked. It keeps the game data in memory until you close the game or switch the extension off. Its settings and a small log of start-up messages are saved on your computer in the SFTools folder of your user
+          The SFTools extension for the Steam version of the game reads the data the game receives while you play, such as your character, guild, items and dungeon progress, and passes it to the SFTools tabs it opens. The data goes from the game to your browser on your own computer. The extension itself sends nothing
+          to SFTools or anyone else. It only downloads the list of tools it can open from the SFTools site you picked. It keeps the game data in memory until you close the game or switch the extension off. Its settings and a small log of start-up messages are saved on your computer in the SFTools folder of your user
           profile. The log never contains game data.
         </SFParagraph>
       </section>

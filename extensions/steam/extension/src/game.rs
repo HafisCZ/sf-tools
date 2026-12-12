@@ -1,5 +1,5 @@
 // Keep in step with KEPT_KEYS in extensions/browser/src/background.ts
-const KEPT_KEYS: [&str; 44] = [
+const KEPT_KEYS: [&str; 49] = [
     "serverversion",
     "ownplayername",
     "ownplayersavecharacter",
@@ -11,6 +11,11 @@ const KEPT_KEYS: [&str; 44] = [
     "fortressstorage",
     "fortresschest",
     "owngroupname",
+    "owngroupsave",
+    "owngrouprank",
+    "owngroupmember",
+    "owngroupknights",
+    "owngroupdescription",
     "charactergroup",
     "unitlevel",
     "achievement",

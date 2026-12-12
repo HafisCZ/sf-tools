@@ -69,7 +69,7 @@ async function applySettings(settings: Settings) {
   }
 }
 
-// What PlayaResponse.importData reads for your own character, so the game session, mail and friends are never kept or passed on
+// What PlayaResponse.importData reads for your own character and guild, so the game session, mail and friends are never kept or passed on
 const KEPT_KEYS = new Set([
   'serverversion',
   'ownplayername',
@@ -82,6 +82,11 @@ const KEPT_KEYS = new Set([
   'fortressstorage',
   'fortresschest',
   'owngroupname',
+  'owngroupsave',
+  'owngrouprank',
+  'owngroupmember',
+  'owngroupknights',
+  'owngroupdescription',
   'charactergroup',
   'unitlevel',
   'achievement',
