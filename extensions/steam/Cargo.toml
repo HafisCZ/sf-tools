@@ -3,7 +3,7 @@ resolver = "2"
 members = ["extension", "launcher", "shared"]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 publish = false
 

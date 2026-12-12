@@ -376,7 +376,7 @@ checksum = "7a3d689654af89bdfeba29a914ab6ac0236d382eb3b764f7454dde052f2821f8"
 
 [[package]]
 name = "steam-extension"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ab_glyph",
  "image-webp",
@@ -389,7 +389,7 @@ dependencies = [
 
 [[package]]
 name = "steam-launcher"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "embed-resource",
  "steam-shared",
@@ -399,7 +399,7 @@ dependencies = [
 
 [[package]]
 name = "steam-shared"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "windows-sys 0.59.0",
 ]
