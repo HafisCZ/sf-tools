@@ -226,14 +226,10 @@ const PetDate = {
     }
   },
   special_birthday: function* () {
-    const date = new Date()
-    date.setMonth(5, 22)
+    const year = new Date().getFullYear()
 
-    if (date < new Date()) {
-      date.setFullYear(date.getFullYear() + 1)
-    }
-
-    yield* PetDateUtils.weekend(null, date)()
+    yield* PetDateUtils.weekend(null, new Date(year, 5, 22))()
+    yield* PetDateUtils.weekend(null, new Date(year + 1, 5, 22))()
   },
   // Events
   event_experience: PetDateUtils.weekend(0),
