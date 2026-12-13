@@ -1,7 +1,8 @@
 <template>
   <Page>
     <template #nav-left>
-      <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="listIdlePlayers" @select="load" />
+      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <StatisticsIntegration v-else type="players" :profile="SELF_PROFILE" :scope="listIdlePlayers" @select="load" />
     </template>
 
     <div class="grid grid-cols-16 items-center gap-3.5">
@@ -83,9 +84,11 @@ import SFTableRow from '@library/SFTableRow.vue'
 import SFToggleGroup from '@library/SFToggleGroup.vue'
 import { formatNamedNumber } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
-import { type PlayerModel } from '~/core/models/player'
+import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
+import { type PlayerIdle, type PlayerModel } from '~/core/models/player'
 import { SELF_PROFILE } from '~/core/profiles'
 import { DatabaseManager } from '~/data/database-manager'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import Page from '~/pages/Page.vue'
 import { BUILDINGS, Building, MULTIPLIERS } from '~/playa/idle'
@@ -111,6 +114,11 @@ const numberMode = ref('0')
 const runes = ref<number | null>(0)
 const levels = ref<(number | null)[]>(BUILDINGS.map((_, index) => (index === 0 ? 1 : 0)))
 const upgrades = ref(BUILDINGS.map(() => '0'))
+
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: readValues,
+  onChange: synchronizeValues
+})
 
 const suggestOptions = computed(() => ['0', '1', '2'].map((value) => ({ value, label: localize(`topbar.suggest.${value}`) })))
 
@@ -283,15 +291,49 @@ function listIdlePlayers() {
   return DatabaseManager.getLatestPlayers(true).filter((player) => player.Level >= 105 && player.Idle)
 }
 
+function readUpgrade(idle: PlayerIdle | undefined, index: number) {
+  const money = idle?.Upgrades.Money[index]
+  const speed = idle?.Upgrades.Speed[index]
+
+  return String(money === 3 ? 4 : money === 1 && speed === 1 ? 3 : money === 1 ? 2 : speed === 1 ? 1 : 0)
+}
+
+function readValues(player: PlayerModel) {
+  const idle = player.Level >= 105 ? player.Idle : undefined
+
+  return {
+    identifier: player.Identifier,
+    sacrifices: idle?.Sacrifices ?? 0,
+    runes: idle?.Runes ?? 0,
+    levels: BUILDINGS.map((_, index) => idle?.Buildings[index] ?? (index === 0 ? 1 : 0)),
+    upgrades: BUILDINGS.map((_, index) => readUpgrade(idle, index))
+  }
+}
+
 function load(player: PlayerModel) {
-  const idle = player.Idle
+  const values = readValues(player)
 
-  if (!idle) return
+  runes.value = values.runes
+  levels.value = values.levels
+  upgrades.value = values.upgrades
+}
 
-  const { Money: money, Speed: speed } = idle.Upgrades
+let gameValues: ReturnType<typeof readValues> | null = null
 
-  runes.value = idle.Runes
-  upgrades.value = BUILDINGS.map((_, index) => String(money[index] === 3 ? 4 : money[index] === 1 && speed[index] === 1 ? 3 : money[index] === 1 ? 2 : speed[index] === 1 ? 1 : 0))
-  levels.value = BUILDINGS.map((_, index) => (idle.Buildings ? idle.Buildings[index] : index === 0 ? 1 : 0))
+function synchronizeValues(player: PlayerModel) {
+  const values = readValues(player)
+  const isSameRun = gameValues?.identifier === values.identifier && gameValues.sacrifices === values.sacrifices
+  const previous = isSameRun ? gameValues : null
+
+  gameValues = values
+
+  if (values.runes !== previous?.runes) {
+    runes.value = values.runes
+  }
+
+  const isChanged = BUILDINGS.map((_, index) => values.levels[index] !== previous?.levels[index] || values.upgrades[index] !== previous?.upgrades[index])
+
+  levels.value = levels.value.map((level, index) => (isChanged[index] ? values.levels[index] : level))
+  upgrades.value = upgrades.value.map((upgrade, index) => (isChanged[index] ? values.upgrades[index] : upgrade))
 }
 </script>

@@ -13,7 +13,7 @@ export const TOOLS = [
   { key: 'attributes', href: 'attributes.html', group: 'planning', synchronization: true },
   { key: 'fortress', href: 'fortress.html', group: 'simulators' },
   { key: 'raids', href: 'raids.html', group: 'simulators' },
-  { key: 'idle', href: 'idle.html', group: 'planning' },
+  { key: 'idle', href: 'idle.html', group: 'planning', synchronization: true },
   { key: 'calendar', href: 'calendar.html', group: 'planning', synchronization: true },
   { key: 'build_planner', href: 'build-planner.html', group: 'planning', synchronization: true },
   { key: 'dungeon_break', href: 'dungeon-break.html', author: 'Borro', group: 'planning' },
