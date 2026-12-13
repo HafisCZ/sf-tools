@@ -105,7 +105,7 @@ class HydraSimulator extends SimulatorBase {
         return {
           win: true,
           health: 0,
-          fights: this.ca.length - this.la.length
+          fights: this.ca.length - this.la.length + 1
         }
       }
     }
