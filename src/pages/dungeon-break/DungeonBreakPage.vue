@@ -1,13 +1,14 @@
 <template>
   <Page>
-    <template v-if="character" #nav-left>
-      <CharacterSwitcher :player="character" @select="selectCharacter" />
+    <template v-if="synchronization.isActive || character" #nav-left>
+      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" />
+      <CharacterSwitcher v-else :player="character" @select="selectCharacter" />
     </template>
 
     <div v-if="character" class="flex flex-col gap-7">
       <section :aria-label="localize('setup')" class="grid items-start gap-7 md:grid-cols-2">
         <DungeonBreakZone :number="1" :title="localize('zones.current.title')" :description="localize('zones.current.description')">
-          <DungeonBreakEditor ref="editor-ref" :key="selectionCount" v-model:fighters="fighters" v-model:fighter="selectedFighter" :character="character" />
+          <DungeonBreakEditor ref="editor-ref" :key="selectionCount" v-model:fighters="fighters" v-model:fighter="selectedFighter" :character="character" @change="synchronization.pause" />
         </DungeonBreakZone>
 
         <div class="flex flex-col gap-7 self-stretch">
@@ -142,7 +143,7 @@
         </div>
       </DungeonBreakZone>
     </div>
-    <InlineSelector v-else @select="selectCharacter" />
+    <InlineSelector v-else-if="!synchronization.isActive" @select="selectCharacter" />
 
     <template #footer-right>
       <PageFooterLinks />
@@ -164,12 +165,16 @@ import SFTableHeader from '@library/SFTableHeader.vue'
 import SFTableRow from '@library/SFTableRow.vue'
 import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
+import { useGameSynchronization } from '@utils/synchronization'
 import { compact, sum, useSubmit } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
 import { type PlayerModel } from '~/core/models/player'
+import { ModelUtils } from '~/core/models/utils'
 import { OptionsHandler } from '~/core/options'
 import { DatabaseManager } from '~/data/database-manager'
 import CharacterSwitcher from '~/integration/CharacterSwitcher.vue'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
+import { loadInlineSelectorPlayers } from '~/integration/inline-selector'
 import InlineSelector from '~/integration/InlineSelector.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
@@ -246,6 +251,14 @@ const isValid = useComponentValidation(settings, useTemplateRef('mushrooms-ref')
 
 const { submit: plan, isSubmitting: isPlanning } = useSubmit(runPlan)
 
+const synchronization = useGameSynchronization({
+  snapshot: (player) => [ModelUtils.toSimulatorData(player, true), player.XP, player.Dungeons, player.Inventory],
+  onChange: synchronizePlayer,
+  afterChange: updatePlan,
+  afterChangeDebounce: 1000,
+  isBusy: () => isPlanning.value
+})
+
 const costOptions = computed<SelectOption<MushroomCost>[]>(() => [
   { value: 'average', label: localize('cost.average') },
   { value: 'certain', label: localize('cost.certain') }
@@ -271,7 +284,9 @@ const canPlan = computed(() => {
   return !needsCompanions || fighters.value.every((fighter) => fighter !== null)
 })
 
-const runInputs = computed(() => JSON.stringify([threshold.value, [...excluded.value].sort((a, b) => a - b), fighters.value, modifiers.value, settings.value?.threads, settings.value?.iterations]))
+const openDungeons = computed(() => remainingDungeons.value.filter(({ open }) => open).map(({ dungeon }) => dungeon.id))
+
+const runInputs = computed(() => JSON.stringify([threshold.value, [...excluded.value].sort((a, b) => a - b), openDungeons.value, fighters.value, modifiers.value, settings.value?.threads, settings.value?.iterations]))
 
 const planOptions = computed(() => ({
   threshold: (threshold.value ?? 0) / 100,
@@ -401,10 +416,36 @@ watch(
   { deep: true }
 )
 
+watch(
+  () => synchronization.isActive,
+  () => {
+    void loadInlineSelectorPlayers()
+  }
+)
+
 function selectCharacter(entry: PlayerModel) {
   // The database lists lazy proxies, which can't be cloned into a worker
-  const player = DatabaseManager.getPlayer(entry.LinkId, entry.Timestamp) ?? entry
+  showCharacter(DatabaseManager.getPlayer(entry.LinkId, entry.Timestamp) ?? entry)
+}
 
+function synchronizePlayer(entry: PlayerModel, previous: PlayerModel | null) {
+  if (entry.Identifier !== previous?.Identifier) {
+    showCharacter(entry)
+
+    return
+  }
+
+  character.value = entry
+  fighters.value = createBreakFighters(entry)
+}
+
+async function updatePlan() {
+  if (!isPlanned.value || runInputs.value === plannedInputs.value) return
+
+  await plan()
+}
+
+function showCharacter(player: PlayerModel) {
   character.value = player
   fighters.value = createBreakFighters(player)
   selectedFighter.value = 0
@@ -499,6 +540,8 @@ async function runPlan() {
       simulated.add(dungeon.id)
     }
   }
+
+  if (character.value?.Identifier !== player.Identifier) return
 
   results.value = collected
   plannedInputs.value = inputs

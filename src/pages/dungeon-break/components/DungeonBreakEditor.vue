@@ -1,7 +1,7 @@
 <template>
-  <PlayerEditor ref="editor-ref" v-model:fighter="fighter" name-readonly :fighters="fighterTabs" :companion="fighter > 0" :equipment="source !== null" @copy="copyPlayer" @view="changeItemView">
+  <PlayerEditor ref="editor-ref" v-model:fighter="fighter" name-readonly :fighters="fighterTabs" :companion="fighter > 0" :equipment="source !== null" @copy="copyPlayer" @change="emit('change')" @view="changeItemView">
     <template #equipment>
-      <EquipmentEditor v-if="source" :source="source" :index="fighter" :swaps="swaps[fighter]" :character="characterState" @change="applySwaps" />
+      <EquipmentEditor v-if="source" :source="source" :index="fighter" :swaps="swaps[fighter]" :character="characterState" @change="changeEquipment" />
     </template>
   </PlayerEditor>
   <SimulatorPasteTarget @paste="insertFighters" />
@@ -30,6 +30,13 @@ const props = defineProps<{
    * Picked character, also the source of the items that can be swapped in
    */
   character: PlayerModel
+}>()
+
+const emit = defineEmits<{
+  /**
+   * A field or an item was changed by hand, or a character was pasted
+   */
+  change: []
 }>()
 
 /**
@@ -98,8 +105,20 @@ watch(fighter, async (index) => {
   }
 })
 
+watch(
+  () => props.character,
+  (character) => {
+    source.value = character.Inventory ? character : null
+    swaps.value = [{}, {}, {}, {}]
+    characterState.value = createCharacterState(character)
+
+    fillEditor(updateFighters(fighters.value))
+    changeItemView(isItemView.value)
+  }
+)
+
 onMounted(() => {
-  fillEditor(fighters.value)
+  fillEditor(updateFighters(fighters.value))
 })
 
 function updateFighters(list: (PlayerModel | null)[]) {
@@ -191,6 +210,12 @@ function applySwaps(entries: EquipmentSwaps, character: CharacterState) {
   fillEditor(updateFighters(fighters.value.map((entry, position) => (position === index ? prepared : entry))))
 }
 
+function changeEquipment(entries: EquipmentSwaps, character: CharacterState) {
+  emit('change')
+
+  applySwaps(entries, character)
+}
+
 function hasClass(value: unknown) {
   return typeof value === 'object' && value !== null && 'Class' in value && Boolean(value.Class)
 }
@@ -218,6 +243,8 @@ function insertFighters(value: unknown) {
     isItemView.value = false
 
     fillEditor(updateFighters(list))
+
+    emit('change')
   } catch (e) {
     console.info(e)
   }
