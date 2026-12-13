@@ -1,8 +1,8 @@
 <template>
   <Page>
     <template #nav-left>
-      <template v-if="SYNCHRONIZATION_SOURCE !== null">
-        <CharacterSynchronization :player="synchronizedPlayer" />
+      <template v-if="synchronization.isActive">
+        <CharacterSynchronization :synchronization="synchronization" />
         <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       </template>
       <template v-else>
@@ -27,9 +27,9 @@
     <SimulatorPasteTarget @paste="handlePaste" />
 
     <div class="grid gap-7 md:grid-cols-2">
-      <PlayerEditor ref="editor-ref" v-model:fighter="fighter" name-readonly :fighters="fighterTabs" :companion="selectedIndex > 0" :equipment="source !== null" @copy="copyPlayer" @view="changeItemView">
+      <PlayerEditor ref="editor-ref" v-model:fighter="fighter" name-readonly :fighters="fighterTabs" :companion="selectedIndex > 0" :equipment="source !== null" @copy="copyPlayer" @change="synchronization.pause" @view="changeItemView">
         <template #equipment>
-          <EquipmentEditor v-if="source" :source="source" :index="selectedIndex" :swaps="swaps[selectedIndex]" :character="characterState" @change="applySwaps" />
+          <EquipmentEditor v-if="source" :source="source" :index="selectedIndex" :swaps="swaps[selectedIndex]" :character="characterState" @change="changeEquipment" />
         </template>
       </PlayerEditor>
 
@@ -87,7 +87,7 @@ import SFSelect from '@library/SFSelect.vue'
 import { type SelectOption } from '@utils/components'
 import { useDialog } from '@utils/dialogs'
 import { useLocalize } from '@utils/localization'
-import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
+import { useGameSynchronization } from '@utils/synchronization'
 import { useToast } from '@utils/toasts'
 import { compact, copyJson, getClassImageUrl, sum, useSubmit } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
@@ -266,9 +266,9 @@ onMounted(() => {
   fillEditor()
 })
 
-const synchronizedPlayer = useGameSynchronization({
+const synchronization = useGameSynchronization({
   snapshot: (player) => [ModelUtils.toSimulatorData(player, true), player.Dungeons, player.Inventory],
-  onChange: insertPlayer,
+  onChange: synchronizePlayer,
   afterChange: updateResults,
   afterChangeDebounce: 1000,
   isBusy: () => isRunning.value
@@ -436,6 +436,18 @@ function insertPlayer(entry: PlayerModel, cheats?: Cheats) {
   openIndex.value = ''
 }
 
+function synchronizePlayer(entry: PlayerModel) {
+  const openDungeon = openIndex.value === '' ? null : openBosses.value[Number(openIndex.value)].dungeon
+
+  insertPlayer(entry)
+
+  const index = openBosses.value.findIndex((boss) => boss.dungeon === openDungeon)
+
+  if (index !== -1) {
+    selectOpenBoss(String(index))
+  }
+}
+
 async function updateResults() {
   if (!resultsDialog) return
 
@@ -498,9 +510,21 @@ function applySwaps(entries: EquipmentSwaps, character: CharacterState) {
   isChartOutdated.value = true
 }
 
+function changeEquipment(entries: EquipmentSwaps, character: CharacterState) {
+  synchronization.pause()
+
+  applySwaps(entries, character)
+}
+
 function handlePaste(value: unknown) {
   try {
-    insertFighters(handleSimulatorPaste(value))
+    const data = handleSimulatorPaste(value)
+
+    insertFighters(data)
+
+    if (Array.isArray(data) || hasClass(data)) {
+      synchronization.pause()
+    }
   } catch (e) {
     console.info(e)
   }

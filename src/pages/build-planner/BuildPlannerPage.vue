@@ -1,7 +1,7 @@
 <template>
   <Page width="80vw">
     <template #nav-left>
-      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" :pausable="false" />
       <StatisticsIntegration v-else type="players" :profile="SELF_PROFILE" :scope="listPlayers" @select="loadPlayer" />
       <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SFTabs v-model="tab" :options="tabOptions" />
@@ -55,7 +55,7 @@ import { createCanvas, getGridHeight, type CanvasGrid, type CanvasGridCell, type
 import { type SelectOption } from '@utils/components'
 import { formatNamedNumber, formatSpacedNumber } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
-import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
+import { useGameSynchronization } from '@utils/synchronization'
 import { useErrorToast, useSuccessToast } from '@utils/toasts'
 import { sum, useSubmit } from '@utils/utils'
 import { validationError } from '@utils/validations'
@@ -144,7 +144,7 @@ watch(
   { immediate: true }
 )
 
-const synchronizedPlayer = useGameSynchronization({
+const synchronization = useGameSynchronization({
   snapshot: () => null,
   onChange: (player) => {
     if (PLANNER_KINDS.every((kind) => isPlanEmpty(plans.value[kind]))) {

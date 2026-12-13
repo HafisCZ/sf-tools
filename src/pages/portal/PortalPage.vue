@@ -1,7 +1,7 @@
 <template>
   <Page>
     <template #nav-left>
-      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" />
       <StatisticsIntegration v-else type="players" :profile="SELF_PROFILE" :scope="listOwnPlayers" cheats @select="insertPlayer" />
       <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs @log="runLogged" />
@@ -10,9 +10,9 @@
     <SimulatorPasteTarget @paste="fillFromPaste" />
 
     <div class="grid gap-7 md:grid-cols-2">
-      <PlayerEditor ref="editor-ref" name-readonly :equipment="source !== null" @copy="copyPlayer" @view="changeItemView">
+      <PlayerEditor ref="editor-ref" name-readonly :equipment="source !== null" @copy="copyPlayer" @change="synchronization.pause" @view="changeItemView">
         <template #equipment>
-          <EquipmentEditor v-if="source" :source="source" :index="0" :swaps="swaps" :character="characterState" @change="applySwaps" />
+          <EquipmentEditor v-if="source" :source="source" :index="0" :swaps="swaps" :character="characterState" @change="changeEquipment" />
         </template>
       </PlayerEditor>
 
@@ -78,7 +78,7 @@ import SFParagraph from '@library/SFParagraph.vue'
 import SFSelect from '@library/SFSelect.vue'
 import { type SelectOption } from '@utils/components'
 import { currentLocale, useLocalize } from '@utils/localization'
-import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
+import { useGameSynchronization } from '@utils/synchronization'
 import { useToast } from '@utils/toasts'
 import { copyJson, formatDuration, getClassImageUrl, getValueAtPath, setValueAtPath, useSubmit } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
@@ -181,9 +181,10 @@ const { submit: runLogged, isSubmitting: isLogging } = useSubmit(async (target: 
   await runSimulation(1, 10, target)
 })
 
-const synchronizedPlayer = useGameSynchronization({
+const synchronization = useGameSynchronization({
   snapshot: (player) => [ModelUtils.toSimulatorData(player), player.Dungeons.PlayerState, player.Inventory, new Date().toDateString()],
-  onChange: insertPlayer,
+  onChange: synchronizePlayer,
+  fields: () => [health.value, attackedToday.value],
   afterChange: updateOutcome,
   afterChangeDebounce: 1000,
   isBusy: () => isSimulating.value || isLogging.value
@@ -288,6 +289,16 @@ function insertPlayer(entry: PlayerModel, cheats?: Cheats) {
   }
 }
 
+function synchronizePlayer(entry: PlayerModel, previous: PlayerModel | null) {
+  const pickedFloor = floor.value
+
+  insertPlayer(entry)
+
+  if (entry.Identifier === previous?.Identifier && entry.Dungeons.Player === previous.Dungeons.Player) {
+    floor.value = pickedFloor
+  }
+}
+
 async function updateOutcome() {
   if (!outcome.value) return
 
@@ -329,8 +340,12 @@ function fillFromPaste(value: unknown) {
   try {
     if (Array.isArray(value)) {
       fillPlayer(preparePlayerData(value[0]))
+
+      synchronization.pause()
     } else if (typeof value === 'object') {
       fillPlayer(preparePlayerData(value))
+
+      synchronization.pause()
     }
   } catch (e) {
     console.info(e)
@@ -368,6 +383,12 @@ function applySwaps(entries: EquipmentSwaps, character: CharacterState) {
   }
 
   editor.value.fill(rebuilt)
+}
+
+function changeEquipment(entries: EquipmentSwaps, character: CharacterState) {
+  synchronization.pause()
+
+  applySwaps(entries, character)
 }
 
 async function runSimulation(instances: number, iterations: number, log?: SimulatorLogTarget) {

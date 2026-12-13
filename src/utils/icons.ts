@@ -82,6 +82,7 @@ import { faMinus } from '@fortawesome/free-solid-svg-icons/faMinus'
 import { faMoon } from '@fortawesome/free-solid-svg-icons/faMoon'
 import { faMusic } from '@fortawesome/free-solid-svg-icons/faMusic'
 import { faPaste } from '@fortawesome/free-solid-svg-icons/faPaste'
+import { faPause } from '@fortawesome/free-solid-svg-icons/faPause'
 import { faPaw } from '@fortawesome/free-solid-svg-icons/faPaw'
 import { faPen } from '@fortawesome/free-solid-svg-icons/faPen'
 import { faPencil } from '@fortawesome/free-solid-svg-icons/faPencil'
@@ -204,6 +205,7 @@ export const ICONS = {
   moon: faMoon,
   music: faMusic,
   paste: faPaste,
+  pause: faPause,
   paw: faPaw,
   pen: faPen,
   pencil: faPencil,

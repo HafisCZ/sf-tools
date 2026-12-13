@@ -1,7 +1,7 @@
 <template>
   <Page>
     <template #nav-left>
-      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" />
       <template v-else>
         <CharacterSwitcher :player="player" @select="selectPlayer" />
         <span class="mx-1.5 h-5 w-px bg-tint-strong" />
@@ -51,7 +51,7 @@ import SFParagraph from '@library/SFParagraph.vue'
 import SFTabs from '@library/SFTabs.vue'
 import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
-import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
+import { useGameSynchronization } from '@utils/synchronization'
 import { toggleItem } from '@utils/utils'
 import { type PlayerModel } from '~/core/models/player'
 import { DatabaseManager } from '~/data/database-manager'
@@ -77,9 +77,10 @@ const filters = ref<ScrapbookFilters>(createFilters())
 
 const marked = ref<string[]>([])
 
-const synchronizedPlayer = useGameSynchronization({
+const synchronization = useGameSynchronization({
   snapshot: (entry) => [entry.Identifier, entry.Data.scrapbook, entry.Data.scrapbook_legendary],
-  onChange: showPlayer
+  onChange: showPlayer,
+  fields: () => marked.value
 })
 
 const sidebarElement = useTemplateRef('sidebar-ref')
@@ -127,8 +128,15 @@ watch(sidebarElement, (element, previousElement) => {
   }
 })
 
+watch(
+  () => synchronization.isActive,
+  () => {
+    void initialize()
+  }
+)
+
 onMounted(() => {
-  if (SYNCHRONIZATION_SOURCE === null) {
+  if (!synchronization.isActive) {
     void initialize()
   }
 })

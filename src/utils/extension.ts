@@ -42,6 +42,8 @@ export function useServerMessage(address: string) {
       source.addEventListener('message', (event: MessageEvent<string>) => {
         listener(JSON.parse(event.data) as GameData)
       })
+
+      return () => source.close()
     }
   }
 }

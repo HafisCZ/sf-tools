@@ -1,4 +1,5 @@
-import { onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { useEditDetection } from '@utils/edits'
 import { useServerMessage, useWindowMessage, type GameData } from '@utils/extension'
 import { GroupModel } from '~/core/models/group'
 import { PlayerModel } from '~/core/models/player'
@@ -6,20 +7,35 @@ import { PlayaResponse } from '~/data/playa-response'
 
 type GameSynchronizationOptions = {
   snapshot: (player: PlayerModel) => unknown
-  onChange: (player: PlayerModel) => void
+  onChange?: (player: PlayerModel, previous: PlayerModel | null) => void
+  fields?: () => unknown
   afterChange?: () => unknown
   afterChangeDebounce?: number
   isBusy?: () => boolean
 }
 
-export const SYNCHRONIZATION_SOURCE = new URLSearchParams(window.location.search).get('sync')
+export type GameSynchronization = ReturnType<typeof useGameSynchronization>
+
+const source = ref(new URLSearchParams(window.location.search).get('sync'))
+
+export function withSynchronizationParameter(page: string) {
+  if (source.value === null) return page
+
+  return source.value === '' ? `${page}?sync` : `${page}?sync=${source.value}`
+}
 
 export function useGameSynchronization(options: GameSynchronizationOptions) {
   const player = shallowRef<PlayerModel | null>(null)
+  const isActive = computed(() => source.value !== null)
+  const isPaused = ref(false)
   const isAfterChangeDue = ref(false)
 
+  let lastGame: GameData | null = null
   let lastSnapshot = ''
   let afterChangeTimer: ReturnType<typeof setTimeout> | undefined
+  let closeServer: (() => void) | undefined
+
+  const { markFilled } = useEditDetection(() => options.fields?.(), pause)
 
   watch([isAfterChangeDue, () => options.isBusy?.() ?? false], ([isDue, isBusy]) => {
     if (!isDue || isBusy) return
@@ -28,6 +44,22 @@ export function useGameSynchronization(options: GameSynchronizationOptions) {
 
     void options.afterChange?.()
   })
+
+  function cancelAfterChange() {
+    isAfterChangeDue.value = false
+
+    clearTimeout(afterChangeTimer)
+  }
+
+  function receiveGame(game: GameData) {
+    if (!isActive.value) return
+
+    lastGame = game
+
+    if (!isPaused.value) {
+      readGame(game)
+    }
+  }
 
   function readGame(game: GameData) {
     const data = PlayaResponse.importData({ log: { entries: [{ startedDateTime: new Date().toISOString(), request: { url: game.url }, response: { content: { text: game.text } } }] } })
@@ -43,10 +75,14 @@ export function useGameSynchronization(options: GameSynchronizationOptions) {
     const current = JSON.stringify(options.snapshot(model))
     if (current === lastSnapshot) return
 
+    const previous = player.value
+
     lastSnapshot = current
     player.value = model
 
-    options.onChange(model)
+    options.onChange?.(model, previous)
+
+    markFilled()
 
     clearTimeout(afterChangeTimer)
 
@@ -55,10 +91,50 @@ export function useGameSynchronization(options: GameSynchronizationOptions) {
     }, options.afterChangeDebounce ?? 0)
   }
 
-  if (SYNCHRONIZATION_SOURCE) {
-    useServerMessage(SYNCHRONIZATION_SOURCE).receive(readGame)
-  } else if (SYNCHRONIZATION_SOURCE === '') {
-    useWindowMessage('sftools-extension').receive(readGame)
+  function pause() {
+    if (!player.value) return
+
+    isPaused.value = true
+
+    cancelAfterChange()
+  }
+
+  function resume() {
+    isPaused.value = false
+    lastSnapshot = ''
+
+    if (lastGame) {
+      readGame(lastGame)
+    }
+  }
+
+  function togglePause() {
+    if (isPaused.value) {
+      resume()
+    } else {
+      pause()
+    }
+  }
+
+  function turnOff() {
+    const url = new URL(window.location.href)
+
+    url.searchParams.delete('sync')
+
+    window.history.replaceState(window.history.state, '', url)
+
+    source.value = null
+    player.value = null
+
+    closeServer?.()
+
+    cancelAfterChange()
+  }
+
+  if (source.value) {
+    closeServer = useServerMessage(source.value).receive(receiveGame)
+  } else if (source.value === '') {
+    useWindowMessage('sftools-extension').receive(receiveGame)
 
     onMounted(() => {
       useWindowMessage('sftools-page').send()
@@ -66,5 +142,5 @@ export function useGameSynchronization(options: GameSynchronizationOptions) {
     })
   }
 
-  return player
+  return reactive({ player, isActive, isPaused, pause, togglePause, turnOff })
 }

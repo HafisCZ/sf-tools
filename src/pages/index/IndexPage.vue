@@ -4,6 +4,10 @@
     <img :src="IMAGE" alt="" width="300" class="fixed bottom-0 left-8 -z-10" />
 
     <Page :opaque="false" width="1280px">
+      <template #nav-left>
+        <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" :pausable="false" />
+      </template>
+
       <template #nav-right>
         <SFButton v-if="!showCredits" variant="ghost" icon :title="managing ? localize('manage_done') : localize('manage')" :aria-label="managing ? localize('manage_done') : localize('manage')" :aria-pressed="managing" @click="managing = !managing">
           <SFIcon :name="managing ? 'star-solid' : 'star'" :class="{ 'text-accent': managing }" />
@@ -15,7 +19,7 @@
         <template v-for="entry in entries" :key="entry.key">
           <ToolCard
             v-if="entry.tool"
-            :href="entry.tool.href"
+            :href="getAddress(entry.tool)"
             :title="entry.tool.title"
             :author="entry.tool.author"
             :description="entry.tool.description"
@@ -73,10 +77,12 @@ import SFHeading from '@library/SFHeading.vue'
 import SFIcon from '@library/SFIcon.vue'
 import SFParagraph from '@library/SFParagraph.vue'
 import { useLocalize } from '@utils/localization'
+import { useGameSynchronization, withSynchronizationParameter } from '@utils/synchronization'
 import IndexCredits from './components/IndexCredits.vue'
 import ToolCard from './components/ToolCard.vue'
 import { TOOLS } from './tools'
 import { MODULE_VERSION_MAJOR, Site } from '~/core/site'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import FooterCopyright from '~/pages/components/FooterCopyright.vue'
 import FooterLink from '~/pages/components/FooterLink.vue'
 import Page from '~/pages/Page.vue'
@@ -124,6 +130,10 @@ const BUILD_INFO = __BUILD_INFO__
 
 const localize = useLocalize('index')
 
+const synchronization = useGameSynchronization({
+  snapshot: (player) => [player.Identifier, player.Name, player.Class, player.Race, player.Gender, player.Face]
+})
+
 const showCredits = ref(false)
 
 const managing = ref(false)
@@ -155,6 +165,10 @@ const favoriteTools = computed(() => favorites.value.map((href) => tools.value.f
 const GROUPS = ['simulators', 'planning', 'community', 'info']
 
 const entries = computed<IndexEntry[]>(() => [...favoriteTools.value.map((tool) => ({ key: `favorite-${tool.href}`, tool, top: true })), ...GROUPS.flatMap((group) => [{ key: `heading-${group}`, group }, ...tools.value.filter((tool) => tool.group === group).map((tool) => ({ key: tool.href, tool }))])])
+
+function getAddress(tool: IndexTool) {
+  return tool.group === 'simulators' || tool.group === 'planning' ? withSynchronizationParameter(tool.href) : tool.href
+}
 
 function toggleFavorite(href: string) {
   favorites.value = favorites.value.includes(href) ? favorites.value.filter((entry) => entry !== href) : [...favorites.value, href]

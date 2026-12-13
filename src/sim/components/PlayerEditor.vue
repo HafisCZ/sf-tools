@@ -108,6 +108,7 @@ import SFSelect from '@library/SFSelect.vue'
 import SFTabs from '@library/SFTabs.vue'
 import SFTooltip from '@library/SFTooltip.vue'
 import { isSelectable, type DropdownItem, type SelectOption } from '@utils/components'
+import { useEditDetection } from '@utils/edits'
 import { useLocalize } from '@utils/localization'
 import { useToast } from '@utils/toasts'
 import { getClassImageUrl, getValueAtPath, sequence, setValueAtPath } from '@utils/utils'
@@ -157,6 +158,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   copy: [player: PlayerModel]
+  /**
+   * A field was changed by hand
+   */
+  change: []
   /**
    * The item view was opened or closed
    */
@@ -358,6 +363,11 @@ const fields: EditorField[] = [
   ])
 ]
 
+const { markFilled } = useEditDetection(
+  () => fields.map((field) => field.getText()),
+  () => emit('change')
+)
+
 function createWeaponFields(): WeaponFields {
   return {
     min: null,
@@ -447,6 +457,8 @@ function fill(data: unknown) {
       field.set(value)
     }
   }
+
+  markFilled()
 }
 
 watch(
@@ -467,6 +479,8 @@ function changeClass(newClass: CharacterClass) {
     changePlayerClass(data, newClass)
 
     fill(data)
+
+    emit('change')
   } else {
     useToast({ title: 'Class change failed', message: 'Please ensure your data is valid and you are not trying to convert into current class.', type: 'warning' })
   }

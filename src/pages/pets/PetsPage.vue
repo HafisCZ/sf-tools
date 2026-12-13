@@ -1,7 +1,7 @@
 <template>
   <Page>
     <template #nav-left>
-      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" />
       <StatisticsIntegration v-else type="players" :profile="SELF_PROFILE" :scope="listPlayers" @select="fillFromPlayer" />
       <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs @log="runLogged" />
@@ -34,7 +34,7 @@
     </div>
 
     <div class="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-7">
-      <PetPicker v-model="picks[0]" />
+      <PetPicker v-model="picks[0]" @update:model-value="synchronizePick" />
       <div class="flex min-w-[120px] flex-col items-center transition-opacity" :class="{ 'opacity-50': result !== null && isResultOutdated }">
         <span class="text-2xl leading-8 font-bold" :class="result === null ? 'text-faint' : 'text-white'">{{ result === null ? '-' : formatPetChance(result) }}</span>
         <span class="text-xs font-bold text-muted">{{ localize('win_chance') }}</span>
@@ -43,8 +43,8 @@
     </div>
 
     <div class="mt-3.5 grid gap-7 md:grid-cols-2">
-      <PetEditor ref="editor-a-ref" :pet="picks[0]" :model="models[0]" :fight-stats="models[1] !== null" />
-      <PetEditor ref="editor-b-ref" :pet="picks[1]" :model="models[1]" :fight-stats="models[0] !== null" />
+      <PetEditor ref="editor-a-ref" :pet="picks[0]" :model="models[0]" :fight-stats="models[1] !== null" @change="synchronization.pause" />
+      <PetEditor ref="editor-b-ref" :pet="picks[1]" :model="models[1]" :fight-stats="models[0] !== null" @change="synchronization.pause" />
     </div>
 
     <template #footer-left>
@@ -68,7 +68,7 @@ import SFTooltip from '@library/SFTooltip.vue'
 import { type DropdownItem } from '@utils/components'
 import { useDialog } from '@utils/dialogs'
 import { useLocalize } from '@utils/localization'
-import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
+import { useGameSynchronization } from '@utils/synchronization'
 import { useToast } from '@utils/toasts'
 import { sequence, sortDescending, useSubmit } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
@@ -127,6 +127,8 @@ const models = shallowRef<[SimulatorModel | null, SimulatorModel | null]>([null,
 
 let resultsDialog: ResultsDialog | null = null
 
+let filledBoss: SimulatorPet | null = null
+
 const editorA = useTemplateRef('editor-a-ref')
 const editorB = useTemplateRef('editor-b-ref')
 const settings = useTemplateRef('settings-ref')
@@ -165,9 +167,9 @@ const { submit: rerun, isSubmitting: isRerunning } = useSubmit(updateResults)
 
 const isRunning = computed(() => isSimulating.value || isLogging.value || isGenerating.value || isSimulatingDungeons.value || isRerunning.value)
 
-const synchronizedPlayer = useGameSynchronization({
+const synchronization = useGameSynchronization({
   snapshot: (entry) => [entry.Identifier, entry.Pets?.Levels, entry.Pets?.Dungeons, entry.Fortress?.Gladiator],
-  onChange: fillFromPlayer,
+  onChange: synchronizePlayer,
   afterChange: rerun,
   afterChangeDebounce: 1000,
   isBusy: () => isRunning.value
@@ -219,8 +221,8 @@ function listPlayers() {
   return DatabaseManager.getLatestPlayers(true).filter((entry) => (entry.Pets?.TotalLevel ?? 0) > 0)
 }
 
-function getPetsFor(entry: PlayerModel, type: number): [pet: SimulatorPet | null, boss: SimulatorPet | null] {
-  if (!entry.Pets) return [null, null]
+function getHabitatPets(entry: PlayerModel, type: number): SimulatorPet[] {
+  if (!entry.Pets) return []
 
   const habitat = HABITATS[type]
   const levels = entry.Pets[`${habitat}Levels`] as number[]
@@ -235,7 +237,13 @@ function getPetsFor(entry: PlayerModel, type: number): [pet: SimulatorPet | null
     Gladiator: entry.Fortress?.Gladiator ?? 0
   }
 
-  const pets = levels.flatMap((level, index) => (level > 0 ? [{ ...values, Pet: index, Level: level }] : []))
+  return levels.map((level, index) => ({ ...values, Pet: index, Level: level }))
+}
+
+function getPetsFor(entry: PlayerModel, type: number): [pet: SimulatorPet | null, boss: SimulatorPet | null] {
+  if (!entry.Pets) return [null, null]
+
+  const pets = getHabitatPets(entry, type).filter((pet) => pet.Level > 0)
 
   const strongest = sortDescending(
     pets.map((pet) => ({ pet, power: ModelUtils.estimatePower(PetModel.getModel(pet).Player) })),
@@ -262,6 +270,44 @@ function fillFromPlayer(entry: PlayerModel) {
 
   editorA.value.fill(pet)
   editorB.value.fill(boss)
+
+  filledBoss = boss
+}
+
+function fillPickedPet(entry: PlayerModel) {
+  const pick = picks.value[0]
+
+  editorA.value?.fill(getHabitatPets(entry, pick.Type).at(pick.Pet) ?? null)
+}
+
+function synchronizePick() {
+  if (synchronization.player && !synchronization.isPaused) {
+    fillPickedPet(synchronization.player)
+  }
+}
+
+function synchronizePlayer(entry: PlayerModel, previous: PlayerModel | null) {
+  if (entry.Identifier !== previous?.Identifier) {
+    fillFromPlayer(entry)
+
+    return
+  }
+
+  player.value = entry
+
+  fillPickedPet(entry)
+
+  const type = picks.value[1].Type
+
+  if (entry.Pets?.Dungeons?.[type] !== previous.Pets?.Dungeons?.[type]) {
+    filledBoss = getPetsFor(entry, type)[1]
+
+    if (filledBoss) {
+      picks.value[1] = { Type: filledBoss.Type, Pet: filledBoss.Pet }
+    }
+  }
+
+  editorB.value?.fill(filledBoss)
 }
 
 async function runSimulation(instances: number, iterations: number, log?: SimulatorLogTarget) {

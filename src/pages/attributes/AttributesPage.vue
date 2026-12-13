@@ -1,8 +1,8 @@
 <template>
   <Page>
     <template #nav-left>
-      <template v-if="SYNCHRONIZATION_SOURCE !== null">
-        <CharacterSynchronization :player="synchronizedPlayer" />
+      <template v-if="synchronization.isActive">
+        <CharacterSynchronization :synchronization="synchronization" />
         <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       </template>
       <SFTabs v-model="tab" :options="tabOptions" />
@@ -348,7 +348,7 @@ import SFTabs from '@library/SFTabs.vue'
 import { type SelectOption } from '@utils/components'
 import { formatSpacedNumber } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
-import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
+import { useGameSynchronization } from '@utils/synchronization'
 import { copyElement } from '@utils/utils'
 import BuildingTable from './components/BuildingTable.vue'
 import { type PlayerModel } from '~/core/models/player'
@@ -425,9 +425,19 @@ const priceAtAttribute = ref<number | null>(null)
 const priceFrom = ref<number | null>(null)
 const priceTo = ref<number | null>(null)
 
-const synchronizedPlayer = useGameSynchronization({
+const gameFields = [
+  ...[fortressLevel, quartersLevel],
+  ...[goldLevel, goldGuild, goldTower, goldMine, goldPit, goldRunes],
+  ...[experienceLevel, experienceHydra, experienceAcademy],
+  ...[expeditionLevel, expeditionMount, expeditionBook, expeditionGuildExperience, expeditionExperienceRune, expeditionExperienceScroll, expeditionTower, expeditionGuildGold, expeditionGoldRune, expeditionGoldScroll],
+  ...[questLevel, questBook, questGuildExperience, questExperienceRune, questExperienceScroll, questTower, questGuildGold, questGoldRune, questGoldScroll],
+  ...[miscGate, miscTorture]
+]
+
+const synchronization = useGameSynchronization({
   snapshot: (player) => [player.Identifier, readValues(player)],
-  onChange: fillFromPlayer
+  onChange: fillFromPlayer,
+  fields: () => gameFields.map((field) => field.value)
 })
 
 const tabOptions = computed<SelectOption<TabName>[]>(() => [

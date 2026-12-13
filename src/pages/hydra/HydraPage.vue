@@ -1,7 +1,7 @@
 <template>
   <Page>
     <template #nav-left>
-      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" />
       <StatisticsIntegration v-else type="guilds" :profile="HYDRA_PROFILE" :scope="listCompleteGroups" @select="fillFromGroup" />
     </template>
 
@@ -75,7 +75,7 @@ import SFNumber from '@library/SFNumber.vue'
 import SFParagraph from '@library/SFParagraph.vue'
 import SFSelect from '@library/SFSelect.vue'
 import { useLocalize } from '@utils/localization'
-import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
+import { useGameSynchronization } from '@utils/synchronization'
 import { useToast } from '@utils/toasts'
 import { compact, dig, formatDuration, getClassImageUrl, sliceLength, sortDescending, sum, useSubmit } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
@@ -136,9 +136,10 @@ const isValid = useComponentValidation(useTemplateRef('player-count-ref'), useTe
 
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(runSimulation)
 
-const synchronizedPlayer = useGameSynchronization({
+const synchronization = useGameSynchronization({
   snapshot: (player) => [player.Identifier, groupToData(player.Group.Group)],
-  onChange: fillFromPlayer
+  onChange: fillFromPlayer,
+  fields: () => [playerCount.value, level.value, main.value, side1.value, side2.value, constitution.value, luck.value]
 })
 
 const hydraOptions = computed(() => Object.entries(HYDRA_MAP).map(([id, data]) => ({ value: id, label: localize(`names.${id}`), image: getClassImageUrl(data.class) })))

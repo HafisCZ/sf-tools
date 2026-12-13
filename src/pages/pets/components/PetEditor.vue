@@ -36,6 +36,7 @@ import { computed, ref, useTemplateRef } from 'vue'
 import SFInput from '@library/SFInput.vue'
 import SFNumber from '@library/SFNumber.vue'
 import SFSelect from '@library/SFSelect.vue'
+import { useEditDetection } from '@utils/edits'
 import { formatSpacedNumber } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { sequence } from '@utils/utils'
@@ -62,6 +63,13 @@ const props = defineProps<{
   fightStats?: boolean
 }>()
 
+const emit = defineEmits<{
+  /**
+   * A field was changed by hand
+   */
+  change: []
+}>()
+
 defineExpose({
   read,
   fill,
@@ -79,6 +87,11 @@ const at150 = ref<number | null>(null)
 const at200 = ref<number | null>(null)
 const pack = ref<number | null>(null)
 const gladiator = ref(0)
+
+const { markFilled } = useEditDetection(
+  () => [boss.value, level.value, at100.value, at150.value, at200.value, pack.value, gladiator.value],
+  () => emit('change')
+)
 
 const isBoss = computed(() => boss.value === 1)
 
@@ -154,11 +167,13 @@ function read(): SimulatorPet {
 
 function fill(data: SimulatorPet | null) {
   boss.value = data?.Boss ?? 0
-  level.value = data?.Level ?? null
+  level.value = data?.Level || (data?.Boss ? 0 : null)
   at100.value = data?.At100 ?? null
   at150.value = data?.At150 ?? null
   at200.value = data?.At200 ?? null
   pack.value = data?.Pack ?? null
   gladiator.value = data?.Gladiator ?? 0
+
+  markFilled()
 }
 </script>

@@ -1,7 +1,7 @@
 <template>
   <Page>
     <template #nav-left>
-      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" />
       <template v-else>
         <StatisticsIntegration type="players" :profile="SELF_PROFILE_WITH_GROUP" :scope="listPlayersWithPets" @select="selectPlayer" />
         <span class="mx-1.5 h-5 w-px bg-tint-strong" />
@@ -34,7 +34,7 @@ import SFButton from '@library/SFButton.vue'
 import SFIcon from '@library/SFIcon.vue'
 import SFParagraph from '@library/SFParagraph.vue'
 import { useLocalize } from '@utils/localization'
-import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
+import { useGameSynchronization } from '@utils/synchronization'
 import { useInterval } from '@utils/utils'
 import PetCard from './components/PetCard.vue'
 import { type PlayerModel } from '~/core/models/player'
@@ -65,9 +65,10 @@ useInterval(() => {
   now.value = Date.now()
 }, 60000)
 
-const synchronizedPlayer = useGameSynchronization({
+const synchronization = useGameSynchronization({
   snapshot: (entry) => [entry.Identifier, PetData.map((pet, index) => [isOwned(entry, index), isLocked(entry, pet, index)])],
-  onChange: selectPlayer
+  onChange: selectPlayer,
+  fields: () => ownedPets.value
 })
 
 const pets = computed(() => {

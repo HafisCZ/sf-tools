@@ -917,6 +917,9 @@
         "find_boss_empty": "No boss matches the search",
         "open": "Currently open dungeons",
         "sync_waiting": "Waiting",
+        "sync_pause": "Pause game updates",
+        "sync_resume": "Paused. Click to resume with the latest game data.",
+        "sync_off": "Turn off sync",
         "graph": {
             "y": "HP Left",
             "x": "- Distribution for selected amount of tries -",
