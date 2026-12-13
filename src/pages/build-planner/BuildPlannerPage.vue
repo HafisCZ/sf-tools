@@ -1,7 +1,8 @@
 <template>
   <Page width="80vw">
     <template #nav-left>
-      <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="listPlayers" @select="loadPlayer" />
+      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <StatisticsIntegration v-else type="players" :profile="SELF_PROFILE" :scope="listPlayers" @select="loadPlayer" />
       <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SFTabs v-model="tab" :options="tabOptions" />
     </template>
@@ -54,6 +55,7 @@ import { createCanvas, getGridHeight, type CanvasGrid, type CanvasGridCell, type
 import { type SelectOption } from '@utils/components'
 import { formatNamedNumber, formatSpacedNumber } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
+import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
 import { useErrorToast, useSuccessToast } from '@utils/toasts'
 import { sum, useSubmit } from '@utils/utils'
 import { validationError } from '@utils/validations'
@@ -61,6 +63,7 @@ import { Exporter } from '~/core/exporter'
 import { type PlayerModel } from '~/core/models/player'
 import { SELF_PROFILE } from '~/core/profiles'
 import { DatabaseManager } from '~/data/database-manager'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import { createPlan, decodePlan, encodePlan, formatBuildTime, FORTRESS_PLANNER, getBuildingPicture, getGemRuns, getSkipCost, getStartLevels, normalizePlan, notifyRemovedSteps, PLANNER_CONFIGS, pruneSteps, simulate, UNDERWORLD_PLANNER } from '~/pages/build-planner/build-planner'
 import BuildTimeline from '~/pages/build-planner/components/BuildTimeline.vue'
@@ -140,6 +143,15 @@ watch(
   (url) => window.history.replaceState(window.history.state, '', url),
   { immediate: true }
 )
+
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: () => null,
+  onChange: (player) => {
+    if (PLANNER_KINDS.every((kind) => isPlanEmpty(plans.value[kind]))) {
+      loadPlayer(player)
+    }
+  }
+})
 
 const { submit: save, isSubmitting: isSaving } = useSubmit(async () => {
   Exporter.png(await drawPlan(), `build_planner_${tab.value}_${Exporter.time}`)

@@ -15,7 +15,7 @@ export const TOOLS = [
   { key: 'raids', href: 'raids.html', group: 'simulators' },
   { key: 'idle', href: 'idle.html', group: 'planning' },
   { key: 'calendar', href: 'calendar.html', group: 'planning', synchronization: true },
-  { key: 'build_planner', href: 'build-planner.html', group: 'planning' },
+  { key: 'build_planner', href: 'build-planner.html', group: 'planning', synchronization: true },
   { key: 'dungeon_break', href: 'dungeon-break.html', author: 'Borro', group: 'planning' },
   { key: 'hell_raids', href: 'hell-raids.html', group: 'planning' },
   { key: 'portal', href: 'portal.html', group: 'simulators', synchronization: true, wip: true },
