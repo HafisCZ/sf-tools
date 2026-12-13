@@ -2204,7 +2204,7 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Tower', {
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Raids', {
-  expr: (p) => p.Dungeons?.Raid
+  expr: (p) => (p.Dungeons ? (p.Group?.Group?.Raid ?? Math.max(0, p.Dungeons.Raid)) : undefined)
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Portal', {
@@ -2907,7 +2907,7 @@ TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Treasure', {
   expr: (obj) =>
     fetchPlayerGroupValue(
       obj,
-      () => (obj.Group?.Group?.TotalTreasure || 0) + 2 * Math.min(obj.Dungeons.Raid, 50),
+      () => (obj.Group?.Group?.TotalTreasure || 0) + 2 * Math.min(obj.Group?.Group?.Raid ?? Math.max(0, obj.Dungeons.Raid), 50),
       () => obj.TotalTreasure + 2 * Math.min(obj.Raid, 50)
     )
 })
@@ -2916,7 +2916,7 @@ TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Instructor', {
   expr: (obj) =>
     fetchPlayerGroupValue(
       obj,
-      () => (obj.Group?.Group?.TotalInstructor || 0) + 2 * Math.min(obj.Dungeons.Raid, 50),
+      () => (obj.Group?.Group?.TotalInstructor || 0) + 2 * Math.min(obj.Group?.Group?.Raid ?? Math.max(0, obj.Dungeons.Raid), 50),
       () => obj.TotalInstructor + 2 * Math.min(obj.Raid, 50)
     )
 })
