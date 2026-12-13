@@ -8,7 +8,7 @@
 
     <InventoryView v-if="player && tab === 'inventory'" :player="player" />
     <ResourcesView v-else-if="player" :player="player" />
-    <InlineSelector v-else @select="selectPlayer" />
+    <CharacterSelector v-else @select="selectPlayer" />
   </Page>
 </template>
 
@@ -19,9 +19,9 @@ import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { type PlayerModel } from '~/core/models/player'
 import { DatabaseManager } from '~/data/database-manager'
+import CharacterSelector from '~/integration/CharacterSelector.vue'
 import CharacterSwitcher from '~/integration/CharacterSwitcher.vue'
-import { loadInlineSelectorPlayers } from '~/integration/inline-selector'
-import InlineSelector from '~/integration/InlineSelector.vue'
+import { characterSelector } from '~/integration/selector'
 import InventoryView from '~/pages/inventory/components/InventoryView.vue'
 import ResourcesView from '~/pages/inventory/components/ResourcesView.vue'
 import Page from '~/pages/Page.vue'
@@ -48,7 +48,7 @@ onMounted(() => {
 })
 
 async function initialize() {
-  await loadInlineSelectorPlayers()
+  await characterSelector.load()
 
   const linkId = DatabaseManager.getLink(new URLSearchParams(window.location.search).get('id'))
 

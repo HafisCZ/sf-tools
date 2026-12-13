@@ -28,6 +28,8 @@ import { faBug } from '@fortawesome/free-solid-svg-icons/faBug'
 import { faChalkboard } from '@fortawesome/free-solid-svg-icons/faChalkboard'
 import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons/faChevronDown'
+import { faChevronLeft } from '@fortawesome/free-solid-svg-icons/faChevronLeft'
+import { faChevronRight } from '@fortawesome/free-solid-svg-icons/faChevronRight'
 import { faCircleCheck } from '@fortawesome/free-solid-svg-icons/faCircleCheck'
 import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons/faCircleExclamation'
 import { faCircleHalfStroke } from '@fortawesome/free-solid-svg-icons/faCircleHalfStroke'
@@ -143,6 +145,8 @@ export const ICONS = {
   chalkboard: faChalkboard,
   check: faCheck,
   'chevron-down': faChevronDown,
+  'chevron-left': faChevronLeft,
+  'chevron-right': faChevronRight,
   'circle-check': faCircleCheck,
   'circle-exclamation': faCircleExclamation,
   'circle-half-stroke': faCircleHalfStroke,

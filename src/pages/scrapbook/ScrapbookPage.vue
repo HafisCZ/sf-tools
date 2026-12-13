@@ -57,7 +57,7 @@ import { type PlayerModel } from '~/core/models/player'
 import { DatabaseManager } from '~/data/database-manager'
 import CharacterSwitcher from '~/integration/CharacterSwitcher.vue'
 import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
-import { loadInlineSelectorPlayers } from '~/integration/inline-selector'
+import { characterSelector } from '~/integration/selector'
 import Page from '~/pages/Page.vue'
 import ScrapbookFilterPanel from '~/pages/scrapbook/components/ScrapbookFilterPanel.vue'
 import ScrapbookView from '~/pages/scrapbook/components/ScrapbookView.vue'
@@ -146,7 +146,7 @@ onBeforeUnmount(() => {
 })
 
 async function initialize() {
-  await loadInlineSelectorPlayers()
+  await characterSelector.load()
 
   const linkId = DatabaseManager.getLink(new URLSearchParams(window.location.search).get('id'))
 

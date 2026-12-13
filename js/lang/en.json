@@ -243,6 +243,10 @@
             "title": "Solo Portal Simulator",
             "desc": "See how many days you need to beat a portal"
         },
+        "guild_activity": {
+            "title": "Guild Activity",
+            "desc": "See who joined guild fights and Hellevator attacks, day by day"
+        },
         "idle": {
             "title": "Arena Manager",
             "desc": "See how to optimize your Arena Manager progress"
@@ -1375,6 +1379,7 @@
         "search_world": "Search in #{world}...",
         "search_server": "Search server...",
         "choose": "Choose your character",
+        "choose_guild": "Choose your guild",
         "login": "Log in to the game",
         "import": "Import a file",
         "load": {
@@ -2551,6 +2556,40 @@
         "link_error": {
             "title": "Plan not loaded",
             "message": "This link doesn't contain a Build Planner plan"
+        }
+    },
+    "guild_activity": {
+        "member": "Member",
+        "average": "Average",
+        "copy_image": "Copy as image",
+        "save_image": "Save as image",
+        "copy_image_toast": {
+            "title": "Copy",
+            "message": "Image has been copied"
+        },
+        "time": {
+            "title": "Time",
+            "previous": "Earlier",
+            "next": "Later",
+            "start": "First day",
+            "end": "Last day"
+        },
+        "hellevator": {
+            "title": "Hellevator",
+            "empty": "No Hellevator event in this time.",
+            "rank": "Rank",
+            "attacks": "Attacks",
+            "floor": "Floor",
+            "raid": "Hell Raid",
+            "tokens": "Total Tokens"
+        },
+        "battles": {
+            "title": "Guild fights",
+            "empty": "No fight reports in these scans. Only the guild leader and officers get them.",
+            "joined": "Joined",
+            "missed": "Missed",
+            "attack": "Attack",
+            "defense": "Defense"
         }
     },
     "bestiary": {
