@@ -1,12 +1,15 @@
 <template>
   <Page>
     <template #nav-left>
-      <CharacterSwitcher :player="player" @select="selectPlayer" />
-      <span class="mx-1.5 h-5 w-px bg-tint-strong" />
-      <SFButton variant="ghost" @click="clear">
-        <SFIcon name="recycle" />
-        {{ localize.global('analyzer.topbar.clear') }}
-      </SFButton>
+      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <template v-else>
+        <CharacterSwitcher :player="player" @select="selectPlayer" />
+        <span class="mx-1.5 h-5 w-px bg-tint-strong" />
+        <SFButton variant="ghost" @click="clear">
+          <SFIcon name="recycle" />
+          {{ localize.global('analyzer.topbar.clear') }}
+        </SFButton>
+      </template>
       <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SFTabs v-model="tab" :options="tabOptions" />
     </template>
@@ -48,10 +51,12 @@ import SFParagraph from '@library/SFParagraph.vue'
 import SFTabs from '@library/SFTabs.vue'
 import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
+import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
 import { toggleItem } from '@utils/utils'
 import { type PlayerModel } from '~/core/models/player'
 import { DatabaseManager } from '~/data/database-manager'
 import CharacterSwitcher from '~/integration/CharacterSwitcher.vue'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import { loadInlineSelectorPlayers } from '~/integration/inline-selector'
 import Page from '~/pages/Page.vue'
 import ScrapbookFilterPanel from '~/pages/scrapbook/components/ScrapbookFilterPanel.vue'
@@ -71,6 +76,11 @@ const tab = ref<ScrapbookBook>('items')
 const filters = ref<ScrapbookFilters>(createFilters())
 
 const marked = ref<string[]>([])
+
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: (entry) => [entry.Identifier, entry.Data.scrapbook, entry.Data.scrapbook_legendary],
+  onChange: showPlayer
+})
 
 const sidebarElement = useTemplateRef('sidebar-ref')
 
@@ -118,7 +128,9 @@ watch(sidebarElement, (element, previousElement) => {
 })
 
 onMounted(() => {
-  void initialize()
+  if (SYNCHRONIZATION_SOURCE === null) {
+    void initialize()
+  }
 })
 
 onBeforeUnmount(() => {
@@ -133,6 +145,11 @@ async function initialize() {
   if (linkId && DatabaseManager.Players[linkId]) {
     player.value = DatabaseManager.Players[linkId].Latest
   }
+}
+
+function showPlayer(entry: PlayerModel) {
+  player.value = entry
+  marked.value = []
 }
 
 function selectPlayer(entry: PlayerModel) {

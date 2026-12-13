@@ -3,7 +3,7 @@ export const TOOLS = [
   { key: 'dungeons', href: 'dungeons.html', group: 'simulators', synchronization: true },
   { key: 'pets', href: 'pets.html', group: 'simulators', synchronization: true },
   { key: 'hellevator', href: 'hellevator.html', group: 'simulators', synchronization: true },
-  { key: 'scrapbook', href: 'scrapbook.html', group: 'planning' },
+  { key: 'scrapbook', href: 'scrapbook.html', group: 'planning', synchronization: true },
   { key: 'simulator', href: 'simulator.html', group: 'simulators' },
   { key: 'inventory', href: 'inventory.html', group: 'planning' },
   { key: 'guilds', href: 'guilds.html', group: 'simulators' },
