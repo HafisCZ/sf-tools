@@ -149,7 +149,7 @@ export class GroupModel {
     this.Levels = data.save.slice(64, 114).map((level) => level % 1000)
     this.Roles = data.save.slice(314, 364)
     this.LastActives = data.save.slice(114, 164).map((ts) => parseInt(String(ts)) * 1000 + data.offset)
-    this.Names = data.names
+    this.Names = data.names.slice()
 
     this.IsUnderAttack = data.save[364] > 0
     this.IsUnderAttackID = data.save[364]
