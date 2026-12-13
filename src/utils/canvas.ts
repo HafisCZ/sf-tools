@@ -30,6 +30,7 @@ export type CanvasGridItem =
       font: string
       color: string
       strike?: boolean
+      rotate?: boolean
     }
   | {
       image: string
@@ -55,12 +56,15 @@ export type CanvasGridCell = {
   radius?: number
   inset?: number
   rowSpan?: number
+  colSpan?: number
+  align?: CanvasGridColumn['align']
 }
 
 export type CanvasGridColumn = {
   width: number | `${number}%` | 'fill'
   align?: 'left' | 'center' | 'right'
   background?: string
+  divider?: string
 }
 
 export type CanvasGridRow = {
@@ -123,8 +127,8 @@ export class CanvasDrawing {
 
     let x = padding.left ?? 0
 
-    const layout = columns.map(({ width, align, background }, index) => {
-      const column = { x, width: width === 'fill' ? fillWidth : sizes[index], align, background }
+    const layout = columns.map(({ width, align, background, divider }, index) => {
+      const column = { x, width: width === 'fill' ? fillWidth : sizes[index], align, background, divider }
 
       x += column.width + columnGap
 
@@ -165,22 +169,30 @@ export class CanvasDrawing {
 
         const first = boxes[rowIndex]
         const last = boxes[Math.min(rowIndex + (cell.rowSpan ?? 1), boxes.length) - 1]
+        const lastColumn = layout[Math.min(index + (cell.colSpan ?? 1), layout.length) - 1]
+        const width = lastColumn.x + lastColumn.width - column.x
 
         if (cell.background) {
           const inset = cell.inset ?? 0
 
-          this.#drawBox(column.x + inset, first.top + inset, column.width - 2 * inset, last.bottom - first.top - 2 * inset, cell.background, cell.border, cell.radius)
+          this.#drawBox(column.x + inset, first.top + inset, width - 2 * inset, last.bottom - first.top - 2 * inset, cell.background, cell.border, cell.radius)
         }
 
         let lineTop = first.contentTop + (last.contentBottom - first.contentTop - getCellHeight(cell)) / 2
 
         for (const line of cell.lines) {
-          this.#drawGridLine(line, column.x, column.width, lineTop, column.align)
+          this.#drawGridLine(line, column.x, width, lineTop, cell.align ?? column.align)
 
           lineTop += line.height
         }
       })
     })
+
+    for (const column of layout) {
+      if (column.divider) {
+        this.#drawBox(column.x + column.width - 1, gridTop, 1, top - gridTop, column.divider)
+      }
+    }
   }
 
   #drawBox(x: number, y: number, width: number, height: number, background: string, border?: string, radius = 0) {
@@ -206,7 +218,15 @@ export class CanvasDrawing {
   }
 
   #getItemWidths(items: CanvasGridItem[]) {
-    return items.map((item) => ('text' in item ? this.measureText(item.text, item.font) : item.width))
+    return items.map((item) => {
+      if (!('text' in item)) return item.width
+
+      this.context.font = item.font
+
+      const metrics = this.context.measureText(item.text)
+
+      return item.rotate ? metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent : metrics.width
+    })
   }
 
   #getLineWidth(line: CanvasGridLine) {
@@ -234,7 +254,13 @@ export class CanvasDrawing {
     x += line.padding ?? 0
 
     line.items.forEach((item, index) => {
-      if ('text' in item) {
+      if ('text' in item && item.rotate) {
+        this.context.save()
+        this.context.translate(x, top + height)
+        this.context.rotate(-Math.PI / 2)
+        this.drawText(item.text, { x: 0, top: 0, lineHeight: itemWidths[index], font: item.font, color: item.color })
+        this.context.restore()
+      } else if ('text' in item) {
         this.drawText(item.text, { x, top, lineHeight: height, font: item.font, color: item.color })
 
         if (item.strike) {
@@ -276,7 +302,7 @@ export async function createCanvas({ width, height, background, fonts = [], imag
 
   const [entries] = await Promise.all([Promise.all(loadedImages), Promise.all(fonts.map((font) => document.fonts.load(font)))])
 
-  const scale = 2 * window.devicePixelRatio
+  const scale = Math.min(2 * window.devicePixelRatio, 16384 / width, 16384 / height)
 
   const canvas = document.createElement('canvas')
   canvas.width = Math.ceil(width * scale)

@@ -77,7 +77,7 @@ import SFNumber from '@library/SFNumber.vue'
 import SFParagraph from '@library/SFParagraph.vue'
 import SFSelect from '@library/SFSelect.vue'
 import { type SelectOption } from '@utils/components'
-import { currentLocale, useLocalize } from '@utils/localization'
+import { getDateLocale, useLocalize } from '@utils/localization'
 import { useGameSynchronization } from '@utils/synchronization'
 import { useToast } from '@utils/toasts'
 import { copyJson, formatDuration, getClassImageUrl, getValueAtPath, setValueAtPath, useSubmit } from '@utils/utils'
@@ -253,10 +253,6 @@ const summary = computed((): PortalSummary | null => {
     cells
   }
 })
-
-function getDateLocale() {
-  return currentLocale.value === 'ch' ? 'de-CH' : currentLocale.value
-}
 
 function formatDamage(damage: number) {
   return Number((100 * damage).toFixed(1))

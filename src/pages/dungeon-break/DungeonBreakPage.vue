@@ -143,7 +143,7 @@
         </div>
       </DungeonBreakZone>
     </div>
-    <InlineSelector v-else-if="!synchronization.isActive" @select="selectCharacter" />
+    <CharacterSelector v-else-if="!synchronization.isActive" @select="selectCharacter" />
 
     <template #footer-right>
       <PageFooterLinks />
@@ -172,10 +172,10 @@ import { type PlayerModel } from '~/core/models/player'
 import { ModelUtils } from '~/core/models/utils'
 import { OptionsHandler } from '~/core/options'
 import { DatabaseManager } from '~/data/database-manager'
+import CharacterSelector from '~/integration/CharacterSelector.vue'
 import CharacterSwitcher from '~/integration/CharacterSwitcher.vue'
 import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
-import { loadInlineSelectorPlayers } from '~/integration/inline-selector'
-import InlineSelector from '~/integration/InlineSelector.vue'
+import { characterSelector } from '~/integration/selector'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
 import SimulatorSettings from '~/sim/components/SimulatorSettings.vue'
@@ -419,7 +419,7 @@ watch(
 watch(
   () => synchronization.isActive,
   () => {
-    void loadInlineSelectorPlayers()
+    void characterSelector.load()
   }
 )
 

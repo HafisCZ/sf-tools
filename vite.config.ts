@@ -35,6 +35,7 @@ const VITE_PAGES = [
   'bestiary',
   'hell-raids',
   'portal',
+  'guild-activity',
   'privacy',
   'terms'
 ]

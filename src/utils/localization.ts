@@ -37,6 +37,10 @@ let requestedLocale = ''
 
 export const currentLocale = readonly(locale)
 
+export function getDateLocale() {
+  return locale.value === 'ch' ? 'de-CH' : locale.value
+}
+
 function flatten(base: Record<string, string>, tree: TranslationTree, ...path: string[]) {
   for (const [key, value] of Object.entries(tree)) {
     if (typeof value === 'object') {
