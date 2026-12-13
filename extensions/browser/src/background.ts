@@ -104,6 +104,7 @@ const KEPT_KEYS = new Set([
   'witch',
   'idle',
   'calenderinfo',
+  'itemlevelshop',
   'resources',
   'dailytasklist',
   'dailytaskrewardpreview',

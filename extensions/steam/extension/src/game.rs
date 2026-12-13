@@ -1,5 +1,5 @@
 // Keep in step with KEPT_KEYS in extensions/browser/src/background.ts
-const KEPT_KEYS: [&str; 51] = [
+const KEPT_KEYS: [&str; 52] = [
     "serverversion",
     "ownplayername",
     "ownplayersavecharacter",
@@ -33,6 +33,7 @@ const KEPT_KEYS: [&str; 51] = [
     "witch",
     "idle",
     "calenderinfo",
+    "itemlevelshop",
     "resources",
     "dailytasklist",
     "dailytaskrewardpreview",
