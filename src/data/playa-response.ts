@@ -141,6 +141,9 @@ export class PlayaResponse {
 
           const description = (r.owngroupdescription as PlayaResponse).string
           data.description = description.slice(description.indexOf('§') + 1)
+
+          data.gtraidparticipants = r.gtraidparticipants?.string
+          data.gtraidparticipantsyesterday = r.gtraidparticipantsyesterday?.string
         } else {
           data.own = false
           data.name = (r.othergroupname as PlayaResponse).string

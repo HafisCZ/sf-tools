@@ -3016,6 +3016,16 @@ TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Battles', {
   disabled: true
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Hell Raids', {
+  expr: (obj) =>
+    fetchPlayerGroupValue(
+      obj,
+      () => obj.Group?.Group?.HellRaids,
+      () => obj.HellRaids
+    ),
+  disabled: true
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild GT Rank', {
   expr: (obj) => obj.GroupTournament?.Rank
 })

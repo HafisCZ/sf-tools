@@ -119,7 +119,9 @@ const KEPT_KEYS = new Set([
   'dungeonprogressshadow',
   'dungeonprogressclass',
   'portalprogress',
-  'gtsave'
+  'gtsave',
+  'gtraidparticipants',
+  'gtraidparticipantsyesterday'
 ])
 
 // Same keys as PlayaResponse.fromText, so achievement(284) and achievement(285) are one entry

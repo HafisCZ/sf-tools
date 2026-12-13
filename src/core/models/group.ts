@@ -1,5 +1,5 @@
 import { formatPrefix } from '@utils/formatting'
-import { chunk, sum } from '@utils/utils'
+import { chunk, compact, sum } from '@utils/utils'
 import { ComplexDataType } from '~/data/complex-data-type'
 import { PlayaResponse } from '~/data/playa-response'
 import { type RawGroup } from '~/data/types'
@@ -37,6 +37,17 @@ export type GroupBattle = {
   Type: 'attack' | 'defense'
   Enemy: string
   Members: { Participated: boolean; ID: number; Name: string; Level: number; Class: CharacterClass }[]
+}
+
+export type GroupHellRaidMember = {
+  Participated: boolean
+  Name: string
+  Plain: number
+}
+
+export type GroupHellRaid = {
+  Type: 'today' | 'yesterday'
+  Members: GroupHellRaidMember[]
 }
 
 export class GroupModel {
@@ -93,6 +104,7 @@ export class GroupModel {
   declare Players: GroupMember[]
   declare Description: string | undefined
   declare Battles?: GroupBattle[]
+  declare HellRaids?: GroupHellRaid[]
 
   constructor(data: RawGroup) {
     this.Data = data
@@ -236,6 +248,17 @@ export class GroupModel {
           }))
         }
       })
+    }
+
+    if (data.gtraidparticipants) {
+      this.HellRaids = compact([data.gtraidparticipants, data.gtraidparticipantsyesterday]).map((text, index) => ({
+        Type: index === 0 ? 'today' : 'yesterday',
+        Members: chunk(text.split('/'), 2).map(([name, plain]) => ({
+          Participated: Number(plain) > 0,
+          Name: PlayaResponse.unescape(name) as string,
+          Plain: Number(plain)
+        }))
+      }))
     }
   }
 }

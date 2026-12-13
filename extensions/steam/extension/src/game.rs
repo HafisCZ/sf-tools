@@ -1,5 +1,5 @@
 // Keep in step with KEPT_KEYS in extensions/browser/src/background.ts
-const KEPT_KEYS: [&str; 49] = [
+const KEPT_KEYS: [&str; 51] = [
     "serverversion",
     "ownplayername",
     "ownplayersavecharacter",
@@ -49,6 +49,8 @@ const KEPT_KEYS: [&str; 49] = [
     "dungeonprogressclass",
     "portalprogress",
     "gtsave",
+    "gtraidparticipants",
+    "gtraidparticipantsyesterday",
 ];
 
 #[derive(Default)]
