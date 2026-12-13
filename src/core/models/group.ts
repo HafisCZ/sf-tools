@@ -1,5 +1,5 @@
 import { formatPrefix } from '@utils/formatting'
-import { chunk, compact, sum } from '@utils/utils'
+import { chunk, sum } from '@utils/utils'
 import { ComplexDataType } from '~/data/complex-data-type'
 import { PlayaResponse } from '~/data/playa-response'
 import { type RawGroup } from '~/data/types'
@@ -40,14 +40,31 @@ export type GroupBattle = {
 }
 
 export type GroupHellRaidMember = {
+  Identifier?: string
   Participated: boolean
   Name: string
   Plain: number
 }
 
-export type GroupHellRaid = {
-  Type: 'today' | 'yesterday'
-  Members: GroupHellRaidMember[]
+export type GroupHellRaids = {
+  Yesterday?: GroupHellRaidMember[]
+  Today?: GroupHellRaidMember[]
+}
+
+export type GroupHellevatorMember = {
+  Identifier: string
+  Tokens: number
+  Floor: number
+  FloorMax: number
+}
+
+export type GroupHellevator = {
+  Start?: number
+  End?: number
+  Rank?: number
+  Tokens?: number
+  Raids: GroupHellRaids
+  Members?: GroupHellevatorMember[]
 }
 
 export class GroupModel {
@@ -100,11 +117,10 @@ export class GroupModel {
   declare TotalKnights15: number
   declare TotalInstructor: number
   declare TotalTreasure: number
-  declare GroupTournament?: { Rank: number | undefined; Tokens: number | undefined }
   declare Players: GroupMember[]
   declare Description: string | undefined
   declare Battles?: GroupBattle[]
-  declare HellRaids?: GroupHellRaid[]
+  declare Hellevator: GroupHellevator
 
   constructor(data: RawGroup) {
     this.Data = data
@@ -208,13 +224,6 @@ export class GroupModel {
     this.TotalInstructor = Math.trunc(Math.min(sum(this.Instructors), 500) / 5)
     this.TotalTreasure = Math.trunc(Math.min(sum(this.Treasures), 500) / 5)
 
-    if (data.gtsave) {
-      this.GroupTournament = {
-        Rank: data.gtsave.rank,
-        Tokens: data.gtsave.tokens
-      }
-    }
-
     this.Players = this.Members.map((id, i) => ({
       Role: this.Roles[i],
       Level: this.Levels[i],
@@ -250,15 +259,50 @@ export class GroupModel {
       })
     }
 
+    this.#initHellevator(data)
+  }
+
+  #initHellevator(data: RawGroup) {
+    this.Hellevator = {
+      Raids: {}
+    }
+
+    if (data.gttime) {
+      this.Hellevator.Start = data.gttime[0] * 1000 + data.offset
+      this.Hellevator.End = data.gttime[1] * 1000 + data.offset
+    }
+
+    if (data.gtsave) {
+      this.Hellevator.Rank = data.gtsave.rank
+      this.Hellevator.Tokens = data.gtsave.tokens
+    }
+
+    if (data.gtraidparticipantsyesterday) {
+      this.Hellevator.Raids.Yesterday = this.#loadHellRaid(data.gtraidparticipantsyesterday)
+    }
+
     if (data.gtraidparticipants) {
-      this.HellRaids = compact([data.gtraidparticipants, data.gtraidparticipantsyesterday]).map((text, index) => ({
-        Type: index === 0 ? 'today' : 'yesterday',
-        Members: chunk(text.split('/'), 2).map(([name, plain]) => ({
-          Participated: Number(plain) > 0,
-          Name: PlayaResponse.unescape(name) as string,
-          Plain: Number(plain)
-        }))
+      this.Hellevator.Raids.Today = this.#loadHellRaid(data.gtraidparticipants)
+    }
+
+    if (data.gtinternal) {
+      this.Hellevator.Members = data.gtinternal.map((entry) => ({
+        Identifier: `${data.prefix}_p${entry[0]}`,
+        Tokens: Number(entry[1]),
+        Floor: Number(entry[6]),
+        FloorMax: Number(entry[5])
       }))
     }
+  }
+
+  #loadHellRaid(participants: string[]): GroupHellRaidMember[] {
+    const identifiers = new Map(this.Players.map((player) => [PlayaResponse.unescape(player.Name), player.Identifier]))
+
+    return chunk(participants, 2).map(([name, plain]) => ({
+      Identifier: identifiers.get(PlayaResponse.unescape(name)),
+      Participated: Number(plain) > 0,
+      Name: PlayaResponse.unescape(name) as string,
+      Plain: Number(plain)
+    }))
   }
 }

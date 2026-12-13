@@ -3020,18 +3020,62 @@ TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Hell Raids', {
   expr: (obj) =>
     fetchPlayerGroupValue(
       obj,
-      () => obj.Group?.Group?.HellRaids,
-      () => obj.HellRaids
+      () => obj.Group?.Group?.Hellevator.Raids,
+      () => obj.Hellevator.Raids
     ),
   disabled: true
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Hellevator Members', {
+  expr: (obj) =>
+    fetchPlayerGroupValue(
+      obj,
+      () => obj.Group?.Group?.Hellevator.Members,
+      () => obj.Hellevator.Members
+    ),
+  disabled: true
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Hellevator Start', {
+  expr: (obj) =>
+    fetchPlayerGroupValue(
+      obj,
+      () => obj.Group?.Group?.Hellevator.Start,
+      () => obj.Hellevator.Start
+    ),
+  format: 'datetime',
+  difference: false,
+  statistics: false
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Hellevator End', {
+  expr: (obj) =>
+    fetchPlayerGroupValue(
+      obj,
+      () => obj.Group?.Group?.Hellevator.End,
+      () => obj.Hellevator.End
+    ),
+  format: 'datetime',
+  difference: false,
+  statistics: false
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild GT Rank', {
-  expr: (obj) => obj.GroupTournament?.Rank
+  expr: (obj) =>
+    fetchPlayerGroupValue(
+      obj,
+      () => obj.Group?.Group?.Hellevator.Rank,
+      () => obj.Hellevator.Rank
+    )
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild GT Tokens', {
-  expr: (obj) => obj.GroupTournament?.Tokens,
+  expr: (obj) =>
+    fetchPlayerGroupValue(
+      obj,
+      () => obj.Group?.Group?.Hellevator.Tokens,
+      () => obj.Hellevator.Tokens
+    ),
   format: 'fnumber'
 })
 

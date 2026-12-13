@@ -79,8 +79,10 @@ export type RawGroup = RawEntry & {
   names: string[]
   members?: string[]
   battles?: Record<string, string>
-  gtraidparticipants?: string
-  gtraidparticipantsyesterday?: string
+  gtraidparticipants?: string[]
+  gtraidparticipantsyesterday?: string[]
+  gttime?: number[]
+  gtinternal?: string[][]
 }
 
 export type RawEntity = RawPlayer | RawGroup

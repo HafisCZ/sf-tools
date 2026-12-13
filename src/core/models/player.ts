@@ -2213,6 +2213,15 @@ export class PlayerModel {
         if (!this.Fortress.Knights && group.Knights) {
           this.Fortress.Knights = group.Knights[gi]
         }
+
+        const hellevator = group.Hellevator.Members?.find((member) => member.Identifier === this.Identifier)
+        if (hellevator) {
+          this.GroupTournament = {
+            Tokens: hellevator.Tokens,
+            Floor: hellevator.Floor,
+            FloorMax: hellevator.FloorMax
+          }
+        }
       } else {
         this.Group.Pet = group.Pets[gi]
       }

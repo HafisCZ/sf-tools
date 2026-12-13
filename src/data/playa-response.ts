@@ -1,5 +1,5 @@
 import { getTimestampOffset } from '@utils/utils'
-import { type RawGroup, type RawPlayer, type RawGroupTournament } from './types'
+import { type RawGroup, type RawPlayer } from './types'
 
 type HarEntry = {
   startedDateTime: string
@@ -98,8 +98,7 @@ export class PlayaResponse {
     const raws: [string, string, string?][] = []
     const groups: RawGroup[] = []
     const players: RawPlayer[] = []
-    const bonusPool: Record<string, { gtsave: RawGroupTournament }> = {}
-    const bonusPoolByName: Record<string, { gtsave: RawGroupTournament }> = {}
+    const bonusPoolByName: Record<string, Pick<RawGroup, 'gtsave' | 'gtinternal'>> = {}
     const playersOwnByPrefix: Record<string, RawPlayer> = {}
     const battlesByPlayer: Record<string, Record<string, string>> = {}
     let currentVersion: number | undefined = undefined
@@ -142,8 +141,9 @@ export class PlayaResponse {
           const description = (r.owngroupdescription as PlayaResponse).string
           data.description = description.slice(description.indexOf('§') + 1)
 
-          data.gtraidparticipants = r.gtraidparticipants?.string
-          data.gtraidparticipantsyesterday = r.gtraidparticipantsyesterday?.string
+          data.gtraidparticipants = r.gtraidparticipants?.strings()
+          data.gtraidparticipantsyesterday = r.gtraidparticipantsyesterday?.strings()
+          data.gttime = r.gttime?.numbers()
         } else {
           data.own = false
           data.name = (r.othergroupname as PlayaResponse).string
@@ -311,22 +311,20 @@ export class PlayaResponse {
       }
 
       if (r.gtinternal) {
-        for (const gtEntry of r.gtinternal.table) {
-          const identifier = `${prefix}_p${gtEntry[0]}`
+        const lastOwnPlayer = playersOwnByPrefix[prefix]
+        if (lastOwnPlayer) {
+          const identifier = `${prefix}_g${lastOwnPlayer.groupname}`
 
-          bonusPool[identifier] = {
-            gtsave: {
-              tokens: parseInt(gtEntry[1]),
-              floor_max: parseInt(gtEntry[5]),
-              floor: parseInt(gtEntry[6])
-            }
-          }
+          bonusPoolByName[identifier] = { ...bonusPoolByName[identifier], gtinternal: r.gtinternal.table }
         }
       }
 
       if (r.gtranking) {
         for (const gtEntry of r.gtranking.table) {
-          bonusPoolByName[`${prefix}_g${gtEntry[1]}`] = {
+          const identifier = `${prefix}_g${gtEntry[1]}`
+
+          bonusPoolByName[identifier] = {
+            ...bonusPoolByName[identifier],
             gtsave: {
               rank: parseInt(gtEntry[0]),
               tokens: parseInt(gtEntry[2])
@@ -356,11 +354,6 @@ export class PlayaResponse {
 
     for (const player of players) {
       player.version = currentVersion
-
-      const bonusEntry = bonusPool[player.identifier]
-      if (bonusEntry) {
-        Object.assign(player, bonusEntry)
-      }
 
       const battles = battlesByPlayer[player.identifier]
       const joined = player.groupMetadata?.[5]
