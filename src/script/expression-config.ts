@@ -3130,16 +3130,16 @@ TABLE_EXPRESSION_CONFIG.register('header', 'protected', 'Pet', {
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'protected', 'GT Tokens', {
-  expr: (p) => p.GroupTournament?.Tokens,
+  expr: (p) => p.Hellevator?.Tokens,
   format: 'fnumber'
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'protected', 'GT Floor', {
-  expr: (p) => p.GroupTournament?.Floor
+  expr: (p) => p.Hellevator?.Floor
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'protected', 'GT Maximum Floor', {
-  expr: (p) => p.GroupTournament?.FloorMax
+  expr: (p) => p.Hellevator?.FloorMax
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'protected', 'Hydra Attacked', {

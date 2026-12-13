@@ -162,7 +162,7 @@ const { submit: runLogged, isSubmitting: isLogging } = useSubmit(async (target: 
 })
 
 const synchronization = useGameSynchronization({
-  snapshot: (player) => [ModelUtils.toSimulatorData(player, true), player.GroupTournament?.Floor, player.Inventory],
+  snapshot: (player) => [ModelUtils.toSimulatorData(player, true), player.Hellevator?.Floor, player.Inventory],
   onChange: synchronizePlayer,
   afterChange: updateResults,
   afterChangeDebounce: 1000,
@@ -248,7 +248,7 @@ function synchronizePlayer(entry: PlayerModel, previous: PlayerModel | null) {
 
   insertPlayer(entry)
 
-  if (entry.Identifier === previous?.Identifier && entry.GroupTournament?.Floor === previous.GroupTournament?.Floor) {
+  if (entry.Identifier === previous?.Identifier && entry.Hellevator?.Floor === previous.Hellevator?.Floor) {
     rangeStart.value = start
   }
 }
@@ -263,7 +263,7 @@ function fillPlayer(data: unknown) {
   source.value = null
   swaps.value = {}
 
-  rangeStart.value = readRangeValue(data, 'GroupTournament.Floor', 1)
+  rangeStart.value = readRangeValue(data, 'Hellevator.Floor', 1)
   rangeEnd.value = readRangeValue(data, 'RangeEnd', rangeEnd.value)
 
   editor.value?.fill(data)
@@ -282,7 +282,7 @@ function readRangeValue(data: unknown, path: string, defaultValue: number | null
 }
 
 function writeRange(player: PlayerModel) {
-  setValueAtPath(player, 'GroupTournament.Floor', rangeStart.value ?? 0)
+  setValueAtPath(player, 'Hellevator.Floor', rangeStart.value ?? 0)
   setValueAtPath(player, 'RangeEnd', rangeEnd.value ?? 0)
 }
 

@@ -414,7 +414,7 @@ export class PlayerModel {
   declare Deeds?: PlayerDeeds
   declare Witch: PlayerWitch
   declare Achievements: PlayerAchievements
-  declare GroupTournament?: { Tokens?: number; Floor?: number; FloorMax?: number }
+  declare Hellevator?: { Tokens?: number; Floor?: number; FloorMax?: number }
   declare Description: string | undefined
   declare DataVersion: number | undefined
   declare Inventory: PlayerInventory
@@ -1738,7 +1738,7 @@ export class PlayerModel {
     this.Achievements.Grail = this.Achievements[76].Owned
 
     if (data.gtsave) {
-      this.GroupTournament = {
+      this.Hellevator = {
         Tokens: data.gtsave.tokens,
         Floor: data.gtsave.floor,
         FloorMax: data.gtsave.floor_max
@@ -2216,7 +2216,7 @@ export class PlayerModel {
 
         const hellevator = group.Hellevator.Members?.find((member) => member.Identifier === this.Identifier)
         if (hellevator) {
-          this.GroupTournament = {
+          this.Hellevator = {
             Tokens: hellevator.Tokens,
             Floor: hellevator.Floor,
             FloorMax: hellevator.FloorMax
