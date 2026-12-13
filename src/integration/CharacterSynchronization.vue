@@ -14,7 +14,7 @@
           </span>
           <span class="max-w-40 truncate">{{ props.synchronization.player.Name }}</span>
           <span class="text-xs text-[#7fc8e0] uppercase">{{ formatWorldName(props.synchronization.player.Data.prefix) }}</span>
-          <span v-if="isPausable" class="flex w-3.5 justify-center">
+          <span v-if="isPausable" class="ml-2 flex w-3.5 justify-center">
             <SFIcon v-if="props.synchronization.isPaused" name="pause" class="text-accent" />
             <SFIcon v-else name="play" class="text-xs text-faint transition group-hover:text-body" />
           </span>
