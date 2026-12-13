@@ -1,6 +1,10 @@
 <template>
   <Page>
     <template #nav-left>
+      <template v-if="SYNCHRONIZATION_SOURCE !== null">
+        <CharacterSynchronization :player="synchronizedPlayer" />
+        <span class="mx-1.5 h-5 w-px bg-tint-strong" />
+      </template>
       <SFTabs v-model="tab" :options="tabOptions" />
     </template>
 
@@ -344,8 +348,11 @@ import SFTabs from '@library/SFTabs.vue'
 import { type SelectOption } from '@utils/components'
 import { formatSpacedNumber } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
+import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
 import { copyElement } from '@utils/utils'
 import BuildingTable from './components/BuildingTable.vue'
+import { type PlayerModel } from '~/core/models/player'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
 import { ACADEMY, ARCHERY, BARRACKS, buildTime, EXTRACTOR, FORTRESS, GATE, gemTime, GEMMINE, GEMTIME, GLADIATOR_TRAINER, GOBLIN_PIT, GOLD_PIT, HEART, KEEPER, KNIGHTS, MAGES, QUARRY, QUARTERS, SMITHY, TIME_MACHINE, TORTURE_CHAMBER, TREASURY, TROLL_BLOCK, WALL, WOODCUTTER } from '~/playa/buildings'
@@ -418,6 +425,11 @@ const priceAtAttribute = ref<number | null>(null)
 const priceFrom = ref<number | null>(null)
 const priceTo = ref<number | null>(null)
 
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: (player) => [player.Identifier, readValues(player)],
+  onChange: fillFromPlayer
+})
+
 const tabOptions = computed<SelectOption<TabName>[]>(() => [
   { value: 'gold_experience', label: localize('tabs.gold_exp') },
   { value: 'fortress', label: localize('tabs.fortress') },
@@ -447,7 +459,6 @@ const goldTouched = useTouched([goldLevel, goldGuild, goldTower, goldMine, goldP
 const experienceTouched = useTouched([experienceLevel, experienceHydra, experienceAcademy])
 const expeditionTouched = useTouched([expeditionLevel, expeditionMount, expeditionBook, expeditionGuildExperience, expeditionExperienceRune, expeditionExperienceScroll, expeditionStars, expeditionTower, expeditionGuildGold, expeditionGoldRune, expeditionGoldScroll])
 const questTouched = useTouched([questLevel, questBook, questGuildExperience, questExperienceRune, questExperienceScroll, questTower, questGuildGold, questGoldRune, questGoldScroll])
-const miscTouched = useTouched([miscLevel, miscGate, miscTorture])
 const priceAtTouched = useTouched([priceAtAttribute])
 const priceBetweenTouched = useTouched([priceFrom, priceTo])
 
@@ -562,11 +573,13 @@ const quest = computed(() => {
 })
 
 const miscSouls = computed(() => {
-  const level = clamp(miscLevel.value ?? 0, 1, 999)
+  if (miscLevel.value === null) return ''
+
+  const level = clamp(miscLevel.value, 1, 999)
   const gate = clamp(miscGate.value ?? 0, 0, 15)
   const torture = clamp(miscTorture.value ?? 0, 0, 15)
 
-  return miscTouched.value ? formatValue(Calculations.souls(level, gate, torture)) : ''
+  return formatValue(Calculations.souls(level, gate, torture))
 })
 
 const priceAt = computed(() => {
@@ -882,6 +895,74 @@ watch(tab, (value) => {
 
   window.scrollTo(0, 0)
 })
+
+function readValues(player: PlayerModel) {
+  const group = player.Group.Group
+  const raidBonus = 2 * Math.min(group?.Raid ?? 0, 50)
+
+  return {
+    level: player.Level,
+    guildGold: (group?.TotalTreasure ?? 0) + raidBonus,
+    guildExperience: (group?.TotalInstructor ?? 0) + raidBonus,
+    hydra: group?.Hydra ?? 0,
+    tower: Math.max(0, player.Dungeons.Tower),
+    book: Math.min(Math.round(100 * player.BookPercentage), 100),
+    mount: Math.min(player.Mount, 4),
+    gemMine: player.Fortress.GemMine || null,
+    academy: player.Fortress.Academy || null,
+    quarters: player.Fortress.LaborerQuarters,
+    goldPit: player.Underworld?.GoldPit || null,
+    gate: player.Underworld?.Gate ?? null,
+    torture: player.Underworld?.Torture ?? null,
+    qualityRune: player.Runes.Quality,
+    goldRune: player.Runes.Gold,
+    experienceRune: player.Runes.XP,
+    experienceScroll: player.Items.Head.HasEnchantment ? 1 : 0,
+    goldScroll: player.Items.Ring.HasEnchantment ? 1 : 0
+  }
+}
+
+function fillFromPlayer(player: PlayerModel) {
+  const values = readValues(player)
+
+  fortressLevel.value = values.level
+  quartersLevel.value = values.quarters
+
+  goldLevel.value = values.level
+  goldGuild.value = values.guildGold
+  goldTower.value = values.tower
+  goldMine.value = values.gemMine
+  goldPit.value = values.goldPit
+  goldRunes.value = values.qualityRune
+
+  experienceLevel.value = values.level
+  experienceHydra.value = values.hydra
+  experienceAcademy.value = values.academy
+
+  expeditionLevel.value = values.level
+  expeditionMount.value = values.mount
+  expeditionBook.value = values.book
+  expeditionGuildExperience.value = values.guildExperience
+  expeditionExperienceRune.value = values.experienceRune
+  expeditionExperienceScroll.value = values.experienceScroll
+  expeditionTower.value = values.tower
+  expeditionGuildGold.value = values.guildGold
+  expeditionGoldRune.value = values.goldRune
+  expeditionGoldScroll.value = values.goldScroll
+
+  questLevel.value = values.level
+  questBook.value = values.book
+  questGuildExperience.value = values.guildExperience
+  questExperienceRune.value = values.experienceRune
+  questExperienceScroll.value = values.experienceScroll
+  questTower.value = values.tower
+  questGuildGold.value = values.guildGold
+  questGoldRune.value = values.goldRune
+  questGoldScroll.value = values.goldScroll
+
+  miscGate.value = values.gate
+  miscTorture.value = values.torture
+}
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max)
