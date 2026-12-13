@@ -1,7 +1,8 @@
 <template>
   <Page>
     <template #nav-left>
-      <StatisticsIntegration type="guilds" :profile="HYDRA_PROFILE" :scope="listCompleteGroups" @select="fillFromGroup" />
+      <CharacterSynchronization v-if="SYNCHRONIZATION_SOURCE !== null" :player="synchronizedPlayer" />
+      <StatisticsIntegration v-else type="guilds" :profile="HYDRA_PROFILE" :scope="listCompleteGroups" @select="fillFromGroup" />
     </template>
 
     <SimulatorPasteTarget @paste="fillFromPaste" />
@@ -34,7 +35,7 @@
           </SFButton>
         </div>
         <hr class="my-5 border-y border-line" />
-        <div class="flex items-center justify-center px-3.5">
+        <div class="flex items-center justify-center px-3.5 transition-opacity" :class="{ 'opacity-50': isOutdated }">
           <div v-for="result in results" :key="result.pet.Class" class="m-2 flex-[1_1_32%]" :class="{ 'opacity-60': result.score === 0 }">
             <SFHeading level="5" class="mb-3.5 text-center leading-tight">
               <img :src="getClassImageUrl(result.pet.Class)" alt="" class="-mt-5 -mb-3 -ml-3 inline-block w-[72px]" />
@@ -67,13 +68,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef } from 'vue'
 import SFButton from '@library/SFButton.vue'
 import SFHeading from '@library/SFHeading.vue'
 import SFNumber from '@library/SFNumber.vue'
 import SFParagraph from '@library/SFParagraph.vue'
 import SFSelect from '@library/SFSelect.vue'
 import { useLocalize } from '@utils/localization'
+import { SYNCHRONIZATION_SOURCE, useGameSynchronization } from '@utils/synchronization'
 import { useToast } from '@utils/toasts'
 import { compact, dig, formatDuration, getClassImageUrl, sliceLength, sortDescending, sum, useSubmit } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
@@ -81,6 +83,7 @@ import { type GroupModel } from '~/core/models/group'
 import { PlayerModel } from '~/core/models/player'
 import { HYDRA_PROFILE } from '~/core/profiles'
 import { DatabaseManager } from '~/data/database-manager'
+import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
@@ -97,13 +100,13 @@ defineOptions({
 
 type EditorValues = {
   hydra: number
-  playerCount: number
-  level: number
-  main: number
-  side1: number
-  side2: number
-  constitution: number
-  luck: number
+  playerCount: number | null
+  level: number | null
+  main: number | null
+  side1: number | null
+  side2: number | null
+  constitution: number | null
+  luck: number | null
 }
 
 // By class ID minus one
@@ -123,6 +126,9 @@ const luck = ref<number | null>(null)
 const hydra = ref('1')
 
 const results = shallowRef<HydraResult[]>([])
+const resultsSnapshot = ref('')
+
+let guildHydra = ''
 
 const settings = useTemplateRef('settings-ref')
 
@@ -130,11 +136,16 @@ const isValid = useComponentValidation(useTemplateRef('player-count-ref'), useTe
 
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(runSimulation)
 
+const synchronizedPlayer = useGameSynchronization({
+  snapshot: (player) => [player.Identifier, groupToData(player.Group.Group)],
+  onChange: fillFromPlayer
+})
+
 const hydraOptions = computed(() => Object.entries(HYDRA_MAP).map(([id, data]) => ({ value: id, label: localize(`names.${id}`), image: getClassImageUrl(data.class) })))
 
-watch([playerCount, level, main, side1, side2, constitution, luck, hydra], () => {
-  results.value = []
-})
+const inputSnapshot = computed(() => JSON.stringify([playerCount.value, level.value, main.value, side1.value, side2.value, constitution.value, luck.value, hydra.value]))
+
+const isOutdated = computed(() => results.value.length > 0 && resultsSnapshot.value !== inputSnapshot.value)
 
 function getHydraData() {
   const data = HYDRA_MAP[Number(hydra.value)]
@@ -220,6 +231,40 @@ function playersToData(players: PlayerModel[], hydraId?: number): EditorValues {
   }
 }
 
+function groupToData(group: GroupModel | undefined): EditorValues {
+  if (!group?.PetClass) {
+    return {
+      hydra: 1,
+      playerCount: group?.MembersTotal ?? null,
+      level: null,
+      main: null,
+      side1: null,
+      side2: null,
+      constitution: null,
+      luck: null
+    }
+  }
+
+  const order = ATTRIBUTE_MAP[group.PetClass - 1]
+
+  const attributes = {
+    Strength: group.PetStrength,
+    Dexterity: group.PetDexterity,
+    Intelligence: group.PetIntelligence
+  }
+
+  return {
+    hydra: group.Hydra + 1,
+    playerCount: group.MembersTotal,
+    level: Math.min(group.Pet, 600),
+    main: attributes[order[0]],
+    side1: attributes[order[1]],
+    side2: attributes[order[2]],
+    constitution: group.PetConstitution,
+    luck: group.PetLuck
+  }
+}
+
 function fill(values: EditorValues) {
   hydra.value = String(values.hydra)
   playerCount.value = values.playerCount
@@ -229,6 +274,19 @@ function fill(values: EditorValues) {
   side2.value = values.side2
   constitution.value = values.constitution
   luck.value = values.luck
+}
+
+function fillFromPlayer(player: PlayerModel) {
+  const values = groupToData(player.Group.Group)
+  const currentHydra = `${player.Identifier}/${values.hydra}`
+
+  if (currentHydra === guildHydra) {
+    values.hydra = Number(hydra.value)
+  }
+
+  guildHydra = currentHydra
+
+  fill(values)
 }
 
 function listCompleteGroups() {
@@ -258,6 +316,7 @@ async function runSimulation() {
 
   const instances = Math.max(1, settings.value.threads)
   const iterations = Math.max(1, settings.value.iterations)
+  const snapshot = inputSnapshot.value
 
   const hydraData = getHydraData()
   const pets = ([1, 2, 3] as const).map((classId) => getPlayerData(classId))
@@ -269,5 +328,6 @@ async function runSimulation() {
   useToast({ title: localize.global('simulator.toast.title'), message: localize.global('simulator.toast.message', { duration: formatDuration(result.duration) }) })
 
   results.value = result.results
+  resultsSnapshot.value = snapshot
 }
 </script>

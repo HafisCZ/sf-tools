@@ -7,7 +7,7 @@ export const TOOLS = [
   { key: 'simulator', href: 'simulator.html', group: 'simulators' },
   { key: 'inventory', href: 'inventory.html', group: 'planning' },
   { key: 'guilds', href: 'guilds.html', group: 'simulators' },
-  { key: 'hydra', href: 'hydra.html', group: 'simulators' },
+  { key: 'hydra', href: 'hydra.html', group: 'simulators', synchronization: true },
   { key: 'underworld', href: 'underworld.html', group: 'simulators' },
   { key: 'blacksmith', href: 'blacksmith.html', group: 'planning' },
   { key: 'attributes', href: 'attributes.html', group: 'planning' },
