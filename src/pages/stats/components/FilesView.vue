@@ -583,7 +583,7 @@ function exportSelected() {
 
 function tagSelected() {
   const callback = (changed: boolean) => {
-    if (changed) show()
+    if (changed) show({ forceUpdate: true })
   }
 
   if (!advanced.value) {

@@ -430,5 +430,5 @@ function hashCode(text: string) {
 }
 
 export function stringToColor(text: string) {
-  return `hsl(${(hashCode(text) * 113) % 360}, 100%, 30%)`
+  return getColorFromHSLA((((hashCode(text) * 113) % 360) + 360) % 360, 100, 30)
 }

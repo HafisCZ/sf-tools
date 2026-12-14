@@ -14,6 +14,11 @@ export type SiteMetadata = {
 
 export type SiteEvent = 'april_fools_day' | 'winter' | 'halloween'
 
+export type TagColor = {
+  background: string
+  foreground: string
+}
+
 const SITE_OPTIONS = {
   advanced: false,
   hidden: false,
@@ -51,7 +56,8 @@ const SITE_OPTIONS = {
   announcements_viewed: [] as string[],
   favorite_tools: [] as string[],
   results_pinned: true,
-  event_sleep_paralysis_demon: false
+  event_sleep_paralysis_demon: false,
+  tag_colors: {} as Record<string, TagColor | undefined>
 }
 
 export type SiteOptions = typeof SITE_OPTIONS

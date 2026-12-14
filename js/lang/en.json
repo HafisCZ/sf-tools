@@ -1897,6 +1897,11 @@
             "current": "Tags",
             "cancel": "Cancel",
             "clear": "Remove all tags",
+            "color": {
+                "background": "Background",
+                "foreground": "Foreground",
+                "invalid": "Enter 6 hex digits"
+            },
             "insert": {
                 "title": "Add new tag",
                 "placeholder": "Tag name",

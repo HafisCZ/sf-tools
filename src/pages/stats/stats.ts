@@ -1,4 +1,5 @@
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch, type InjectionKey, type Ref } from 'vue'
+import { stringToColor } from '@utils/colors'
 import { type ExpressionSuggestion } from '@utils/components'
 import { useDialog } from '@utils/dialogs'
 import { type IconName } from '@utils/icons'
@@ -171,6 +172,13 @@ function getQueryHeaders(...metas: string[]) {
 
 function getQueryTags() {
   return Object.keys(DatabaseManager.getTagsForTimestamp()).filter((tag) => tag !== 'undefined')
+}
+
+export function getTagStyle(tag: string, color = Site.options.tag_colors[tag]) {
+  return {
+    backgroundColor: color?.background ? `#${color.background.replace('#', '')}` : stringToColor(tag),
+    color: color?.foreground ? `#${color.foreground.replace('#', '')}` : 'white'
+  }
 }
 
 export function createPlayerQueryLanguage(table: boolean): QueryLanguage {

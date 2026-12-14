@@ -6,8 +6,8 @@
         :key="tag.value ?? '*'"
         type="button"
         class="cursor-pointer rounded-md border px-3 py-1.5 text-xs font-bold outline-none focus-visible:outline-2 focus-visible:outline-accent"
-        :class="tagFilter === tag.value ? (tag.color ? 'border-transparent text-white' : 'border-transparent bg-[#e0e1e2] text-black/60') : 'border-white/60 text-body hover:border-white'"
-        :style="tagFilter === tag.value && tag.color ? { backgroundColor: tag.color } : undefined"
+        :class="tagFilter === tag.value ? (tag.style ? 'border-transparent' : 'border-transparent bg-[#e0e1e2] text-black/60') : 'border-white/60 text-body hover:border-white'"
+        :style="tagFilter === tag.value ? tag.style : undefined"
         @click="selectTag(tag.value)"
       >
         {{ tag.label }}
@@ -38,7 +38,7 @@
           <td class="px-2.5 py-2 text-center">{{ file.groupCount }}</td>
           <td class="px-2.5 py-2">
             <div class="flex flex-wrap gap-1">
-              <span v-for="tag in file.tags" :key="tag.name" class="rounded px-3 py-2 text-xs leading-none font-bold text-white" :style="{ backgroundColor: stringToColor(tag.name) }">{{ tag.label }}</span>
+              <span v-for="tag in file.tags" :key="tag.name" class="rounded px-3 py-2 text-xs leading-none font-bold" :style="getTagStyle(tag.name)">{{ tag.label }}</span>
             </div>
           </td>
           <td class="px-2.5 py-2 text-center">{{ file.version || 'Not known' }}</td>
@@ -56,9 +56,8 @@
 <script setup lang="ts">
 import { computed, toRef, useTemplateRef } from 'vue'
 import SFIcon from '@library/SFIcon.vue'
-import { stringToColor } from '@utils/colors'
 import { useLocalize } from '@utils/localization'
-import { type FileListEntry, useIncrementalList } from '~/pages/stats/stats'
+import { type FileListEntry, getTagStyle, useIncrementalList } from '~/pages/stats/stats'
 
 defineOptions({
   name: 'FilesSimpleList'
@@ -100,7 +99,7 @@ const localize = useLocalize('stats.files')
 
 const { visibleItems } = useIncrementalList(toRef(props, 'files'), 25, useTemplateRef('sentinel-ref'))
 
-const tagButtons = computed(() => [{ value: undefined, label: localize('tags.all'), color: undefined }, { value: '', label: localize('tags.none'), color: undefined }, ...props.tags.map((tag) => ({ value: tag, label: tag, color: stringToColor(tag) }))])
+const tagButtons = computed(() => [{ value: undefined, label: localize('tags.all'), style: undefined }, { value: '', label: localize('tags.none'), style: undefined }, ...props.tags.map((tag) => ({ value: tag, label: tag, style: getTagStyle(tag) }))])
 
 function selectTag(value: string | undefined) {
   if (value !== tagFilter.value) {

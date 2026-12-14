@@ -28,7 +28,7 @@
           <td class="px-2.5 py-2">{{ entry.group }}</td>
           <td class="px-2.5 py-2">
             <div class="flex flex-wrap gap-1">
-              <span v-for="tag in entry.tags" :key="tag" class="rounded px-3 py-2 text-xs leading-none font-bold text-white" :style="{ backgroundColor: stringToColor(tag) }">{{ tag }}</span>
+              <span v-for="tag in entry.tags" :key="tag" class="rounded px-3 py-2 text-xs leading-none font-bold" :style="getTagStyle(tag)">{{ tag }}</span>
             </div>
           </td>
         </tr>
@@ -41,9 +41,8 @@
 <script setup lang="ts">
 import { toRef, useTemplateRef } from 'vue'
 import SFIcon from '@library/SFIcon.vue'
-import { stringToColor } from '@utils/colors'
 import { useLocalize } from '@utils/localization'
-import { type EntryListEntry, useIncrementalList } from '~/pages/stats/stats'
+import { type EntryListEntry, getTagStyle, useIncrementalList } from '~/pages/stats/stats'
 
 defineOptions({
   name: 'FilesAdvancedList'
