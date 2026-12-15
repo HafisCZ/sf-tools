@@ -917,6 +917,10 @@
         "find_boss_empty": "Nenhum boss corresponde à pesquisa",
         "open": "Masmorras disponíveis",
         "sync_waiting": "Waiting",
+        "sync_pause": "Pause game updates",
+        "sync_resume": "Paused. Click to resume with the latest game data.",
+        "sync_off": "Turn off sync",
+        "sync_on": "Turn on sync",
         "graph": {
             "y": "HP em falta",
             "x": "- Distribuição para o número de tentativas -",
@@ -1326,6 +1330,7 @@
         "search": "Procurar jogador...",
         "search_guild": "Procurar clã...",
         "search_world": "Pesquisar em #{world}...",
+        "search_server": "Search server...",
         "choose": "Escolhe o teu personagem",
         "login": "Entrar no jogo",
         "import": "Importar um ficheiro",
@@ -1888,6 +1893,11 @@
             "current": "Etiquetas",
             "cancel": "Cancelar",
             "clear": "Remover todas as etiquetas",
+            "color": {
+                "background": "Background",
+                "foreground": "Foreground",
+                "invalid": "Enter 6 hex digits"
+            },
             "insert": {
                 "title": "Adicionar nova tag",
                 "placeholder": "Nome da etiqueta",
@@ -2422,7 +2432,8 @@
             "twitch": "Drops da Twitch",
             "samurai": "Evento Samurai",
             "bbq": "Evento BBQ",
-            "gloom": "Evento Melancolia"
+            "gloom": "Evento Melancolia",
+            "viking": "Viking event"
         },
         "filter": {
             "search": "Procurar",
@@ -2455,6 +2466,7 @@
             "samurai": "Samurai",
             "bbq": "BBQ",
             "gloom": "Melancolia",
+            "viking": "Viking",
             "twister_100": "100+",
             "twister_250": "250+",
             "twister_500": "500+"

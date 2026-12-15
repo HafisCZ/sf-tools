@@ -917,6 +917,10 @@
         "find_boss_empty": "Aucun boss ne correspond à la recherche",
         "open": "Donjons actuellement ouverts",
         "sync_waiting": "Waiting",
+        "sync_pause": "Pause game updates",
+        "sync_resume": "Paused. Click to resume with the latest game data.",
+        "sync_off": "Turn off sync",
+        "sync_on": "Turn on sync",
         "graph": {
             "y": "PV restants",
             "x": "- Distribution pour le nombre d'essais sélectionnés -",
@@ -1326,6 +1330,7 @@
         "search": "Rechercher un joueur...",
         "search_guild": "Rechercher une guilde...",
         "search_world": "Rechercher dans #{world}...",
+        "search_server": "Search server...",
         "choose": "Choisissez votre personnage",
         "login": "Se connecter au jeu",
         "import": "Importer un fichier",
@@ -1888,6 +1893,11 @@
             "current": "Marqueurs",
             "cancel": "Annuler",
             "clear": "Supprimer tous les marqueurs",
+            "color": {
+                "background": "Background",
+                "foreground": "Foreground",
+                "invalid": "Enter 6 hex digits"
+            },
             "insert": {
                 "title": "Ajouter un nouveau marqueur",
                 "placeholder": "Nom du marqueur",
@@ -2422,7 +2432,8 @@
             "twitch": "Drops Twitch",
             "samurai": "Évènement samouraï",
             "bbq": "Évènement barbecue",
-            "gloom": "Évènement ténèbres"
+            "gloom": "Évènement ténèbres",
+            "viking": "Viking event"
         },
         "filter": {
             "search": "Rechercher",
@@ -2455,6 +2466,7 @@
             "samurai": "Samouraï",
             "bbq": "BBQ",
             "gloom": "Ténèbres",
+            "viking": "Viking",
             "twister_100": "100+",
             "twister_250": "250+",
             "twister_500": "500+"
