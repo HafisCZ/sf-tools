@@ -714,7 +714,28 @@
                 "title": "Title",
                 "unlocked": "Unlocked",
                 "shelf": "Glory Shelf",
-                "required": "Required: #{value}"
+                "required": "Required: #{value}",
+                "progress": "Progress",
+                "values": {
+                    "SoulsCollected": "Souls Collected",
+                    "ArenaWins": "Arena Wins",
+                    "DungeonKills": "Dungeon Kills",
+                    "IdolKills": "Idol Kills",
+                    "GuardHours": "Guard Hours",
+                    "ThirstHeroism": "Thirst Heroism",
+                    "BeersDrunk": "Beers Drunk",
+                    "TwisterKills": "Twister Kills",
+                    "GoldPitGold": "Gold Pit Gold",
+                    "PotionsBrewed": "Potions Brewed",
+                    "EpicsReceived": "Epics Received",
+                    "Aura": "Aura",
+                    "UnderworldUnitUpgrades": "Underworld Unit Upgrades",
+                    "CauldronItems": "Cauldron Items",
+                    "MushroomsFound": "Mushrooms Found",
+                    "DailyTasks": "Daily Tasks",
+                    "MountGold": "Mount Gold",
+                    "PetWins": "Pet Wins"
+                }
             },
             "extras": {
                 "title": "Extrák",
