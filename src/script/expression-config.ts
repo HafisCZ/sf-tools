@@ -2580,6 +2580,76 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Hero Title', {
   statistics: false
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Souls Collected', {
+  expr: (p) => p.Deeds?.Progress?.SoulsCollected
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Arena Wins', {
+  expr: (p) => p.Deeds?.Progress?.ArenaWins
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Dungeon Kills', {
+  expr: (p) => p.Deeds?.Progress?.DungeonKills
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Idol Kills', {
+  expr: (p) => p.Deeds?.Progress?.IdolKills
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Guard Hours', {
+  expr: (p) => p.Deeds?.Progress?.GuardHours
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Thirst Heroism', {
+  expr: (p) => p.Deeds?.Progress?.ThirstHeroism
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Beers Drunk', {
+  expr: (p) => p.Deeds?.Progress?.BeersDrunk
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Twister Kills', {
+  expr: (p) => p.Deeds?.Progress?.TwisterKills
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Gold Pit Gold', {
+  expr: (p) => p.Deeds?.Progress?.GoldPitGold,
+  format: 'fnumber'
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Potions Brewed', {
+  expr: (p) => p.Deeds?.Progress?.PotionsBrewed
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Epics Received', {
+  expr: (p) => p.Deeds?.Progress?.EpicsReceived
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Underworld Unit Upgrades', {
+  expr: (p) => p.Deeds?.Progress?.UnderworldUnitUpgrades
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Cauldron Items', {
+  expr: (p) => p.Deeds?.Progress?.CauldronItems
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Mushrooms Found', {
+  expr: (p) => p.Deeds?.Progress?.MushroomsFound
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Daily Tasks', {
+  expr: (p) => p.Deeds?.Progress?.DailyTasks
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Mount Gold', {
+  expr: (p) => p.Deeds?.Progress?.MountGold,
+  format: 'fnumber'
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Pet Wins', {
+  expr: (p) => p.Deeds?.Progress?.PetWins
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Pets Unlocked', {
   expr: (p) => p.Achievements?.PetLover,
   format: 'boolean',
@@ -3248,9 +3318,8 @@ TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Scrapbook Legendaries', {
   expr: (p) => p.ScrapbookLegendary
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Aura', {
-  expr: (p) => p.Toilet?.Aura,
-  statistics: false
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Aura', {
+  expr: (p) => p.Toilet?.Aura ?? p.Deeds?.Progress?.Aura
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Toilet Fill', {

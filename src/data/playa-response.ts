@@ -1,4 +1,5 @@
 import { getTimestampOffset } from '@utils/utils'
+import { DEED_KEYS } from '~/playa/deeds'
 import { type RawGroup, type RawPlayer } from './types'
 
 type HarEntry = {
@@ -101,6 +102,7 @@ export class PlayaResponse {
     const bonusPoolByName: Record<string, Pick<RawGroup, 'gtsave' | 'gtinternal'>> = {}
     const playersOwnByPrefix: Record<string, RawPlayer> = {}
     const battlesByPlayer: Record<string, Record<string, string>> = {}
+    const deedsByPlayer: Record<string, number[]> = {}
     let currentVersion: number | undefined = undefined
 
     for (const { url, params, text, date } of this.search(json)) {
@@ -109,7 +111,7 @@ export class PlayaResponse {
         offset = getTimestampOffset(date)
       }
 
-      if (text.includes('otherplayername') || text.includes('othergroup') || text.includes('ownplayername') || text.includes('gtinternal') || text.includes('gtranking') || text.includes('legendaries') || text.includes('messagetext')) {
+      if (text.includes('otherplayername') || text.includes('othergroup') || text.includes('ownplayername') || text.includes('gtinternal') || text.includes('gtranking') || text.includes('legendaries') || text.includes('messagetext') || text.includes('deedplayerinfos')) {
         if (url) {
           const urlParts = url.toLowerCase().split(/.*\/(.*)\.sfgame\.(.*)\/.*/g)
           if (urlParts.length > 2) {
@@ -167,7 +169,7 @@ export class PlayaResponse {
         }
       }
 
-      if (r.otherplayername || r.ownplayername) {
+      if ((r.otherplayername && (r.otherplayersavecharacter || r.otherplayer)) || r.ownplayername) {
         let skip = false
 
         const data = {
@@ -350,10 +352,27 @@ export class PlayaResponse {
           battlesByPlayer[lastOwnPlayer.identifier][Number(fightTime)] = messageText
         }
       }
+
+      if (r.deedplayerinfos) {
+        const values = r.deedplayerinfos.numbers()
+        const deeds = (deedsByPlayer[`${prefix}_p${values[0]}`] ??= [])
+
+        for (let i = 2; i + 6 < values.length; i += 7) {
+          const trophy = values[i]
+          if (DEED_KEYS[Math.ceil(trophy / 3)]) {
+            deeds.push(trophy, values[i + 3] > 0 ? 1 : 0, values[i + 6])
+          }
+        }
+      }
     }
 
     for (const player of players) {
       player.version = currentVersion
+
+      const deeds = deedsByPlayer[player.identifier]
+      if (deeds) {
+        player.deedProgress = deeds
+      }
 
       const battles = battlesByPlayer[player.identifier]
       const joined = player.groupMetadata?.[5]

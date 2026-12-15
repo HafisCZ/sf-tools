@@ -1,3 +1,26 @@
+import type { PlayerDeedsProgress } from '~/core/models/player'
+
+export const DEED_KEYS: Record<number, keyof PlayerDeedsProgress> = {
+  1: 'SoulsCollected',
+  2: 'ArenaWins',
+  3: 'DungeonKills',
+  4: 'IdolKills',
+  9: 'GuardHours',
+  10: 'ThirstHeroism',
+  12: 'BeersDrunk',
+  16: 'TwisterKills',
+  17: 'GoldPitGold',
+  21: 'PotionsBrewed',
+  26: 'EpicsReceived',
+  27: 'Aura',
+  30: 'UnderworldUnitUpgrades',
+  33: 'CauldronItems',
+  34: 'MushroomsFound',
+  35: 'DailyTasks',
+  37: 'MountGold',
+  39: 'PetWins'
+}
+
 export const DEED_REQUIREMENTS: Record<number, [number, number, number]> = {
   1: [10_000_000, 30_000_000, 100_000_000],
   2: [333, 666, 1337],

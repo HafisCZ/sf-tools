@@ -58,6 +58,7 @@ export type RawPlayer = RawEntry & {
   eventTasksRewards?: number[]
   toilet?: number[]
   deeds?: number[]
+  deedProgress?: number[]
   adventure?: number[]
   groupMetadata?: number[]
   wheel?: number[]

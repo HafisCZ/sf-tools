@@ -6,6 +6,7 @@ import { DungeonHelper, type LegacyDungeons, type PlayerDungeons } from '~/data/
 import { PlayaResponse } from '~/data/playa-response'
 import { type RawPlayer } from '~/data/types'
 import { Calculations, RUNE_VALUE } from '~/playa/calculations'
+import { DEED_KEYS, DEED_REQUIREMENTS } from '~/playa/deeds'
 import { type ClassConfig } from '~/sim/types'
 import { ASSASSIN, BARD, BATTLEMAGE, BERSERKER, BLOODWEAVER, CONFIG, DEMONHUNTER, DRUID, MAGE, PALADIN, PLAGUEDOCTOR, SCOUT, WARRIOR } from '~/sim/workers/base'
 import { type GroupMemberActions, type GroupModel } from './group'
@@ -172,6 +173,28 @@ export type PlayerDeeds = {
   EquippedTitleHot: boolean
   Shelf: number
   Trophies: { Type: number; Hot: boolean }[]
+  Progress?: PlayerDeedsProgress
+}
+
+export type PlayerDeedsProgress = {
+  SoulsCollected?: number
+  ArenaWins?: number
+  DungeonKills?: number
+  IdolKills?: number
+  GuardHours?: number
+  ThirstHeroism?: number
+  BeersDrunk?: number
+  TwisterKills?: number
+  GoldPitGold?: number
+  PotionsBrewed?: number
+  EpicsReceived?: number
+  Aura?: number
+  UnderworldUnitUpgrades?: number
+  CauldronItems?: number
+  MushroomsFound?: number
+  DailyTasks?: number
+  MountGold?: number
+  PetWins?: number
 }
 
 export type PlayerRunes = {
@@ -863,6 +886,28 @@ export class PlayerModel {
 
     for (let i = 0; i < 6; i++) {
       this.Deeds.Trophies.push({ Type: dataType.long(), Hot: dataType.long() === 1 })
+    }
+
+    if (data.deedProgress) {
+      this.Deeds.Progress = {}
+
+      for (let i = 0; i < data.deedProgress.length; i += 3) {
+        const trophy = data.deedProgress[i]
+        const deed = Math.ceil(trophy / 3)
+
+        const key = DEED_KEYS[deed]
+        if (!key) continue
+
+        // Gold Digger and Equestrianism count silver
+        let value = deed === 17 || deed === 37 ? data.deedProgress[i + 2] / 100 : data.deedProgress[i + 2]
+
+        // Counters only hold the part past the last unlocked tier, Aura Farmer holds the full value
+        if (data.deedProgress[i + 1] && deed !== 27) {
+          value += DEED_REQUIREMENTS[deed][(trophy - 1) % 3]
+        }
+
+        this.Deeds.Progress[key] = Math.max(this.Deeds.Progress[key] ?? 0, value)
+      }
     }
   }
 

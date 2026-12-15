@@ -22,6 +22,15 @@
         </div>
       </div>
     </div>
+
+    <div v-if="progressPanels" class="flex flex-col gap-3">
+      <div class="flex items-center gap-2.5 border-b border-line-strong pb-2">
+        <SFHeading level="4" class="flex-1 leading-none">{{ localize('deeds.progress') }}</SFHeading>
+      </div>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] items-start gap-x-10">
+        <PlayerDetailPanel v-for="(rows, index) in progressPanels" :key="index" :rows="rows" />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -31,7 +40,7 @@ import SFHeading from '@library/SFHeading.vue'
 import { formatSpacedNumber } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { type PlayerDeeds } from '~/core/models/player'
-import { DEED_REQUIREMENTS } from '~/playa/deeds'
+import { DEED_KEYS, DEED_REQUIREMENTS } from '~/playa/deeds'
 import PlayerDetailPanel from '~/pages/stats/components/PlayerDetailPanel.vue'
 import { type PlayerDetailRow } from '~/pages/stats/types'
 
@@ -102,5 +111,22 @@ const shelf = computed(() => {
       hot: trophy.Hot
     }
   })
+})
+
+const progressPanels = computed(() => {
+  const progress = props.deeds.Progress
+  if (!progress) return undefined
+
+  const rows = Object.values(DEED_KEYS).map((key): PlayerDetailRow => {
+    const value = progress[key]
+
+    return {
+      label: localize(`deeds.values.${key}`),
+      value: value === undefined ? '-' : formatSpacedNumber(Math.floor(value)),
+      read: (scan) => scan.Deeds?.Progress?.[key]
+    }
+  })
+
+  return [rows.slice(0, 6), rows.slice(6, 12), rows.slice(12)]
 })
 </script>
