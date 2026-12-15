@@ -1330,6 +1330,7 @@
         "search": "Search player...",
         "search_guild": "Search guild...",
         "search_world": "Search in #{world}...",
+        "search_server": "Search server...",
         "choose": "Choose your character",
         "login": "Log in to the game",
         "import": "Import a file",

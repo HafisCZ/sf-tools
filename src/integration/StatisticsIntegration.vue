@@ -30,8 +30,12 @@
         </div>
       </div>
 
-      <div v-if="props.grouped" class="flex max-h-[420px] shrink-0 flex-col overflow-y-auto px-1.5 pb-1.5">
-        <template v-for="world in worlds" :key="world.value">
+      <div class="shrink-0 px-3 pb-2">
+        <SFInput v-model="query" type="search" :aria-label="searchLabel" :placeholder="searchLabel" />
+      </div>
+
+      <div v-if="props.grouped" ref="scroller-ref" class="flex max-h-[420px] shrink-0 flex-col overflow-y-auto px-1.5 pb-1.5">
+        <template v-for="world in visibleWorlds" :key="world.value">
           <button
             type="button"
             class="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left outline-none hover:bg-surface-hover focus-visible:bg-surface-hover"
@@ -45,20 +49,15 @@
           </button>
           <StatisticsIntegrationWorld v-if="isPhone && openWorld === world.value" :entries="world.entries" :search-label="localize('search_world', { world: world.label })" class="mb-1 rounded-md border border-line p-1" @select="selectWorldEntry" />
         </template>
-        <SFParagraph v-if="worlds.length === 0" type="muted" size="sm" class="px-3 py-4 text-center">{{ localize('empty') }}</SFParagraph>
+        <SFParagraph v-if="visibleWorlds.length === 0" type="muted" size="sm" class="px-3 py-4 text-center">{{ localize(worlds.length > 0 ? 'no_match' : 'empty') }}</SFParagraph>
       </div>
 
-      <template v-else>
-        <div class="shrink-0 px-3 pb-2">
-          <SFInput v-model="query" type="search" :aria-label="searchLabel" :placeholder="searchLabel" />
-        </div>
-        <div ref="scroller-ref" class="flex max-h-[420px] shrink-0 flex-col overflow-y-auto px-1.5 pb-1.5" @scroll="loadMore">
-          <ul v-if="matchingEntries.length > 0" ref="list-ref" class="flex flex-col">
-            <StatisticsIntegrationEntry v-for="entry in renderedEntries" :key="entry.LinkId" :entry="entry" :guild="props.type === 'guilds'" hideable @select="selectEntry(entry)" @hide="hideEntry(entry)" />
-          </ul>
-          <SFParagraph v-else type="muted" size="sm" class="px-3 py-4 text-center">{{ localize(entries.length > 0 ? 'no_match' : 'empty') }}</SFParagraph>
-        </div>
-      </template>
+      <div v-else ref="scroller-ref" class="flex max-h-[420px] shrink-0 flex-col overflow-y-auto px-1.5 pb-1.5" @scroll="loadMore">
+        <ul v-if="matchingEntries.length > 0" ref="list-ref" class="flex flex-col">
+          <StatisticsIntegrationEntry v-for="entry in renderedEntries" :key="entry.LinkId" :entry="entry" :guild="props.type === 'guilds'" hideable @select="selectEntry(entry)" @hide="hideEntry(entry)" />
+        </ul>
+        <SFParagraph v-else type="muted" size="sm" class="px-3 py-4 text-center">{{ localize(entries.length > 0 ? 'no_match' : 'empty') }}</SFParagraph>
+      </div>
 
       <div class="flex shrink-0 items-center justify-end gap-1.5 border-t border-line px-3 py-2">
         <SFButton v-if="props.cheats" variant="ghost" size="sm" :title="localize('tooltip.cheats')" :aria-pressed="!!cheats" @click="toggleCheats">
@@ -207,7 +206,7 @@ const position = useAnimationFramePosition(open, () => (triggerRef.value?.$el as
 
 const title = computed(() => localize(`load.${props.type === 'guilds' ? 'guild' : props.grouped ? 'player' : 'character'}`))
 
-const searchLabel = computed(() => localize(props.type === 'guilds' ? 'search_guild' : 'search'))
+const searchLabel = computed(() => localize(props.type === 'guilds' ? 'search_guild' : props.grouped ? 'search_server' : 'search'))
 
 const worlds = computed(() => {
   const map = new Map<string, { label: string; entries: PlayerModel[] }>()
@@ -223,6 +222,12 @@ const worlds = computed(() => {
   }
 
   return Array.from(map, ([value, { label, entries }]) => ({ value, label, entries: entries.sort((a, b) => Number(b.Own) - Number(a.Own)) })).sort((a, b) => b.entries.length - a.entries.length)
+})
+
+const visibleWorlds = computed(() => {
+  const search = query.value.trim().toUpperCase()
+
+  return search ? worlds.value.filter((world) => world.label.includes(search)) : worlds.value
 })
 
 const openedWorld = computed(() => worlds.value.find((world) => world.value === openWorld.value))
@@ -253,6 +258,8 @@ const cheatClassOptions = computed<SelectOption<Cheats['class']>[]>(() => [{ val
 watch(query, () => {
   showPage(0)
   scrollerElement.value?.scrollTo({ top: 0 })
+
+  openWorld.value = null
 })
 
 watch(
