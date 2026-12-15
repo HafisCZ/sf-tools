@@ -1,5 +1,5 @@
 use std::ptr::{null, null_mut};
-use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -8,31 +8,28 @@ use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
 use windows_sys::Win32::System::SystemServices::MK_LBUTTON;
 use windows_sys::Win32::System::Threading::GetCurrentProcessId;
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CallWindowProcW, CheckMenuRadioItem, CreatePopupMenu, DestroyMenu, EnumWindows,
-    GetClassNameW, GetClientRect, GetCursorPos, GetWindowLongPtrW, GetWindowTextW,
+    AppendMenuW, CallWindowProcW, CheckMenuRadioItem, CreatePopupMenu, DefWindowProcW, DestroyMenu,
+    EnumWindows, GetClassNameW, GetClientRect, GetCursorPos, GetWindowLongPtrW, GetWindowTextW,
     GetWindowThreadProcessId, IsIconic, IsWindowVisible, KillTimer, PostMessageW,
     RegisterWindowMessageW, SetForegroundWindow, SetTimer, SetWindowLongPtrW, ShowWindow,
     TrackPopupMenu, WindowFromPoint, GWLP_WNDPROC, MF_BYCOMMAND, MF_CHECKED, MF_SEPARATOR,
-    MF_STRING, SW_RESTORE, SW_SHOWNORMAL, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_KEYDOWN,
-    WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MOUSEFIRST, WM_MOUSELAST,
-    WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_WINDOWPOSCHANGED, WM_XBUTTONDOWN, WNDPROC,
+    MF_STRING, SW_RESTORE, SW_SHOWNORMAL, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_CHAR, WM_INPUT,
+    WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEFIRST,
+    WM_MOUSELAST, WM_MOUSEMOVE, WM_RBUTTONUP, WM_SETCURSOR, WM_WINDOWPOSCHANGED, WNDPROC,
 };
 
 use steam_shared::wide;
 
-use crate::paint::{Canvas, Point};
+use crate::paint::{self, Canvas, Point};
 use crate::settings::{self, Place, Site};
-use crate::tools::{self, Tool};
 use crate::unity::{self, Picture, Texture};
-use crate::{dial, health, hook, overlay, server};
+use crate::{health, hook, overlay, panel, server};
 
 struct Penguin {
     picture: Picture,
-    texture: Texture,
-    gray_texture: Texture,
+    _texture: Texture,
 }
 
 struct State {
@@ -89,7 +86,7 @@ unsafe extern "system" fn check_browser_window(window: HWND, search: LPARAM) -> 
     let length = GetWindowTextW(window, title.as_mut_ptr(), 512) as usize;
 
     if IsWindowVisible(window) != 0
-        && String::from_utf16_lossy(&title[..length]).contains(&search.title)
+        && String::from_utf16_lossy(&title[..length]).starts_with(&search.title)
     {
         search.found = window as usize;
 
@@ -99,26 +96,16 @@ unsafe extern "system" fn check_browser_window(window: HWND, search: LPARAM) -> 
     1
 }
 
-pub(crate) unsafe fn open_tool(name: &str, path: &str) {
-    let current = settings::read();
-
-    if !current.enabled {
-        return;
-    }
-
-    let Some(origin) = settings::get_origin(&current) else {
+// The SFTools browser window used last, the index in the browser when there is none
+unsafe fn open_site() {
+    let Some(origin) = settings::get_origin(&settings::read()) else {
         return;
     };
 
-    let url = format!("{origin}{path}?sync={}", server::ADDRESS);
-
-    if current.site_as_overlay && overlay::open_page(&url) {
-        return;
-    }
-
     if server::has_clients() {
+        // Windows are listed from the top, and the space leaves out a folder named SFTools
         let mut search = BrowserSearch {
-            title: format!("SFTools - {name}"),
+            title: "SFTools ".to_string(),
             found: 0,
         };
 
@@ -138,7 +125,11 @@ pub(crate) unsafe fn open_tool(name: &str, path: &str) {
         }
     }
 
-    // Opened through explorer.exe, because Steam counts a browser started by the game as the game
+    open_address(&format!("{origin}/index.html?sync={}", server::ADDRESS));
+}
+
+// Opened through explorer.exe, because Steam counts a browser started by the game as the game
+pub(crate) unsafe fn open_address(url: &str) {
     ShellExecuteW(
         null_mut(),
         wide("open").as_ptr(),
@@ -149,86 +140,24 @@ pub(crate) unsafe fn open_tool(name: &str, path: &str) {
     );
 }
 
-struct ToolList {
-    origin: String,
-    tools: Option<Vec<Tool>>,
-    is_reading: bool,
-}
-
-static TOOL_LIST: Mutex<Option<ToolList>> = Mutex::new(None);
-
-fn get_kept_tools() -> Option<Vec<Tool>> {
-    let origin = settings::get_origin(&settings::read())?;
-    let guard = TOOL_LIST.lock().unwrap();
-
-    guard
-        .as_ref()
-        .filter(|list| list.origin == origin)?
-        .tools
-        .clone()
-}
-
-unsafe fn update_tool_list(is_forced: bool) {
+unsafe fn click() {
     let current = settings::read();
+
     if !current.enabled {
         return;
     }
 
-    let Some(origin) = settings::get_origin(&current) else {
-        return;
-    };
-
-    let mut guard = TOOL_LIST.lock().unwrap();
-    let kept = guard.as_ref().filter(|list| list.origin == origin);
-    if kept.is_some_and(|list| list.is_reading || (!is_forced && list.tools.is_some())) {
+    if current.overlay && panel::open() {
         return;
     }
 
-    *guard = Some(ToolList {
-        origin: origin.clone(),
-        tools: None,
-        is_reading: true,
-    });
-
-    drop(guard);
-
-    render();
-
-    let game = STATE.lock().unwrap().as_ref().unwrap().game;
-
-    std::thread::spawn(move || {
-        let tools = tools::read_tools(&origin).filter(|tools| !tools.is_empty());
-
-        if let Some(list) = TOOL_LIST
-            .lock()
-            .unwrap()
-            .as_mut()
-            .filter(|list| list.origin == origin)
-        {
-            list.tools = tools;
-            list.is_reading = false;
-        }
-
-        // Only the game's own thread may change the picture
-        unsafe { PostMessageW(game as HWND, RENDER_MESSAGE.load(Ordering::SeqCst), 0, 0) };
-    });
-}
-
-unsafe fn click() {
-    if !settings::read().enabled {
-        return;
-    }
-
-    match get_kept_tools() {
-        Some(tools) => dial::open(tools),
-        None => update_tool_list(false),
-    }
+    open_site();
 }
 
 const ICON: &[u8] = include_bytes!("../../../../res/favicon.png");
 
-fn draw(width: i32, height: i32) -> Canvas {
-    let picture = tools::decode_png(ICON).unwrap();
+pub(crate) fn draw(width: i32, height: i32) -> Canvas {
+    let picture = paint::decode_png(ICON).unwrap();
     let side = width.min(height);
 
     let mut canvas = Canvas::new(width as usize, height as usize);
@@ -246,19 +175,12 @@ fn draw(width: i32, height: i32) -> Canvas {
 
 unsafe fn render() {
     let is_enabled = settings::read().enabled;
-    let is_gray = is_enabled && get_kept_tools().is_none();
 
     let guard = STATE.lock().unwrap();
 
     let Some(penguin) = guard.as_ref().and_then(|state| state.penguin.as_ref()) else {
         return;
     };
-
-    penguin.picture.set_texture(if is_gray {
-        &penguin.gray_texture
-    } else {
-        &penguin.texture
-    });
 
     penguin
         .picture
@@ -315,7 +237,7 @@ unsafe fn is_on_penguin(point: POINT) -> bool {
     let guard = STATE.lock().unwrap();
     let state = guard.as_ref().unwrap();
 
-    if state.penguin.is_none() || dial::is_open() {
+    if state.penguin.is_none() {
         return false;
     }
 
@@ -332,8 +254,6 @@ pub(crate) struct Spot {
     pub scale: f32,
     pub width: i32,
     pub height: i32,
-    pub x: f32,
-    pub y: f32,
 }
 
 pub(crate) unsafe fn get_spot() -> Spot {
@@ -341,15 +261,12 @@ pub(crate) unsafe fn get_spot() -> Spot {
     let state = guard.as_ref().unwrap();
 
     let area = get_game_area(state.game);
-    let corner = get_corner(state);
 
     Spot {
         game: state.game,
         scale: state.scale,
         width: area.right,
         height: area.bottom,
-        x: corner.x as f32 + state.width as f32 / 2.0,
-        y: corner.y as f32 + state.height as f32 / 2.0,
     }
 }
 
@@ -373,7 +290,7 @@ const MENU_ENABLED: usize = 1;
 const MENU_LIVE: usize = 2;
 const MENU_BETA: usize = 3;
 const MENU_LOCAL: usize = 4;
-const MENU_SITE_AS_OVERLAY: usize = 5;
+const MENU_OVERLAY: usize = 5;
 
 unsafe fn open_menu(window: HWND) {
     let current = settings::read();
@@ -410,13 +327,13 @@ unsafe fn open_menu(window: HWND) {
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
     AppendMenuW(
         menu,
-        if current.site_as_overlay {
+        if current.overlay {
             MF_STRING | MF_CHECKED
         } else {
             MF_STRING
         },
-        MENU_SITE_AS_OVERLAY,
-        wide("Open in Steam browser").as_ptr(),
+        MENU_OVERLAY,
+        wide("Open tools in the game").as_ptr(),
     );
 
     let cursor = get_cursor();
@@ -442,10 +359,10 @@ unsafe fn open_menu(window: HWND) {
 
             if current.enabled {
                 hook::clear();
+                panel::clear();
             }
 
             render();
-            update_tool_list(false);
         }
         MENU_LIVE | MENU_BETA | MENU_LOCAL => {
             settings::update(|settings| {
@@ -457,12 +374,14 @@ unsafe fn open_menu(window: HWND) {
             });
 
             server::refresh();
-
-            render();
-            update_tool_list(false);
+            panel::clear();
         }
-        MENU_SITE_AS_OVERLAY => {
-            settings::update(|settings| settings.site_as_overlay = !current.site_as_overlay);
+        MENU_OVERLAY => {
+            settings::update(|settings| settings.overlay = !current.overlay);
+
+            if current.overlay {
+                panel::clear();
+            }
         }
         _ => {}
     }
@@ -546,29 +465,18 @@ unsafe fn end_press() -> bool {
 
 unsafe fn hover(point: Option<POINT>, is_forced: bool) {
     let is_pressed = PRESS.lock().unwrap().is_some();
-    let is_on_button = dial::hover(point);
-    let is_hovered =
-        is_pressed || is_on_button || point.is_some_and(|point| unsafe { is_on_penguin(point) });
+    let is_hovered = is_pressed || point.is_some_and(|point| unsafe { is_on_penguin(point) });
 
     unity::update_cursor(is_hovered, is_forced);
 }
 
-enum Click {
-    Penguin,
-    Button(usize),
-}
-
-static CLICK: Mutex<Option<Click>> = Mutex::new(None);
+static IS_CLICKED: AtomicBool = AtomicBool::new(false);
 
 unsafe extern "system" fn finish_click(window: HWND, _message: u32, timer: usize, _time: u32) {
     KillTimer(window, timer);
 
-    let click_target = CLICK.lock().unwrap().take();
-
-    match click_target {
-        Some(Click::Penguin) => click(),
-        Some(Click::Button(index)) => dial::pick(index),
-        None => {}
+    if IS_CLICKED.swap(false, Ordering::SeqCst) {
+        click();
     }
 }
 
@@ -585,23 +493,13 @@ unsafe fn handle_input(window: HWND, message: u32, wparam: WPARAM, lparam: LPARA
     match message {
         WM_LBUTTONDOWN | WM_LBUTTONDBLCLK => {
             let point = get_point(lparam);
-            let button = dial::find_button(point);
 
             end_press();
-            dial::press(button);
 
             if is_on_penguin(point) {
                 start_press(point);
-            } else if button.is_none() {
-                dial::close();
             }
         }
-        WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_XBUTTONDOWN => {
-            if dial::find_button(get_point(lparam)).is_none() {
-                dial::close();
-            }
-        }
-        WM_KEYDOWN if wparam == VK_ESCAPE as WPARAM => dial::close(),
         WM_MOUSEMOVE => {
             let point = get_point(lparam);
 
@@ -615,15 +513,9 @@ unsafe fn handle_input(window: HWND, message: u32, wparam: WPARAM, lparam: LPARA
             hover(Some(point), false);
         }
         WM_LBUTTONUP => {
-            let target = if end_press() {
-                Some(Click::Penguin)
-            } else {
-                dial::release(get_point(lparam)).map(Click::Button)
-            };
-
             // Waits a frame, otherwise a quick tap also clicks the game below the picture
-            if target.is_some() {
-                *CLICK.lock().unwrap() = target;
+            if end_press() {
+                IS_CLICKED.store(true, Ordering::SeqCst);
 
                 SetTimer(window, CLICK_TIMER, 10, Some(finish_click));
             }
@@ -651,10 +543,6 @@ pub fn run() {
             RegisterWindowMessageW(wide("SFToolsStart").as_ptr()),
             Ordering::SeqCst,
         );
-        RENDER_MESSAGE.store(
-            RegisterWindowMessageW(wide("SFToolsRender").as_ptr()),
-            Ordering::SeqCst,
-        );
 
         // Stored before the swap, the game thread calls the new procedure right away
         GAME_PROCEDURE.store(
@@ -678,14 +566,11 @@ unsafe fn create_penguin() -> Option<()> {
     let mut guard = STATE.lock().unwrap();
     let state = guard.as_mut().unwrap();
 
-    let canvas = draw(state.width, state.height);
-    let texture = Texture::new(&canvas)?;
-    let gray_texture = Texture::new(&canvas.to_gray())?;
+    let texture = Texture::new(&draw(state.width, state.height))?;
 
     state.penguin = Some(Penguin {
         picture: Picture::new(&texture, Point::default())?,
-        texture,
-        gray_texture,
+        _texture: texture,
     });
 
     Some(())
@@ -738,7 +623,7 @@ unsafe extern "system" fn update(window: HWND, _message: u32, timer: usize, _tim
 
     unity::update_scale(get_game_area(window as usize).right);
 
-    if overlay::is_open() {
+    if overlay::is_open() || panel::is_open() {
         return;
     }
 
@@ -754,7 +639,6 @@ unsafe extern "system" fn update(window: HWND, _message: u32, timer: usize, _tim
 const UPDATE_TIMER: usize = 0x5F7003;
 
 static START_MESSAGE: AtomicU32 = AtomicU32::new(0);
-static RENDER_MESSAGE: AtomicU32 = AtomicU32::new(0);
 static GAME_PROCEDURE: AtomicUsize = AtomicUsize::new(0);
 
 unsafe extern "system" fn handle_game_message(
@@ -767,18 +651,31 @@ unsafe extern "system" fn handle_game_message(
 
     if message == START_MESSAGE.load(Ordering::SeqCst) {
         SetTimer(window, UPDATE_TIMER, 100, Some(update));
-        update_tool_list(true);
 
         return 0;
     }
 
-    if message == RENDER_MESSAGE.load(Ordering::SeqCst) {
-        render();
+    let is_mouse = (WM_MOUSEFIRST..=WM_MOUSELAST).contains(&message);
+    let is_panel_input = is_mouse || matches!(message, WM_KEYDOWN | WM_KEYUP | WM_CHAR | WM_INPUT);
+    let is_panel_open = panel::is_open() && !overlay::is_open();
 
-        return 0;
+    // While the panel is open, the game gets no mouse or keys
+    if is_panel_input && is_panel_open {
+        panel::handle_input(window, message, wparam, lparam);
+
+        return if message == WM_INPUT {
+            DefWindowProcW(window, message, wparam, lparam)
+        } else {
+            0
+        };
     }
 
-    let is_input = message == WM_KEYDOWN || (WM_MOUSEFIRST..=WM_MOUSELAST).contains(&message);
+    // Windows' own cursors instead of the game's while the panel is open
+    if message == WM_SETCURSOR && is_panel_open && panel::show_cursor(lparam) {
+        return 1;
+    }
+
+    let is_input = message == WM_KEYDOWN || is_mouse;
     let is_ours = is_input && !overlay::is_open();
 
     if is_ours {
@@ -794,7 +691,7 @@ unsafe extern "system" fn handle_game_message(
     if message == WM_WINDOWPOSCHANGED {
         place();
 
-        dial::place();
+        panel::place();
     }
 
     result

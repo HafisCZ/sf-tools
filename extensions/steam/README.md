@@ -1,6 +1,6 @@
 # SFTools Steam extension
 
-Connects the Steam version of Shakes & Fidget to [SFTools](https://sftools.mar21.eu). It reads the game's own server responses and passes the player's character data to the SFTools tabs it opens. The extension sends no data to any server. It only downloads the list of tools and their pictures from the SFTools site picked in the penguin's menu. Windows only.
+Connects the Steam version of Shakes & Fidget to [SFTools](https://sftools.mar21.eu). It reads the game's own server responses and passes the player's character data to the SFTools pages it opens over the game or in the browser. The extension sends no data to any server. Windows only.
 
 Players get it from the Microsoft Store as "Shakes & Fidget (SFTools)". There is no other installer.
 
@@ -8,7 +8,7 @@ Players get it from the Microsoft Store as "Shakes & Fidget (SFTools)". There is
 
 - `extension` builds `sftools.dll`, the extension that runs inside the game.
 - `launcher` builds `sftools.exe`. It starts the game through Steam's own files and loads `sftools.dll` into it.
-- `shared` holds the code both use (downloads, the data folder, the settings file format).
+- `shared` holds the code both use (the data folder, the settings file format).
 - `store` holds the Microsoft Store package manifest and its icons.
 
 Nothing is written to the game folder. The game only gets the extension when it is started through "Shakes & Fidget (SFTools)". The Play button in Steam starts it without the extension.
@@ -27,7 +27,8 @@ Without the Store:
 
 1. Build, then with Steam running and logged in, run `sftools.exe` from the `debug` folder in Windows. It loads the `sftools.dll` next to it.
 2. A small penguin appears in the top right corner of the game. Right-click it and pick Local to use a local copy of the site. The address is the `local` line in `%APPDATA%\SFTools\steam.txt`, `http://localhost:5173` by default.
-3. Click the penguin. The tools the site lists open as round buttons below or above it. Click one, a browser tab opens with the character loaded. Clicking it again brings that tab's window forward.
+3. Click the penguin. The SFTools index opens in a panel over the dimmed game, with the character at the top. Pick a tool there, type and scroll. The X in the top right corner or a click on the dimmed game closes the panel, the page keeps running and opens again as it was. Links to other sites open in the normal browser.
+4. Right-click the penguin and untick "Open tools in the game". A click on the penguin then brings the SFTools browser window forward, or opens the index in the browser when there is none.
 
 As a Store package, on a PC with Developer Mode switched on:
 
@@ -45,11 +46,12 @@ If the penguin does not appear, `%APPDATA%\SFTools\steam.log` says whether the g
 - `extension/src/hook.rs` hooks the game's web request functions only to read the text of responses from the game's `cmd.php` and `req.php`. The game's own requests and responses are not changed.
 - `extension/src/game.rs` keeps only the character and guild keys listed in `KEPT_KEYS` and cuts the request URL down to the server address. The game session id is never stored or passed on.
 - `extension/src/server.rs` serves the kept data on `127.0.0.1:47810` and answers only the SFTools site picked in the menu. Tool pages are opened with `?sync=127.0.0.1:47810` and read it from there.
-- `extension/src/tools.rs` reads `extension.json` from the picked SFTools site when the game starts and when the picked site changes. While there is no list (reading, or it couldn't be read) the penguin is black and white, and clicking it reads the list again.
-- `extension/src/penguin.rs` and `extension/src/dial.rs` draw the penguin and the tool buttons and read the mouse from the game window's messages. Only the right-click menu is a normal Windows menu.
-- `extension/src/unity.rs` adds those pictures to the game's own interface (Unity), above everything the game draws and below the Steam overlay. It uses the game's own Unity classes by name.
-- `extension/src/health.rs` checks at the start that everything the extension needs from the game is still there and that the hooks can be set safely. If not, the extension stays off, shows a message and writes the reason to `steam.log`. A new engine function has to be added to its `FUNCTIONS` list, a new Unity function to `check` in `unity.rs`.
-- `extension/src/overlay.rs` opens a tool in the browser of the Steam overlay when "Open in Steam browser" is picked in the penguin's menu. Without a running overlay the tool opens in the normal browser.
+- `extension/src/penguin.rs` draws the penguin and reads the mouse from the game window's messages. Only the right-click menu is a normal Windows menu.
+- `extension/src/browser.rs` runs the SFTools page in Steam's own browser (ISteamHTMLSurface) on a second connection to Steam, so the game's own callback reading never sees its callbacks. Steam hands over the page as pixels and takes the mouse and keys from the extension.
+- `extension/src/panel.rs` shows that page over the game. While it is open, the game gets no mouse or keys, they go to the page, and Windows' own cursors replace the game's.
+- `extension/src/unity.rs` adds these pictures to the game's own interface (Unity), above everything the game draws and below the Steam overlay. It uses the game's own Unity classes by name. The page picture is filled through three engine functions the game's own code never calls (Texture2D reinitialize, raw data load and apply), so they are reached directly.
+- `extension/src/health.rs` checks at the start that everything the extension needs from the game is still there and that the hooks can be set safely. If not, the extension stays off, shows a message and writes the reason to `steam.log`. A new engine function has to be added to its `FUNCTIONS` list, a new Unity function to `check` in `unity.rs`. The panel's own functions (Steam's browser, the three texture functions) are checked when it first opens. If one is missing, only the panel stays off and the penguin opens the tools in the browser.
+- `extension/src/overlay.rs` tells whether the Steam overlay is open. The panel and the penguin leave the mouse to it then.
 
 ## Release
 

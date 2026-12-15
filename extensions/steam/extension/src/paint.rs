@@ -1,8 +1,41 @@
-use std::f32::consts::SQRT_2;
+pub struct Picture {
+    pub width: usize,
+    pub height: usize,
+    pub pixels: Vec<u8>,
+}
 
-use ab_glyph::{point, Font, FontRef, Glyph, PxScale, ScaleFont};
+fn into_rgba(pixels: Vec<u8>, channels: usize) -> Vec<u8> {
+    if channels == 4 {
+        return pixels;
+    }
 
-use crate::tools::Picture;
+    pixels
+        .chunks(channels)
+        .flat_map(|pixel| match channels {
+            1 => [pixel[0], pixel[0], pixel[0], 255],
+            2 => [pixel[0], pixel[0], pixel[0], pixel[1]],
+            _ => [pixel[0], pixel[1], pixel[2], 255],
+        })
+        .collect()
+}
+
+pub fn decode_png(body: &[u8]) -> Option<Picture> {
+    let mut decoder = png::Decoder::new(body);
+
+    decoder.set_transformations(png::Transformations::normalize_to_color8());
+
+    let mut reader = decoder.read_info().ok()?;
+    let mut pixels = vec![0u8; reader.output_buffer_size()];
+    let info = reader.next_frame(&mut pixels).ok()?;
+
+    pixels.truncate(info.buffer_size());
+
+    Some(Picture {
+        width: info.width as usize,
+        height: info.height as usize,
+        pixels: into_rgba(pixels, info.color_type.samples()),
+    })
+}
 
 #[derive(Clone, Copy)]
 pub struct Color {
@@ -35,12 +68,6 @@ pub struct Area {
     pub height: f32,
 }
 
-fn cover_circle(center: Point, radius: f32, x: f32, y: f32) -> f32 {
-    let distance = ((x - center.x).powi(2) + (y - center.y).powi(2)).sqrt();
-
-    (radius - distance + 0.5).clamp(0.0, 1.0)
-}
-
 fn cover_rounded(area: &Area, radius: f32, x: f32, y: f32) -> f32 {
     let half_width = area.width / 2.0;
     let half_height = area.height / 2.0;
@@ -63,70 +90,6 @@ fn get_line_distance(line: &[Point; 2], x: f32, y: f32) -> f32 {
         .clamp(0.0, 1.0);
 
     ((x - line[0].x - along * width).powi(2) + (y - line[0].y - along * height).powi(2)).sqrt()
-}
-
-fn erf(value: f32) -> f32 {
-    let t = 1.0 / (1.0 + 0.3275911 * value.abs());
-    let polynomial =
-        ((((1.0614054 * t - 1.4531521) * t + 1.4214138) * t - 0.28449672) * t + 0.2548296) * t;
-
-    (1.0 - polynomial * (-value * value).exp()).copysign(value)
-}
-
-const FONT: &[u8] = include_bytes!("../res/Lato-Bold.ttf");
-
-fn get_font() -> FontRef<'static> {
-    FontRef::try_from_slice(FONT).unwrap()
-}
-
-fn get_scale(font: &FontRef, size: f32) -> PxScale {
-    PxScale::from(size * font.height_unscaled() / font.units_per_em().unwrap_or(1000.0))
-}
-
-struct TextLine {
-    glyphs: Vec<Glyph>,
-    width: f32,
-}
-
-fn layout_text(font: &FontRef, text: &str, size: f32, left: f32, baseline: f32) -> TextLine {
-    let scale = get_scale(font, size);
-    let scaled = font.as_scaled(scale);
-
-    let mut glyphs = Vec::new();
-    let mut caret = left;
-    let mut previous = None;
-
-    for character in text.chars() {
-        let id = scaled.glyph_id(character);
-
-        if let Some(previous) = previous {
-            caret += scaled.kern(previous, id);
-        }
-
-        glyphs.push(id.with_scale_and_position(scale, point(caret, baseline)));
-
-        caret += scaled.h_advance(id);
-        previous = Some(id);
-    }
-
-    TextLine {
-        glyphs,
-        width: caret - left,
-    }
-}
-
-pub fn measure_text(text: &str, size: f32) -> f32 {
-    layout_text(&get_font(), text, size, 0.0, 0.0).width
-}
-
-pub fn get_baseline(size: f32, line_height: f32) -> f32 {
-    let font = get_font();
-    let scaled = font.as_scaled(get_scale(&font, size));
-
-    let ascent = scaled.ascent().round();
-    let descent = (-scaled.descent()).round();
-
-    (line_height - ascent - descent) / 2.0 + ascent
 }
 
 #[derive(Default)]
@@ -183,77 +146,8 @@ impl Canvas {
         }
     }
 
-    pub fn circle(&mut self, center: Point, radius: f32, color: Color) {
-        let area = Area {
-            left: center.x - radius - 1.0,
-            top: center.y - radius - 1.0,
-            width: radius * 2.0 + 2.0,
-            height: radius * 2.0 + 2.0,
-        };
-
-        self.fill(area, color, |x, y| cover_circle(center, radius, x, y));
-    }
-
-    pub fn circle_border(&mut self, center: Point, radius: f32, width: f32, color: Color) {
-        let area = Area {
-            left: center.x - radius - 1.0,
-            top: center.y - radius - 1.0,
-            width: radius * 2.0 + 2.0,
-            height: radius * 2.0 + 2.0,
-        };
-
-        self.fill(area, color, |x, y| {
-            cover_circle(center, radius, x, y) - cover_circle(center, radius - width, x, y)
-        });
-    }
-
-    pub fn circle_shadow(
-        &mut self,
-        center: Point,
-        radius: f32,
-        offset: f32,
-        blur: f32,
-        color: Color,
-    ) {
-        let deviation = blur / 2.0;
-        let reach = radius + deviation * 3.0;
-
-        let shadow = Point {
-            x: center.x,
-            y: center.y + offset,
-        };
-
-        let area = Area {
-            left: shadow.x - reach,
-            top: shadow.y - reach,
-            width: reach * 2.0,
-            height: reach * 2.0,
-        };
-
-        self.fill(area, color, |x, y| {
-            let distance = ((x - shadow.x).powi(2) + (y - shadow.y).powi(2)).sqrt() - radius;
-
-            0.5 * (1.0 - erf(distance / (deviation * SQRT_2)))
-                * (1.0 - cover_circle(center, radius, x, y))
-        });
-    }
-
     pub fn rounded_box(&mut self, area: Area, radius: f32, color: Color) {
         self.fill(area, color, |x, y| cover_rounded(&area, radius, x, y));
-    }
-
-    pub fn rounded_border(&mut self, area: Area, radius: f32, width: f32, color: Color) {
-        let inner = Area {
-            left: area.left + width,
-            top: area.top + width,
-            width: area.width - width * 2.0,
-            height: area.height - width * 2.0,
-        };
-
-        self.fill(area, color, |x, y| {
-            cover_rounded(&area, radius, x, y)
-                - cover_rounded(&inner, (radius - width).max(0.0), x, y)
-        });
     }
 
     pub fn lines(&mut self, lines: &[[Point; 2]], width: f32, color: Color) {
@@ -309,45 +203,6 @@ impl Canvas {
                     sum.map(|value| value / count),
                 );
             }
-        }
-    }
-
-    pub fn text(&mut self, text: &str, left: f32, baseline: f32, size: f32, color: Color) {
-        let font = get_font();
-
-        for glyph in layout_text(&font, text, size, left, baseline).glyphs {
-            let Some(outline) = font.outline_glyph(glyph) else {
-                continue;
-            };
-
-            let bounds = outline.px_bounds();
-
-            outline.draw(|x, y, coverage| {
-                self.blend(
-                    bounds.min.x as i64 + x as i64,
-                    bounds.min.y as i64 + y as i64,
-                    color,
-                    coverage,
-                );
-            });
-        }
-    }
-
-    pub fn to_gray(&self) -> Canvas {
-        let pixels = self
-            .pixels
-            .iter()
-            .map(|pixel| {
-                let value = pixel[0] * 0.2126 + pixel[1] * 0.7152 + pixel[2] * 0.0722;
-
-                [value, value, value, pixel[3]]
-            })
-            .collect();
-
-        Canvas {
-            width: self.width,
-            height: self.height,
-            pixels,
         }
     }
 

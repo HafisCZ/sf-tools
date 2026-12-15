@@ -2,7 +2,7 @@ pub mod game;
 pub mod settings;
 
 #[cfg(windows)]
-mod dial;
+mod browser;
 #[cfg(windows)]
 mod health;
 #[cfg(windows)]
@@ -12,11 +12,11 @@ mod overlay;
 #[cfg(windows)]
 mod paint;
 #[cfg(windows)]
+mod panel;
+#[cfg(windows)]
 mod penguin;
 #[cfg(windows)]
 mod server;
-#[cfg(windows)]
-mod tools;
 #[cfg(windows)]
 mod unity;
 

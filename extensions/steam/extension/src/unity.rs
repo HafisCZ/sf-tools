@@ -269,7 +269,6 @@ pub unsafe fn check() -> bool {
         (classes.rect, c"set_pivot", 1),
         (classes.rect, c"set_sizeDelta", 1),
         (classes.rect, c"set_anchoredPosition", 1),
-        (classes.rect, c"set_localScale", 1),
         (classes.screen, c"get_width", 0),
         (classes.texture, c".ctor", 2),
         (classes.texture, c"set_hideFlags", 1),
@@ -280,7 +279,6 @@ pub unsafe fn check() -> bool {
         (classes.canvas, c"set_scaleFactor", 1),
         (classes.image, c"set_texture", 1),
         (classes.image, c"set_color", 1),
-        (classes.image, c"set_raycastPadding", 1),
         (classes.events, c"get_current", 0),
     ];
 
@@ -393,6 +391,7 @@ pub struct Texture {
     object: Held,
     width: f32,
     height: f32,
+    native: usize,
 }
 
 impl Texture {
@@ -419,6 +418,7 @@ impl Texture {
             object: create_object(classes.texture, &[pointer(&width), pointer(&height)])?,
             width: width as f32,
             height: height as f32,
+            native: 0,
         };
 
         // DontUnloadUnusedAsset, the game deletes images that are not shown when it changes scenes
@@ -438,19 +438,128 @@ impl Texture {
 
         Some(texture)
     }
+
+    // Filled again and again from rows in Steam's color order, BGRA32 without smaller copies
+    pub unsafe fn live(width: usize, height: usize) -> Option<Texture> {
+        let classes = get_classes()?;
+        let functions = get_stream_functions()?;
+
+        let width = width as i32;
+        let height = height as i32;
+        let object = create_object(classes.texture, &[pointer(&width), pointer(&height)])?;
+
+        invoke(
+            classes.texture,
+            object.object,
+            c"set_hideFlags",
+            &[pointer(&32i32)],
+        )?;
+
+        let native = read::<usize>(invoke(
+            classes.texture,
+            object.object,
+            c"GetCachedPtr",
+            &[],
+        )?)?;
+
+        if native == 0 || !(functions.reinitialize)(native, width, height, 14, false) {
+            fail("Could not change the format of a texture");
+            return None;
+        }
+
+        Some(Texture {
+            object,
+            width: width as f32,
+            height: height as f32,
+            native,
+        })
+    }
+
+    pub fn width(&self) -> f32 {
+        self.width
+    }
+
+    pub fn height(&self) -> f32 {
+        self.height
+    }
+
+    pub unsafe fn load(&self, pixels: &[u8]) -> bool {
+        let Some(functions) = get_stream_functions() else {
+            return false;
+        };
+
+        if self.native == 0 || !(functions.load)(self.native, pixels.as_ptr(), pixels.len() as u64)
+        {
+            return false;
+        }
+
+        (functions.apply)(self.native, false, false);
+
+        true
+    }
+}
+
+struct StreamFunctions {
+    reinitialize: extern "C" fn(usize, i32, i32, i32, bool) -> bool,
+    load: extern "C" fn(usize, *const u8, u64) -> bool,
+    apply: extern "C" fn(usize, bool, bool),
+}
+
+// Engine functions the game's own code never calls, so they are reached directly
+unsafe fn find_stream_functions() -> Option<StreamFunctions> {
+    let resolve: extern "C" fn(*const c_char) -> usize =
+        std::mem::transmute(export(c"il2cpp_resolve_icall"));
+
+    let find = |name: &CStr| {
+        let function = resolve(name.as_ptr());
+        if function == 0 {
+            fail(&format!("Could not find {}", name.to_string_lossy()));
+        }
+
+        function
+    };
+
+    let reinitialize = find(c"UnityEngine.Texture2D::ReinitializeWithTextureFormatImpl_Injected");
+    let load = find(c"UnityEngine.Texture2D::LoadRawTextureDataImpl_Injected");
+    let apply = find(c"UnityEngine.Texture2D::ApplyImpl_Injected");
+
+    if reinitialize == 0 || load == 0 || apply == 0 {
+        return None;
+    }
+
+    Some(StreamFunctions {
+        reinitialize: std::mem::transmute::<usize, extern "C" fn(usize, i32, i32, i32, bool) -> bool>(
+            reinitialize,
+        ),
+        load: std::mem::transmute::<usize, extern "C" fn(usize, *const u8, u64) -> bool>(load),
+        apply: std::mem::transmute::<usize, extern "C" fn(usize, bool, bool)>(apply),
+    })
+}
+
+unsafe fn get_stream_functions() -> Option<&'static StreamFunctions> {
+    static FUNCTIONS: OnceLock<Option<StreamFunctions>> = OnceLock::new();
+
+    if hook::has_ended() {
+        return None;
+    }
+
+    FUNCTIONS.get_or_init(|| find_stream_functions()).as_ref()
+}
+
+pub unsafe fn can_stream() -> bool {
+    get_stream_functions().is_some()
+}
+
+// Only the panel's loading penguin turns, it stands still without this
+pub unsafe fn can_rotate() -> bool {
+    get_classes()
+        .is_some_and(|classes| find_method(classes.rect, c"set_localEulerAngles", 1).is_some())
 }
 
 impl Drop for Texture {
     fn drop(&mut self) {
         unsafe { destroy(&self.object) };
     }
-}
-
-pub struct Padding {
-    pub left: f32,
-    pub top: f32,
-    pub right: f32,
-    pub bottom: f32,
 }
 
 pub struct Picture {
@@ -460,7 +569,7 @@ pub struct Picture {
 }
 
 impl Picture {
-    // The origin is the point of the picture that is put at its position and that it scales around
+    // The origin is the point of the picture that is put at its position and that it turns around
     pub unsafe fn new(texture: &Texture, origin: Point) -> Option<Picture> {
         let classes = get_classes()?;
         let object = create_game_object(c"SFTools picture")?;
@@ -531,20 +640,17 @@ impl Picture {
         self.change(c"set_anchoredPosition", &[x, -y]);
     }
 
-    pub unsafe fn set_scale(&self, scale: f32) {
-        self.change(c"set_localScale", &[scale, scale, 1.0]);
+    pub unsafe fn set_size(&self, width: f32, height: f32) {
+        self.change(c"set_sizeDelta", &[width, height]);
+    }
+
+    // In degrees clockwise, Unity turns the other way
+    pub unsafe fn set_rotation(&self, degrees: f32) {
+        self.change(c"set_localEulerAngles", &[0.0, 0.0, -degrees]);
     }
 
     pub unsafe fn set_opacity(&self, opacity: f32) {
         self.change_image(c"set_color", &[1.0, 1.0, 1.0, opacity]);
-    }
-
-    // The edges where clicks go through to the game
-    pub unsafe fn set_padding(&self, padding: &Padding) {
-        self.change_image(
-            c"set_raycastPadding",
-            &[padding.left, padding.bottom, padding.right, padding.top],
-        );
     }
 
     pub unsafe fn set_visible(&self, is_visible: bool) {

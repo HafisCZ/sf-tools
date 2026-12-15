@@ -1,11 +1,5 @@
-#[cfg(windows)]
-mod download;
-
 use std::fs;
 use std::path::{Path, PathBuf};
-
-#[cfg(windows)]
-pub use download::{download, Response};
 
 pub const EXTENSION_SETTINGS_FILE: &str = "steam.txt";
 pub const EXTENSION_LOG_FILE: &str = "steam.log";
