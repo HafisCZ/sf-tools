@@ -5,7 +5,7 @@
 
     <Page :opaque="false" width="1280px">
       <template #nav-left>
-        <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" :pausable="false" />
+        <CharacterSynchronization v-if="synchronization.isAvailable" :synchronization="synchronization" :pausable="false" />
       </template>
 
       <template #nav-right>
@@ -154,7 +154,7 @@ const tools = computed<IndexTool[]>(() =>
         icon: tool.icon,
         wip: tool.wip,
         group: tool.group,
-        external: tool.external === true
+        external: tool.external === true || tool.href.startsWith('https://')
       }
     }
   })

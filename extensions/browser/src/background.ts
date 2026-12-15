@@ -2,43 +2,27 @@ import { type GameData } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 import { getOrigin, getSynchronizationOrigin, onSettingsChange } from './sites'
 import { readStorage, removeStorage, writeStorage } from './storage'
-import { updateToolList } from './tools'
 import { type Settings } from './types'
 
 const gameMessage = useExtensionMessage('game')
 
 let queue = Promise.resolve()
 
-useExtensionMessage('response').receive((data) => {
-  queue = queue.then(() => storeResponse(data.url, data.text)).catch((error: unknown) => console.error(error))
+useExtensionMessage('response').receive((data, sender) => {
+  const gameTab = sender.tab?.id
+
+  queue = queue.then(() => storeResponse(data.url, data.text, gameTab)).catch((error: unknown) => console.error(error))
 })
 
-useExtensionMessage('readTools').receive(() => {
-  void updateToolList(false)
+useExtensionMessage('open').receive(() => {
+  void openSite()
 })
 
-useExtensionMessage('open').receive((address) => {
-  void openTool(address)
-})
-
-useExtensionMessage('read').receive((_data, tab) => readGameFor(tab))
+useExtensionMessage('read').receive((_data, sender) => readGameFor(sender))
 
 onSettingsChange((settings) => {
   queue = queue.then(() => applySettings(settings)).catch((error: unknown) => console.error(error))
-
-  void updateToolList(false)
 })
-
-// The start mark is in session storage, which is empty after a browser start, an install, an update or a reload
-async function initialize() {
-  const isInitialized = await readStorage('initialized')
-  if (isInitialized) return
-
-  await writeStorage('initialized', true)
-  await updateToolList(true)
-}
-
-void initialize()
 
 async function readGame(): Promise<GameData | null> {
   const game = await readStorage('game')
@@ -46,10 +30,10 @@ async function readGame(): Promise<GameData | null> {
   return game ? { url: game.url, text: Object.values(game.entries).join('&') } : null
 }
 
-async function readGameFor(tab: ChromeTab | undefined) {
+async function readGameFor(sender: ChromeSender) {
   const origin = await getSynchronizationOrigin()
 
-  if (!origin || !tab?.url || new URL(tab.url).origin !== origin) return null
+  if (!origin || !sender.url || new URL(sender.url).origin !== origin) return null
 
   return readGame()
 }
@@ -134,7 +118,7 @@ function getKey(item: string) {
     .toLowerCase()
 }
 
-async function storeResponse(url: string, text: string) {
+async function storeResponse(url: string, text: string, gameTab: number | undefined) {
   const origin = await getSynchronizationOrigin()
   const items = text.split('&').filter((item) => item.length > 0)
 
@@ -159,14 +143,18 @@ async function storeResponse(url: string, text: string) {
 
   await writeStorage('game', { url: serverUrl, entries })
 
-  await sendGame(origin, { url: serverUrl, text: Object.values(entries).join('&') })
+  await sendGame(origin, { url: serverUrl, text: Object.values(entries).join('&') }, gameTab)
 }
 
-async function sendGame(origin: string, game: GameData) {
+async function sendGame(origin: string, game: GameData, gameTab?: number) {
   for (const tab of await findSynchronizationTabs(origin)) {
     if (tab.id !== undefined) {
       void gameMessage.send(game, tab.id)
     }
+  }
+
+  if (gameTab !== undefined) {
+    void gameMessage.send(game, gameTab)
   }
 }
 
@@ -185,17 +173,18 @@ async function findSynchronizationTabs(origin: string) {
   })
 }
 
-async function openTool(address: string) {
+// The synced tab used last, otherwise the index in a new tab
+async function openSite() {
   const origin = await getSynchronizationOrigin()
-  const url = new URL(address)
-  if (!origin || url.origin !== origin) return
+  if (!origin) return
 
-  const tab = (await findSynchronizationTabs(origin)).find((entry) => entry.url && new URL(entry.url).pathname === url.pathname)
+  const tabs = await findSynchronizationTabs(origin)
+  const tab = tabs.sort((first, second) => (second.lastAccessed ?? 0) - (first.lastAccessed ?? 0))[0]
 
   if (tab?.id !== undefined) {
     await chrome.tabs.update(tab.id, { active: true })
     await chrome.windows.update(tab.windowId, { focused: true })
   } else {
-    await chrome.tabs.create({ url: `${origin}${url.pathname}?sync` })
+    await chrome.tabs.create({ url: `${origin}/index.html?sync` })
   }
 }

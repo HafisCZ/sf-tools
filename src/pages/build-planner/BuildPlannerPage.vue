@@ -1,8 +1,8 @@
 <template>
   <Page width="80vw">
     <template #nav-left>
-      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" :pausable="false" />
-      <StatisticsIntegration v-else type="players" :profile="SELF_PROFILE" :scope="listPlayers" @select="loadPlayer" />
+      <CharacterSynchronization v-if="synchronization.isAvailable" :synchronization="synchronization" :pausable="false" />
+      <StatisticsIntegration v-if="!synchronization.isActive" type="players" :profile="SELF_PROFILE" :scope="listPlayers" @select="loadPlayer" />
       <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SFTabs v-model="tab" :options="tabOptions" />
     </template>

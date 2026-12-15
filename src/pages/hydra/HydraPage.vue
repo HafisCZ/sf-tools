@@ -1,8 +1,8 @@
 <template>
   <Page>
     <template #nav-left>
-      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" />
-      <StatisticsIntegration v-else type="guilds" :profile="HYDRA_PROFILE" :scope="listCompleteGroups" @select="fillFromGroup" />
+      <CharacterSynchronization v-if="synchronization.isAvailable" :synchronization="synchronization" />
+      <StatisticsIntegration v-if="!synchronization.isActive" type="guilds" :profile="HYDRA_PROFILE" :scope="listCompleteGroups" @select="fillFromGroup" />
     </template>
 
     <SimulatorPasteTarget @paste="fillFromPaste" />

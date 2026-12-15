@@ -785,7 +785,7 @@ export const CHANGELOG: Record<string, ChangelogRelease> = {
     'Removed developer view.'
   ],
   'v4.1100': [
-    'Added trackers. You can now save any data from milestones you want to track.<br/>Check the <a href="https://github.com/HafisCZ/sf-tools/wiki/6.-Trackers">wiki</a> to learn how they work and what you can do with them.',
+    'Added trackers. You can now save any data from milestones you want to track.<br/>Check the <a href="https://github.com/HafisCZ/sf-tools/wiki/6.-Trackers" target="_blank">wiki</a> to learn how they work and what you can do with them.',
     'Reworked template saving. To save a template click on the Save button and write a name / select existing template and click Save again.',
     'Reworked members keyword to be more compact.',
     'Added <code>makesequence</code> function.',
@@ -875,7 +875,7 @@ export const CHANGELOG: Record<string, ChangelogRelease> = {
     'Performance improvements when using lazy loading.'
   ],
   'v3.797': [
-    'Removed predefined categories. Category <code>Potions</code> was replaced by grouped header <code>Potions</code> with similar effect.<br/>You can look at an example <a href="https://pastebin.com/raw/xGdqzgBa">here</a>.',
+    'Removed predefined categories. Category <code>Potions</code> was replaced by grouped header <code>Potions</code> with similar effect.<br/>You can look at an example <a href="https://pastebin.com/raw/xGdqzgBa" target="_blank">here</a>.',
     'Added grouped headers. These act like single header but accept array as an expression. Colors and formats apply to individual columns while other settings apply only to the whole header.',
     'Added <code>style</code> keyword that sets any css value of a cell.',
     'Added <code>lingradient</code> function that returns css linear gradient.',
@@ -896,7 +896,7 @@ export const CHANGELOG: Record<string, ChangelogRelease> = {
   'v3.748': [
     "Updated expression evaluator & removed all beta related content. The old evaluator is from now on not present in the tool.<br/><br/>Some of your expressions might not work if you did not use beta mode before. You'll need to correct them if that's the case.",
     'Updated Files screen. You can now add description and set the version of the file if needed.',
-    'Added <code>difference</code> function that returns difference between current and reference values. You can look at example <a href="https://github.com/HafisCZ/sf-tools/wiki/2.-Basic-Expressions">here</a>',
+    'Added <code>difference</code> function that returns difference between current and reference values. You can look at example <a href="https://github.com/HafisCZ/sf-tools/wiki/2.-Basic-Expressions" target="_blank">here</a>',
     'Added <code>Raid Honor</code> header that shows fortress honor gained only from raids.',
     'Added <code>Name</code> header with player name.',
     'Added missing simple format options.',
@@ -907,7 +907,7 @@ export const CHANGELOG: Record<string, ChangelogRelease> = {
     'Fixed <code>expr</code> not ignoring predefined options.',
     'Fixed filter expression in Players not data to compare.'
   ],
-  'v3.726': ['Reworked player detail screen.', 'Added category and header definitions. You can now create a group of options and extend any category or header with it.<br/>You can look at an example <a href="https://pastebin.com/raw/Zes71ez0">here</a>.', 'Many fixes and improvements for new expression evaluator.'],
+  'v3.726': ['Reworked player detail screen.', 'Added category and header definitions. You can now create a group of options and extend any category or header with it.<br/>You can look at an example <a href="https://pastebin.com/raw/Zes71ez0" target="_blank">here</a>.', 'Many fixes and improvements for new expression evaluator.'],
   'v3.715': [
     "Added new expression evaluator.<br/><br/>You can use <code>ast beta</code> on top of your settings or select 'Force use of new expression evaluator' in Files tab to apply it to everything.<br/><br/>It is recommended that you try to run all your settings using this evaluator since it will later replace the main one.<br/>Please note that some expressions might stop working or behave differently."
   ],
@@ -929,7 +929,7 @@ export const CHANGELOG: Record<string, ChangelogRelease> = {
   ],
   'v3.682': [
     'You can now use <code>show as</code> everywhere. In Players tab it will be always shown on top of the table.',
-    '<code>set with all</code> no longer requires a parameter and uses <code>this</code> keyword instead. You can look at an example <a href="https://pastebin.com/raw/Bb6w6pTp">here</a>.',
+    '<code>set with all</code> no longer requires a parameter and uses <code>this</code> keyword instead. You can look at an example <a href="https://pastebin.com/raw/Bb6w6pTp" target="_blank">here</a>.',
     'Functions <code>rgb</code> and <code>rgba</code> now return hex color values instead of css color string.',
     'Added <code>gradient</code> function that returns color at a specific point between two colors.',
     'Added <code>stringify</code> function that converts anything to a string.',
@@ -957,13 +957,13 @@ export const CHANGELOG: Record<string, ChangelogRelease> = {
   ],
   'v3.606': ['Reworked dot object access.', 'Some unary operators can now be stacked infinitely.'],
   'v3.594': [
-    'You can now use header names with <code>player</code> and <code>reference</code> objects as arguments.<br/>You can look at an example <a href="https://pastebin.com/raw/5MVYXF2n">here</a>.',
+    'You can now use header names with <code>player</code> and <code>reference</code> objects as arguments.<br/>You can look at an example <a href="https://pastebin.com/raw/5MVYXF2n" target="_blank">here</a>.',
     'Option <code>clean</code> no longer requires you to disable invisibility.',
     'Fixed incorrect sorting on several headers.'
   ],
   'v3.589': ['Templates are now available also in temporary sessions.', 'Added headers for item base attributes and pet bonus percentages.', 'Added <code>round</code> and <code>fixed</code> functions for custom expressions.', 'Fixed own raidable wood and stone.'],
   'v3.575': ['Weapon damage and elemental damage runes are now shown properly for Assassins within the detail screen.', 'Added headers for weapon damage and separated elemental damage headers.'],
-  'v3.559': ['Added <code>clean</code> keyword that forces header to ignore all shared options.<br/>You can look at an example <a href="https://pastebin.com/raw/WaFSAsRc">here</a>.'],
-  'v3.551': ['You are now required to use <code>player</code> object to access player data.<br/>You can look at an example <a href="https://pastebin.com/raw/mZmT0hh8">here</a>.'],
+  'v3.559': ['Added <code>clean</code> keyword that forces header to ignore all shared options.<br/>You can look at an example <a href="https://pastebin.com/raw/WaFSAsRc" target="_blank">here</a>.'],
+  'v3.551': ['You are now required to use <code>player</code> object to access player data.<br/>You can look at an example <a href="https://pastebin.com/raw/mZmT0hh8" target="_blank">here</a>.'],
   'v3.549': ['Added ability to sort columns by anything using <code>order by</code> keyword including <code>difference</code> variable to sort by difference.', 'Added way to access compared object with <code>reference</code> variable.']
 }

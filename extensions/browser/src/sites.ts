@@ -4,7 +4,8 @@ import { type Settings } from './types'
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   site: 'live',
-  local: 'http://localhost:5173'
+  local: 'http://localhost:5173',
+  overlay: true
 }
 
 const ORIGINS = {

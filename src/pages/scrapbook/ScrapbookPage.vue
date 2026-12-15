@@ -1,8 +1,8 @@
 <template>
   <Page>
     <template #nav-left>
-      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" />
-      <template v-else>
+      <CharacterSynchronization v-if="synchronization.isAvailable" :synchronization="synchronization" />
+      <template v-if="!synchronization.isActive">
         <CharacterSwitcher :player="player" @select="selectPlayer" />
         <span class="mx-1.5 h-5 w-px bg-tint-strong" />
         <SFButton variant="ghost" @click="clear">

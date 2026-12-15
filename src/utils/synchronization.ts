@@ -18,6 +18,20 @@ export type GameSynchronization = ReturnType<typeof useGameSynchronization>
 
 const source = ref(new URLSearchParams(window.location.search).get('sync'))
 
+function readLastSource() {
+  try {
+    if (source.value !== null) {
+      sessionStorage.setItem('synchronization_source', source.value)
+    }
+
+    return sessionStorage.getItem('synchronization_source')
+  } catch {
+    return null
+  }
+}
+
+const lastSource = readLastSource()
+
 export function withSynchronizationParameter(page: string) {
   if (source.value === null) return page
 
@@ -26,7 +40,10 @@ export function withSynchronizationParameter(page: string) {
 
 export function useGameSynchronization(options: GameSynchronizationOptions) {
   const player = shallowRef<PlayerModel | null>(null)
+
   const isActive = computed(() => source.value !== null)
+  const isAvailable = computed(() => source.value !== null || lastSource !== null)
+
   const isPaused = ref(false)
   const isAfterChangeDue = ref(false)
 
@@ -131,16 +148,48 @@ export function useGameSynchronization(options: GameSynchronizationOptions) {
     cancelAfterChange()
   }
 
-  if (source.value) {
-    closeServer = useServerMessage(source.value).receive(receiveGame)
-  } else if (source.value === '') {
-    useWindowMessage('sftools-extension').receive(receiveGame)
+  let isListening = false
 
-    onMounted(() => {
-      useWindowMessage('sftools-page').send()
-      useWindowMessage('sftools-dungeons').send()
-    })
+  function listen() {
+    if (source.value) {
+      closeServer = useServerMessage(source.value).receive(receiveGame)
+    } else if (!isListening) {
+      isListening = true
+
+      useWindowMessage('sftools-extension').receive(receiveGame)
+    }
   }
 
-  return reactive({ player, isActive, isPaused, pause, togglePause, turnOff })
+  function requestGame() {
+    useWindowMessage('sftools-page').send()
+    useWindowMessage('sftools-dungeons').send()
+  }
+
+  function turnOn() {
+    const url = new URL(window.location.href)
+
+    url.searchParams.set('sync', lastSource ?? '')
+
+    window.history.replaceState(window.history.state, '', url)
+
+    source.value = lastSource
+    isPaused.value = false
+    lastSnapshot = ''
+
+    listen()
+
+    if (source.value === '') {
+      requestGame()
+    }
+  }
+
+  if (source.value !== null) {
+    listen()
+
+    if (source.value === '') {
+      onMounted(requestGame)
+    }
+  }
+
+  return reactive({ player, isActive, isAvailable, isPaused, pause, togglePause, turnOff, turnOn })
 }

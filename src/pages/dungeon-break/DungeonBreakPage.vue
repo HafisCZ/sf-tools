@@ -1,8 +1,8 @@
 <template>
   <Page>
-    <template v-if="synchronization.isActive || character" #nav-left>
-      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" />
-      <CharacterSwitcher v-else :player="character" @select="selectCharacter" />
+    <template v-if="synchronization.isAvailable || character" #nav-left>
+      <CharacterSynchronization v-if="synchronization.isAvailable" :synchronization="synchronization" />
+      <CharacterSwitcher v-if="!synchronization.isActive && character" :player="character" @select="selectCharacter" />
     </template>
 
     <div v-if="character" class="flex flex-col gap-7">

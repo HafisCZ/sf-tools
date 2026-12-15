@@ -1,14 +1,12 @@
 import { useWindowMessage } from '../../../src/utils/extension'
-import { closeDial, isDialOpen, mountDial, openDial, placeDial } from './dial'
 import { useExtensionMessage } from './messages'
+import { clearPanel, mountPanel, openPanel } from './panel'
 import { loadPenguinPlace, onPenguinClick, penguin, placePenguin, setPenguinLook } from './penguin'
 import { getOrigin, onSettingsChange, readSettings } from './sites'
-import { onStorageChange, readStorage } from './storage'
-import { type ToolList } from './types'
 
 let isEnabled: boolean | null = null
+let isOverlay = true
 let origin: string | null = null
-let toolList: ToolList | null = null
 
 const responseMessage = useExtensionMessage('response')
 
@@ -18,49 +16,37 @@ useWindowMessage('sftools-hook').receive((data) => {
   void responseMessage.send(data)
 })
 
-// Tools kept for the selected site, without them the penguin is gray
-function getKeptTools() {
-  return toolList && toolList.origin === origin ? toolList.tools : null
-}
+const openMessage = useExtensionMessage('open')
 
-const readToolsMessage = useExtensionMessage('readTools')
-
-// A gray penguin only reads the list again, a finished read never opens the dial
 onPenguinClick(() => {
   if (!isEnabled) return
 
-  const tools = getKeptTools()
-  if (!tools) {
-    void readToolsMessage.send()
-
-    return
+  if (isOverlay && origin) {
+    openPanel(penguin, origin)
+  } else {
+    void openMessage.send()
   }
-
-  openDial(penguin, tools)
 })
 
 function update() {
   placePenguin()
-  setPenguinLook({ isVisible: !!isEnabled, isGray: !getKeptTools() })
 
-  if (!isEnabled) {
-    closeDial()
-  } else if (isDialOpen()) {
-    placeDial()
-  }
+  setPenguinLook({ isVisible: !!isEnabled })
 }
 
 async function start() {
   const settings = await readSettings()
 
   isEnabled = settings.enabled
+  isOverlay = settings.overlay
+
   origin = getOrigin(settings)
-  toolList = await readStorage('tools')
 
   await loadPenguinPlace()
 
-  mountDial()
   document.body.append(penguin)
+
+  mountPanel()
 
   update()
 }
@@ -74,14 +60,16 @@ if (document.readyState === 'loading') {
 window.addEventListener('resize', update)
 
 onSettingsChange((settings) => {
+  const previousOrigin = origin
+
   isEnabled = settings.enabled
+  isOverlay = settings.overlay
+
   origin = getOrigin(settings)
 
-  update()
-})
-
-onStorageChange('tools', (value) => {
-  toolList = value
+  if (!isEnabled || !isOverlay || origin !== previousOrigin) {
+    clearPanel()
+  }
 
   update()
 })

@@ -2,6 +2,12 @@ type ChromeTab = {
   id?: number
   windowId: number
   url?: string
+  lastAccessed?: number
+}
+
+type ChromeSender = {
+  tab?: ChromeTab
+  url?: string
 }
 
 type ChromeStorageArea = {
@@ -20,7 +26,7 @@ declare const chrome: {
     getURL(path: string): string
     sendMessage(message: unknown): Promise<unknown>
     onMessage: {
-      addListener<T>(listener: (message: T, sender: { tab?: ChromeTab }, sendResponse: (response: unknown) => void) => boolean | void): void
+      addListener<T>(listener: (message: T, sender: ChromeSender, sendResponse: (response: unknown) => void) => boolean | void): void
     }
   }
   tabs: {

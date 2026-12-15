@@ -5,12 +5,8 @@ type ExtensionMessages = {
     data: GameData
     reply: void
   }
-  readTools: {
-    data: null
-    reply: void
-  }
   open: {
-    data: string
+    data: null
     reply: void
   }
   read: {
@@ -43,11 +39,11 @@ export function useExtensionMessage<TName extends keyof ExtensionMessages>(name:
         return undefined
       }
     },
-    receive(listener: (data: Data, tab: ChromeTab | undefined) => Reply | Promise<Reply>) {
-      function handleMessage(message: ExtensionMessageEnvelope<Data> | null, sender: { tab?: ChromeTab }, sendResponse: (response: unknown) => void) {
+    receive(listener: (data: Data, sender: ChromeSender) => Reply | Promise<Reply>) {
+      function handleMessage(message: ExtensionMessageEnvelope<Data> | null, sender: ChromeSender, sendResponse: (response: unknown) => void) {
         if (message?.name !== name) return
 
-        const reply = listener(message.data, sender.tab)
+        const reply = listener(message.data, sender)
 
         if (reply instanceof Promise) {
           void reply.then(sendResponse)

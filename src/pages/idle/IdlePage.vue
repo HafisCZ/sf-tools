@@ -1,8 +1,8 @@
 <template>
   <Page>
     <template #nav-left>
-      <CharacterSynchronization v-if="synchronization.isActive" :synchronization="synchronization" />
-      <StatisticsIntegration v-else type="players" :profile="SELF_PROFILE" :scope="listIdlePlayers" @select="load" />
+      <CharacterSynchronization v-if="synchronization.isAvailable" :synchronization="synchronization" />
+      <StatisticsIntegration v-if="!synchronization.isActive" type="players" :profile="SELF_PROFILE" :scope="listIdlePlayers" @select="load" />
     </template>
 
     <div class="grid grid-cols-16 items-center gap-3.5">

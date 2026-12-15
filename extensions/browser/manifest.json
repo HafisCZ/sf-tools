@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SFTools",
-  "version": "1.0.8",
+  "version": "1.1.0",
   "minimum_chrome_version": "121",
   "description": "Keeps SFTools in sync with your character in the game",
   "icons": {
@@ -35,12 +35,13 @@
     {
       "matches": ["https://sftools.mar21.eu/*", "https://beta.sftools.mar21.eu/*", "http://localhost/*"],
       "js": ["synchronization.js"],
-      "run_at": "document_start"
+      "run_at": "document_start",
+      "all_frames": true
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["icon.png", "res/fonts/*"],
+      "resources": ["icon.png"],
       "matches": ["https://sfgame.net/*", "https://play.sfgame.net/*", "https://preview.sfgame.net/*"]
     }
   ],

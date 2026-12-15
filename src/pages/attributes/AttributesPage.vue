@@ -1,7 +1,7 @@
 <template>
   <Page>
     <template #nav-left>
-      <template v-if="synchronization.isActive">
+      <template v-if="synchronization.isAvailable">
         <CharacterSynchronization :synchronization="synchronization" />
         <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       </template>

@@ -1,20 +1,16 @@
-import { type GameState, type Place, type Settings, type ToolList } from './types'
+import { type GameState, type Place, type Settings } from './types'
 
 type StoredItems = {
   settings: Partial<Settings>
   penguin: Place
-  tools: ToolList
   game: GameState
-  initialized: boolean
 }
 
 // Session storage is gone after a browser start, an install, an update or a reload
 const AREAS: Record<keyof StoredItems, 'local' | 'session'> = {
   settings: 'local',
   penguin: 'local',
-  tools: 'local',
-  game: 'session',
-  initialized: 'session'
+  game: 'session'
 }
 
 export async function readStorage<TKey extends keyof StoredItems>(key: TKey) {

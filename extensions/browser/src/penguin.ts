@@ -10,7 +10,6 @@ type DragStart = {
 
 type PenguinLook = {
   isVisible: boolean
-  isGray: boolean
 }
 
 const PENGUIN_WIDTH = 36
@@ -44,7 +43,6 @@ export function placePenguin() {
 
 export function setPenguinLook(look: PenguinLook) {
   penguin.style.display = look.isVisible ? 'block' : 'none'
-  penguin.style.filter = look.isGray ? 'grayscale(1)' : ''
 }
 
 // A press that did not drag the penguin

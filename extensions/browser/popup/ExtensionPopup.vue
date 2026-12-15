@@ -24,12 +24,16 @@
     <div v-if="settings.site === 'local'" class="px-4 py-3" :class="{ 'opacity-50': !settings.enabled }">
       <SFInput :model-value="settings.local" aria-label="Local address" :disabled="!settings.enabled" @update:model-value="save({ local: $event })" />
     </div>
+    <div class="px-4 py-3" :inert="!settings.enabled" :class="{ 'opacity-50': !settings.enabled }">
+      <SFCheckbox :model-value="settings.overlay" label="Open tools in the game" @update:model-value="save({ overlay: $event })" />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, shallowRef } from 'vue'
 import SFButton from '@library/SFButton.vue'
+import SFCheckbox from '@library/SFCheckbox.vue'
 import SFIcon from '@library/SFIcon.vue'
 import SFInput from '@library/SFInput.vue'
 import { type IconName } from '@utils/icons'

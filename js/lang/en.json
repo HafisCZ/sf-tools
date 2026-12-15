@@ -920,6 +920,7 @@
         "sync_pause": "Pause game updates",
         "sync_resume": "Paused. Click to resume with the latest game data.",
         "sync_off": "Turn off sync",
+        "sync_on": "Turn on sync",
         "graph": {
             "y": "HP Left",
             "x": "- Distribution for selected amount of tries -",

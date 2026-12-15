@@ -1,5 +1,10 @@
 <template>
-  <div class="flex items-center">
+  <SFTooltip v-if="!props.synchronization.isActive" :content="localize('sync_on')">
+    <SFButton variant="ghost" icon class="group min-h-9.5 min-w-9.5" :aria-label="localize('sync_on')" @click="props.synchronization.turnOn">
+      <SFIcon name="power-off" class="text-muted group-hover:text-body" />
+    </SFButton>
+  </SFTooltip>
+  <div v-else class="flex items-center">
     <component :is="isPausable ? SFTooltip : 'div'" :content="isPausable ? localize(props.synchronization.isPaused ? 'sync_resume' : 'sync_pause') : undefined">
       <component
         :is="isPausable ? 'button' : 'span'"

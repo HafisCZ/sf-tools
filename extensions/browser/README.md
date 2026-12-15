@@ -1,6 +1,6 @@
 # SFTools browser extension
 
-Connects the Shakes & Fidget browser game (sfgame.net) to [SFTools](https://sftools.mar21.eu). It reads the game's own server responses and passes the player's character data to the SFTools tabs it opens. The extension sends no data to any server. It only downloads the list of tools and their pictures from the SFTools site picked in the popup.
+Connects the Shakes & Fidget browser game (sfgame.net) to [SFTools](https://sftools.mar21.eu). It reads the game's own server responses and passes the player's character data to the SFTools pages it opens over the game or in tabs. The extension sends no data to any server.
 
 ## Build
 
@@ -15,16 +15,17 @@ The source archive sent to the stores leaves out the game art in `res`, which th
 ## Test
 
 1. Load the extension and open https://sfgame.net. Log in, or register a free account.
-2. A small penguin appears in the top right corner of the game. Click it, the tools the site lists open as round buttons below or above it, each with its name beside it.
-3. Click the Dungeon Simulator icon. A new tab opens at https://sftools.mar21.eu/dungeons.html?sync. It shows the character at the top and fills the simulator with it. The other icons do the same for their pages, and clicking an icon again switches to the tab that is already open.
-4. Reload the game and log in again. Every open SFTools tab picks up the new data.
-5. The toolbar popup turns the extension on or off and picks the SFTools site (Live, Beta, Local). Off hides the penguin and clears the stored game data.
+2. A small penguin appears in the top right corner of the game.
+3. Click the penguin. https://sftools.mar21.eu/index.html?sync opens in a panel over the dimmed game, with the character at the top. Open the Dungeon Simulator there, it fills the simulator with the character. The SFTools title leads back to the index, and links to other sites open in a new tab.
+4. The X on the panel's corner or a click on the dimmed game closes the panel. The page keeps running and opens again as it was.
+5. Reload the game and log in again. Every open SFTools page picks up the new data.
+6. The toolbar popup turns the extension on or off, picks the SFTools site (Live, Beta, Local) and switches "Open tools in the game" off. Then the penguin switches to the synced SFTools tab used last, or opens the index with sync in a new tab when there is none. Off hides the penguin and clears the stored game data. Turning the extension or the panel off or picking another site closes the page in the panel.
 
 ## Code notes
 
 - `src/hook.ts` runs in the page's main world. It wraps `window.fetch` only to clone responses from the game's `cmd.php` and `req.php` and hand them to the content script. The game's own requests and responses are not changed.
 - `src/background.ts` keeps only the character and guild keys listed in `KEPT_KEYS` and cuts the request URL down to the server address. The game session id, crypto keys, mail and friends list are never stored or passed on.
-- `src/tools.ts` reads `extension.json` from the picked SFTools site when the extension starts and when the picked site changes, and keeps it, so a click on the penguin opens the tools at once. The list is data only: names are set as text, pictures are downloaded and shown as `data:` images, and any page or picture address outside that site is dropped. While there is no list for the site (reading, or it couldn't be read) the penguin is black and white, and clicking it reads the list again.
+- `src/panel.ts` shows the SFTools index in a frame inside the game page. The panel sits in the browser's top layer, because the game adds bars with the highest z-index after it. It stays open there and is only made invisible, since a hidden popover would also hide the frame and change its size. `synchronization.js` runs in all frames, and the background script checks the address of the page itself, not of its tab. Pages in the panel have their own saved data, separate from SFTools tabs, because browsers keep the storage of embedded pages apart.
 - The localhost host permission is only used when "Local" is picked in the popup, for testing a local copy of the site.
 
 ## Release
