@@ -179,12 +179,12 @@ export type PlayerDeeds = {
 export type PlayerDeedsProgress = {
   SoulsCollected?: number
   ArenaWins?: number
-  DungeonKills?: number
-  IdolKills?: number
+  DungeonFloors?: number
+  IdolFloors?: number
   GuardHours?: number
   ThirstHeroism?: number
   BeersDrunk?: number
-  TwisterKills?: number
+  TwisterFloors?: number
   GoldPitGold?: number
   PotionsBrewed?: number
   EpicsReceived?: number

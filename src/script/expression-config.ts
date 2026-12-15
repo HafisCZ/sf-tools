@@ -2588,12 +2588,12 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Arena Wins', {
   expr: (p) => p.Deeds?.Progress?.ArenaWins
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Dungeon Kills', {
-  expr: (p) => p.Deeds?.Progress?.DungeonKills
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Dungeon Floors', {
+  expr: (p) => p.Deeds?.Progress?.DungeonFloors
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Idol Kills', {
-  expr: (p) => p.Deeds?.Progress?.IdolKills
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Idol Floors', {
+  expr: (p) => p.Deeds?.Progress?.IdolFloors
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Guard Hours', {
@@ -2608,8 +2608,8 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Beers Drunk', {
   expr: (p) => p.Deeds?.Progress?.BeersDrunk
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Twister Kills', {
-  expr: (p) => p.Deeds?.Progress?.TwisterKills
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Twister Floors', {
+  expr: (p) => p.Deeds?.Progress?.TwisterFloors
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Gold Pit Gold', {
