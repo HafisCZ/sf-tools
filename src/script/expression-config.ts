@@ -2621,6 +2621,10 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Potions Brewed', {
   expr: (p) => p.Deeds?.Progress?.PotionsBrewed
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Guild Fight Participations', {
+  expr: (p) => p.Deeds?.Progress?.GroupFightParticipations
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Epics Received', {
   expr: (p) => p.Deeds?.Progress?.EpicsReceived
 })

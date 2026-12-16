@@ -188,6 +188,7 @@ export type PlayerDeedsProgress = {
   TwisterFloors?: number
   GoldPitGold?: number
   PotionsBrewed?: number
+  GroupFightParticipations?: number
   EpicsReceived?: number
   Aura?: number
   UnderworldUnitUpgrades?: number

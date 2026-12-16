@@ -11,6 +11,7 @@ export const DEED_KEYS: Record<number, keyof PlayerDeedsProgress> = {
   16: 'TwisterFloors',
   17: 'GoldPitGold',
   21: 'PotionsBrewed',
+  24: 'GroupFightParticipations',
   26: 'EpicsReceived',
   27: 'Aura',
   30: 'UnderworldUnitUpgrades',

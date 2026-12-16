@@ -127,6 +127,6 @@ const progressPanels = computed(() => {
     }
   })
 
-  return [rows.slice(0, 6), rows.slice(6, 12), rows.slice(12)]
+  return [rows.slice(0, 7), rows.slice(7, 13), rows.slice(13)]
 })
 </script>
