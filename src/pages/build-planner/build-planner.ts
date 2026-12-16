@@ -88,12 +88,15 @@ function underworldRequirement(building: number, level: number) {
     case UNDERWORLD_BUILDING.Heart:
       return 0
     case UNDERWORLD_BUILDING.Gate:
+    case UNDERWORLD_BUILDING.Torture:
       return Math.max(2, level)
     case UNDERWORLD_BUILDING.Gladiator:
+    case UNDERWORLD_BUILDING.TrollBlock:
       return Math.max(3, level)
     case UNDERWORLD_BUILDING.GoldPit:
       return Math.min(15, Math.max(4, level))
     case UNDERWORLD_BUILDING.Keeper:
+    case UNDERWORLD_BUILDING.TimeMachine:
       return Math.max(5, level)
     default:
       return level
