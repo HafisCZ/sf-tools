@@ -78,6 +78,7 @@ import SFIcon from '@library/SFIcon.vue'
 import SFParagraph from '@library/SFParagraph.vue'
 import { useLocalize } from '@utils/localization'
 import { useGameSynchronization, withSynchronizationParameter } from '@utils/synchronization'
+import { useInterval } from '@utils/utils'
 import IndexCredits from './components/IndexCredits.vue'
 import ToolCard from './components/ToolCard.vue'
 import { TOOLS } from './tools'
@@ -92,6 +93,7 @@ defineOptions({
 })
 
 type IndexTool = {
+  key: string
   href: string
   title: string
   author?: string
@@ -131,7 +133,7 @@ const BUILD_INFO = __BUILD_INFO__
 const localize = useLocalize('index')
 
 const synchronization = useGameSynchronization({
-  snapshot: (player) => [player.Identifier, player.Name, player.Class, player.Race, player.Gender, player.Face]
+  snapshot: (player) => [player.Identifier, player.Name, player.Class, player.Race, player.Gender, player.Face, player.Level, player.Underworld?.GoldPit, player.Underworld?.GoldPitGold, player.Underworld?.GoldPitTimestamp]
 })
 
 const showCredits = ref(false)
@@ -143,9 +145,10 @@ const favorites = ref(Site.options.favorite_tools)
 const tools = computed<IndexTool[]>(() =>
   TOOLS.map((tool) => {
     if (tool.group === 'community') {
-      return { href: tool.href, title: localize(`${tool.key}.title`), author: tool.author, description: localize(`${tool.key}.desc`), icon: tool.icon, group: tool.group, external: true }
+      return { key: tool.key, href: tool.href, title: localize(`${tool.key}.title`), author: tool.author, description: localize(`${tool.key}.desc`), icon: tool.icon, group: tool.group, external: true }
     } else {
       return {
+        key: tool.key,
         href: tool.href,
         title: localize(`${tool.key}.title`),
         author: tool.author,
@@ -166,8 +169,38 @@ const GROUPS = ['simulators', 'planning', 'community', 'info']
 
 const entries = computed<IndexEntry[]>(() => [...favoriteTools.value.map((tool) => ({ key: `favorite-${tool.href}`, tool, top: true })), ...GROUPS.flatMap((group) => [{ key: `heading-${group}`, group }, ...tools.value.filter((tool) => tool.group === group).map((tool) => ({ key: tool.href, tool }))])])
 
+const now = ref(Date.now())
+
+useInterval(() => (now.value = Date.now()), 60 * 1000)
+
+function getGoldPitAddress(href: string) {
+  const underworld = synchronization.player?.Underworld
+  if (!synchronization.player || !underworld?.GoldPit) return href
+
+  const hours = Math.max(0, now.value - (underworld.GoldPitTimestamp ?? 0)) / 3600000
+  const gold = Math.min(underworld.GoldPitMax ?? 0, (underworld.GoldPitGold ?? 0) + (underworld.GoldPitHourly ?? 0) * hours)
+
+  const url = new URL(href)
+
+  url.searchParams.set('playerLevel', String(synchronization.player.Level))
+  url.searchParams.set('goldPitLevel', String(underworld.GoldPit))
+  url.searchParams.set('goldPitFillLevel', String(Math.floor(gold)))
+
+  if (synchronization.player.Data.prefix.endsWith('_us')) {
+    url.searchParams.set('timeZone', 'America/New_York')
+  }
+
+  return url.href
+}
+
 function getAddress(tool: IndexTool) {
-  return tool.group === 'simulators' || tool.group === 'planning' ? withSynchronizationParameter(tool.href) : tool.href
+  if (tool.key === 'gold_pit') {
+    return getGoldPitAddress(tool.href)
+  } else if (tool.group === 'simulators' || tool.group === 'planning') {
+    return withSynchronizationParameter(tool.href)
+  } else {
+    return tool.href
+  }
 }
 
 function toggleFavorite(href: string) {

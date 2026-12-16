@@ -145,6 +145,7 @@ export type PlayerUnderworld = {
   GoldPitGold?: number
   GoldPitMax?: number
   GoldPitHourly?: number
+  GoldPitTimestamp?: number
   TimeMachineThirst?: number
   TimeMachineMax?: number
   TimeMachineDaily?: number
@@ -1502,7 +1503,7 @@ export class PlayerModel {
       underworld.GoldPitGold = dataType.long() / 100
       underworld.GoldPitMax = dataType.long() / 100
       underworld.GoldPitHourly = dataType.long() / 100
-      dataType.skip(1)
+      underworld.GoldPitTimestamp = dataType.long() * 1000 + data.offset
       underworld.Upgrade = {
         Building: dataType.long() - 1,
         Finish: dataType.long() * 1000 + data.offset,
