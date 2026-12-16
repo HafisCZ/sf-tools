@@ -895,19 +895,18 @@ export class PlayerModel {
       for (let i = 0; i < data.deedProgress.length; i += 3) {
         const trophy = data.deedProgress[i]
         const deed = Math.ceil(trophy / 3)
+        const tier = (trophy - 1) % 3
 
         const key = DEED_KEYS[deed]
         if (!key) continue
 
-        // Gold Digger and Equestrianism count silver
-        let value = deed === 17 || deed === 37 ? data.deedProgress[i + 2] / 100 : data.deedProgress[i + 2]
+        let value = this.Deeds.Progress[key] ?? (deed === 17 || deed === 37 ? data.deedProgress[i + 2] / 100 : data.deedProgress[i + 2])
 
-        // Counters only hold the part past the last unlocked tier, Aura Farmer holds the full value
-        if (data.deedProgress[i + 1] && deed !== 27) {
-          value += DEED_REQUIREMENTS[deed][(trophy - 1) % 3]
+        if (data.deedProgress[i + 1] && tier < 2 && deed !== 27) {
+          value += DEED_REQUIREMENTS[deed][tier]
         }
 
-        this.Deeds.Progress[key] = Math.max(this.Deeds.Progress[key] ?? 0, value)
+        this.Deeds.Progress[key] = value
       }
     }
   }
