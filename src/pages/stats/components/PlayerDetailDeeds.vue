@@ -119,14 +119,15 @@ const progressPanels = computed(() => {
 
   const rows = Object.values(DEED_KEYS).map((key): PlayerDetailRow => {
     const value = progress[key]
+    const unit = key === 'ScrapbookFilled' ? '%' : ''
 
     return {
       label: localize(`deeds.values.${key}`),
-      value: value === undefined ? '-' : formatSpacedNumber(Math.floor(value)),
+      value: value === undefined ? '-' : `${formatSpacedNumber(Math.floor(value))}${unit}`,
       read: (scan) => scan.Deeds?.Progress?.[key]
     }
   })
 
-  return [rows.slice(0, 7), rows.slice(7, 13), rows.slice(13)]
+  return [rows.slice(0, 14), rows.slice(14, 27), rows.slice(27)]
 })
 </script>

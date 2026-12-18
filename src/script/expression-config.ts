@@ -2596,6 +2596,23 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Idol Floors', {
   expr: (p) => p.Deeds?.Progress?.IdolFloors
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Arena Streaks Deed', {
+  expr: (p) => p.Deeds?.Progress?.ArenaStreaks
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Fortress Building Levels Deed', {
+  expr: (p) => p.Deeds?.Progress?.FortressBuildingLevels
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Stone Knocked Off Deed', {
+  expr: (p) => p.Deeds?.Progress?.StoneKnockedOff,
+  format: 'fnumber'
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Level Reached Deed', {
+  expr: (p) => p.Deeds?.Progress?.LevelReached
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Guard Hours', {
   expr: (p) => p.Deeds?.Progress?.GuardHours
 })
@@ -2604,8 +2621,24 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Thirst Heroism', {
   expr: (p) => p.Deeds?.Progress?.ThirstHeroism
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Thirst on 42 Heroism Deed', {
+  expr: (p) => p.Deeds?.Progress?.ThirstOn42Heroism
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Beers Drunk', {
   expr: (p) => p.Deeds?.Progress?.BeersDrunk
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Strength and Constitution Deed', {
+  expr: (p) => p.Deeds?.Progress?.StrengthAndConstitution
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Dexterity and Constitution Deed', {
+  expr: (p) => p.Deeds?.Progress?.DexterityAndConstitution
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Intelligence and Constitution Deed', {
+  expr: (p) => p.Deeds?.Progress?.IntelligenceAndConstitution
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Twister Floors', {
@@ -2617,20 +2650,62 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Gold Pit Gold', {
   format: 'fnumber'
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Flawless Legendary Dungeons Deed', {
+  expr: (p) => p.Deeds?.Progress?.FlawlessLegendaryDungeons
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Hell Attacks Deed', {
+  expr: (p) => p.Deeds?.Progress?.HellAttacks
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Achievements Earned Deed', {
+  expr: (p) => p.Deeds?.Progress?.AchievementsEarned
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Potions Brewed', {
   expr: (p) => p.Deeds?.Progress?.PotionsBrewed
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Five of a Kind Deed', {
+  expr: (p) => p.Deeds?.Progress?.FiveOfAKind
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Equipment Upgrade Level Deed', {
+  expr: (p) => p.Deeds?.Progress?.EquipmentUpgradeLevel
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Guild Fight Participations', {
   expr: (p) => p.Deeds?.Progress?.GroupFightParticipations
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Pets at 200 Deed', {
+  expr: (p) => p.Deeds?.Progress?.PetsAt200
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Epics Received', {
   expr: (p) => p.Deeds?.Progress?.EpicsReceived
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Scrapbook Filled Deed', {
+  expr: (p) => p.Deeds?.Progress?.ScrapbookFilled,
+  format: (p, x: number) => `${x}%`
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Maximum Runes Deed', {
+  expr: (p) => p.Deeds?.Progress?.MaximumRunes
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Underworld Unit Upgrades', {
   expr: (p) => p.Deeds?.Progress?.UnderworldUnitUpgrades
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Red Gems Deed', {
+  expr: (p) => p.Deeds?.Progress?.RedGems
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Gold Reached Deed', {
+  expr: (p) => p.Deeds?.Progress?.GoldReached,
+  format: 'fnumber'
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Cauldron Items', {
@@ -2650,8 +2725,20 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Mount Gold', {
   format: 'fnumber'
 })
 
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Hero of the Day Deed', {
+  expr: (p) => p.Deeds?.Progress?.HeroOfTheDay
+})
+
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Pet Wins', {
   expr: (p) => p.Deeds?.Progress?.PetWins
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Honor Reached Deed', {
+  expr: (p) => p.Deeds?.Progress?.HonorReached
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Mushrooms Found Without Dealer Deed', {
+  expr: (p) => p.Deeds?.Progress?.MushroomsFoundWithoutDealer
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Pets Unlocked', {

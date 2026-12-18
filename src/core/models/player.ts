@@ -6,7 +6,7 @@ import { DungeonHelper, type LegacyDungeons, type PlayerDungeons } from '~/data/
 import { PlayaResponse } from '~/data/playa-response'
 import { type RawPlayer } from '~/data/types'
 import { Calculations, RUNE_VALUE } from '~/playa/calculations'
-import { DEED_KEYS, DEED_REQUIREMENTS } from '~/playa/deeds'
+import { DEED_FULL_VALUES, DEED_KEYS, DEED_REQUIREMENTS } from '~/playa/deeds'
 import { type ClassConfig } from '~/sim/types'
 import { ASSASSIN, BARD, BATTLEMAGE, BERSERKER, BLOODWEAVER, CONFIG, DEMONHUNTER, DRUID, MAGE, PALADIN, PLAGUEDOCTOR, SCOUT, WARRIOR } from '~/sim/workers/base'
 import { type GroupMemberActions, type GroupModel } from './group'
@@ -182,21 +182,42 @@ export type PlayerDeedsProgress = {
   ArenaWins?: number
   DungeonFloors?: number
   IdolFloors?: number
+  ArenaStreaks?: number
+  FortressBuildingLevels?: number
+  StoneKnockedOff?: number
+  LevelReached?: number
   GuardHours?: number
   ThirstHeroism?: number
+  ThirstOn42Heroism?: number
   BeersDrunk?: number
+  StrengthAndConstitution?: number
+  DexterityAndConstitution?: number
+  IntelligenceAndConstitution?: number
   TwisterFloors?: number
   GoldPitGold?: number
+  FlawlessLegendaryDungeons?: number
+  HellAttacks?: number
+  AchievementsEarned?: number
   PotionsBrewed?: number
+  FiveOfAKind?: number
+  EquipmentUpgradeLevel?: number
   GroupFightParticipations?: number
+  PetsAt200?: number
   EpicsReceived?: number
   Aura?: number
+  ScrapbookFilled?: number
+  MaximumRunes?: number
   UnderworldUnitUpgrades?: number
+  RedGems?: number
+  GoldReached?: number
   CauldronItems?: number
   MushroomsFound?: number
   DailyTasks?: number
   MountGold?: number
+  HeroOfTheDay?: number
   PetWins?: number
+  HonorReached?: number
+  MushroomsFoundWithoutDealer?: number
 }
 
 export type PlayerRunes = {
@@ -901,9 +922,9 @@ export class PlayerModel {
         const key = DEED_KEYS[deed]
         if (!key) continue
 
-        let value = this.Deeds.Progress[key] ?? (deed === 17 || deed === 37 ? data.deedProgress[i + 2] / 100 : data.deedProgress[i + 2])
+        let value = this.Deeds.Progress[key] ?? (deed === 17 || deed === 32 || deed === 37 ? data.deedProgress[i + 2] / 100 : data.deedProgress[i + 2])
 
-        if (data.deedProgress[i + 1] && tier < 2 && deed !== 27) {
+        if (data.deedProgress[i + 1] && tier < 2 && !DEED_FULL_VALUES.includes(deed)) {
           value += DEED_REQUIREMENTS[deed][tier]
         }
 

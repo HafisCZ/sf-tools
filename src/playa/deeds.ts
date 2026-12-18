@@ -5,22 +5,46 @@ export const DEED_KEYS: Record<number, keyof PlayerDeedsProgress> = {
   2: 'ArenaWins',
   3: 'DungeonFloors',
   4: 'IdolFloors',
+  5: 'ArenaStreaks',
+  6: 'FortressBuildingLevels',
+  7: 'StoneKnockedOff',
+  8: 'LevelReached',
   9: 'GuardHours',
   10: 'ThirstHeroism',
+  11: 'ThirstOn42Heroism',
   12: 'BeersDrunk',
+  13: 'StrengthAndConstitution',
+  14: 'DexterityAndConstitution',
+  15: 'IntelligenceAndConstitution',
   16: 'TwisterFloors',
   17: 'GoldPitGold',
+  18: 'FlawlessLegendaryDungeons',
+  19: 'HellAttacks',
+  20: 'AchievementsEarned',
   21: 'PotionsBrewed',
+  22: 'FiveOfAKind',
+  23: 'EquipmentUpgradeLevel',
   24: 'GroupFightParticipations',
+  25: 'PetsAt200',
   26: 'EpicsReceived',
   27: 'Aura',
+  28: 'ScrapbookFilled',
+  29: 'MaximumRunes',
   30: 'UnderworldUnitUpgrades',
+  31: 'RedGems',
+  32: 'GoldReached',
   33: 'CauldronItems',
   34: 'MushroomsFound',
   35: 'DailyTasks',
   37: 'MountGold',
-  39: 'PetWins'
+  38: 'HeroOfTheDay',
+  39: 'PetWins',
+  40: 'HonorReached',
+  41: 'MushroomsFoundWithoutDealer'
 }
+
+// These deeds send their full value, the other counters restart at the bronze and silver trophy
+export const DEED_FULL_VALUES = [8, 13, 14, 15, 23, 25, 27, 28, 29, 32, 40]
 
 export const DEED_REQUIREMENTS: Record<number, [number, number, number]> = {
   1: [10_000_000, 30_000_000, 100_000_000],
