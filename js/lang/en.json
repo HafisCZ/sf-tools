@@ -211,6 +211,10 @@
             "title": "Statistics",
             "desc": "Track and visualise progress through your character scans"
         },
+        "tables": {
+            "title": "Tables",
+            "desc": "Build your own tables from your Statistics data"
+        },
         "wiki": {
             "title": "Wiki",
             "desc": "Learn how to build your own Statistics tables and more"
@@ -2627,5 +2631,1183 @@
         },
         "experience": "XP",
         "footer#": "Special thanks to Milado"
+    },
+    "tables": {
+        "types": {
+            "guild": "Guild",
+            "player": "Player",
+            "players": "All players",
+            "guilds": "All guilds"
+        },
+        "views": {
+            "guilds": "Guilds",
+            "players": "Players",
+            "tables": "Tables"
+        },
+        "path": "Path",
+        "new_table": "New table",
+        "no_table": "No table",
+        "edit_table": "Edit the table",
+        "search_tables": "Search tables",
+        "pinned": "Pinned",
+        "other_tables": "Other tables",
+        "pin_to_top": "Pin to the top",
+        "use_as_default": "Use as default",
+        "use_as_default_here": "Use as default here",
+        "delete": "Delete",
+        "discard": "Discard",
+        "save": "Save",
+        "copy_name": "#{name} copy",
+        "duplicate_title": "Duplicate #{name}",
+        "delete_title": "Delete #{name}?",
+        "delete_message": "It disappears from every guild, player and list that shows it.",
+        "scan": "Scan",
+        "compare": "Compare",
+        "table_actions": "Table actions",
+        "table_for": "Table for",
+        "start_from": "Start from",
+        "starts": {
+            "original": "Starting table",
+            "existing": "Existing table",
+            "blank": "Blank",
+            "paste": "Paste code"
+        },
+        "paste_placeholder": "Paste a table copied with Export, or an old Statistics script",
+        "paste_failed": "Could not read the code",
+        "paste_wrong_type": "This table is for #{type}",
+        "create": "Create",
+        "every_type": "Every type",
+        "preview": "Preview",
+        "preview_with": "Preview with",
+        "example_data": "Example data",
+        "imported_scans": "Imported scans",
+        "general": "General",
+        "guild": "Guild",
+        "name": "Name",
+        "description": "Description",
+        "value": "Value",
+        "format": "Format",
+        "formats": {
+            "default": "Default",
+            "number": "Number",
+            "fnumber": "Spaced number",
+            "nnumber": "Short number",
+            "exponential_number": "Exponential number",
+            "boolean": "Yes / No",
+            "date": "Date",
+            "time": "Time",
+            "datetime": "Date and time",
+            "duration": "Duration",
+            "weekday": "Weekday"
+        },
+        "text_color": "Text color",
+        "split": "Split into own section",
+        "column": "Column",
+        "section": "Section",
+        "game_value": "Game value",
+        "custom": "Custom",
+        "insert_column_left": "Insert column left",
+        "insert_column_right": "Insert column right",
+        "insert_section_left": "Insert section left",
+        "insert_section_right": "Insert section right",
+        "add_column": "Add column",
+        "delete_column": "Delete column",
+        "delete_section": "Delete section",
+        "table": "Table",
+        "history": "History",
+        "cells": "Cells",
+        "heading": "Heading",
+        "change": "Change",
+        "borders": "Borders",
+        "background": "Background",
+        "font": "Font",
+        "font_size": "Font size",
+        "row_height": "Row height",
+        "sections": "Sections",
+        "headings": "Headings",
+        "default": "Default",
+        "auto": "Auto",
+        "expression": "Use an expression for #{name}",
+        "border_color": "#{name} color",
+        "thin": "Thin",
+        "thick": "Thick",
+        "border_none": "None",
+        "edge_top": "Top border",
+        "edge_bottom": "Bottom border",
+        "edge_left": "Left border",
+        "edge_right": "Right border",
+        "edge_rows": "Row borders",
+        "edge_columns": "Column borders",
+        "index": "Index",
+        "padding_top": "Top padding",
+        "padding_right": "Right padding",
+        "padding_bottom": "Bottom padding",
+        "padding_left": "Left padding",
+        "bold": "Bold",
+        "italic": "Italic",
+        "align": "Align",
+        "padding": "Padding",
+        "typeface": "Typeface",
+        "font_name": "Font name",
+        "reset": "Reset #{name}",
+        "clear": "Clear #{name}",
+        "inherit": "Inherit",
+        "weight": "Weight",
+        "slant": "Style",
+        "regular": "Regular",
+        "normal": "Normal",
+        "alignments": {
+            "top_left": "Top left",
+            "top_center": "Top center",
+            "top_right": "Top right",
+            "middle_left": "Middle left",
+            "middle_center": "Middle center",
+            "middle_right": "Middle right",
+            "bottom_left": "Bottom left",
+            "bottom_center": "Bottom center",
+            "bottom_right": "Bottom right"
+        },
+        "monospace": "Monospace",
+        "sticky_headers": "Headers stay on top while scrolling",
+        "variables": "Variables",
+        "kind": "Kind",
+        "kind_player": "Per player",
+        "kind_table": "Whole table",
+        "kind_all": "All rows",
+        "kind_constant": "Constant",
+        "kind_function": "Function",
+        "kind_player_description": "Worked out for every row",
+        "kind_table_description": "Over the rows left after the filter",
+        "kind_all_description": "Over every row, also the filtered ones",
+        "kind_constant_description": "A fixed value",
+        "kind_function_description": "Takes parameters",
+        "rows": "Rows",
+        "edit": "Edit",
+        "export": "Export",
+        "copied": "Copied",
+        "copied_message": "The table is in your clipboard",
+        "sort": "Sort",
+        "sort_by": "Sort by",
+        "then_by": "Then by",
+        "add_level": "Add level",
+        "remove_level": "Remove level",
+        "move_level": "Move level",
+        "block_expression": "Expression",
+        "columns": "Columns",
+        "column_or_section": "Column or section",
+        "direction": "Direction",
+        "highest_first": "Highest first",
+        "lowest_first": "Lowest first",
+        "filter": "Filter",
+        "show_row_if": "Show row if",
+        "limit": "Limit",
+        "all_rows": "All rows",
+        "no_compare_if": "No compare if",
+        "never": "Never",
+        "column_widths": "Column widths",
+        "widths_grow": "Grow",
+        "widths_fixed": "Fixed",
+        "its_value": "Its value",
+        "not_sortable": "Not sortable",
+        "parameters": "Parameters",
+        "add_variable": "Add variable",
+        "delete_variable": "Delete variable",
+        "no_variables": "No variables yet",
+        "default_variable_name": "variable",
+        "variable": "Variable",
+        "edit_function": "Edit function",
+        "edit_variable": "Edit variable",
+        "add_parameter": "Add parameter",
+        "remove_parameter": "Remove parameter",
+        "parameter_name": "Parameter name",
+        "new_parameter": "value",
+        "result": "Result",
+        "condition": "Condition",
+        "always": "Always",
+        "repeat": "Repeat",
+        "repeat_off": "Off",
+        "repeat_each": "Each item",
+        "repeat_split": "Split",
+        "items": "Items",
+        "position": "Position",
+        "position_inline": "Inline",
+        "position_below": "Below",
+        "change_brackets": "In brackets",
+        "change_inverted": "Inverted",
+        "change_zero": "Show ±0",
+        "empty_value": "Empty value",
+        "text": "Text",
+        "width": "Width",
+        "wrap": "Wrap text",
+        "wrap_grow": "Grow",
+        "wrap_wrap": "Wrap",
+        "wrap_cut": "Cut off",
+        "player": "Player",
+        "close_editor": "Close",
+        "add_piece": "Add a piece",
+        "results_for": "Results for",
+        "zoom_in": "Zoom in",
+        "zoom_out": "Zoom out",
+        "categories": "Categories",
+        "all": "All",
+        "search_blocks": "Search all blocks",
+        "add_group": "Add",
+        "remove_group": "Remove",
+        "move_line": "Move",
+        "empty_slot": "Empty slot",
+        "put_around": "Put around it",
+        "replace_with": "Replace with",
+        "take_out": "Take out",
+        "duplicate": "Duplicate",
+        "save_as_variable": "Save as variable",
+        "save_as_function": "Save as function",
+        "delete_block": "Delete",
+        "yes": "Yes",
+        "no": "No",
+        "block_categories": {
+            "literal": "Values",
+            "local": "Names",
+            "data": "Data",
+            "cell": "This cell",
+            "variable": "Variables",
+            "math": "Math",
+            "condition": "Conditions",
+            "branch": "Branches",
+            "text": "Text",
+            "color": "Colors",
+            "array": "Lists",
+            "other": "Other"
+        },
+        "default_item_name": "item",
+        "blocks": {
+            "header_of": {
+                "words": {
+                    "of": "of"
+                },
+                "options": {
+                    "current": "this player",
+                    "compare": "the compare scan",
+                    "row": "this row's player",
+                    "item": "the repeat item"
+                }
+            },
+            "accessor": {
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "of": "Of"
+                }
+            },
+            "variable": {
+                "options": {
+                    "entries": "all scans of this player",
+                    "table_array": "all players",
+                    "joined": "joined players",
+                    "missing": "missing players",
+                    "kicked": "kicked players",
+                    "current": "this player",
+                    "compare": "the compare scan",
+                    "row": "this row's player",
+                    "database": "all saved data",
+                    "table_timestamp": "scan time",
+                    "table_reference": "compare scan time"
+                }
+            },
+            "enumeration": {
+                "options": {
+                    "GoldCurve": "gold curve",
+                    "AchievementCount": "achievement count",
+                    "AchievementNames": "achievement names",
+                    "ItemTypes": "item types",
+                    "GroupRoles": "guild roles",
+                    "Classes": "class names",
+                    "FortressBuildings": "fortress buildings",
+                    "PlayerActions": "player actions",
+                    "PotionTypes": "potion types",
+                    "GemTypes": "gem types",
+                    "AttributeTypes": "attributes",
+                    "RuneTypes": "rune types",
+                    "UnderworldBuildings": "underworld buildings",
+                    "ExperienceCurve": "experience per level",
+                    "ExperienceTotal": "total experience per level",
+                    "SoulsCurve": "souls curve",
+                    "ScrapbookSize": "scrapbook size",
+                    "MountSizes": "mount sizes"
+                }
+            },
+            "this": {
+                "words": {
+                    "this": "this value"
+                }
+            },
+            "change": {
+                "words": {
+                    "change": "change"
+                }
+            },
+            "item": {
+                "words": {
+                    "item": "repeat item"
+                }
+            },
+            "index": {
+                "words": {
+                    "index": "repeat number"
+                }
+            },
+            "row_index": {
+                "words": {
+                    "row_index": "row number"
+                }
+            },
+            "let": {
+                "title": "Let",
+                "labels": {
+                    "name": "Name",
+                    "be": "Be",
+                    "then": "Then"
+                }
+            },
+            "add": {
+                "title": "Add",
+                "short": "+",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "subtract": {
+                "title": "Subtract",
+                "short": "−",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "multiply": {
+                "title": "Multiply",
+                "short": "×",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "divide": {
+                "title": "Divide",
+                "short": "÷",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "divide_integer": {
+                "title": "Integer divide",
+                "short": "integer divide",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "modulo": {
+                "title": "Modulo",
+                "short": "modulo",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "power": {
+                "title": "Power",
+                "short": "power",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "round": {
+                "title": "Round",
+                "short": "round",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "ceil": {
+                "title": "Ceil",
+                "short": "ceil",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "floor": {
+                "title": "Floor",
+                "short": "floor",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "trunc": {
+                "title": "Trunc",
+                "short": "trunc",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "abs": {
+                "title": "Abs",
+                "short": "abs",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "negate": {
+                "title": "Negate",
+                "short": "negate",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "sqrt": {
+                "title": "Sqrt",
+                "short": "sqrt",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "exp": {
+                "title": "Exp",
+                "short": "exp",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "get_day": {
+                "title": "Weekday number",
+                "short": "weekday number",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "number": {
+                "title": "Number",
+                "words": {
+                    "number": "number"
+                },
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "range": {
+                "title": "Lerp",
+                "labels": {
+                    "from": "From",
+                    "to": "To",
+                    "share": "Share"
+                }
+            },
+            "each": {
+                "title": "Sum by",
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "add": "Add"
+                }
+            },
+            "decimals": {
+                "title": "Round to",
+                "words": {
+                    "round": "round",
+                    "to": "to",
+                    "decimals": "decimals"
+                },
+                "labels": {
+                    "number": "Number",
+                    "decimals": "Decimals"
+                }
+            },
+            "average": {
+                "title": "Average",
+                "short": "average",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "sum": {
+                "title": "Sum",
+                "short": "sum",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "min": {
+                "title": "Min",
+                "short": "min",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "max": {
+                "title": "Max",
+                "short": "max",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "len": {
+                "title": "Length",
+                "short": "length",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "clamp": {
+                "title": "Clamp",
+                "words": {
+                    "clamp": "clamp",
+                    "between": "between",
+                    "and": "and"
+                },
+                "labels": {
+                    "number": "Number",
+                    "minimum": "At least",
+                    "maximum": "At most"
+                }
+            },
+            "difference": {
+                "title": "Difference",
+                "words": {
+                    "difference": "difference"
+                },
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "seconds": {
+                "title": "Seconds",
+                "short": "seconds",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "minutes": {
+                "title": "Minutes",
+                "short": "minutes",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "hours": {
+                "title": "Hours",
+                "short": "hours",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "days": {
+                "title": "Days",
+                "short": "days",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "weeks": {
+                "title": "Weeks",
+                "short": "weeks",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "random": {
+                "words": {
+                    "random": "random"
+                }
+            },
+            "statcost": {
+                "title": "Attribute cost",
+                "short": "attribute cost",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "statsum": {
+                "title": "Total attribute cost",
+                "short": "total attribute cost",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "expneeded": {
+                "title": "Experience needed",
+                "short": "experience needed",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "equal": {
+                "title": "Equal",
+                "short": "=",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "not_equal": {
+                "title": "Not equal",
+                "short": "≠",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "greater": {
+                "title": "Greater than",
+                "short": ">",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "greater_equal": {
+                "title": "Greater or equal",
+                "short": "≥",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "lower": {
+                "title": "Less than",
+                "short": "<",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "lower_equal": {
+                "title": "Less or equal",
+                "short": "≤",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "like": {
+                "title": "Matches",
+                "short": "matches",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "and": {
+                "title": "And",
+                "short": "and",
+                "add": "Add condition"
+            },
+            "or": {
+                "title": "Or",
+                "short": "or",
+                "add": "Add condition"
+            },
+            "not": {
+                "title": "Not",
+                "words": {
+                    "not": "not"
+                },
+                "labels": {
+                    "condition": "Condition"
+                }
+            },
+            "includes": {
+                "title": "Includes",
+                "short": "includes",
+                "labels": {
+                    "array": "List",
+                    "value": "Value"
+                }
+            },
+            "excludes": {
+                "title": "Excludes",
+                "short": "excludes",
+                "labels": {
+                    "array": "List",
+                    "value": "Value"
+                }
+            },
+            "some": {
+                "title": "Some",
+                "short": "some",
+                "words": {
+                    "in": "in",
+                    "where": "where"
+                },
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "where": "Where"
+                }
+            },
+            "all": {
+                "title": "Every",
+                "short": "every",
+                "words": {
+                    "in": "in",
+                    "where": "where"
+                },
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "where": "Where"
+                }
+            },
+            "presence": {
+                "title": "Exists",
+                "words": {
+                    "exists": "exists"
+                },
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "if": {
+                "title": "If",
+                "words": {
+                    "when": "when",
+                    "or_when": "or when",
+                    "then": "then",
+                    "otherwise": "otherwise"
+                },
+                "labels": {
+                    "when": "When",
+                    "or_when": "Or when",
+                    "then": "then",
+                    "otherwise": "Otherwise"
+                },
+                "add": "Add condition"
+            },
+            "concat": {
+                "title": "Concat",
+                "words": {
+                    "concat": "concat"
+                },
+                "add": "Add text"
+            },
+            "date": {
+                "title": "Date",
+                "short": "date",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "time": {
+                "title": "Time",
+                "short": "time",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "datetime": {
+                "title": "Date and time",
+                "short": "date and time",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "duration": {
+                "title": "Duration",
+                "short": "duration",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "weekday": {
+                "title": "Weekday",
+                "short": "weekday",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "nnumber": {
+                "title": "Short number",
+                "short": "short number",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "fnumber": {
+                "title": "Spaced number",
+                "short": "spaced number",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "small": {
+                "title": "Small text",
+                "short": "small text",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "stringify": {
+                "title": "Text",
+                "short": "text",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "sign": {
+                "title": "Sign",
+                "short": "sign",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "fixed": {
+                "title": "Fixed",
+                "short": "fixed",
+                "labels": {
+                    "number": "Number",
+                    "decimals": "Decimals"
+                }
+            },
+            "enumber": {
+                "title": "Exponential",
+                "short": "exponential",
+                "labels": {
+                    "number": "Number",
+                    "decimals": "Decimals"
+                }
+            },
+            "truncate_string": {
+                "title": "Truncate",
+                "words": {
+                    "truncate": "truncate",
+                    "letters_of": "letters of"
+                },
+                "labels": {
+                    "letters": "Letters",
+                    "text": "Text"
+                }
+            },
+            "format": {
+                "title": "Format",
+                "words": {
+                    "format": "format"
+                },
+                "labels": {
+                    "text": "Text",
+                    "value_number": "Value #{number}"
+                },
+                "add": "Add value"
+            },
+            "join": {
+                "title": "Join",
+                "words": {
+                    "join": "join",
+                    "with": "with"
+                },
+                "labels": {
+                    "array": "List",
+                    "between": "Between"
+                }
+            },
+            "class_img": {
+                "title": "Class image",
+                "short": "class image",
+                "labels": {
+                    "value": "Value",
+                    "size": "Size"
+                }
+            },
+            "img": {
+                "title": "Image",
+                "short": "image",
+                "labels": {
+                    "value": "Value",
+                    "size": "Size"
+                }
+            },
+            "gradient": {
+                "title": "Gradient",
+                "words": {
+                    "gradient": "gradient"
+                },
+                "labels": {
+                    "value": "Value",
+                    "at": "At",
+                    "color": "Color"
+                },
+                "add": "Add step"
+            },
+            "rgb": {
+                "title": "RGB",
+                "short": "rgb",
+                "labels": {
+                    "red": "Red",
+                    "green": "Green",
+                    "blue": "Blue"
+                }
+            },
+            "rgba": {
+                "title": "RGBA",
+                "short": "rgba",
+                "labels": {
+                    "red": "Red",
+                    "green": "Green",
+                    "blue": "Blue",
+                    "opacity": "Opacity"
+                }
+            },
+            "hsl": {
+                "title": "HSL",
+                "short": "hsl",
+                "labels": {
+                    "hue": "Hue",
+                    "saturation": "Saturation",
+                    "lightness": "Lightness"
+                }
+            },
+            "dualcolor": {
+                "title": "Dual color",
+                "words": {
+                    "up_to": "up to",
+                    "percent_then": "% then"
+                },
+                "labels": {
+                    "color": "Color",
+                    "up_to": "Up to %",
+                    "then": "Then"
+                }
+            },
+            "lingradient": {
+                "title": "Linear gradient",
+                "words": {
+                    "linear_gradient": "linear gradient"
+                },
+                "labels": {
+                    "angle": "Angle",
+                    "color": "Color",
+                    "width": "Width"
+                },
+                "add": "Add stripe"
+            },
+            "array_of": {
+                "title": "List",
+                "words": {
+                    "array": "list"
+                },
+                "add": "Add entry"
+            },
+            "map": {
+                "title": "Map",
+                "words": {
+                    "map": "map",
+                    "take": "take"
+                },
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "take": "Take"
+                }
+            },
+            "filter": {
+                "title": "Filter",
+                "words": {
+                    "where": "where"
+                },
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "keep_when": "Keep when"
+                }
+            },
+            "loop_index": {
+                "words": {
+                    "loop_index": "index"
+                }
+            },
+            "sort": {
+                "title": "Sort",
+                "words": {
+                    "sort": "sort",
+                    "by": "by"
+                },
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "by": "By",
+                    "order": "Order"
+                },
+                "options": {
+                    "highest": "highest first",
+                    "lowest": "lowest first"
+                }
+            },
+            "distinct": {
+                "title": "Unique",
+                "short": "unique",
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "flatten": {
+                "title": "Flatten",
+                "short": "flatten",
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "array": {
+                "title": "To list",
+                "short": "to list",
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "makearray": {
+                "title": "Repeat",
+                "labels": {
+                    "value": "Value",
+                    "times": "Times"
+                }
+            },
+            "makesequence": {
+                "title": "Sequence",
+                "words": {
+                    "sequence": "sequence",
+                    "to": "to"
+                },
+                "labels": {
+                    "from": "From",
+                    "to": "To"
+                }
+            },
+            "at": {
+                "title": "At",
+                "words": {
+                    "at": "at",
+                    "of": "of"
+                },
+                "labels": {
+                    "number": "Number",
+                    "array": "List"
+                }
+            },
+            "indexof": {
+                "title": "Index of",
+                "words": {
+                    "index_of": "index of",
+                    "in": "in"
+                },
+                "labels": {
+                    "value": "Value",
+                    "array": "List"
+                }
+            },
+            "slice": {
+                "title": "Slice",
+                "words": {
+                    "slice": "slice",
+                    "to": "to",
+                    "of": "of"
+                },
+                "labels": {
+                    "from": "From",
+                    "to": "To",
+                    "array": "List"
+                }
+            },
+            "now": {
+                "words": {
+                    "now": "now"
+                }
+            },
+            "property": {
+                "title": "Property",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "name": "Name",
+                    "of": "Of"
+                }
+            },
+            "object": {
+                "title": "Object",
+                "words": {
+                    "object": "object"
+                },
+                "labels": {
+                    "name": "Name",
+                    "value": "Value"
+                },
+                "add": "Add value"
+            },
+            "tracker": {
+                "title": "Tracker",
+                "words": {
+                    "tracker": "tracker"
+                },
+                "labels": {
+                    "name": "Name"
+                }
+            },
+            "log": {
+                "title": "Log",
+                "words": {
+                    "log": "log"
+                },
+                "labels": {
+                    "value": "Value"
+                }
+            }
+        },
+        "shows": "Shows",
+        "image": "Image",
+        "image_size": "Image size",
+        "size": "Size",
+        "image_width": "Image width",
+        "image_height": "Image height",
+        "link": "Link",
+        "height": "Height",
+        "fit": "Fit",
+        "fill": "Fill",
+        "fixed": "Fixed",
+        "appearance": "Appearance",
+        "cell": "Cell",
+        "look": "Look"
+    },
+    "grid_editor": {
+        "slot": "Slot #{number}",
+        "empty": "Empty",
+        "add_top": "Add a slot above",
+        "add_right": "Add a slot to the right",
+        "add_bottom": "Add a slot below",
+        "add_left": "Add a slot to the left",
+        "delete_slot": "Delete slot",
+        "gap": "Gap",
+        "gap_columns": "Gap between columns",
+        "gap_rows": "Gap between rows"
+    },
+    "color_picker": {
+        "area": "Saturation and brightness",
+        "area_value": "Saturation #{saturation}%, brightness #{brightness}%",
+        "hue": "Hue",
+        "hex": "Hex color"
     }
 }

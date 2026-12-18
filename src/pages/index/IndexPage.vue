@@ -143,7 +143,7 @@ const managing = ref(false)
 const favorites = ref(Site.options.favorite_tools)
 
 const tools = computed<IndexTool[]>(() =>
-  TOOLS.map((tool) => {
+  TOOLS.filter((tool) => !tool.hidden).map((tool) => {
     if (tool.group === 'community') {
       return { key: tool.key, href: tool.href, title: localize(`${tool.key}.title`), author: tool.author, description: localize(`${tool.key}.desc`), icon: tool.icon, group: tool.group, external: true }
     } else {

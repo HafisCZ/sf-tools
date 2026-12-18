@@ -1,0 +1,116 @@
+:root {
+  --color-page: #0f0f10;
+  --color-surface: #17181a;
+  --color-surface-hover: #1f2021;
+  --color-dialog: #0b0b0c;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  --radius-sm: 3px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+}
+
+.sftools-table {
+  margin-top: 0;
+}
+
+#app > header {
+  background-color: var(--color-page);
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  box-shadow: none;
+}
+
+input.bg-surface,
+textarea.bg-surface,
+button.bg-surface[aria-haspopup="menu"]:not(.font-bold),
+div.bg-surface:has(> div > textarea) {
+  background-color: var(--color-dialog);
+}
+
+button.font-bold.bg-surface {
+  background-color: #2a2b2c;
+}
+
+button.font-bold.bg-surface:enabled:hover {
+  background-color: #333435;
+}
+
+button.font-bold.px-4 {
+  font-size: 12px;
+}
+
+button.font-bold.bg-accent {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fixed[data-content-container] {
+  border-color: var(--color-line);
+  background-color: #232425;
+}
+
+[role="dialog"] {
+  border-color: var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+[role="dialog"] h5 {
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+[role="dialog"] > div:last-child:has(> button) {
+  justify-content: flex-end;
+}
+
+[role="dialog"] > div:last-child > button.w-full {
+  width: auto;
+}
+
+[data-edit-panel] h6 {
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+[data-edit-panel] aside > div:first-child h6 {
+  font-size: 15px !important;
+}
+
+[data-edit-panel] aside > div:first-child nav button {
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+[data-edit-panel] aside > div:first-child nav button[aria-current="true"] {
+  font-size: 15px;
+}
+
+[data-edit-panel] [role="tablist"] {
+  align-items: stretch;
+  height: 42px;
+  padding-block: 0;
+}
+
+[data-edit-panel] [role="tab"] {
+  display: flex;
+  align-items: center;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  color: rgb(255 255 255 / 0.62);
+}
+
+[data-edit-panel] [role="tab"][aria-selected="true"] {
+  border-bottom-color: var(--color-accent);
+  color: white;
+}
+
+@media (max-width: 1720px) {
+  [data-edit-panel] [role="tab"] {
+    padding-inline: 6px;
+  }
+}

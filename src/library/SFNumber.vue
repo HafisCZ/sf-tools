@@ -13,8 +13,8 @@
         type="text"
         :inputmode="allowsDecimals ? 'decimal' : 'numeric'"
         :placeholder="props.placeholder"
-        class="w-full rounded-md border bg-surface py-2 leading-5 text-body outline-none read-only:text-muted read-only:caret-transparent placeholder:text-faint"
-        :class="[BORDER_CLASSES[validationResult?.[0] ?? 'default'], props.prefix ? 'pl-6' : 'pl-3', props.suffix ? 'pr-8' : 'pr-3', { 'text-center': props.centered }]"
+        class="w-full rounded-md border bg-surface leading-5 text-body outline-none read-only:text-muted read-only:caret-transparent placeholder:text-faint"
+        :class="[props.size === 'sm' ? 'py-1.5' : 'py-2', BORDER_CLASSES[validationResult?.[0] ?? 'default'], props.prefix ? 'pl-6' : 'pl-3', props.suffix ? 'pr-8' : 'pr-3', { 'text-center': props.centered }]"
         :aria-invalid="validationResult?.[0] === 'error'"
         :aria-describedby="descriptionId"
         @change="clampValue"
@@ -91,6 +91,10 @@ const props = defineProps<
      * Where the validation message shows: under the field, or over the page while the field has focus
      */
     validationPosition?: 'inline' | 'floating'
+    /**
+     * Height of the field, `sm` for dense panels
+     */
+    size?: 'sm' | 'md'
   }
 >()
 

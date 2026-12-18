@@ -12,16 +12,26 @@ import { faSquare } from '@fortawesome/free-regular-svg-icons/faSquare'
 import { faSquareCheck } from '@fortawesome/free-regular-svg-icons/faSquareCheck'
 import { faStar } from '@fortawesome/free-regular-svg-icons/faStar'
 import { faTrashCan } from '@fortawesome/free-regular-svg-icons/faTrashCan'
+import { faAlignLeft } from '@fortawesome/free-solid-svg-icons/faAlignLeft'
 import { faAnglesDown } from '@fortawesome/free-solid-svg-icons/faAnglesDown'
 import { faArrowDown } from '@fortawesome/free-solid-svg-icons/faArrowDown'
+import { faArrowDownWideShort } from '@fortawesome/free-solid-svg-icons/faArrowDownWideShort'
 import { faArrowLeft } from '@fortawesome/free-solid-svg-icons/faArrowLeft'
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons/faArrowRight'
 import { faArrowRightArrowLeft } from '@fortawesome/free-solid-svg-icons/faArrowRightArrowLeft'
+import { faArrowUp } from '@fortawesome/free-solid-svg-icons/faArrowUp'
+import { faArrowUpShortWide } from '@fortawesome/free-solid-svg-icons/faArrowUpShortWide'
+import { faArrowsLeftRight } from '@fortawesome/free-solid-svg-icons/faArrowsLeftRight'
+import { faArrowsLeftRightToLine } from '@fortawesome/free-solid-svg-icons/faArrowsLeftRightToLine'
+import { faArrowsUpDown } from '@fortawesome/free-solid-svg-icons/faArrowsUpDown'
 import { faAt } from '@fortawesome/free-solid-svg-icons/faAt'
 import { faBarsStaggered } from '@fortawesome/free-solid-svg-icons/faBarsStaggered'
 import { faBasketShopping } from '@fortawesome/free-solid-svg-icons/faBasketShopping'
+import { faBold } from '@fortawesome/free-solid-svg-icons/faBold'
 import { faBolt } from '@fortawesome/free-solid-svg-icons/faBolt'
 import { faBone } from '@fortawesome/free-solid-svg-icons/faBone'
 import { faBook } from '@fortawesome/free-solid-svg-icons/faBook'
+import { faBookmark } from '@fortawesome/free-solid-svg-icons/faBookmark'
 import { faBoxArchive } from '@fortawesome/free-solid-svg-icons/faBoxArchive'
 import { faBoxOpen } from '@fortawesome/free-solid-svg-icons/faBoxOpen'
 import { faBug } from '@fortawesome/free-solid-svg-icons/faBug'
@@ -50,6 +60,7 @@ import { faEnvelope } from '@fortawesome/free-solid-svg-icons/faEnvelope'
 import { faEraser } from '@fortawesome/free-solid-svg-icons/faEraser'
 import { faExclamation } from '@fortawesome/free-solid-svg-icons/faExclamation'
 import { faExpand } from '@fortawesome/free-solid-svg-icons/faExpand'
+import { faEye } from '@fortawesome/free-solid-svg-icons/faEye'
 import { faEyeLowVision } from '@fortawesome/free-solid-svg-icons/faEyeLowVision'
 import { faEyeSlash } from '@fortawesome/free-solid-svg-icons/faEyeSlash'
 import { faFile } from '@fortawesome/free-solid-svg-icons/faFile'
@@ -67,12 +78,15 @@ import { faFont } from '@fortawesome/free-solid-svg-icons/faFont'
 import { faFrog } from '@fortawesome/free-solid-svg-icons/faFrog'
 import { faGear } from '@fortawesome/free-solid-svg-icons/faGear'
 import { faGlobe } from '@fortawesome/free-solid-svg-icons/faGlobe'
+import { faGripVertical } from '@fortawesome/free-solid-svg-icons/faGripVertical'
 import { faHashtag } from '@fortawesome/free-solid-svg-icons/faHashtag'
 import { faHatWizard } from '@fortawesome/free-solid-svg-icons/faHatWizard'
 import { faHeading } from '@fortawesome/free-solid-svg-icons/faHeading'
 import { faHeartCrack } from '@fortawesome/free-solid-svg-icons/faHeartCrack'
 import { faHeartPulse } from '@fortawesome/free-solid-svg-icons/faHeartPulse'
 import { faHorse } from '@fortawesome/free-solid-svg-icons/faHorse'
+import { faImage } from '@fortawesome/free-solid-svg-icons/faImage'
+import { faItalic } from '@fortawesome/free-solid-svg-icons/faItalic'
 import { faLanguage } from '@fortawesome/free-solid-svg-icons/faLanguage'
 import { faLink } from '@fortawesome/free-solid-svg-icons/faLink'
 import { faLinkSlash } from '@fortawesome/free-solid-svg-icons/faLinkSlash'
@@ -120,6 +134,7 @@ import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons/faTrian
 import { faTrophy } from '@fortawesome/free-solid-svg-icons/faTrophy'
 import { faUpload } from '@fortawesome/free-solid-svg-icons/faUpload'
 import { faUser } from '@fortawesome/free-solid-svg-icons/faUser'
+import { faUserGroup } from '@fortawesome/free-solid-svg-icons/faUserGroup'
 import { faUserLock } from '@fortawesome/free-solid-svg-icons/faUserLock'
 import { faUsers } from '@fortawesome/free-solid-svg-icons/faUsers'
 import { faWallet } from '@fortawesome/free-solid-svg-icons/faWallet'
@@ -128,16 +143,26 @@ import { faWrench } from '@fortawesome/free-solid-svg-icons/faWrench'
 import { faXmark } from '@fortawesome/free-solid-svg-icons/faXmark'
 
 export const ICONS = {
+  'align-left': faAlignLeft,
   'angles-down': faAnglesDown,
   'arrow-down': faArrowDown,
+  'arrow-down-wide-short': faArrowDownWideShort,
   'arrow-left': faArrowLeft,
+  'arrow-right': faArrowRight,
   'arrow-right-arrow-left': faArrowRightArrowLeft,
+  'arrow-up': faArrowUp,
+  'arrow-up-short-wide': faArrowUpShortWide,
+  'arrows-left-right': faArrowsLeftRight,
+  'arrows-left-right-to-line': faArrowsLeftRightToLine,
+  'arrows-up-down': faArrowsUpDown,
   at: faAt,
   'bars-staggered': faBarsStaggered,
   'basket-shopping': faBasketShopping,
+  bold: faBold,
   bolt: faBolt,
   bone: faBone,
   book: faBook,
+  bookmark: faBookmark,
   'box-archive': faBoxArchive,
   'box-open': faBoxOpen,
   bug: faBug,
@@ -173,6 +198,7 @@ export const ICONS = {
   eraser: faEraser,
   exclamation: faExclamation,
   expand: faExpand,
+  eye: faEye,
   'eye-low-vision': faEyeLowVision,
   'eye-slash': faEyeSlash,
   file: faFile,
@@ -190,12 +216,15 @@ export const ICONS = {
   frog: faFrog,
   gear: faGear,
   globe: faGlobe,
+  'grip-vertical': faGripVertical,
   hashtag: faHashtag,
   'hat-wizard': faHatWizard,
   heading: faHeading,
   'heart-crack': faHeartCrack,
   'heart-pulse': faHeartPulse,
   horse: faHorse,
+  image: faImage,
+  italic: faItalic,
   keyboard: faKeyboard,
   language: faLanguage,
   lightbulb: faLightbulb,
@@ -249,6 +278,7 @@ export const ICONS = {
   trophy: faTrophy,
   upload: faUpload,
   user: faUser,
+  'user-group': faUserGroup,
   'user-lock': faUserLock,
   users: faUsers,
   wallet: faWallet,

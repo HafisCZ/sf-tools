@@ -1,7 +1,7 @@
 import { getColorFromGradient, getColorFromGradientObject, getColorFromHSLA, getColorFromRGBA, getCSSColor } from '@utils/colors'
 import { formatDate, formatDigitGroups, formatDurationClock, formatNamedNumber } from '@utils/formatting'
 import { globalLocalize } from '@utils/localization'
-import { arrayFromIndexes, getClassImageUrl, maximum, minimum, sequence, sum, toArray, truncate } from '@utils/utils'
+import { arrayFromIndexes, clamp, getClassImageUrl, maximum, minimum, sequence, sum, toArray, truncate } from '@utils/utils'
 import { type ItemModel } from '~/core/models/item'
 import { PlayerModel, type PlayerPotion } from '~/core/models/player'
 import { ModelUtils } from '~/core/models/utils'
@@ -43,12 +43,19 @@ export type HeaderMapping = {
   }[]
 }
 
+export type ExpressionElementType = 'number' | 'text' | 'boolean' | 'object' | 'entity'
+
+export type ExpressionValueType = ExpressionElementType | `${ExpressionElementType}[]`
+
 type ExpressionConfigFlags = {
   syntax?: string
   isInternal?: boolean
   noCache?: boolean
   isComputed?: boolean
   isDeprecated?: string
+  value?: ExpressionValueType
+  nameEnumeration?: string
+  compat?: ('player' | 'group')[]
 }
 
 export type ExpressionConfigEntry = Omit<ExpressionConfigFlags, 'syntax'> & {
@@ -598,7 +605,10 @@ DEFAULT_EXPRESSION_CONFIG.register(
       values[i] = self.evalMappedArray(array[i], args[1], i, array, mapper, array.segmented, scope)
     }
 
-    return array.filter((_, i) => values[i])
+    const filtered: SegmentedArray = array.filter((_, i) => values[i])
+    filtered.segmented = array.segmented
+
+    return filtered
   },
   { syntax: 'filter(<array>, <context>)' }
 )
@@ -1169,9 +1179,15 @@ TABLE_EXPRESSION_CONFIG.register(
   { isDeprecated: 'current' }
 )
 
-TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'current', function (scope) {
-  return scope.current
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'current',
+  function (scope) {
+    return scope.current
+  },
+  { value: 'entity' }
+)
 
 TABLE_EXPRESSION_CONFIG.register(
   'variable',
@@ -1183,29 +1199,73 @@ TABLE_EXPRESSION_CONFIG.register(
   { isDeprecated: 'compare' }
 )
 
-TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'compare', function (scope) {
-  return scope.compare
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'compare',
+  function (scope) {
+    return scope.compare
+  },
+  { value: 'entity' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'database', function () {
-  return DatabaseManager
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'row',
+  function (scope) {
+    return scope.get('row')
+  },
+  { noCache: true, value: 'entity' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'entries', function (scope) {
-  if (scope.current) {
-    if (DatabaseManager.isPlayer(scope.current.LinkId)) {
-      return DatabaseManager.getPlayer(scope.current.LinkId)?.List
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'item',
+  function (scope) {
+    return scope.get('item')
+  },
+  { noCache: true, value: 'entity' }
+)
+
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'database',
+  function () {
+    return DatabaseManager
+  },
+  { value: 'object' }
+)
+
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'entries',
+  function (scope) {
+    if (scope.current) {
+      if (DatabaseManager.isPlayer(scope.current.LinkId)) {
+        return DatabaseManager.getPlayer(scope.current.LinkId)?.List
+      } else {
+        return DatabaseManager.getGroup(scope.current.LinkId)?.List
+      }
     } else {
-      return DatabaseManager.getGroup(scope.current.LinkId)?.List
+      return undefined
     }
-  } else {
-    return undefined
-  }
-})
+  },
+  { value: 'entity[]' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'table_array', function (scope) {
-  return scope.env.tableArrayCurrent
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'table_array',
+  function (scope) {
+    return scope.env.tableArrayCurrent
+  },
+  { value: 'entity[]' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'table_array_unfiltered', function (scope) {
   return scope.env.globalArrayCurrent
@@ -1237,21 +1297,45 @@ TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'row_index', function (sco
   return scope.env.rowIndexes && scope.current ? scope.env.rowIndexes[`${scope.current.LinkId}_${scope.current.Timestamp}`] : undefined
 })
 
-TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'joined', function (scope) {
-  return scope.env.listJoined
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'joined',
+  function (scope) {
+    return scope.env.listJoined
+  },
+  { value: 'text[]' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'missing', function (scope) {
-  return scope.env.listMissing
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'missing',
+  function (scope) {
+    return scope.env.listMissing
+  },
+  { value: 'text[]' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'kicked', function (scope) {
-  return scope.env.listKicked
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'kicked',
+  function (scope) {
+    return scope.env.listKicked
+  },
+  { value: 'text[]' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'classes', function (scope) {
-  return scope.env.listClasses
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'classes',
+  function (scope) {
+    return scope.env.listClasses
+  },
+  { value: 'object' }
+)
 
 /*
   Scope functions
@@ -1282,6 +1366,13 @@ TABLE_EXPRESSION_CONFIG.register('function', 'scope', 'tracker', function (self,
   } else {
     return undefined
   }
+})
+
+TABLE_EXPRESSION_CONFIG.register('function', 'scope', 'let', function (self, scope, node) {
+  const args = node.args as ExpressionNode[]
+  const value = self.evalInternal(scope, args[1])
+
+  return self.evalInternal(scope.clone().add({ [args[0] as string]: value }), args[2])
 })
 
 /*
@@ -1340,7 +1431,7 @@ TABLE_EXPRESSION_CONFIG.register('function', 'value', 'abs', function (value: nu
 })
 
 TABLE_EXPRESSION_CONFIG.register('function', 'value', 'sign', function (value: number) {
-  return value >= 0 ? '+' : '-'
+  return value > 0 ? '+' : value < 0 ? '-' : ''
 })
 
 TABLE_EXPRESSION_CONFIG.register('function', 'value', 'pow', function (value: number, exp: number) {
@@ -1375,6 +1466,18 @@ TABLE_EXPRESSION_CONFIG.register('function', 'value', 'fixed', function (value: 
   }
 })
 
+TABLE_EXPRESSION_CONFIG.register('function', 'value', 'decimals', function (value: number, count: number) {
+  return isNaN(value) ? undefined : Number(Number(value).toFixed(clamp(Math.round(count) || 0, 0, 20)))
+})
+
+TABLE_EXPRESSION_CONFIG.register('function', 'value', 'clamp', function (value: number, minimum: number, maximum: number) {
+  return isNaN(value) ? undefined : clamp(value, minimum, maximum)
+})
+
+TABLE_EXPRESSION_CONFIG.register('function', 'value', 'concat', function (...values: unknown[]) {
+  return values.filter((value) => value != undefined).join('')
+})
+
 TABLE_EXPRESSION_CONFIG.register('function', 'value', 'datetime', function (value: number) {
   if (isNaN(value) || value < 0) {
     return undefined
@@ -1389,6 +1492,10 @@ TABLE_EXPRESSION_CONFIG.register('function', 'value', 'time', function (value: n
   } else {
     return formatDate(value, false, true)
   }
+})
+
+TABLE_EXPRESSION_CONFIG.register('function', 'value', 'weekday', function (value: number) {
+  return isNaN(value) || value < 0 ? undefined : new Date(value).toLocaleDateString(undefined, { weekday: 'long' })
 })
 
 TABLE_EXPRESSION_CONFIG.register('function', 'value', 'duration', function (value: number) {
@@ -1549,11 +1656,17 @@ TABLE_EXPRESSION_CONFIG.register('function', 'value', 'get_day', function (value
 /*
 Public headers
 */
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Name', {
-  expr: (p) => p.Name,
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Name',
+  {
+    expr: (p) => p.Name,
+    difference: false,
+    statistics: false
+  },
+  { value: 'text', compat: ['player', 'group'] }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'ID', {
   expr: (p) => p.ID,
@@ -1561,43 +1674,79 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'ID', {
   statistics: false
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Identifier', {
-  expr: (p) => p.Identifier,
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Identifier',
+  {
+    expr: (p) => p.Identifier,
+    difference: false,
+    statistics: false
+  },
+  { value: 'text', compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Link Identifier', {
-  expr: (p) => p.LinkId,
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Link Identifier',
+  {
+    expr: (p) => p.LinkId,
+    difference: false,
+    statistics: false
+  },
+  { value: 'text' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Prefix', {
-  expr: (p) => p.Prefix,
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Prefix',
+  {
+    expr: (p) => p.Prefix,
+    difference: false,
+    statistics: false
+  },
+  { value: 'text', compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Own', {
-  expr: (p) => p.Own,
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Own',
+  {
+    expr: (p) => p.Own,
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean', compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Description', {
-  expr: (p) => p.Description,
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Description',
+  {
+    expr: (p) => p.Description,
+    difference: false,
+    statistics: false
+  },
+  { value: 'text' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Role', {
-  expr: (p) => p.Group?.Role,
-  flip: true,
-  format: (p, x: number) => (x ? globalLocalize(`general.rank${x}`) : ''),
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Role',
+  {
+    expr: (p) => p.Group?.Role,
+    flip: true,
+    format: (p, x: number) => (x ? globalLocalize(`general.rank${x}`) : ''),
+    difference: false,
+    statistics: false
+  },
+  { nameEnumeration: 'GroupRoles' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Level', {
   expr: (p) => p.Level
@@ -1607,20 +1756,38 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Server ID', {
   expr: (p) => p.ServerId
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Server', {
-  expr: (p) => Playa.getServerUrlById(p.ServerId)
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Server',
+  {
+    expr: (p) => Playa.getServerUrlById(p.ServerId)
+  },
+  { value: 'text', compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Guild', {
-  expr: (p) => p.Group?.Name,
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Guild',
+  {
+    expr: (p) => p.Group?.Name,
+    difference: false,
+    statistics: false
+  },
+  { value: 'text' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Items', {
-  expr: (p) => p.Items,
-  disabled: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Items',
+  {
+    expr: (p) => p.Items,
+    disabled: true
+  },
+  { value: 'object[]' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Strength', {
   expr: (p) => p.Strength?.Total
@@ -2104,10 +2271,16 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Maximum Damage Reduction',
   expr: (p) => p.Config?.MaximumDamageReduction
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Life Potion', {
-  expr: (p) => p.Potions?.Life == 25,
-  format: 'boolean'
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Life Potion',
+  {
+    expr: (p) => p.Potions?.Life == 25,
+    format: 'boolean'
+  },
+  { value: 'boolean' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Life Potion Index', {
   expr: (p) => p.Potions?.LifeIndex,
@@ -2127,12 +2300,18 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Action Index', {
   statistics: false
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Status', {
-  expr: (p) => p.Action?.Status,
-  format: (p, x: number) => globalLocalize(`general.action${x}`),
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Status',
+  {
+    expr: (p) => p.Action?.Status,
+    format: (p, x: number) => globalLocalize(`general.action${x}`),
+    difference: false,
+    statistics: false
+  },
+  { nameEnumeration: 'PlayerActions' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Action Finish', {
   expr: (p) => p.Action?.Finish,
@@ -2142,12 +2321,18 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Action Finish', {
   statistics: false
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Action Unclaimed', {
-  expr: (p) => p.OriginalAction && p.OriginalAction.Status < 0,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Action Unclaimed',
+  {
+    expr: (p) => p.OriginalAction && p.OriginalAction.Status < 0,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Health', {
   expr: (p) => p.Health,
@@ -2433,13 +2618,19 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Lightning Damage 2', {
   width: 160
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Class', {
-  expr: (p) => p.Class,
-  format: (p, x: number) => globalLocalize(`general.class${x}`),
-  flip: true,
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Class',
+  {
+    expr: (p) => p.Class,
+    format: (p, x: number) => globalLocalize(`general.class${x}`),
+    flip: true,
+    difference: false,
+    statistics: false
+  },
+  { nameEnumeration: 'Classes' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Race', {
   expr: (p) => p.Race,
@@ -2455,16 +2646,28 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Gender', {
   statistics: false
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Rank', {
-  expr: (p) => p.Rank,
-  flip: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Rank',
+  {
+    expr: (p) => p.Rank,
+    flip: true
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Mount', {
-  expr: (p) => p.Mount,
-  format: (p, x: number) => (x ? `${['', 10, 20, 30, 50][x]}%` : ''),
-  difference: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Mount',
+  {
+    expr: (p) => p.Mount,
+    format: (p, x: number) => (x ? `${['', 10, 20, 30, 50][x]}%` : ''),
+    difference: false
+  },
+  { nameEnumeration: 'MountSizes' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Awards', {
   expr: (p) => p.Achievements?.Owned,
@@ -2504,13 +2707,19 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Fortress Rank', {
   width: 130
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Building', {
-  expr: (p) => p.Fortress?.Upgrade?.Building,
-  width: 180,
-  format: (p, x: number) => (x >= 0 ? globalLocalize(`general.buildings.fortress${x + 1}`) : ''),
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Building',
+  {
+    expr: (p) => p.Fortress?.Upgrade?.Building,
+    width: 180,
+    format: (p, x: number) => (x >= 0 ? globalLocalize(`general.buildings.fortress${x + 1}`) : ''),
+    difference: false,
+    statistics: false
+  },
+  { nameEnumeration: 'FortressBuildings' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Building Finish', {
   expr: (p) => p.Fortress?.Upgrade?.Finish,
@@ -2526,12 +2735,18 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Building Start', {
   statistics: false
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Timestamp', {
-  expr: (p) => p.Timestamp,
-  format: 'datetime',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Timestamp',
+  {
+    expr: (p) => p.Timestamp,
+    format: 'datetime',
+    difference: false,
+    statistics: false
+  },
+  { compat: ['player', 'group'] }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Guild Joined', {
   expr: (p) => p.Group?.Joined,
@@ -2741,26 +2956,44 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Mushrooms Found Without De
   expr: (p) => p.Deeds?.Progress?.MushroomsFoundWithoutDealer
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Pets Unlocked', {
-  expr: (p) => p.Achievements?.PetLover,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Pets Unlocked',
+  {
+    expr: (p) => p.Achievements?.PetLover,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Grail Unlocked', {
-  expr: (p) => p.Achievements?.Grail,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Grail Unlocked',
+  {
+    expr: (p) => p.Achievements?.Grail,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Hydra Dead', {
-  expr: (p) => p.Achievements?.Dehydration,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Hydra Dead',
+  {
+    expr: (p) => p.Achievements?.Dehydration,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'XP', {
   expr: (p) => p.XP,
@@ -2787,68 +3020,122 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Enchantments', {
   expr: (p) => Object.values(p.Items).reduce((col, i) => col + (i.HasEnchantment ? 1 : 0), 0)
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Archeological Aura', {
-  expr: (p) => (p.Items?.Head?.HasEnchantment ? 1 : 0),
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Archeological Aura',
+  {
+    expr: (p) => (p.Items?.Head?.HasEnchantment ? 1 : 0),
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Marios Beard', {
-  expr: (p) => (p.Items?.Body?.HasEnchantment ? 1 : 0),
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Marios Beard',
+  {
+    expr: (p) => (p.Items?.Body?.HasEnchantment ? 1 : 0),
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Shadow of the Cowboy', {
-  expr: (p) => (p.Items?.Hand?.HasEnchantment ? 1 : 0),
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Shadow of the Cowboy',
+  {
+    expr: (p) => (p.Items?.Hand?.HasEnchantment ? 1 : 0),
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', '36960 Feet Boots', {
-  expr: (p) => (p.Items?.Feet?.HasEnchantment ? 1 : 0),
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  '36960 Feet Boots',
+  {
+    expr: (p) => (p.Items?.Feet?.HasEnchantment ? 1 : 0),
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Unholy Acquisitiveness', {
-  expr: (p) => (p.Items?.Neck?.HasEnchantment ? 1 : 0),
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Unholy Acquisitiveness',
+  {
+    expr: (p) => (p.Items?.Neck?.HasEnchantment ? 1 : 0),
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Thirsty Wanderer', {
-  expr: (p) => (p.Items?.Belt?.HasEnchantment ? 1 : 0),
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Thirsty Wanderer',
+  {
+    expr: (p) => (p.Items?.Belt?.HasEnchantment ? 1 : 0),
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Grave Robbers Prayer', {
-  expr: (p) => (p.Items?.Ring?.HasEnchantment ? 1 : 0),
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Grave Robbers Prayer',
+  {
+    expr: (p) => (p.Items?.Ring?.HasEnchantment ? 1 : 0),
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Robber Baron Ritual', {
-  expr: (p) => (p.Items?.Misc?.HasEnchantment ? 1 : 0),
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Robber Baron Ritual',
+  {
+    expr: (p) => (p.Items?.Misc?.HasEnchantment ? 1 : 0),
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Sword of Vengeance', {
-  expr: (p) => (p.Items?.Wpn1?.HasEnchantment ? 1 : 0) + (p.Items?.Wpn2?.HasEnchantment ? 1 : 0),
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Sword of Vengeance',
+  {
+    expr: (p) => (p.Items?.Wpn1?.HasEnchantment ? 1 : 0) + (p.Items?.Wpn2?.HasEnchantment ? 1 : 0),
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Potion 1 Size', {
   expr: (p) => p.Potions[0].Size,
@@ -2889,47 +3176,83 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Potion 3 Type', {
   statistics: false
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Tags', {
-  expr: (p) => toArray(p.Data.tag),
-  format: (p, x: string[]) => x.join(', '),
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Tags',
+  {
+    expr: (p) => toArray(p.Data.tag),
+    format: (p, x: string[]) => x.join(', '),
+    difference: false,
+    statistics: false
+  },
+  { value: 'text[]' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Gold Frame', {
-  expr: (p) => p.Flags?.GoldFrame,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Gold Frame',
+  {
+    expr: (p) => p.Flags?.GoldFrame,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Twitch Frame', {
-  expr: (p) => p.Flags?.TwitchFrame,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Twitch Frame',
+  {
+    expr: (p) => p.Flags?.TwitchFrame,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Friendly Fire Frame', {
-  expr: (p) => p.Flags?.FriendlyFireFrame,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Friendly Fire Frame',
+  {
+    expr: (p) => p.Flags?.FriendlyFireFrame,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Official Creator', {
-  expr: (p) => p.Flags?.OfficialCreator,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Official Creator',
+  {
+    expr: (p) => p.Flags?.OfficialCreator,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Official Discord', {
-  expr: (p) => p.Flags?.OfficialDiscord,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Official Discord',
+  {
+    expr: (p) => p.Flags?.OfficialDiscord,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'public', 'GT Background', {
   expr: (p) => p.Flags?.GroupTournamentBackground,
@@ -2938,15 +3261,21 @@ TABLE_EXPRESSION_CONFIG.register('header', 'public', 'GT Background', {
   statistics: false
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Potions', {
-  expr: (p) => p.Potions,
-  format: (p, i: PlayerPotion) => i.Size,
-  order: (p) => sum(p.Potions.map((v) => v.Size)),
-  visible: false,
-  difference: false,
-  width: 33,
-  grouped: 3
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
+  'Potions',
+  {
+    expr: (p) => p.Potions,
+    format: (p, i: PlayerPotion) => i.Size,
+    order: (p) => sum(p.Potions.map((v) => v.Size)),
+    visible: false,
+    difference: false,
+    width: 33,
+    grouped: 3
+  },
+  { value: 'object[]' }
+)
 
 /*
   Group headers
@@ -2961,146 +3290,236 @@ function fetchPlayerGroupValue(object: ScriptEntity | undefined, ifPlayer: () =>
   }
 }
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild ID', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.ID,
-      () => obj.ID
-    ),
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild ID',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.ID,
+        () => obj.ID
+      ),
+    difference: false,
+    statistics: false
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Identifier', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Identifier,
-      () => obj.Identifier
-    ),
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Identifier',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Identifier,
+        () => obj.Identifier
+      ),
+    difference: false,
+    statistics: false
+  },
+  { value: 'text', compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Link Identifier', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.LinkId,
-      () => obj.LinkId
-    ),
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Link Identifier',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.LinkId,
+        () => obj.LinkId
+      ),
+    difference: false,
+    statistics: false
+  },
+  { value: 'text', compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Rank', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Rank,
-      () => obj.Rank
-    )
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Rank',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Rank,
+        () => obj.Rank
+      )
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Description', {
-  expr: (obj) => obj.Description,
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Description',
+  {
+    expr: (obj) => obj.Description,
+    difference: false,
+    statistics: false
+  },
+  { value: 'text' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Raids', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Raid,
-      () => obj.Raid
-    )
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Raids',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Raid,
+        () => obj.Raid
+      )
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Portal Floor', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.PortalFloor,
-      () => obj.PortalFloor
-    )
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Portal Floor',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.PortalFloor,
+        () => obj.PortalFloor
+      )
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Portal Life', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.PortalLife,
-      () => obj.PortalLife
-    )
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Portal Life',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.PortalLife,
+        () => obj.PortalLife
+      )
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Portal Percent', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.PortalPercent,
-      () => obj.PortalPercent
-    )
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Portal Percent',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.PortalPercent,
+        () => obj.PortalPercent
+      )
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Honor', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.Honor,
-      () => obj.Honor
-    ),
-  format: 'fnumber'
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Honor',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.Honor,
+        () => obj.Honor
+      ),
+    format: 'fnumber'
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Knights', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.TotalKnights,
-      () => obj.TotalKnights
-    )
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Knights',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.TotalKnights,
+        () => obj.TotalKnights
+      )
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Treasure', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => (obj.Group?.Group?.TotalTreasure || 0) + 2 * Math.min(obj.Group?.Group?.Raid ?? Math.max(0, obj.Dungeons.Raid), 50),
-      () => obj.TotalTreasure + 2 * Math.min(obj.Raid, 50)
-    )
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Treasure',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => (obj.Group?.Group?.TotalTreasure || 0) + 2 * Math.min(obj.Group?.Group?.Raid ?? Math.max(0, obj.Dungeons.Raid), 50),
+        () => obj.TotalTreasure + 2 * Math.min(obj.Raid, 50)
+      )
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Instructor', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => (obj.Group?.Group?.TotalInstructor || 0) + 2 * Math.min(obj.Group?.Group?.Raid ?? Math.max(0, obj.Dungeons.Raid), 50),
-      () => obj.TotalInstructor + 2 * Math.min(obj.Raid, 50)
-    )
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Instructor',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => (obj.Group?.Group?.TotalInstructor || 0) + 2 * Math.min(obj.Group?.Group?.Raid ?? Math.max(0, obj.Dungeons.Raid), 50),
+        () => obj.TotalInstructor + 2 * Math.min(obj.Raid, 50)
+      )
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Hydra', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.Hydra,
-      () => obj.Hydra
-    )
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Hydra',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.Hydra,
+        () => obj.Hydra
+      )
+  },
+  { compat: ['player', 'group'] }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Member Count', {
   expr: (obj) => obj.MembersTotal
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Attacking', {
-  expr: (obj) => obj.IsAttacking,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Attacking',
+  {
+    expr: (obj) => obj.IsAttacking,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Attacking ID', {
   expr: (obj) => obj.IsAttackingID,
@@ -3108,12 +3527,18 @@ TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Attacking ID', {
   statistics: false
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Defending', {
-  expr: (obj) => obj.IsUnderAttack,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Defending',
+  {
+    expr: (obj) => obj.IsUnderAttack,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Defending ID', {
   expr: (obj) => obj.IsUnderAttackID,
@@ -3122,6 +3547,10 @@ TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Defending ID', {
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Knights 15+', {
+  expr: (obj) => obj.TotalKnights15
+})
+
+TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Knights 15', {
   expr: (obj) => obj.TotalKnights15
 })
 
@@ -3162,83 +3591,131 @@ TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Pet Luck', {
   format: 'fnumber'
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Members', {
-  expr: (obj) => obj.Players,
-  disabled: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Members',
+  {
+    expr: (obj) => obj.Players,
+    disabled: true
+  },
+  { value: 'entity[]' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Battles', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.Battles,
-      () => obj.Battles
-    ),
-  disabled: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Battles',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.Battles,
+        () => obj.Battles
+      ),
+    disabled: true
+  },
+  { value: 'object[]', compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Hell Raids', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.Hellevator.Raids,
-      () => obj.Hellevator.Raids
-    ),
-  disabled: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Hell Raids',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.Hellevator.Raids,
+        () => obj.Hellevator.Raids
+      ),
+    disabled: true
+  },
+  { value: 'object[]', compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Hellevator Members', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.Hellevator.Members,
-      () => obj.Hellevator.Members
-    ),
-  disabled: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Hellevator Members',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.Hellevator.Members,
+        () => obj.Hellevator.Members
+      ),
+    disabled: true
+  },
+  { value: 'object[]', compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Hellevator Start', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.Hellevator.Start,
-      () => obj.Hellevator.Start
-    ),
-  format: 'datetime',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Hellevator Start',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.Hellevator.Start,
+        () => obj.Hellevator.Start
+      ),
+    format: 'datetime',
+    difference: false,
+    statistics: false
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild Hellevator End', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.Hellevator.End,
-      () => obj.Hellevator.End
-    ),
-  format: 'datetime',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild Hellevator End',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.Hellevator.End,
+        () => obj.Hellevator.End
+      ),
+    format: 'datetime',
+    difference: false,
+    statistics: false
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild GT Rank', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.Hellevator.Rank,
-      () => obj.Hellevator.Rank
-    )
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild GT Rank',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.Hellevator.Rank,
+        () => obj.Hellevator.Rank
+      )
+  },
+  { compat: ['player', 'group'] }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'group', 'Guild GT Tokens', {
-  expr: (obj) =>
-    fetchPlayerGroupValue(
-      obj,
-      () => obj.Group?.Group?.Hellevator.Tokens,
-      () => obj.Hellevator.Tokens
-    ),
-  format: 'fnumber'
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Guild GT Tokens',
+  {
+    expr: (obj) =>
+      fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group?.Hellevator.Tokens,
+        () => obj.Hellevator.Tokens
+      ),
+    format: 'fnumber'
+  },
+  { compat: ['player', 'group'] }
+)
 
 /*
   Protected headers
@@ -3303,33 +3780,57 @@ TABLE_EXPRESSION_CONFIG.register('header', 'protected', 'GT Maximum Floor', {
   expr: (p) => p.Hellevator?.FloorMax
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'protected', 'Hydra Attacked', {
-  expr: (p) => p.Group?.Actions?.Hydra,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'protected',
+  'Hydra Attacked',
+  {
+    expr: (p) => p.Group?.Actions?.Hydra,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'protected', 'Attack Joined', {
-  expr: (p) => p.Group?.Actions?.Attack,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'protected',
+  'Attack Joined',
+  {
+    expr: (p) => p.Group?.Actions?.Attack,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'protected', 'Raid Joined', {
-  expr: (p) => p.Group?.Actions?.Raid,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'protected',
+  'Raid Joined',
+  {
+    expr: (p) => p.Group?.Actions?.Raid,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'protected', 'Defense Joined', {
-  expr: (p) => p.Group?.Actions?.Defense,
-  format: 'boolean',
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'protected',
+  'Defense Joined',
+  {
+    expr: (p) => p.Group?.Actions?.Defense,
+    format: 'boolean',
+    difference: false,
+    statistics: false
+  },
+  { value: 'boolean' }
+)
 
 /*
   Private headers
@@ -3794,10 +4295,16 @@ TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Scroll Finish', {
   width: 160
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Witch Item', {
-  expr: (p) => p.Witch?.Item,
-  format: (p, x: number) => (x ? globalLocalize(`general.item${x}`) : '')
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'private',
+  'Witch Item',
+  {
+    expr: (p) => p.Witch?.Item,
+    format: (p, x: number) => (x ? globalLocalize(`general.item${x}`) : '')
+  },
+  { nameEnumeration: 'ItemTypes' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Witch Items', {
   expr: (p) => p.Witch?.Items
@@ -3942,13 +4449,19 @@ TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Time Machine Daily Max', 
   statistics: false
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Underworld Building', {
-  expr: (p) => (p.Underworld ? p.Underworld.Upgrade.Building : undefined),
-  width: 180,
-  format: (p, x: number) => (x >= 0 ? globalLocalize(`general.buildings.underworld${x + 1}`) : ''),
-  difference: false,
-  statistics: false
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'private',
+  'Underworld Building',
+  {
+    expr: (p) => (p.Underworld ? p.Underworld.Upgrade.Building : undefined),
+    width: 180,
+    format: (p, x: number) => (x >= 0 ? globalLocalize(`general.buildings.underworld${x + 1}`) : ''),
+    difference: false,
+    statistics: false
+  },
+  { nameEnumeration: 'UnderworldBuildings' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Underworld Building Finish', {
   expr: (p) => (p.Underworld ? p.Underworld.Upgrade.Finish : -1),
@@ -4143,35 +4656,71 @@ TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Summer Score', {
   statistics: false
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Dummy', {
-  expr: (p) => p.Inventory?.Dummy,
-  disabled: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'private',
+  'Dummy',
+  {
+    expr: (p) => p.Inventory?.Dummy,
+    disabled: true
+  },
+  { value: 'object[]' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Backpack', {
-  expr: (p) => p.Inventory?.Backpack,
-  disabled: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'private',
+  'Backpack',
+  {
+    expr: (p) => p.Inventory?.Backpack,
+    disabled: true
+  },
+  { value: 'object[]' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Chest', {
-  expr: (p) => p.Inventory?.Chest,
-  disabled: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'private',
+  'Chest',
+  {
+    expr: (p) => p.Inventory?.Chest,
+    disabled: true
+  },
+  { value: 'object[]' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Bert Items', {
-  expr: (p) => p.Inventory?.Bert,
-  disabled: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'private',
+  'Bert Items',
+  {
+    expr: (p) => p.Inventory?.Bert,
+    disabled: true
+  },
+  { value: 'object[]' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Kunigunde Items', {
-  expr: (p) => p.Inventory?.Kunigunde,
-  disabled: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'private',
+  'Kunigunde Items',
+  {
+    expr: (p) => p.Inventory?.Kunigunde,
+    disabled: true
+  },
+  { value: 'object[]' }
+)
 
-TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Mark Items', {
-  expr: (p) => p.Inventory?.Mark,
-  disabled: true
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'private',
+  'Mark Items',
+  {
+    expr: (p) => p.Inventory?.Mark,
+    disabled: true
+  },
+  { value: 'object[]' }
+)
 
 /*
   Accessors
@@ -4213,25 +4762,43 @@ TABLE_EXPRESSION_CONFIG.register('accessor', 'none', 'Item Attribute', function 
   }
 })
 
-TABLE_EXPRESSION_CONFIG.register('accessor', 'none', 'Item Type', function (object: ItemModel) {
-  return object.Type
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'accessor',
+  'none',
+  'Item Type',
+  function (object: ItemModel) {
+    return object.Type
+  },
+  { nameEnumeration: 'ItemTypes' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('accessor', 'none', 'Item Level', function (object: ItemModel) {
   return object.ItemLevel
 })
 
-TABLE_EXPRESSION_CONFIG.register('accessor', 'none', 'Item Name', function (object: ItemModel) {
-  return object.Name
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'accessor',
+  'none',
+  'Item Name',
+  function (object: ItemModel) {
+    return object.Name
+  },
+  { value: 'text' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('accessor', 'none', 'Item Upgrades', function (object: ItemModel) {
   return object.Upgrades
 })
 
-TABLE_EXPRESSION_CONFIG.register('accessor', 'none', 'Item Rune', function (object: ItemModel) {
-  return object.RuneType
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'accessor',
+  'none',
+  'Item Rune',
+  function (object: ItemModel) {
+    return object.RuneType
+  },
+  { nameEnumeration: 'RuneTypes' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('accessor', 'none', 'Item Rune Value', function (object: ItemModel) {
   return object.RuneValue
@@ -4265,9 +4832,15 @@ TABLE_EXPRESSION_CONFIG.register('accessor', 'none', 'Item Dismantle Metal', fun
   return object.DismantlePrice.Metal
 })
 
-TABLE_EXPRESSION_CONFIG.register('accessor', 'none', 'Potion Type', function (object: PlayerPotion) {
-  return object.Type
-})
+TABLE_EXPRESSION_CONFIG.register(
+  'accessor',
+  'none',
+  'Potion Type',
+  function (object: PlayerPotion) {
+    return object.Type
+  },
+  { nameEnumeration: 'PotionTypes' }
+)
 
 TABLE_EXPRESSION_CONFIG.register('accessor', 'none', 'Potion Size', function (object: PlayerPotion) {
   return object.Size

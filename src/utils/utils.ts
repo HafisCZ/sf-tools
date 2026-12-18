@@ -151,8 +151,23 @@ export function sequence(length: number, base = 0) {
   return Array.from({ length }, (_, index) => index + base)
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
+export function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+// Compares plain data: values, arrays and objects, however deep
+export function isEqual(a: unknown, b: unknown): boolean {
+  if (a === b) {
+    return true
+  } else if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, index) => isEqual(item, b[index]))
+  } else if (isPlainObject(a) && isPlainObject(b)) {
+    const keys = Object.keys(a)
+
+    return keys.length === Object.keys(b).length && keys.every((key) => key in b && isEqual(a[key], b[key]))
+  }
+
+  return false
 }
 
 export function mergeDeep(target: Record<string, unknown>, source: unknown) {
@@ -175,6 +190,11 @@ export function mergeDeep(target: Record<string, unknown>, source: unknown) {
 
 export function copyJson(value: unknown) {
   return navigator.clipboard.writeText(JSON.stringify(value))
+}
+
+// Throws on Vue proxies, unwrap them first
+export function cloneData<TValue>(value: TValue): TValue {
+  return structuredClone(value)
 }
 
 export function copyText(text: string) {
