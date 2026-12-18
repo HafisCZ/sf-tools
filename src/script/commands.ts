@@ -60,6 +60,7 @@ export const ARG_FORMATTERS: Record<string, ValueFormatter> = {
   datetime: (p, x: number) => (isNaN(x) || x <= 0 ? '' : formatDate(x)),
   time: (p, x: number) => (isNaN(x) ? '' : formatDate(x, false, true)),
   duration: (p, x: number) => (isNaN(x) ? '' : formatDurationClock(x)),
+  weekday: (p, x: number) => (isNaN(x) || x < 0 ? '' : new Date(x).toLocaleDateString(undefined, { weekday: 'long' })),
   default: (p, x: string | number) => (typeof x == 'string' ? x : isNaN(x) ? undefined : Number.isInteger(x) ? x : x.toFixed(2))
 }
 

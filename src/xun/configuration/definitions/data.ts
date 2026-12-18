@@ -1,0 +1,187 @@
+import { TABLE_EXPRESSION_CONFIG, type ExpressionElementType, type ExpressionValueType } from '~/script/expression-config'
+import type { BlockOption, BlockValueType, TableBlock, TableType } from '~/xun/configuration/types'
+import { call, closed, labelled, menu, slot, word } from './templates'
+import type { BlockDefinition, DataBlockId } from './types'
+import { getLocalKey } from './variables'
+
+function sortByLabel(options: BlockOption[]) {
+  return options.sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))
+}
+
+const HEADER_OPTIONS = sortByLabel(
+  Array.from(TABLE_EXPRESSION_CONFIG.entries())
+    .filter(function ([, entry]) {
+      return entry.type === 'header' && !entry.isInternal && !entry.isDeprecated
+    })
+    .map(function ([name]) {
+      return { value: name, label: name }
+    })
+)
+
+const ACCESSOR_OPTIONS = sortByLabel(
+  TABLE_EXPRESSION_CONFIG.all('accessor').map(function (name) {
+    return { value: name, label: name }
+  })
+)
+
+const ENUMERATIONS = TABLE_EXPRESSION_CONFIG.all('enumeration')
+
+function isArrayValue(value: ExpressionValueType): value is `${ExpressionElementType}[]` {
+  return value.endsWith('[]')
+}
+
+function getVariableNames(accepts: (value: ExpressionValueType) => boolean) {
+  return TABLE_EXPRESSION_CONFIG.all('variable').filter((name) => {
+    const value = TABLE_EXPRESSION_CONFIG.find(name, 'variable')?.value
+
+    return value !== undefined && accepts(value)
+  })
+}
+
+export const ENTITIES = getVariableNames((value) => value === 'entity')
+
+const VARIABLES = [...getVariableNames(isArrayValue), 'current', 'compare', 'row', 'database', 'table_timestamp', 'table_reference']
+
+export function getConfigValueType(name: string): BlockValueType {
+  const value = TABLE_EXPRESSION_CONFIG.get(name)?.value
+  if (!value) return 'number'
+
+  if (isArrayValue(value)) {
+    return 'array'
+  }
+
+  return value === 'entity' ? 'object' : value
+}
+
+export function getValueNames(name: string): BlockOption[] | null {
+  const enumeration = TABLE_EXPRESSION_CONFIG.get(name)?.nameEnumeration
+  if (!enumeration) return null
+
+  const names = TABLE_EXPRESSION_CONFIG.get(enumeration)?.data as (string | number | undefined)[]
+
+  return names.flatMap((label, index) => (label === '' || label === undefined ? [] : { value: String(index), label: String(label) }))
+}
+
+export function hasHeader(tableType: TableType, name: string) {
+  const entry = TABLE_EXPRESSION_CONFIG.find(name, 'header')
+  if (!entry) return false
+
+  const compat: ('player' | 'group')[] = entry.compat ?? [entry.meta === 'group' ? 'group' : 'player']
+
+  return compat.includes(tableType === 'guilds' ? 'group' : 'player')
+}
+
+function getEntityText(block: TableBlock, local: (entity: string) => string) {
+  const entity = block.options.entity ?? ''
+
+  return ENTITIES.includes(entity) ? entity : local(entity)
+}
+
+export const DATA_BLOCKS: Record<DataBlockId, BlockDefinition> = {
+  header: {
+    output: function (block) {
+      return getConfigValueType(block.options.header ?? '')
+    },
+    parts: [menu('header')],
+    menus: {
+      header: {
+        options: function (_, context) {
+          const tableType = context.tableType
+          if (!tableType) return HEADER_OPTIONS
+
+          return HEADER_OPTIONS.filter((option) => hasHeader(tableType, option.value))
+        },
+        pieces: true
+      }
+    },
+    compile: function (_, block) {
+      return block.options.header ?? ''
+    }
+  },
+  header_of: {
+    output: function (block) {
+      return getConfigValueType(block.options.header ?? '')
+    },
+    parts: [menu('header'), word('of'), menu('entity')],
+    menus: {
+      header: {
+        options: function () {
+          return HEADER_OPTIONS
+        },
+        initial: function (tableType) {
+          return tableType === 'guilds' ? 'Guild Honor' : 'Level'
+        }
+      },
+      entity: {
+        options: function () {
+          return labelled('header_of', ENTITIES)
+        },
+        pieces: true,
+        names: true
+      }
+    },
+    reads: function (block) {
+      return block.options.entity === 'row' || block.options.entity === 'item' ? 'row' : undefined
+    },
+    compile: function (_, block) {
+      return call(block.options.header ?? '', getEntityText(block, getLocalKey))
+    },
+    script: function (block) {
+      const entity = getEntityText(block, () => block.options.name || '?')
+
+      return closed(`${block.options.header ?? ''}(${entity})`)
+    }
+  },
+  accessor: {
+    output: function (block) {
+      return getConfigValueType(block.options.accessor ?? '')
+    },
+    parts: [menu('accessor'), word('of'), slot('object', 'of')],
+    menus: {
+      accessor: {
+        options: function () {
+          return ACCESSOR_OPTIONS
+        },
+        pieces: true
+      }
+    },
+    compile: function (args, block) {
+      return call(block.options.accessor ?? '', args[0])
+    }
+  },
+  variable: {
+    output: function (block) {
+      return getConfigValueType(block.options.variable ?? '')
+    },
+    parts: [menu('variable')],
+    menus: {
+      variable: {
+        options: function () {
+          return labelled('variable', VARIABLES)
+        },
+        pieces: true
+      }
+    },
+    reads: function (block) {
+      return block.options.variable === 'row' ? 'row' : undefined
+    },
+    compile: function (_, block) {
+      return block.options.variable ?? ''
+    }
+  },
+  enumeration: {
+    output: 'array',
+    parts: [menu('enumeration')],
+    menus: {
+      enumeration: {
+        options: function () {
+          return labelled('enumeration', ENUMERATIONS)
+        },
+        pieces: true
+      }
+    },
+    compile: function (_, block) {
+      return block.options.enumeration ?? ''
+    }
+  }
+}

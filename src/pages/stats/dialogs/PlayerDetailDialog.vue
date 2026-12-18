@@ -58,7 +58,7 @@ import PlayerDetailItems from '~/pages/stats/components/PlayerDetailItems.vue'
 import PlayerDetailOverview from '~/pages/stats/components/PlayerDetailOverview.vue'
 import PlayerDetailValue from '~/pages/stats/components/PlayerDetailValue.vue'
 import TimestampSelect from '~/pages/stats/components/TimestampSelect.vue'
-import { PLAYER_DETAIL_KEY } from '~/pages/stats/stats'
+import { getPlayerDetailHistory, PLAYER_DETAIL_KEY } from '~/pages/stats/stats'
 
 defineOptions({
   name: 'PlayerDetailDialog'
@@ -120,7 +120,7 @@ provide(PLAYER_DETAIL_KEY, {
   get compare() {
     return compare.value
   },
-  getHistory
+  getHistory: () => getPlayerDetailHistory(props.identifier, reference.value, timestamp.value)
 })
 
 onMounted(() => {
@@ -139,15 +139,5 @@ function closeOnEscape(event: KeyboardEvent) {
   if (event.key === 'Escape' && dialogElement.value?.closest('[data-content-container]')?.getAttribute('aria-hidden') !== 'true') {
     emit('close')
   }
-}
-
-const CHART_POINT_LIMIT = 60
-
-function getHistory() {
-  const range = timestamps.filter((value) => value >= reference.value && value <= timestamp.value).reverse()
-  const step = (range.length - 1) / (CHART_POINT_LIMIT - 1)
-  const picked = range.length <= CHART_POINT_LIMIT ? range : Array.from({ length: CHART_POINT_LIMIT }, (_, index) => range[Math.round(index * step)])
-
-  return picked.map((value) => DatabaseManager.getPlayer(props.identifier, value) as PlayerModel)
 }
 </script>

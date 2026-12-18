@@ -36,7 +36,7 @@ export class ScriptParser {
       .add(Site.options.options)
 
     // Special constants for macros
-    const constants = new Constants()
+    const constants = new Constants(new Map(Constants.DEFAULT_CONSTANTS_VALUES))
     constants.add('guild', TableType.Group)
     constants.add('guilds', TableType.Groups)
     constants.add('player', TableType.Player)

@@ -1,0 +1,81 @@
+<template>
+  <div>
+    <SettingsGroup id="part" :title="localize('section')" :editor="props.editor">
+      <SettingsRow :label="localize('name')">
+        <SFInput v-model="name" size="sm" class="min-w-0" :aria-label="localize('name')" />
+      </SettingsRow>
+      <SettingsRow :label="localize('sort_by')">
+        <BlockExpressionField v-model="sort" :label="localize('sort_by')" :scope="ROW_SCOPE" :placeholder="localize('not_sortable')" :editor="props.editor" />
+      </SettingsRow>
+    </SettingsGroup>
+    <GridEditor v-model="layout" v-model:selected="selected" class="border-t border-line" :preview="preview" :create="createSlotContent" />
+    <template v-if="slot">
+      <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
+        <SlotSettings v-model="content" :value-label="localize('name')" :scope="NO_SCOPE" :editor="props.editor" />
+        <SlotSizeRow v-model="layout" :slot-id="slot.id" />
+      </div>
+      <SettingsGroup id="appearance" :title="localize('appearance')" :editor="props.editor">
+        <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.sections, props.settings.table]" :scope="NO_SCOPE" :editor="props.editor" include-alignment>
+          <BackgroundRow v-model="background" :parents="[props.settings.sections.background, props.settings.table.background]" :scope="NO_SCOPE" :editor="props.editor" />
+        </TextSettings>
+        <BorderSettings v-model="borders" :edges="['left', 'right', 'top', 'bottom', 'rows', 'columns']" />
+      </SettingsGroup>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import SFInput from '@library/SFInput.vue'
+import { useLocalize } from '@utils/localization'
+import { useModelField } from '@utils/vue'
+import { createSlotContent } from '~/xun/configuration/defaults'
+import type { TablePartItem, TableSection, TableSettings } from '~/xun/configuration/types'
+import type { TableEditorState } from '~/xun/editor/editor'
+import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
+import { NO_SCOPE, ROW_SCOPE } from '~/xun/editor/expression/workspace'
+import GridEditor from '~/xun/editor/inputs/GridEditor.vue'
+import BackgroundRow from '~/xun/editor/settings/BackgroundRow.vue'
+import BorderSettings from '~/xun/editor/settings/BorderSettings.vue'
+import { useSelectedGridSlot } from '~/xun/editor/settings/grid'
+import SettingsGroup from '~/xun/editor/settings/SettingsGroup.vue'
+import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
+import SlotSettings from '~/xun/editor/settings/SlotSettings.vue'
+import SlotSizeRow from '~/xun/editor/settings/SlotSizeRow.vue'
+import TextSettings from '~/xun/editor/settings/TextSettings.vue'
+
+defineOptions({
+  name: 'SectionSettings'
+})
+
+const props = defineProps<{
+  /**
+   * Settings of the table, the section name falls back to them
+   */
+  settings: TableSettings
+  /**
+   * The editor the settings are in
+   */
+  editor: TableEditorState
+}>()
+
+const section = defineModel<TableSection>({ required: true })
+
+const localize = useLocalize('tables')
+
+const name = useModelField(section, 'name')
+const sort = useModelField(section, 'sort')
+const borders = useModelField(section, 'borders')
+const heading = useModelField(section, 'heading')
+const layout = useModelField(heading, 'layout')
+const background = useModelField(heading, 'background')
+
+const { selected, slot, content, style } = useSelectedGridSlot(layout)
+
+const part = computed((): TablePartItem => ({
+  type: 'section',
+  id: section.value.id
+}))
+
+const preview = computed(() => props.editor.previewPart(part.value))
+</script>

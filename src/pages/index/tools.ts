@@ -1,5 +1,6 @@
 export const TOOLS = [
   { key: 'stats', href: 'stats.html', group: 'planning' },
+  { key: 'tables', href: 'tables.html', group: 'planning', wip: true, hidden: true },
   { key: 'dungeons', href: 'dungeons.html', group: 'simulators', synchronization: true },
   { key: 'pets', href: 'pets.html', group: 'simulators', synchronization: true },
   { key: 'hellevator', href: 'hellevator.html', group: 'simulators', synchronization: true },

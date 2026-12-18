@@ -7,8 +7,8 @@
       :id="id"
       ref="trigger-ref"
       type="button"
-      class="flex w-full items-center gap-2 rounded-md border bg-surface px-3 py-2 text-left leading-5 outline-none"
-      :class="[BORDER_CLASSES[validationResult?.[0] ?? 'default'], props.readonly ? 'cursor-default text-muted' : 'cursor-pointer text-body', props.size === 'lg' ? 'min-h-13.5' : 'min-h-9.5']"
+      class="flex w-full items-center gap-2 rounded-md border bg-surface px-3 text-left leading-5 outline-none"
+      :class="[BORDER_CLASSES[validationResult?.[0] ?? 'default'], props.readonly ? 'cursor-default text-muted' : 'cursor-pointer text-body', SIZE_CLASSES[props.size ?? 'md']]"
       aria-haspopup="menu"
       :aria-expanded="open"
       :aria-disabled="props.readonly || undefined"
@@ -126,9 +126,9 @@ const props = defineProps<
      */
     readonly?: boolean
     /**
-     * Height of the field and its options, `lg` fits two lines of text
+     * Height of the field and its options, `lg` fits two lines of text and `sm` is for dense panels
      */
-    size?: 'md' | 'lg'
+    size?: 'sm' | 'md' | 'lg'
   }
 >()
 
@@ -159,6 +159,12 @@ const BORDER_CLASSES = {
   default: 'border-line focus-visible:border-accent',
   error: 'border-danger',
   warning: 'border-warning'
+}
+
+const SIZE_CLASSES = {
+  sm: 'min-h-8.5 py-1.5',
+  md: 'min-h-9.5 py-2',
+  lg: 'min-h-13.5 py-2'
 }
 
 const id = useId()

@@ -399,7 +399,7 @@ export class Script {
     this.identifier = randomHash()
 
     // Constants
-    this.constants = new Constants()
+    this.constants = new Constants(new Map(Constants.DEFAULT_CONSTANTS_VALUES))
 
     // Discard rules
     this.discard = {

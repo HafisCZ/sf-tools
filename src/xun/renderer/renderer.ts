@@ -1,0 +1,1301 @@
+import { getCSSBackground, getCSSColor, invertColor, parseColor } from '@utils/colors'
+import { SignalSource } from '@utils/signals'
+import { clamp, escapeHtml } from '@utils/utils'
+import { ARG_FORMATTERS } from '~/script/commands'
+import { ExpressionCache, ExpressionScope, type Expression, type SegmentedArray } from '~/script/expression'
+import { ScriptContainer, type ScriptEntity } from '~/script/script'
+import { CellGenerator, type TableArray, type TableEntry } from '~/script/table'
+import { getNodeLabel, isBlock } from '~/xun/configuration/blocks'
+import { createStyleValue, getDefaultWidth, getHeaderMapping } from '~/xun/configuration/defaults'
+import { getVariableKey } from '~/xun/configuration/definitions/variables'
+import { compileBlockExpression, createBlock, createBlockExpression, createLiteral } from '~/xun/configuration/block-expression'
+import { getTemplate } from '~/xun/configuration/grid'
+import { findColumn, findSection, getTableContent } from '~/xun/configuration/structure'
+import type { BlockExpression, BlockExpressionScope, Grid, TableColumn, TableConfiguration, TableFormat, TableHorizontal, TableItem, TableLayer, TableLine, TableNode, TablePartItem, TableSection, TableSlotContent, TableSortLevel, TableStyleValue, TableTextStyle, TableVertical } from '~/xun/configuration/types'
+import { TableEnvironment } from './environment'
+
+export type GridPreview = {
+  html: string
+  width: number
+}
+
+export type TableQueryOrder = {
+  /**
+   * Value each row is sorted by
+   */
+  value: (entry: TableEntry) => unknown
+  /**
+   * Puts the highest value first
+   */
+  descending: boolean
+}
+
+export type TableQuery = {
+  /**
+   * Sorts the rows instead of the sort levels of the table
+   */
+  order: TableQueryOrder | null
+  /**
+   * Shows at most this many rows instead of the limit of the table
+   */
+  limit: number | null
+}
+
+type RepeatValues = {
+  item?: unknown
+  index: number
+}
+
+type CellScope = {
+  current?: ScriptEntity
+  compare?: ScriptEntity
+  value?: unknown
+  change?: number
+  container?: ScriptContainer
+  repeat?: RepeatValues
+}
+
+type RepeatItem = {
+  value: unknown
+  expression?: BlockExpression
+  player?: ScriptEntity
+  empty?: boolean
+}
+
+export type ShownColumn = {
+  section: TableSection
+  column: TableColumn | null
+  value?: BlockExpression
+  item?: BlockExpression
+  container?: ScriptContainer
+  copy: number
+  name: string
+  repeat?: RepeatValues
+  dimmed: boolean
+  start: number
+  span: number
+}
+
+type RenderedCell = {
+  content: string
+  empty: boolean
+  scope: CellScope
+}
+
+type RowKind = 'band' | 'headers' | 'cells'
+
+type ClickedSort = {
+  key: string
+  order: 1 | 2
+}
+
+type TableRendererSignals = {
+  render: []
+}
+
+const EDIT_GRID = '1px dashed rgba(255, 255, 255, 0.15)'
+
+const ROW_BATCH = 50
+
+function toBackground(result: unknown) {
+  return getCSSBackground(result) || undefined
+}
+
+function toColor(result: unknown) {
+  return getCSSColor(result) || undefined
+}
+
+function toLink(result: unknown) {
+  return typeof result === 'string' || typeof result === 'number' ? String(result) || undefined : undefined
+}
+
+function toSize(result: unknown) {
+  return Number(result) > 0 ? Number(result) : undefined
+}
+
+function first<TValue>(values: (TValue | null)[]) {
+  return values.find((value) => value !== null) ?? undefined
+}
+
+function getAlignment(styles: TableTextStyle[]) {
+  const horizontal: TableHorizontal = first(styles.map((style) => style.alignment.horizontal)) ?? 'center'
+  const vertical: TableVertical = first(styles.map((style) => style.alignment.vertical)) ?? 'middle'
+
+  return {
+    horizontal,
+    vertical
+  }
+}
+
+function getPadding(styles: TableTextStyle[], side: keyof TableTextStyle['padding']) {
+  return first(styles.map((style) => style.padding[side]))
+}
+
+function isEmptyKey(value: unknown) {
+  return value == undefined || value === '' || (typeof value === 'number' && isNaN(value))
+}
+
+function compareKeys(a: unknown, b: unknown, descending: boolean) {
+  const emptyA = isEmptyKey(a)
+  const emptyB = isEmptyKey(b)
+
+  if (emptyA || emptyB) {
+    return emptyA === emptyB ? 0 : emptyA ? 1 : -1
+  }
+
+  const order = typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true })
+
+  return descending ? -order : order
+}
+
+function compareClicked(a: unknown, b: unknown, order: 1 | 2, flip: boolean) {
+  const emptyA = isEmptyKey(a)
+  const emptyB = isEmptyKey(b)
+
+  if (emptyA || emptyB) {
+    return emptyA === emptyB ? 0 : emptyA ? 1 : -1
+  }
+
+  const natural = typeof a === 'number' && typeof b === 'number' ? b - a : String(a).localeCompare(String(b), undefined, { numeric: true })
+
+  return (order === 1) !== flip ? natural : -natural
+}
+
+function toLine(line: TableLine | null) {
+  if (!line) return undefined
+
+  return line.width === 'none' ? null : `${line.width === 'thick' ? 2 : 1}px solid ${line.color}`
+}
+
+const SECTION_LINE: TableLine = {
+  width: 'thin',
+  color: '#ffffff'
+}
+
+export class TableRenderer extends SignalSource<TableRendererSignals> {
+  table: HTMLTableElement
+  shownColumns: ShownColumn[] = []
+  shownSections: TableSection[] = []
+  rows: TableEntry[] = []
+
+  #host: HTMLElement
+  #editing: boolean
+  #configuration: TableConfiguration
+  #entries: TableArray | undefined
+  #source: TableArray | undefined
+  #unfiltered: TableEnvironment | undefined
+  #clicked: ClickedSort[] = []
+  #query: TableQuery | null = null
+  #environment: TableEnvironment
+  #compiled = new Map<BlockExpression, Expression | null>()
+  #readsRow = new WeakSet<Expression>()
+  #gap: TableItem | null = null
+  #drawnRows = 0
+  #observer: IntersectionObserver | undefined
+
+  constructor(host: HTMLElement, configuration: TableConfiguration, editing: boolean) {
+    super()
+
+    this.#host = host
+    this.#configuration = configuration
+    this.#editing = editing
+    this.#environment = new TableEnvironment([])
+
+    this.table = document.createElement('table')
+    this.table.className = 'sftools-table'
+    this.table.style.position = 'relative'
+    this.table.style.whiteSpace = 'nowrap'
+    this.table.style.borderCollapse = 'separate'
+    this.table.style.borderSpacing = '0'
+    this.table.style.width = 'max-content'
+
+    host.replaceChildren(this.table)
+  }
+
+  get #content() {
+    return getTableContent(this.#configuration)
+  }
+
+  setConfiguration(configuration: TableConfiguration) {
+    this.#configuration = configuration
+    this.#clicked = []
+  }
+
+  setData(data: TableArray | undefined) {
+    this.#entries = data
+  }
+
+  setQuery(query: TableQuery | null) {
+    this.#query = query
+  }
+
+  destroy() {
+    this.#observer?.disconnect()
+  }
+
+  render(gap: TableItem | null = null) {
+    this.#observer?.disconnect()
+
+    const headings = this.#renderHeadings(gap)
+
+    this.#drawnRows = Math.min(ROW_BATCH, this.rows.length)
+    this.table.innerHTML = `<tbody>${headings}${this.#renderRows(0, this.#drawnRows)}</tbody>`
+    this.table.style.fontFamily = this.#content.settings.table.font ?? ''
+
+    this.#stickHeaders()
+    this.#watchLastRow()
+    this.emit('render')
+  }
+
+  toggleSort(key: string, only: boolean) {
+    if (only) {
+      this.#clicked = this.#clicked.filter((entry) => entry.key === key)
+    }
+
+    const level = this.#clicked.find((entry) => entry.key === key)
+
+    if (level) {
+      level.order = level.order === 1 ? 2 : 1
+    } else {
+      this.#clicked.push({ key, order: 1 })
+    }
+  }
+
+  removeSort(key: string) {
+    this.#clicked = this.#clicked.filter((entry) => entry.key !== key)
+  }
+
+  clearSort() {
+    this.#clicked = []
+  }
+
+  getSortKey(cell: HTMLTableCellElement) {
+    const rowIndex = (cell.parentElement as HTMLTableRowElement).rowIndex
+
+    if (rowIndex === 0) {
+      const section = this.shownSections[cell.cellIndex]
+
+      return section && section.sort.root !== null ? `section:${section.id}` : undefined
+    }
+
+    const shown = this.shownColumns[cell.cellIndex]
+
+    return rowIndex === 1 && shown ? this.#getColumnKey(shown) : undefined
+  }
+
+  belongsTo(shown: ShownColumn, item: TableItem | null) {
+    if (!item) return false
+
+    return item.type === 'section' ? shown.section.id === item.id : shown.column?.id === item.id
+  }
+
+  getVariableValues() {
+    const variables = this.#configuration.variables.filter((variable) => variable.kind === 'table' || variable.kind === 'all' || variable.kind === 'constant')
+
+    return Object.fromEntries(
+      variables.map((variable) => {
+        const key = getVariableKey(variable)
+
+        return [variable.id, variable.kind === 'constant' ? this.#environment.constants.get(key) : this.#environment.variables[key]?.value]
+      })
+    )
+  }
+
+  evaluateNode(node: TableNode, scope: BlockExpressionScope, entry: TableEntry | undefined, columnId: number | undefined) {
+    if (!entry || scope.parameters) return undefined
+
+    const expression = createBlockExpression(node)
+
+    if (scope.players && scope.unfiltered) {
+      const environment = (this.#unfiltered ??= new TableEnvironment(this.#configuration.variables, this.#source))
+      const compiled = this.#compile(expression)
+
+      return environment.evaluate(compiled, this.#createScope({ value: environment.tableArrayCurrent }, compiled, environment))
+    } else if (scope.players) {
+      return this.#evaluate(expression, { value: this.#environment.tableArrayCurrent })
+    }
+
+    const shown = this.shownColumns.find((candidate) => candidate.column?.id === columnId)
+    const repeat = scope.repeat ? shown?.repeat : undefined
+    if (!scope.player) return this.#evaluate(expression, { repeat })
+
+    const cell = scope.value && shown ? this.#getCells(shown, entry.current, entry.compare)[0].scope : undefined
+
+    return this.#evaluate(
+      expression,
+      cell ?? {
+        current: entry.current,
+        compare: entry.compare,
+        repeat: repeat && shown && this.#getRepeat(shown, entry.current, entry.compare)
+      }
+    )
+  }
+
+  previewFormat(columnId: number, format: TableFormat | null, isChange: boolean, entries: TableEntry[]) {
+    const shown = this.shownColumns.find((candidate) => candidate.column?.id === columnId)
+    const column = shown?.column
+    if (!shown || !column) return ''
+
+    const changed = isChange ? { ...column, change: { ...column.change, format: createStyleValue(format) } } : { ...column, format: createStyleValue(format) }
+    const container = this.#createContainer(changed, shown.value)
+
+    for (const entry of entries) {
+      const scope = this.#getCells(shown, entry.current, entry.compare)[0].scope
+      const value = isChange ? scope.change : scope.value
+      if (value == undefined) continue
+
+      try {
+        const result: unknown = isChange ? container.getDifferenceValue(scope.current, scope.compare, this.#environment, Number(value), this.#getExtra(scope)) : container.getValue(scope.current, scope.compare, this.#environment, value, this.#getExtra(scope), container)
+
+        return new DOMParser().parseFromString(String(result), 'text/html').body.textContent
+      } catch {
+        return ''
+      }
+    }
+
+    return ''
+  }
+
+  previewPart(part: TablePartItem, entry: TableEntry | undefined): GridPreview | undefined {
+    const settings = this.#content.settings
+
+    if (part.type === 'section') {
+      const section = findSection(this.#configuration, part.id)
+      if (!section) return undefined
+
+      const layers = [settings.sections, settings.table]
+      const width = this.shownColumns.filter((shown) => shown.section === section).reduce((sum, shown) => sum + this.#getWidth(shown) * shown.span, 0)
+
+      return this.#getPreview(this.#renderLayout(section.heading.layout, {}, layers, escapeHtml(section.name), true), this.#getCellStyle([], section.heading.background, layers, {}, false), width)
+    }
+
+    const shown = this.shownColumns.find((candidate) => candidate.column?.id === part.id)
+    const column = shown?.column
+    if (!shown || !column) return undefined
+
+    if (part.type === 'heading') {
+      const layers = [settings.headers, settings.table]
+      const scope = { repeat: shown.repeat }
+
+      const width = this.#getWidth(shown) * shown.span
+      const content = this.#wrap(shown, this.#renderLayout(column.heading.layout, scope, layers, escapeHtml(shown.name), true), width, 0)
+
+      return this.#getPreview(content, this.#getCellStyle([], column.heading.background, layers, scope, false), width)
+    }
+
+    const cell = entry ? this.#getCells(shown, entry.current, entry.compare)[0] : undefined
+    const layers = [settings.cells, settings.table]
+    const scope = cell?.scope ?? {}
+    const width = this.#getWidth(shown)
+    const content = this.#wrap(shown, this.#renderLayout(column.cells.layout, scope, layers, cell && !cell.empty ? cell.content : '', true), width, 0)
+
+    return this.#getPreview(content, this.#getCellStyle([], column.cells.background, layers, scope, false), width)
+  }
+
+  #getPreview(grid: string, style: string, width: number): GridPreview {
+    return {
+      html: `<table class="sftools-table" style="position: static; margin: 0; width: max-content; font-family: ${escapeHtml(this.#content.settings.table.font ?? '')}"><tbody><tr><td style="width: ${width}px; ${style}">${grid}</td></tr></tbody></table>`,
+      width
+    }
+  }
+
+  #renderHeadings(gap: TableItem | null) {
+    ExpressionCache.reset()
+
+    this.#gap = gap
+    this.#compiled.clear()
+    this.#unfiltered = undefined
+
+    let rows = this.#prepareRows()
+
+    this.rows = this.#limit(rows)
+
+    const columns = this.#content.sections.flatMap((section) => this.#getShownColumns(section))
+    const shown = this.#editing ? columns : columns.filter((entry) => entry.column && !entry.dimmed)
+
+    let start = 0
+
+    this.shownColumns = shown.map((entry) => {
+      const placed = { ...entry, start }
+
+      start += entry.span
+
+      return placed
+    })
+
+    this.shownSections = this.#content.sections.filter((section) => this.shownColumns.some((entry) => entry.section === section))
+
+    if (this.#clicked.length > 0) {
+      rows = this.#sortClicked(rows)
+
+      this.#environment = new TableEnvironment(this.#configuration.variables, this.#source, false, rows)
+      this.rows = this.#limit(rows)
+    }
+
+    return `${this.#getBandRow()}${this.#getHeadingRow()}`
+  }
+
+  #renderRows(start: number, end: number) {
+    return this.rows
+      .slice(start, end)
+      .map((entry, offset) => {
+        const cells = this.shownColumns.map((shown) => this.#getCells(shown, entry.current, entry.compare))
+
+        return this.#getBodyRow(cells, start + offset === this.rows.length - 1)
+      })
+      .join('')
+  }
+
+  #watchLastRow() {
+    if (this.#drawnRows >= this.rows.length) return
+
+    this.#observer ??= new IntersectionObserver(
+      (records) => {
+        if (records.some((record) => record.isIntersecting)) {
+          this.#drawMoreRows()
+        }
+      },
+      { rootMargin: '400px' }
+    )
+
+    this.#observer.observe(this.table.rows[this.table.rows.length - 1])
+  }
+
+  #drawMoreRows() {
+    this.#observer?.disconnect()
+
+    const end = Math.min(this.#drawnRows + ROW_BATCH, this.rows.length)
+
+    this.table.tBodies[0].insertAdjacentHTML('beforeend', this.#renderRows(this.#drawnRows, end))
+    this.#drawnRows = end
+
+    this.#watchLastRow()
+    this.emit('render')
+  }
+
+  #stickHeaders() {
+    // While editing the table is cut at the screen and does not scroll, the insert buttons sit on its edges
+    const sticky = this.#content.settings.stickyHeaders && !this.#editing
+    const top = this.#host.getBoundingClientRect().top + window.scrollY
+
+    this.#host.style.maxHeight = sticky || this.#editing ? `max(200px, calc(100vh - ${Math.round(top) + 16}px))` : ''
+    this.#host.style.overflowY = this.#editing ? 'hidden' : sticky ? 'auto' : ''
+
+    if (!sticky) return
+
+    const rows = this.table.rows
+    const height = rows[0].getBoundingClientRect().height
+
+    for (const row of [rows[0], rows[1]]) {
+      for (const cell of row.cells) {
+        cell.style.position = 'sticky'
+        cell.style.top = `${row.rowIndex * height}px`
+        cell.style.zIndex = '1'
+      }
+    }
+  }
+
+  #limit(rows: TableEntry[]) {
+    const limit = this.#query?.limit ?? this.#content.settings.rows.limit
+
+    return limit === null ? rows : rows.slice(0, Math.max(0, limit))
+  }
+
+  #sortClicked(entries: TableEntry[]) {
+    const levels = this.#clicked.flatMap((level) => {
+      const parts = level.key.split(':')
+
+      if (parts[0] === 'section') {
+        const section = findSection(this.#configuration, Number(parts[1]))
+
+        return section ? [{ order: level.order, flip: false, get: (entry: TableEntry) => this.#getSectionKey(section, { current: entry.current, compare: entry.compare }) }] : []
+      }
+
+      const shown = this.shownColumns.find((candidate) => candidate.column?.id === Number(parts[1]) && candidate.copy === Number(parts[2]))
+
+      return shown ? [{ order: level.order, flip: !!shown.container?.flip, get: (entry: TableEntry) => this.#getShownSortKey(shown, entry) }] : []
+    })
+
+    const keys = entries.map((entry) => levels.map((level) => level.get(entry)))
+    const order = entries.map((_, index) => index)
+
+    order.sort((a, b) => {
+      for (let level = 0; level < levels.length; level++) {
+        const result = compareClicked(keys[a][level], keys[b][level], levels[level].order, levels[level].flip)
+
+        if (result !== 0) {
+          return result
+        }
+      }
+
+      return a - b
+    })
+
+    return order.map((index) => entries[index])
+  }
+
+  #getShownSortKey(shown: ShownColumn, entry: TableEntry) {
+    const cell = this.#getCells(shown, entry.current, entry.compare)[0]
+    const column = shown.column
+
+    return !column || column.sort.root === null ? cell.scope.value : this.#evaluate(column.sort, cell.scope)
+  }
+
+  #getColumnKey(shown: ShownColumn) {
+    return shown.column ? `column:${shown.column.id}:${shown.copy}` : undefined
+  }
+
+  #getSortAttributes(key: string | undefined) {
+    if (this.#editing || !key) return ''
+
+    const index = this.#clicked.findIndex((entry) => entry.key === key)
+    const order = index === -1 ? 0 : this.#clicked[index].order
+
+    return ` data-sortable-key="${escapeHtml(key)}" data-sortable="${order}" data-sortable-index="${this.#clicked.length > 1 && index !== -1 ? index + 1 : ''}"`
+  }
+
+  #prepareRows() {
+    const settings = this.#content.settings
+    const variables = this.#configuration.variables
+    const rows = settings.rows
+    const entries = this.#entries
+
+    this.#source = entries
+    this.#environment = new TableEnvironment(variables, entries)
+
+    if (!entries) return []
+
+    if (rows.entityReferenceFilter.root !== null) {
+      const changed = [...entries].map((entry) => (this.#isTrue(rows.entityReferenceFilter, entry) ? { ...entry, compare: entry.current } : entry))
+
+      this.#source = Object.assign(changed, { timestamp: entries.timestamp, reference: entries.reference, joined: entries.joined, kicked: entries.kicked, missing: entries.missing })
+      this.#environment = new TableEnvironment(variables, this.#source)
+    }
+
+    const source = this.#source as TableArray
+
+    let shown = [...source]
+
+    if (rows.entityFilter.root !== null) {
+      shown = shown.filter((entry) => this.#isTrue(rows.entityFilter, entry))
+
+      this.#environment = new TableEnvironment(variables, source, false, shown)
+    }
+
+    const order = this.#query?.order
+
+    if (order) {
+      shown = this.#order(shown, order)
+
+      this.#environment = new TableEnvironment(variables, source, false, shown)
+    } else if (rows.sort.length > 0) {
+      shown = this.#sort(shown, rows.sort)
+
+      this.#environment = new TableEnvironment(variables, source, false, shown)
+    }
+
+    return shown
+  }
+
+  #order(entries: TableEntry[], order: TableQueryOrder) {
+    const keys = entries.map((entry) => order.value(entry))
+    const indexes = entries.map((_, index) => index)
+
+    indexes.sort((a, b) => compareKeys(keys[a], keys[b], order.descending) || a - b)
+
+    return indexes.map((index) => entries[index])
+  }
+
+  #isTrue(expression: BlockExpression, entry: TableEntry) {
+    return !!this.#evaluate(expression, { current: entry.current, compare: entry.compare })
+  }
+
+  #sort(entries: TableEntry[], levels: TableSortLevel[]) {
+    const keys = entries.map((entry) => levels.map((level) => this.#getSortLevelKey(level, entry)))
+    const order = entries.map((_, index) => index)
+
+    order.sort((a, b) => {
+      for (let level = 0; level < levels.length; level++) {
+        const result = compareKeys(keys[a][level], keys[b][level], levels[level].descending)
+
+        if (result !== 0) {
+          return result
+        }
+      }
+
+      return a - b
+    })
+
+    return order.map((index) => entries[index])
+  }
+
+  #getSortLevelKey(level: TableSortLevel, entry: TableEntry) {
+    const scope = {
+      current: entry.current,
+      compare: entry.compare
+    }
+
+    if (level.target === 'expression') {
+      return this.#evaluate(level.expression, scope)
+    } else if (level.target === 'column') {
+      const column = level.targetId === null ? undefined : findColumn(this.#configuration, level.targetId)
+
+      return column && this.#getColumnSortKey(column, scope)
+    }
+
+    const section = level.targetId === null ? undefined : findSection(this.#configuration, level.targetId)
+
+    return section && this.#getSectionKey(section, scope)
+  }
+
+  #getSectionKey(section: TableSection, scope: CellScope) {
+    return section.sort.root === null ? undefined : this.#evaluate(section.sort, scope)
+  }
+
+  #getColumnSortKey(column: TableColumn, scope: CellScope) {
+    const value = this.#evaluate(column.value, scope)
+
+    return column.sort.root === null ? value : this.#evaluate(column.sort, { ...scope, value })
+  }
+
+  #getShownColumns(section: TableSection): ShownColumn[] {
+    if (section.columns.length === 0) {
+      return [
+        {
+          section,
+          column: null,
+          copy: 0,
+          name: '',
+          dimmed: false,
+          start: 0,
+          span: 1
+        }
+      ]
+    }
+
+    return section.columns.flatMap((column) => this.#getColumnCopies(section, column))
+  }
+
+  #getColumnCopies(section: TableSection, column: TableColumn): ShownColumn[] {
+    const condition = this.#compile(column.condition)
+    const shown = {
+      section,
+      column,
+      container: this.#createContainer(column),
+      copy: 0,
+      name: this.#getName(column),
+      dimmed: condition !== null && !this.#environment.evaluate(condition),
+      start: 0,
+      span: column.repeat.mode === 'split' ? clamp(Math.round(column.repeat.count) || 1, 1, 50) : 1
+    }
+
+    if (column.repeat.mode !== 'each') {
+      return [shown]
+    }
+
+    const items = this.#getRepeatItems(column)
+
+    if (items.length === 0) {
+      return [{ ...shown, dimmed: true }]
+    }
+
+    return items.slice(0, 100).map((entry, index) => {
+      const repeat = {
+        item: entry.player ?? entry.value,
+        index
+      }
+
+      const heading = column.repeat.heading.root !== null ? this.#evaluate(column.repeat.heading, { repeat }) : entry.value
+
+      const isPlain = isBlock(column.value.root) && column.value.root.type === 'item'
+      const item = entry.player ? createBlockExpression(createBlock('header_of', { header: 'Name', entity: 'item' })) : entry.expression
+      const value = isPlain && item ? item : column.value
+
+      return {
+        ...shown,
+        container: this.#createContainer(column, value),
+        value,
+        item: entry.expression,
+        copy: index,
+        name: entry.empty ? '' : heading == undefined || typeof heading === 'object' ? `${shown.name} ${index + 1}` : String(heading),
+        dimmed: shown.dimmed || !!entry.empty,
+        repeat
+      }
+    })
+  }
+
+  #getName(column: TableColumn) {
+    const name = column.name
+
+    if (!name.dynamic) return name.value
+
+    const result = this.#evaluate(name.expression, {})
+
+    return result == undefined || result === '' || typeof result === 'object' ? name.value : String(result)
+  }
+
+  #getRepeatItems(column: TableColumn): RepeatItem[] {
+    const root = column.repeat.items.root
+
+    if (isBlock(root) && root.type === 'array_of') {
+      return root.slots.map((node) => {
+        if (node === null) {
+          return {
+            value: undefined,
+            empty: true
+          }
+        }
+
+        const expression = createBlockExpression(node)
+
+        return {
+          value: this.#evaluate(expression, {}) ?? getNodeLabel(node, this.#configuration.variables),
+          expression
+        }
+      })
+    }
+
+    const values = this.#toArray(this.#evaluate(column.repeat.items, {})).filter((value) => value !== '')
+
+    if (values.some((value) => value != undefined)) {
+      return values.map((value) => (this.#isPlayerPair(value) ? { value: value[0].Name, player: value[0] } : { value }))
+    }
+
+    const arrays = this.rows.map((entry) => this.#toArray(this.#evaluate(column.repeat.items, { current: entry.current, compare: entry.compare })))
+    const count = Math.max(0, ...arrays.map((entries) => entries.length))
+
+    return Array.from({ length: count }, (_, index) => ({
+      value: undefined,
+      expression: createBlockExpression(createBlock('at', {}, [createLiteral('number', index + 1), root]))
+    }))
+  }
+
+  #toArray(value: unknown): unknown[] {
+    if (Array.isArray(value)) return value
+
+    return typeof value === 'object' && value !== null ? Object.values(value) : []
+  }
+
+  #isPlayerPair(value: unknown): value is ScriptEntity[] {
+    return Array.isArray(value) && (value as SegmentedArray).segmented === true
+  }
+
+  #getRepeat(shown: ShownColumn, current: ScriptEntity, compare: ScriptEntity, environment = this.#environment): RepeatValues | undefined {
+    if (!shown.item || !shown.repeat) return shown.repeat
+
+    const compiled = this.#compile(shown.item)
+    const scope = {
+      current,
+      compare
+    }
+
+    return {
+      item: environment.evaluate(compiled, this.#createScope(scope, compiled, environment)),
+      index: shown.repeat.index
+    }
+  }
+
+  #createContainer(column: TableColumn, value = column.value) {
+    const container = new ScriptContainer(String(column.id))
+    const mapping = getHeaderMapping(value)
+
+    container.expr = this.#compile(value) ?? undefined
+    container.format = this.#getFormat(column.format) ?? mapping?.format
+    container.differenceFormat = this.#getFormat(column.change.format) ?? (mapping?.differenceFormat ? true : undefined)
+    container.flip = column.change.inverted ?? mapping?.flip ?? false
+
+    return container
+  }
+
+  #getFormat(format: TableStyleValue<TableFormat | null>) {
+    if (format.dynamic) return this.#compile(format.expression)
+
+    return format.value && ARG_FORMATTERS[format.value]
+  }
+
+  #getCells(shown: ShownColumn, current: ScriptEntity, compare: ScriptEntity): RenderedCell[] {
+    const compiled = shown.container?.expr as Expression | undefined
+    const scope = {
+      current,
+      compare,
+      container: shown.container,
+      repeat: this.#getRepeat(shown, current, compare)
+    }
+
+    const value = this.#environment.evaluate(compiled, this.#createScope(scope, compiled))
+
+    let compareValue: unknown
+
+    if (shown.column?.change.shown) {
+      const past = this.#environment.compare
+
+      compareValue = past.evaluate(compiled, this.#createScope({ ...scope, current: compare, repeat: this.#getRepeat(shown, compare, compare, past) }, compiled, past))
+    }
+
+    if (shown.column?.repeat.mode !== 'split') {
+      return [this.#getCell(shown, value, compareValue, scope)]
+    }
+
+    const values: unknown[] = Array.isArray(value) ? value : []
+    const compareValues: unknown[] = Array.isArray(compareValue) ? compareValue : []
+
+    return Array.from({ length: shown.span }, (_, index) => this.#getCell(shown, values[index], compareValues[index], { ...scope, repeat: { index } }))
+  }
+
+  #getCell(shown: ShownColumn, value: unknown, compareValue: unknown, scope: CellScope): RenderedCell {
+    const column = shown.column
+    const container = shown.container
+
+    if (!column || !container || value == undefined) {
+      return {
+        content: escapeHtml(column?.empty.text ?? ''),
+        empty: true,
+        scope
+      }
+    }
+
+    const difference = column.change.shown && compareValue != undefined ? (container.flip ? -1 : 1) * (Number(value) - Number(compareValue)) : NaN
+    const inner = {
+      ...scope,
+      value,
+      change: isNaN(difference) ? undefined : difference
+    }
+
+    return {
+      content: this.#getContent(column, container, value, inner),
+      empty: false,
+      scope: inner
+    }
+  }
+
+  #getContent(column: TableColumn, container: ScriptContainer, value: unknown, scope: CellScope) {
+    try {
+      const formatted: unknown = container.getValue(scope.current, scope.compare, this.#environment, value, this.#getExtra(scope), container)
+      const content = String(formatted) === '[object Object]' ? '{ }' : String(formatted)
+      const difference = scope.change
+      const change = column.change
+
+      if (difference === undefined || (difference === 0 && !change.showZero)) {
+        return content
+      }
+
+      const text = Math.abs(difference) === 0 ? '±0' : container.getDifferenceValue(scope.current, scope.compare, this.#environment, difference, this.#getExtra(scope))
+      const html = CellGenerator.Difference(difference, change.brackets ? '()' : false, change.position === 'below' ? 'below' : undefined, text)
+
+      return content + html.replace('<span', `<span style="${this.#getChangeStyle(column, scope)}"`)
+    } catch {
+      return escapeHtml(String(value))
+    }
+  }
+
+  #getChangeStyle(column: TableColumn, scope: CellScope) {
+    const style = column.change.style
+    const background = this.#pick([column.change.background], scope, toBackground)
+    const foreground = this.#pick([style.foreground], scope, toColor) ?? (background ? invertColor(parseColor(background), true) : undefined)
+    const padding = [style.padding.top, style.padding.right, style.padding.bottom, style.padding.left]
+
+    const parts = [
+      background && `background: ${escapeHtml(background)}; border-radius: 3px`,
+      foreground && `color: ${foreground}`,
+      style.font && `font-family: ${escapeHtml(style.font)}`,
+      style.fontSize && `font-size: ${style.fontSize}px`,
+      style.weight && `font-weight: ${style.weight === 'bold' ? 700 : 400}`,
+      style.slant && `font-style: ${style.slant === 'italic' ? 'italic' : 'normal'}`,
+      padding.some((side) => side !== null) && `padding: ${padding.map((side) => `${side ?? 0}px`).join(' ')}`
+    ]
+
+    return parts.filter(Boolean).join('; ')
+  }
+
+  #getSlotContent(content: TableSlotContent, scope: CellScope, own: string) {
+    if (content.kind === 'value') {
+      return own
+    } else if (content.kind === 'text') {
+      const result = this.#evaluate(content.text, scope)
+
+      return result == undefined ? '' : String(result) === '[object Object]' ? '{ }' : String(result)
+    }
+
+    const link = this.#pick([content.image], scope, toLink)
+    const width = content.width
+    const height = content.height ?? (width === null ? 22 : null)
+    const size = [width !== null && `width="${width}"`, height !== null && `height="${height}"`].filter(Boolean).join(' ')
+
+    return link ? `<img src="${escapeHtml(link)}" ${size} alt="" style="object-fit: contain; vertical-align: middle">` : ''
+  }
+
+  #renderLayout(layout: Grid<TableSlotContent>, scope: CellScope, layers: TableLayer[], own: string, preview = false) {
+    const display = layout.columns.some((track) => track.size === 'fill') ? 'grid' : 'inline-grid'
+
+    const slots = layout.slots.map((slot) => {
+      const style = slot.content.style
+      const styles = [style, ...layers]
+      const alignment = getAlignment(styles)
+      const padding = (['top', 'right', 'bottom', 'left'] as const).map((side) => `${getPadding(styles, side) ?? 0}px`)
+      const vertical = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }[alignment.vertical]
+      const text = this.#getSlotTextStyle(style, scope)
+      const parts = [`grid-area: ${slot.row + 1} / ${slot.column + 1} / span ${slot.rows} / span ${slot.columns}`, 'display: flex', 'flex-direction: column', `justify-content: ${vertical}`, 'min-width: 0', `padding: ${padding.join(' ')}`, `text-align: ${alignment.horizontal}`]
+
+      if (text) {
+        parts.push(text)
+      }
+
+      if (preview) {
+        parts.push('min-width: 12px', 'min-height: 12px')
+      }
+
+      const inner = slot.content.kind === 'image' ? '<div style="line-height: 0">' : '<div>'
+
+      return `<div${preview ? ` data-slot="${slot.id}"` : ''} style="${parts.join('; ')}">${inner}${this.#getSlotContent(slot.content, scope, own)}</div></div>`
+    })
+
+    return `<div style="display: ${display}; grid-template-columns: ${getTemplate(layout.columns)}; grid-template-rows: ${getTemplate(layout.rows)}; gap: ${layout.rowGap}px ${layout.columnGap}px; vertical-align: middle${preview ? '; min-width: max-content' : ''}">${slots.join('')}</div>`
+  }
+
+  #getSlotTextStyle(style: TableTextStyle, scope: CellScope) {
+    const foreground = this.#pick([style.foreground], scope, toColor)
+    const parts = [foreground && `color: ${foreground}`, style.font && `font-family: ${escapeHtml(style.font)}`, style.fontSize && `font-size: ${style.fontSize}px`, style.weight && `font-weight: ${style.weight === 'bold' ? 700 : 400}`, style.slant && `font-style: ${style.slant === 'italic' ? 'italic' : 'normal'}`]
+
+    return parts.filter(Boolean).join('; ')
+  }
+
+  #getOwnStyle(layout: Grid<TableSlotContent>) {
+    return layout.slots.length === 1 ? [layout.slots[0].content.style] : []
+  }
+
+  #getBandRow() {
+    const settings = this.#content.settings
+
+    let start = 0
+    let html = '<tr>'
+
+    for (const section of this.shownSections) {
+      const columns = this.shownColumns.filter((shown) => shown.section === section)
+      const end = start + columns.length - 1
+      const span = columns.reduce((sum, shown) => sum + shown.span, 0)
+      const dragged = this.#gap?.type === 'section' && this.#gap.id === section.id
+      const layout = section.heading.layout
+      const layers = [settings.sections, settings.table]
+      const grid = !dragged && layout.slots.length > 1
+      const style = this.#getCellStyle(dragged ? [] : this.#getOwnStyle(layout), dragged ? null : section.heading.background, layers, {}, !grid)
+      const name = escapeHtml(section.name)
+      const content = dragged ? '' : grid ? this.#renderLayout(layout, {}, layers, name) : this.#getSlotContent(layout.slots[0].content, {}, name)
+      const top = this.#getLine([section.borders.top, settings.table.borders.top])
+      const borders = [`border-top: ${top}`, `border-right: ${this.#getVerticalLine(end, 'band')}`]
+
+      if (start === 0) {
+        borders.push(`border-left: ${this.#getLeftLine('band')}`)
+      }
+
+      const sortable = section.sort.root !== null
+
+      html += `<td colspan="${span}"${this.#getSortAttributes(sortable ? `section:${section.id}` : undefined)} style="cursor: ${this.#editing ? 'grab' : sortable ? 'pointer' : 'default'}; ${style} ${borders.join('; ')}">${content}</td>`
+
+      start = end + 1
+    }
+
+    return `${html}</tr>`
+  }
+
+  #getHeadingRow() {
+    const settings = this.#content.settings
+
+    let html = '<tr>'
+
+    this.shownColumns.forEach((shown, index) => {
+      const column = shown.column
+      const blank = !column || this.belongsTo(shown, this.#gap)
+      const scope = { repeat: shown.repeat }
+      const width = this.#getWidth(shown) * shown.span
+      const layout = column?.heading.layout
+      const grid = !blank && !!layout && layout.slots.length > 1
+      const own = blank || !layout ? [] : this.#getOwnStyle(layout)
+      const layers = [settings.headers, settings.table]
+      const style = this.#getCellStyle(own, blank ? null : column.heading.background, layers, scope, !grid)
+      const top = this.#getLine([settings.sections.borders.bottom, settings.table.borders.rows])
+      const below = [settings.headers.borders.bottom, settings.table.borders.rows]
+      const bottom = this.#getLine(column ? [column.borders.top, ...below] : below)
+      const borders = [`border-top: ${top}`, `border-bottom: ${bottom}`, `border-right: ${this.#getVerticalLine(index, 'headers')}`]
+
+      if (index === 0) {
+        borders.push(`border-left: ${this.#getLeftLine('headers')}`)
+      }
+
+      if (!column) {
+        borders.push(this.#getSlotStyle(index, 'headers'))
+      }
+
+      const name = escapeHtml(shown.name)
+      const inner = blank || !layout ? '' : grid ? this.#renderLayout(layout, scope, layers, name) : this.#getSlotContent(layout.slots[0].content, scope, name)
+      const content = blank ? '' : this.#wrap(shown, inner, width, grid ? 0 : this.#getSidePadding([...own, ...layers]))
+
+      html += `<td colspan="${shown.span}"${this.#getSortAttributes(this.#getColumnKey(shown))} style="width: ${width}px; cursor: ${column && this.#editing ? 'grab' : 'pointer'}; ${shown.dimmed ? 'opacity: 0.35; ' : ''}${style} ${borders.join('; ')}">${content}</td>`
+    })
+
+    return `${html}</tr>`
+  }
+
+  #getBodyRow(cells: RenderedCell[][], last: boolean) {
+    const settings = this.#content.settings
+    const edge = last ? 'bottom' : 'rows'
+    const layers = [settings.cells, settings.table]
+
+    let html = '<tr>'
+
+    this.shownColumns.forEach((shown, index) => {
+      const column = shown.column
+      const blank = !column || this.belongsTo(shown, this.#gap)
+
+      cells[index].forEach((cell, part) => {
+        const scope = cell.scope
+        const layout = column?.cells.layout
+        const grid = !blank && !cell.empty && !!layout && layout.slots.length > 1
+        const own = blank || !layout ? [] : this.#getOwnStyle(layout)
+        const background = blank ? null : cell.empty ? this.#getEmptyBackground(column) : column.cells.background
+        const style = this.#getCellStyle(own, background, layers, scope, !grid)
+        const below = last ? [shown.section.borders.bottom, settings.table.borders.bottom] : [shown.section.borders.rows, settings.cells.borders.rows, settings.table.borders.rows]
+        const bottom = this.#getLine(column ? [column.borders[edge], ...below] : below)
+        const right = column && part < shown.span - 1 ? this.#getLine([column.borders.columns, shown.section.borders.columns, settings.cells.borders.columns, settings.table.borders.columns]) : this.#getVerticalLine(index, 'cells')
+        const borders = [`border-bottom: ${bottom}`, `border-right: ${right}`]
+
+        if (index === 0 && part === 0) {
+          borders.push(`border-left: ${this.#getLeftLine('cells')}`)
+        }
+
+        if (!column) {
+          borders.push(this.#getSlotStyle(index, 'cells'))
+        }
+
+        const width = this.#getWidth(shown)
+        const inner = blank || cell.empty || !layout ? cell.content : grid ? this.#renderLayout(layout, scope, layers, cell.content) : this.#getSlotContent(layout.slots[0].content, scope, cell.content)
+        const content = blank ? '' : this.#wrap(shown, inner, width, grid ? 0 : this.#getSidePadding([...own, ...layers]))
+
+        html += `<td style="${shown.span > 1 ? `width: ${width}px; ` : ''}cursor: pointer; ${shown.dimmed ? 'opacity: 0.35; ' : ''}${style} ${borders.join('; ')}">${content}</td>`
+      })
+    })
+
+    return `${html}</tr>`
+  }
+
+  #getSlotStyle(index: number, row: RowKind) {
+    const right = index < this.shownColumns.length - 1 ? this.#getVerticalLine(index, row) : 'none'
+
+    return `background: transparent; border-bottom: none; border-left: none; border-right: ${right}`
+  }
+
+  #getWidth(shown: ShownColumn) {
+    return shown.column ? (shown.column.width ?? getDefaultWidth(shown.value ?? shown.column.value, shown.name)) : 100
+  }
+
+  #wrap(shown: ShownColumn, content: string, width: number, padding: number) {
+    const fixed = this.#content.settings.widths === 'fixed'
+    const inner = Math.max(20, width - padding - 2)
+    const wrap = shown.column?.wrap
+
+    if (!wrap || (wrap === 'grow' && !fixed)) {
+      return content
+    } else if (wrap !== 'wrap') {
+      return `<div style="width: ${inner}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${content}</div>`
+    }
+
+    return `<div style="display: inline-block; ${fixed ? 'width' : 'max-width'}: ${inner}px; white-space: normal; overflow-wrap: anywhere; vertical-align: bottom">${content}</div>`
+  }
+
+  #getEmptyBackground(column: TableColumn): TableStyleValue<string | null> {
+    if (column.empty.background !== null) {
+      return createStyleValue<string | null>(column.empty.background)
+    }
+
+    return column.cells.background.dynamic ? createStyleValue<string | null>(null) : column.cells.background
+  }
+
+  #getExtra(scope: CellScope) {
+    return {
+      ...scope.repeat,
+      change: scope.change,
+      row: scope.current
+    }
+  }
+
+  #createScope(scope: CellScope, compiled: Expression | null | undefined, environment = this.#environment) {
+    const result = new ExpressionScope(environment).with(scope.current, scope.compare).via(scope.container)
+
+    if ('value' in scope) {
+      return result.addSelf(scope.value).add(this.#getExtra(scope))
+    }
+
+    return result.add(compiled && this.#readsRow.has(compiled) ? this.#getExtra(scope) : scope.repeat)
+  }
+
+  #compile(expression: BlockExpression) {
+    let compiled = this.#compiled.get(expression)
+
+    if (compiled === undefined) {
+      const text = compileBlockExpression(expression, this.#configuration.variables)
+
+      compiled = this.#environment.create(text)
+      this.#compiled.set(expression, compiled)
+
+      if (compiled && /\brow\b/.test(text)) {
+        this.#readsRow.add(compiled)
+      }
+    }
+
+    return compiled
+  }
+
+  #evaluate(expression: BlockExpression, scope: CellScope) {
+    const compiled = this.#compile(expression)
+
+    return this.#environment.evaluate(compiled, this.#createScope(scope, compiled))
+  }
+
+  #pick<TValue>(values: TableStyleValue<TValue | null>[], scope: CellScope, convert: (result: unknown) => TValue | undefined) {
+    for (const entry of values) {
+      if (entry.dynamic) {
+        const result = this.#evaluate(entry.expression, scope)
+        const converted = result == undefined || result === '' ? undefined : convert(result)
+
+        if (converted !== undefined) {
+          return converted
+        }
+      } else if (entry.value !== null) {
+        return entry.value
+      }
+    }
+
+    return undefined
+  }
+
+  #getSidePadding(styles: TableTextStyle[]) {
+    return (getPadding(styles, 'left') ?? 0) + (getPadding(styles, 'right') ?? 0)
+  }
+
+  #getCellStyle(own: TableTextStyle[], background: TableStyleValue<string | null> | null, layers: TableLayer[], scope: CellScope, padded: boolean) {
+    const table = layers[layers.length - 1]
+    const above = layers.slice(0, -1)
+    const styles = [...own, ...layers]
+
+    const ownBackground = this.#pick([...(background ? [background] : []), ...above.map((layer) => layer.background)], scope, toBackground)
+    const shownBackground = ownBackground ?? this.#pick([table.background], scope, toBackground) ?? ''
+    const ownForeground = this.#pick(
+      [...own, ...above].map((style) => style.foreground),
+      scope,
+      toColor
+    )
+
+    const foreground = ownForeground ?? (ownBackground ? invertColor(parseColor(shownBackground), true) : undefined) ?? this.#pick([table.foreground], scope, toColor) ?? ''
+
+    const font = first(styles.map((style) => style.font))
+    const fontSize = first(styles.map((style) => style.fontSize))
+    const rowHeight = this.#pick(
+      layers.map((layer) => layer.rowHeight),
+      scope,
+      toSize
+    )
+    const alignment = getAlignment(styles)
+    const weight = first(styles.map((style) => style.weight))
+    const slant = first(styles.map((style) => style.slant))
+    const left = padded ? (getPadding(styles, 'left') ?? 0) : 0
+    const right = padded ? (getPadding(styles, 'right') ?? 0) : 0
+    const top = padded ? getPadding(styles, 'top') : undefined
+    const bottom = padded ? getPadding(styles, 'bottom') : undefined
+    const vertical = top !== undefined || bottom !== undefined
+
+    const style = [`background: ${escapeHtml(shownBackground)};`, `color: ${foreground};`, `text-align: ${alignment.horizontal};`, `vertical-align: ${alignment.vertical};`, `font-weight: ${weight === 'bold' ? 700 : 400};`, `padding-left: ${left}px;`, `padding-right: ${right}px;`]
+
+    if (slant === 'italic') {
+      style.push('font-style: italic;')
+    }
+
+    if (font) {
+      style.push(`font-family: ${escapeHtml(font)};`)
+    }
+
+    if (fontSize) {
+      style.push(`font-size: ${fontSize}px;`)
+    }
+
+    if (vertical) {
+      style.push(`padding-top: ${top ?? 0}px;`, `padding-bottom: ${bottom ?? 0}px;`)
+    }
+
+    if (rowHeight) {
+      style.push(`height: ${rowHeight}px;`)
+    } else if (vertical) {
+      style.push(`height: calc(1.06em + ${(top ?? 0) + (bottom ?? 0) + 1}px);`)
+    }
+
+    return style.join(' ')
+  }
+
+  #getLine(lines: (TableLine | null)[]) {
+    const fallback = this.#editing ? EDIT_GRID : 'none'
+
+    for (const line of lines) {
+      const css = toLine(line)
+
+      if (css !== undefined) {
+        return css ?? fallback
+      }
+    }
+
+    return fallback
+  }
+
+  #getVerticalLine(index: number, row: RowKind) {
+    const settings = this.#content.settings
+    const shown = this.shownColumns[index]
+    const next = this.shownColumns[index + 1]
+    const lines: (TableLine | null)[] = []
+
+    if (row === 'cells' && shown.column && next?.column === shown.column) {
+      lines.push(shown.column.borders.columns)
+    } else if (row === 'cells') {
+      if (shown.column) {
+        lines.push(shown.column.borders.right)
+      }
+
+      if (next?.column) {
+        lines.push(next.column.borders.left)
+      }
+    }
+
+    if (next?.section === shown.section) {
+      lines.push(shown.section.borders.columns)
+    } else {
+      lines.push(shown.section.borders.right)
+
+      if (next) {
+        lines.push(next.section.borders.left)
+      }
+    }
+
+    if (next) {
+      const layer = row === 'band' ? settings.sections : row === 'headers' ? settings.headers : settings.cells
+
+      lines.push(layer.borders.columns)
+    }
+
+    lines.push(next ? settings.table.borders.columns : settings.table.borders.right)
+
+    if (next && next.section !== shown.section) {
+      lines.push(SECTION_LINE)
+    }
+
+    return this.#getLine(lines)
+  }
+
+  #getLeftLine(row: RowKind) {
+    const shown = this.shownColumns[0]
+    const lines: (TableLine | null)[] = []
+
+    if (row === 'cells' && shown.column) {
+      lines.push(shown.column.borders.left)
+    }
+
+    lines.push(shown.section.borders.left, this.#content.settings.table.borders.left)
+
+    return this.#getLine(lines)
+  }
+}

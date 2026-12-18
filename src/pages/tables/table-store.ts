@@ -1,0 +1,172 @@
+import { shallowRef } from 'vue'
+import { randomHash } from '@utils/hash'
+import { IndexedDBWrapper } from '~/data/database'
+import { readTableData, sortTables, STARTING_TABLES, TABLE_TYPES, writeTableData, type TableData } from '~/pages/tables/utils'
+import type { TableConfiguration, TableType } from '~/xun/configuration/types'
+
+export type SavedTable = {
+  id: string
+  /**
+   * Listed before the other tables
+   */
+  pinned: boolean
+  /**
+   * The table its page opens first
+   */
+  default: boolean
+  /**
+   * Guilds and players that open this table first
+   */
+  defaultFor: string[]
+  updatedAt: number
+  configuration: TableConfiguration
+}
+
+type StoredTable = {
+  id: string
+  pinned: boolean
+  default: boolean
+  defaultFor?: string[]
+  updatedAt: number
+  configuration: TableData
+}
+
+const STORE = 'tables'
+
+const tables = shallowRef<SavedTable[]>([])
+
+let database: IndexedDBWrapper | undefined
+let loading: Promise<void> | undefined
+
+function toStored(table: SavedTable): StoredTable {
+  return {
+    ...table,
+    configuration: writeTableData(table.configuration)
+  }
+}
+
+async function open() {
+  try {
+    database = await new IndexedDBWrapper('sftools-tables', 1, { [STORE]: { key: 'id' } }, [], []).open()
+  } catch {
+    // Without a database the tables only live until the page is closed
+    database = undefined
+  }
+
+  const stored = (await database?.where<StoredTable>(STORE)) ?? []
+
+  tables.value = stored.map((table) => ({
+    ...table,
+    defaultFor: table.defaultFor ?? [],
+    configuration: readTableData(table.configuration)
+  }))
+
+  if (!database || database.oldVersion < 1) {
+    for (const type of TABLE_TYPES) {
+      for (const configuration of Object.values(STARTING_TABLES[type])) {
+        await create(configuration)
+      }
+    }
+  }
+}
+
+async function write(changed: SavedTable[]) {
+  await database?.transaction([STORE], function (transaction) {
+    for (const table of changed) {
+      transaction.set(STORE, toStored(table))
+    }
+  })
+
+  tables.value = [...tables.value.filter((table) => changed.every((entry) => entry.id !== table.id)), ...changed]
+}
+
+function load() {
+  loading ??= open()
+
+  return loading
+}
+
+function getTable(id: string) {
+  return tables.value.find((table) => table.id === id)
+}
+
+function getTables(type: TableType) {
+  return sortTables(tables.value.filter((table) => table.configuration.type === type))
+}
+
+async function create(configuration: TableConfiguration) {
+  const table: SavedTable = {
+    id: randomHash(),
+    pinned: false,
+    default: getTables(configuration.type).length === 0,
+    defaultFor: [],
+    updatedAt: Date.now(),
+    configuration
+  }
+
+  await write([table])
+
+  return table.id
+}
+
+async function save(id: string, configuration: TableConfiguration) {
+  const table = getTable(id)
+
+  if (table) {
+    await write([{ ...table, configuration, updatedAt: Date.now() }])
+  }
+}
+
+async function remove(id: string) {
+  await database?.remove(STORE, id)
+
+  tables.value = tables.value.filter((table) => table.id !== id)
+}
+
+async function setPinned(id: string, pinned: boolean) {
+  const table = getTable(id)
+
+  if (table) {
+    await write([{ ...table, pinned }])
+  }
+}
+
+async function setDefault(id: string) {
+  const table = getTable(id)
+  if (!table) return
+
+  const previous = getTables(table.configuration.type).filter((entry) => entry.default && entry.id !== id)
+
+  await write([...previous.map((entry) => ({ ...entry, default: false })), { ...table, default: true }])
+}
+
+async function setDefaultFor(id: string, identifier: string, enabled: boolean) {
+  const table = getTable(id)
+  if (!table) return
+
+  const changed = tables.value
+    .filter((entry) => entry.id !== id && entry.defaultFor.includes(identifier))
+    .map((entry) => ({
+      ...entry,
+      defaultFor: entry.defaultFor.filter((value) => value !== identifier)
+    }))
+
+  const others = table.defaultFor.filter((value) => value !== identifier)
+
+  await write([...changed, { ...table, defaultFor: enabled ? [...others, identifier] : others }])
+}
+
+export function useTableStore() {
+  return {
+    tables,
+    load,
+    getTable,
+    getTables,
+    create,
+    save,
+    remove,
+    setPinned,
+    setDefault,
+    setDefaultFor
+  }
+}

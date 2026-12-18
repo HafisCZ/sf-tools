@@ -7,8 +7,8 @@
       :id="id"
       v-model="modelValue"
       v-bind="$attrs"
-      class="w-full rounded-md border bg-surface px-3 py-2 leading-5 text-body outline-none read-only:caret-transparent placeholder:text-faint"
-      :class="BORDER_CLASSES[validationResult?.[0] ?? 'default']"
+      class="w-full rounded-md border bg-surface px-3 leading-5 text-body outline-none read-only:caret-transparent placeholder:text-faint"
+      :class="[props.size === 'sm' ? 'py-1.5' : 'py-2', BORDER_CLASSES[validationResult?.[0] ?? 'default']]"
       :aria-invalid="validationResult?.[0] === 'error'"
       :aria-describedby="descriptionId"
       @keydown="showValidation"
@@ -43,6 +43,10 @@ const props = defineProps<
      * Shows an error while the field is empty
      */
     required?: boolean
+    /**
+     * Height of the field, `sm` for dense panels
+     */
+    size?: 'sm' | 'md'
   }
 >()
 

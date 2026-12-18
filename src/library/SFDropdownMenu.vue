@@ -16,7 +16,9 @@
               @click="select(item.action)"
             >
               <template v-if="item.image">
-                <SFIcon v-if="isIconName(item.image)" :name="item.image" :class="{ 'text-muted': !item.active }" />
+                <span v-if="isIconName(item.image)" class="flex w-4 shrink-0 justify-center">
+                  <SFIcon :name="item.image" :class="{ 'text-muted': !item.active }" />
+                </span>
                 <img v-else :src="item.image" alt="" class="h-4 w-6 rounded-sm object-contain" />
               </template>
               {{ item.label }}

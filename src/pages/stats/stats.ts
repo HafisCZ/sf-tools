@@ -9,7 +9,7 @@ import { type GroupModel } from '~/core/models/group'
 import { type PlayerModel } from '~/core/models/player'
 import { Site } from '~/core/site'
 import { Store } from '~/core/store'
-import { DatabaseManager, type RemovalData } from '~/data/database-manager'
+import { DatabaseManager, type PlayerHistory, type RemovalData } from '~/data/database-manager'
 import { ScriptCommands, type ScriptType } from '~/script/commands'
 import { Constants } from '~/script/constants'
 import { type Expression } from '~/script/expression'
@@ -51,6 +51,20 @@ export type StatsNavigation = {
 export const STATS_NAVIGATION_KEY: InjectionKey<StatsNavigation> = Symbol('StatsNavigation')
 
 export const PLAYER_DETAIL_KEY: InjectionKey<PlayerDetailContext> = Symbol('PlayerDetail')
+
+const CHART_POINT_LIMIT = 60
+
+// Scans of the player between the two timestamps, oldest first, thinned out for the charts
+export function getPlayerDetailHistory(identifier: string, reference: number, timestamp: number) {
+  const timestamps = (DatabaseManager.getPlayer(identifier) as PlayerHistory).List.map((entry) => entry.Timestamp)
+
+  const range = timestamps.filter((value) => value >= reference && value <= timestamp).reverse()
+  const step = (range.length - 1) / (CHART_POINT_LIMIT - 1)
+
+  const picked = range.length <= CHART_POINT_LIMIT ? range : Array.from({ length: CHART_POINT_LIMIT }, (_, index) => range[Math.round(index * step)])
+
+  return picked.map((value) => DatabaseManager.getPlayer(identifier, value) as PlayerModel)
+}
 
 export type ContextMenuItem = {
   /**

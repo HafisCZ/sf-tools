@@ -37,7 +37,8 @@ const VITE_PAGES = [
   'portal',
   'guild-activity',
   'privacy',
-  'terms'
+  'terms',
+  'tables'
 ]
 
 const LEGACY_DIRECTORIES = ['js', 'res', 'vendor', 'endpoint']
