@@ -11,17 +11,7 @@
             {{ localize.global('editor.copy') }}
           </button>
         </div>
-        <SFList v-if="Array.isArray(release)" class="rich-text">
-          <li v-for="(entry, index) in release" :key="index" v-html="entry" />
-        </SFList>
-        <div v-else class="flex flex-col gap-4">
-          <div v-for="(entries, category) in release" :key="category">
-            <SFHeading level="6" class="mb-2">{{ category }}</SFHeading>
-            <SFList class="rich-text">
-              <li v-for="(entry, index) in entries" :key="index" v-html="entry" />
-            </SFList>
-          </div>
-        </div>
+        <ChangelogSections :release="release" />
       </section>
     </div>
   </Page>
@@ -31,11 +21,11 @@
 import { onMounted } from 'vue'
 import SFHeading from '@library/SFHeading.vue'
 import SFIcon from '@library/SFIcon.vue'
-import SFList from '@library/SFList.vue'
 import { useLocalize } from '@utils/localization'
 import { copyText } from '@utils/utils'
-import { CHANGELOG, type ChangelogRelease } from '~/core/changelog'
+import { CHANGELOG, SECTIONS, type ChangelogRelease, type ChangelogSection, type ChangelogSectionKey } from '~/core/changelog'
 import Page from '~/pages/Page.vue'
+import ChangelogSections from '~/pages/changelog/ChangelogSections.vue'
 
 defineOptions({
   name: 'ChangelogPage'
@@ -52,19 +42,23 @@ function toMarkdown(entry: string) {
     code.replaceWith(`\`${code.textContent}\``)
   }
 
-  return `- ${body.textContent.trim()}`
+  return body.textContent.trim()
+}
+
+function sectionToMarkdown(section: ChangelogSection) {
+  if (typeof section === 'string') {
+    return section
+      .trim()
+      .split(/\n\s*\n/)
+      .map(toMarkdown)
+      .join('\n\n')
+  }
+
+  return section.map((entry) => `- ${toMarkdown(entry)}`).join('\n')
 }
 
 async function copyRelease(release: ChangelogRelease) {
-  let text: string
-
-  if (Array.isArray(release)) {
-    text = release.map(toMarkdown).join('\n')
-  } else {
-    text = Object.keys(release)
-      .map((category) => `**${category}**\n\n${release[category].map(toMarkdown).join('\n')}`)
-      .join('\n\n')
-  }
+  const text = (Object.keys(release) as ChangelogSectionKey[]).map((key) => `**${SECTIONS[key].name}**\n\n${sectionToMarkdown(release[key] ?? [])}`).join('\n\n')
 
   await copyText(text)
 }
