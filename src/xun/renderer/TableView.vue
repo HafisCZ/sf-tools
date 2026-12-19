@@ -66,6 +66,16 @@ onBeforeUnmount(() => {
   renderer.value?.destroy()
 })
 
+defineExpose({
+  toImage
+})
+
+function toImage() {
+  if (!renderer.value) throw new Error('The table is not drawn yet')
+
+  return renderer.value.toImage()
+}
+
 function getCell(event: MouseEvent) {
   const cell = (event.target as HTMLElement).closest('td')
 

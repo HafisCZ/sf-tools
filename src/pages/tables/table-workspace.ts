@@ -6,6 +6,7 @@ import { askDelete, askDuplicate, exportTable } from '~/pages/tables/table-actio
 import { useTableStore, type SavedTable } from '~/pages/tables/table-store'
 import type { TableAction } from '~/pages/tables/utils'
 import type { TableConfiguration, TableType } from '~/xun/configuration/types'
+import type TableView from '~/xun/renderer/TableView.vue'
 
 export type TableWorkspaceState = ReturnType<typeof useTableWorkspace>
 
@@ -19,6 +20,7 @@ export function useTableWorkspace(type: MaybeRefOrGetter<TableType>, identifier:
   const original = shallowRef<TableConfiguration | null>(null)
   const editedId = ref<string | null>(null)
   const editorKey = ref(0)
+  const view = shallowRef<InstanceType<typeof TableView> | null>(null)
 
   const tables = computed(() => store.getTables(toValue(type)))
 
@@ -145,6 +147,7 @@ export function useTableWorkspace(type: MaybeRefOrGetter<TableType>, identifier:
     table,
     draft,
     editorKey,
+    view,
     editing,
     changed,
     isSaving,

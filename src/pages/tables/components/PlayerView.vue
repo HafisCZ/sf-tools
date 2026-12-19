@@ -2,7 +2,7 @@
   <div>
     <div class="sticky top-[50px] z-10 -mx-4 -mt-7 bg-[url(/res/backgrounds/arena.webp)] bg-cover bg-[center_35%]">
       <div class="pointer-events-none absolute inset-0 bg-linear-to-b from-page/25 via-page/60 to-page" />
-      <div class="relative mx-auto flex h-27 max-w-[1280px] items-center gap-4 px-4">
+      <div class="relative mx-auto flex h-27 max-w-[1632px] items-center gap-4 px-10">
         <div class="relative w-[84px] shrink-0 overflow-hidden rounded-md border border-line bg-[radial-gradient(closest-side,rgb(5_121_160/0.7),rgb(9_26_34/0.9))]">
           <CharacterRenderer :data="player" />
           <img :src="getClassImageUrl(player.Class)" :alt="localize.global(`general.class${player.Class}`)" class="absolute bottom-1 left-1 size-[22%]" />
@@ -17,10 +17,10 @@
           <SFProgress :percent="player.XPNext ? (player.XP / player.XPNext) * 100 : 100" class="mt-1.5 w-80" />
         </div>
         <TablePicker v-if="tab === 'table'" :workspace="workspace" :identifier="props.identifier" class="ml-auto w-125 shrink-0" />
-        <ScanSelects v-else-if="timestampOptions.length > 1" v-model:timestamp="timestamp" v-model:reference="reference" :options="timestampOptions" class="ml-auto shrink-0" />
+        <ScanSelects v-else-if="timestampOptions.length > 1" v-model:timestamp="timestamp" v-model:reference="reference" :options="timestampOptions" class="mt-7 ml-auto shrink-0 self-start" />
       </div>
       <div class="relative border-b border-line">
-        <div class="mx-auto flex h-9 max-w-[1280px] items-center px-4">
+        <div class="mx-auto flex h-9 max-w-[1632px] items-center px-10">
           <SFTabs v-model="tab" :options="tabs" class="gap-3!" />
           <span class="ml-auto truncate pl-4 text-xs text-muted">{{ DatabaseManager.getLinkedIdentifiers(props.identifier).join(' / ') }}</span>
         </div>

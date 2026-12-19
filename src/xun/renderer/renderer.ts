@@ -1,5 +1,6 @@
 import { getCSSBackground, getCSSColor, invertColor, parseColor } from '@utils/colors'
 import { SignalSource } from '@utils/signals'
+import { captureElement } from '@utils/snapshot'
 import { clamp, escapeHtml } from '@utils/utils'
 import { ARG_FORMATTERS } from '~/script/commands'
 import { ExpressionCache, ExpressionScope, type Expression, type SegmentedArray } from '~/script/expression'
@@ -10,7 +11,7 @@ import { createStyleValue, getDefaultWidth, getHeaderMapping } from '~/xun/confi
 import { getVariableKey } from '~/xun/configuration/definitions/variables'
 import { compileBlockExpression, createBlock, createBlockExpression, createLiteral } from '~/xun/configuration/block-expression'
 import { getTemplate } from '~/xun/configuration/grid'
-import { findColumn, findSection, getTableContent } from '~/xun/configuration/structure'
+import { findColumn, findSection, getTableContent, replaceTableContent } from '~/xun/configuration/structure'
 import type { BlockExpression, BlockExpressionScope, Grid, TableColumn, TableConfiguration, TableFormat, TableHorizontal, TableItem, TableLayer, TableLine, TableNode, TablePartItem, TableSection, TableSlotContent, TableSortLevel, TableStyleValue, TableTextStyle, TableVertical } from '~/xun/configuration/types'
 import { TableEnvironment } from './environment'
 
@@ -231,6 +232,52 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
 
   destroy() {
     this.#observer?.disconnect()
+  }
+
+  static async drawImage(configuration: TableConfiguration, data: TableArray | undefined, query: TableQuery | null, scale: number, clicked: ClickedSort[] = []) {
+    const content = getTableContent(configuration)
+    const host = document.createElement('div')
+
+    host.style.position = 'fixed'
+    host.style.top = '0'
+    host.style.left = '-100000px'
+
+    document.body.append(host)
+
+    const renderer = new TableRenderer(
+      host,
+      replaceTableContent(configuration, {
+        ...content,
+        settings: {
+          ...content.settings,
+          stickyHeaders: false
+        }
+      }),
+      false
+    )
+
+    try {
+      renderer.#entries = data
+      renderer.#query = query
+      renderer.#clicked = clicked.map((entry) => ({ ...entry }))
+      renderer.render()
+
+      while (renderer.#drawnRows < renderer.rows.length) {
+        renderer.#drawMoreRows()
+      }
+
+      await document.fonts.ready
+      await Promise.all(Array.from(renderer.table.querySelectorAll('img'), (image) => image.decode().catch(() => undefined)))
+
+      return await captureElement(renderer.table, scale)
+    } finally {
+      renderer.destroy()
+      host.remove()
+    }
+  }
+
+  toImage() {
+    return TableRenderer.drawImage(this.#configuration, this.#entries, this.#query, 2, this.#clicked)
   }
 
   render(gap: TableItem | null = null) {

@@ -1,7 +1,10 @@
 <template>
   <div class="group/card relative overflow-hidden rounded-md">
     <button type="button" tabindex="-1" class="block w-full cursor-pointer text-left outline-none" :aria-label="configuration.name" @click="emit('open')">
-      <TablePreview :class="props.compact ? 'h-44' : 'h-52'" :configuration="configuration" :data="getExampleEntries(configuration.type)" :min-scale="props.compact ? 0.36 : undefined" />
+      <div ref="preview-ref" class="pointer-events-none relative overflow-hidden bg-dialog" :class="props.compact ? 'h-44' : 'h-52'">
+        <img v-if="previewUrl" :src="previewUrl" alt="" class="absolute top-0 left-0 max-w-none origin-top-left" :class="{ invisible: imageWidth === 0 }" :style="{ transform: `scale(${scale})` }" @load="readImageWidth" />
+        <div class="absolute inset-0 bg-black/25 shadow-[inset_0_0_28px_4px_rgb(0_0_0/0.75)]" />
+      </div>
     </button>
     <div class="absolute inset-x-0 bottom-0 flex items-center gap-2 border-t border-white/10 bg-surface/75 pr-2 backdrop-blur-md" :class="props.compact ? 'h-14 pl-3.5' : 'h-16 pl-4'">
       <button type="button" class="group flex min-w-0 flex-1 cursor-pointer flex-col items-stretch text-left outline-none" @click="emit('open')">
@@ -32,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import SFButton from '@library/SFButton.vue'
 import SFDropdownMenu from '@library/SFDropdownMenu.vue'
 import SFIcon from '@library/SFIcon.vue'
@@ -40,10 +43,8 @@ import { type DropdownItem } from '@utils/components'
 import { useDropdown } from '@utils/interactions'
 import { useLocalize } from '@utils/localization'
 import TypeLabel from '~/pages/tables/components/TypeLabel.vue'
-import { getExampleEntries } from '~/pages/tables/sources'
 import type { SavedTable } from '~/pages/tables/table-store'
 import type { TableAction } from '~/pages/tables/utils'
-import TablePreview from '~/xun/renderer/TablePreview.vue'
 
 defineOptions({
   name: 'TableCard'
@@ -106,7 +107,55 @@ const menuItems = computed((): DropdownItem[] => [
   { label: localize('delete'), image: 'trash-can', action: () => runAction('delete') }
 ])
 
+const previewElement = useTemplateRef('preview-ref')
+
+const previewUrl = ref<string>()
+const previewWidth = ref(0)
+const imageWidth = ref(0)
+
+const scale = computed(() => {
+  if (imageWidth.value === 0) return 1
+
+  return Math.max(props.compact ? 0.36 : 0, Math.min(0.75, previewWidth.value / imageWidth.value))
+})
+
+const resizeObserver = new ResizeObserver(() => {
+  previewWidth.value = previewElement.value?.offsetWidth ?? 0
+})
+
 watch(open, (value) => emit('menu', value))
+
+watch(
+  () => props.table.preview,
+  (preview) => {
+    releasePreview()
+
+    imageWidth.value = 0
+    previewUrl.value = preview ? URL.createObjectURL(preview) : undefined
+  },
+  { immediate: true }
+)
+
+onMounted(() => {
+  if (previewElement.value) {
+    resizeObserver.observe(previewElement.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  resizeObserver.disconnect()
+  releasePreview()
+})
+
+function releasePreview() {
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value)
+  }
+}
+
+function readImageWidth(event: Event) {
+  imageWidth.value = (event.target as HTMLImageElement).naturalWidth
+}
 
 function runAction(action: TableAction) {
   close()

@@ -2648,6 +2648,12 @@
         "new_table": "New table",
         "no_table": "No table",
         "edit_table": "Edit the table",
+        "copy_image": "Copy as image",
+        "save_image": "Save as image",
+        "copy_image_toast": {
+            "title": "Copy",
+            "message": "Image has been copied"
+        },
         "search_tables": "Search tables",
         "pinned": "Pinned",
         "other_tables": "Other tables",
