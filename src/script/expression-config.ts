@@ -8,7 +8,7 @@ import { ModelUtils } from '~/core/models/utils'
 import { DatabaseManager } from '~/data/database-manager'
 import { Calculations } from '~/playa/calculations'
 import { Playa } from '~/playa/servers'
-import { getAverageItemLevel } from '~/sim/equipment'
+import { getAverageItemLevel, getMaximumItemLevel } from '~/sim/equipment'
 import { CONFIG } from '~/sim/workers/base'
 import { type ValueFormatter } from './commands'
 import { type Expression, type ExpressionNode, type ExpressionNodeObject, type ExpressionScope, type SegmentedArray } from './expression'
@@ -3385,8 +3385,8 @@ TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Adventure Points', {
   difference: false
 })
 
-TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Max Item Level', {
-  expr: (p) => p.MaximumItemLevel
+TABLE_EXPRESSION_CONFIG.register('header', 'public', 'Max Item Level', {
+  expr: (p) => (p.Items ? (getMaximumItemLevel(p) ?? undefined) : undefined)
 })
 
 TABLE_EXPRESSION_CONFIG.register('header', 'private', 'Bert Average Item Level', {
