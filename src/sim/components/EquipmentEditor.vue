@@ -28,7 +28,10 @@
               <span class="flex min-w-0 gap-2">
                 <span class="shrink-0 font-bold">{{ localize(`slot.${slot}`) }}</span>
                 <span class="flex-auto truncate">{{ hasItem(slot) ? getItem(slot).Name : localize('empty') }}</span>
-                <span v-if="hasItem(slot) && getItemLevelText(getItem(slot))" class="shrink-0 text-xs leading-5 text-muted">{{ getItemLevelText(getItem(slot)) }}</span>
+                <span v-if="hasItem(slot) && getItem(slot).ItemLevel" class="shrink-0 text-xs leading-5 text-muted"
+                  ><span :class="{ 'text-danger': isDated(getItem(slot)) }">{{ getItem(slot).ItemLevel }}</span
+                  >{{ maximumItemLevelText }}</span
+                >
               </span>
               <EquipmentItemBadges v-if="hasItem(slot)" :item="getItem(slot)" stats class="mt-1 min-h-11" />
             </span>
@@ -90,7 +93,10 @@
               <span class="flex min-w-0 flex-1 flex-col">
                 <span class="flex min-w-0 gap-2">
                   <span class="min-w-0 flex-auto">{{ menuCurrent.Type > 0 ? menuCurrent.Name : localize('empty') }}</span>
-                  <span v-if="menuCurrent.Type > 0 && getItemLevelText(menuCurrent)" class="shrink-0 text-xs leading-5 text-muted">{{ getItemLevelText(menuCurrent) }}</span>
+                  <span v-if="menuCurrent.Type > 0 && menuCurrent.ItemLevel" class="shrink-0 text-xs leading-5 text-muted"
+                    ><span :class="{ 'text-danger': isDated(menuCurrent) }">{{ menuCurrent.ItemLevel }}</span
+                    >{{ maximumItemLevelText }}</span
+                  >
                 </span>
                 <EquipmentItemBadges v-if="menuCurrent.Type > 0" :item="menuCurrent" stats class="mt-1 min-h-11" />
               </span>
@@ -106,7 +112,10 @@
                 <span class="flex min-w-0 flex-1 flex-col">
                   <span class="flex min-w-0 gap-2">
                     <span class="min-w-0 flex-auto">{{ entry.item.Name }}</span>
-                    <span v-if="getItemLevelText(entry.item)" class="shrink-0 text-xs leading-5 text-muted">{{ getItemLevelText(entry.item) }}</span>
+                    <span v-if="entry.item.ItemLevel" class="shrink-0 text-xs leading-5 text-muted"
+                      ><span :class="{ 'text-danger': isDated(entry.item) }">{{ entry.item.ItemLevel }}</span
+                      >{{ maximumItemLevelText }}</span
+                    >
                   </span>
                   <EquipmentItemBadges :item="getMenuItem(entry)" stats class="mt-1 min-h-11" />
                 </span>
@@ -141,6 +150,7 @@ import {
   EQUIPMENT_SLOTS,
   EQUIPPED_EXTRAS,
   GEM_TYPES,
+  isItemDated,
   LIFE_POTION_SIZE,
   LIFE_POTION_TYPE,
   listEquipmentCandidates,
@@ -331,11 +341,10 @@ function hasItem(slot: AnyEquipmentSlot) {
   return getItem(slot).Type > 0
 }
 
-function getItemLevelText(item: ItemModel) {
-  const maximum = props.source.MaximumItemLevel
-  if (!item.ItemLevel) return ''
+const maximumItemLevelText = computed(() => (props.source.MaximumItemLevel ? ` / ${props.source.MaximumItemLevel}` : ''))
 
-  return maximum ? `${item.ItemLevel} / ${maximum}` : String(item.ItemLevel)
+function isDated(item: ItemModel) {
+  return !!props.source.MaximumItemLevel && isItemDated(item, props.source.MaximumItemLevel)
 }
 
 function getRune(slot: AnyEquipmentSlot) {

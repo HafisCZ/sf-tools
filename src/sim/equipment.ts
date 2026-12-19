@@ -329,6 +329,20 @@ export function getAverageItemLevel(player: PlayerModel) {
   return count > 0 ? Math.round(total / count) : null
 }
 
+export function getMaximumItemLevel(player: PlayerModel) {
+  if (player.MaximumItemLevel) return player.MaximumItemLevel
+
+  // Other players only have the aura when their deeds were captured
+  const aura = player.Toilet.Aura ?? player.Deeds?.Progress?.Aura
+  if (aura === undefined) return null
+
+  return Math.floor((aura + player.Level) * (1 + player.Runes.Quality / 100) + 3)
+}
+
+export function isItemDated(item: ItemModel, maximumItemLevel: number) {
+  return maximumItemLevel - item.ItemLevel >= 12
+}
+
 function copyExtras(item: ItemModel, source: ItemModel) {
   item.upgradeTo(source.Upgrades)
 

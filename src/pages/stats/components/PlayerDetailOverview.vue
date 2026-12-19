@@ -81,7 +81,7 @@ const columns = computed(() => {
         ]
       },
       player.Pets.TotalCount !== undefined && { title: localize('pets.title'), icon: '/res/player/pets.webp', rows: getPetRows() },
-      !!player.Toilet.Aura && { title: localize('toilet.title'), icon: '/res/player/toilet.webp', rows: getToiletRows() }
+      !!getAura(player) && { title: localize('toilet.title'), icon: '/res/player/toilet.webp', rows: getToiletRows() }
     ]),
     compact<DetailPanel | false | 0>([
       player.hasGuild() && { title: localize('guild'), icon: '/res/player/guild.webp', rows: getGuildRows() },
@@ -252,13 +252,15 @@ function getPetRows() {
   ])
 }
 
-function getToiletRows(): PlayerDetailRow[] {
+// Other players only have the aura when their deeds were captured
+function getAura(player: PlayerModel) {
+  return player.Toilet.Aura ?? player.Deeds?.Progress?.Aura
+}
+
+function getToiletRows() {
   const toilet = props.player.Toilet
 
-  return [
-    { label: localize('toilet.aura'), value: String(toilet.Aura), read: (scan) => scan.Toilet.Aura },
-    { label: localize('toilet.fill'), value: `${toilet.Fill} / ${toilet.Capacity}`, read: (scan) => scan.Toilet.Fill }
-  ]
+  return compact<PlayerDetailRow | false>([{ label: localize('toilet.aura'), value: String(getAura(props.player)), read: getAura }, toilet.Fill !== undefined && { label: localize('toilet.fill'), value: `${toilet.Fill} / ${toilet.Capacity}`, read: (scan) => scan.Toilet.Fill }])
 }
 
 function getExtraRows() {

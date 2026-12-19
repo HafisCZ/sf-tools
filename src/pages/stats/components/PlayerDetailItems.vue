@@ -8,7 +8,12 @@
         </div>
         <div class="mt-2">
           <div class="truncate font-bold" :title="slot.item?.Name">{{ slot.item ? slot.item.Name : slot.label }}</div>
-          <div class="text-xs text-muted">{{ slot.item ? slot.label : localize('items.empty') }}</div>
+          <div class="flex justify-between gap-2 text-xs text-muted">
+            <span class="min-w-0 truncate">{{ slot.item ? slot.label : localize('items.empty') }}</span>
+            <span v-if="slot.item?.ItemLevel && maximumItemLevel" class="shrink-0"
+              ><span :class="{ 'text-danger': isItemDated(slot.item, maximumItemLevel) }">{{ slot.item.ItemLevel }}</span> / {{ maximumItemLevel }}</span
+            >
+          </div>
         </div>
       </div>
       <div v-if="slot.item" class="px-3 pb-1.5">
@@ -31,6 +36,7 @@ import { type ItemModel } from '~/core/models/item'
 import { type AnyEquipmentSlot, type PlayerModel } from '~/core/models/player'
 import { getItemAttributes } from '~/pages/inventory/inventory'
 import { Loca } from '~/playa/items'
+import { getMaximumItemLevel, isItemDated } from '~/sim/equipment'
 import { ASSASSIN, PALADIN, WARRIOR } from '~/sim/workers/base'
 
 defineOptions({
@@ -67,6 +73,8 @@ const SLOTS: ItemSlot[] = [
   { key: 'Misc', type: 10 },
   { key: 'Wpn1', type: 1 }
 ]
+
+const maximumItemLevel = computed(() => getMaximumItemLevel(props.player))
 
 const slots = computed(() => {
   const list = [...SLOTS]
