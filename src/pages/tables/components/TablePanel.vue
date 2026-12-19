@@ -6,7 +6,7 @@
         <SFButton variant="primary" class="uppercase" :disabled="workspace.isSaving.value ? 'loading' : !workspace.changed.value || draft.name.trim() === ''" @click="workspace.save(table.id, draft)">{{ localize('save') }}</SFButton>
       </template>
     </TableEditor>
-    <TableView v-else-if="table" class="w-full! [&>table]:mx-auto!" :configuration="table.configuration" :data="props.data" :query="props.query" @open="emit('open', $event)" />
+    <TableView v-else-if="table" :ref="setView" class="w-full! [&>table]:mx-auto!" :configuration="table.configuration" :data="props.data" :query="props.query" @open="emit('open', $event)" />
   </div>
 </template>
 
@@ -59,4 +59,8 @@ const draft = computed({
     workspace.draft.value = value
   }
 })
+
+function setView(view: unknown) {
+  workspace.view.value = view as InstanceType<typeof TableView> | null
+}
 </script>

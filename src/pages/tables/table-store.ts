@@ -1,8 +1,10 @@
 import { shallowRef } from 'vue'
 import { randomHash } from '@utils/hash'
 import { IndexedDBWrapper } from '~/data/database'
+import { getExampleEntries, loadExample } from '~/pages/tables/sources'
 import { readTableData, sortTables, STARTING_TABLES, TABLE_TYPES, writeTableData, type TableData } from '~/pages/tables/utils'
 import type { TableConfiguration, TableType } from '~/xun/configuration/types'
+import { TableRenderer } from '~/xun/renderer/renderer'
 
 export type SavedTable = {
   id: string
@@ -19,6 +21,10 @@ export type SavedTable = {
    */
   defaultFor: string[]
   updatedAt: number
+  /**
+   * Picture of the table with example rows
+   */
+  preview: Blob | null
   configuration: TableConfiguration
 }
 
@@ -28,6 +34,7 @@ type StoredTable = {
   default: boolean
   defaultFor?: string[]
   updatedAt: number
+  preview?: Blob | null
   configuration: TableData
 }
 
@@ -58,15 +65,53 @@ async function open() {
   tables.value = stored.map((table) => ({
     ...table,
     defaultFor: table.defaultFor ?? [],
+    preview: table.preview ?? null,
     configuration: readTableData(table.configuration)
   }))
 
   if (!database || database.oldVersion < 1) {
     for (const type of TABLE_TYPES) {
       for (const configuration of Object.values(STARTING_TABLES[type])) {
-        await create(configuration)
+        await add(configuration)
       }
     }
+  }
+
+  void drawMissingPreviews()
+}
+
+async function drawPreview(id: string) {
+  const table = getTable(id)
+  if (!table) return
+
+  let preview: Blob | null = null
+
+  try {
+    await loadExample()
+
+    preview = await TableRenderer.drawImage(
+      table.configuration,
+      getExampleEntries(table.configuration.type),
+      {
+        order: null,
+        limit: 12
+      },
+      1
+    )
+  } catch {
+    preview = null
+  }
+
+  const current = getTable(id)
+
+  if (current && current.updatedAt === table.updatedAt && current.preview !== preview) {
+    await write([{ ...current, preview }])
+  }
+}
+
+async function drawMissingPreviews() {
+  for (const table of tables.value.filter((entry) => entry.preview === null)) {
+    await drawPreview(table.id)
   }
 }
 
@@ -94,13 +139,14 @@ function getTables(type: TableType) {
   return sortTables(tables.value.filter((table) => table.configuration.type === type))
 }
 
-async function create(configuration: TableConfiguration) {
+async function add(configuration: TableConfiguration) {
   const table: SavedTable = {
     id: randomHash(),
     pinned: false,
     default: getTables(configuration.type).length === 0,
     defaultFor: [],
     updatedAt: Date.now(),
+    preview: null,
     configuration
   }
 
@@ -109,11 +155,20 @@ async function create(configuration: TableConfiguration) {
   return table.id
 }
 
+async function create(configuration: TableConfiguration) {
+  const id = await add(configuration)
+
+  await drawPreview(id)
+
+  return id
+}
+
 async function save(id: string, configuration: TableConfiguration) {
   const table = getTable(id)
 
   if (table) {
     await write([{ ...table, configuration, updatedAt: Date.now() }])
+    await drawPreview(id)
   }
 }
 
