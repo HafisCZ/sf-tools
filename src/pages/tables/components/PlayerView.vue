@@ -1,31 +1,23 @@
 <template>
   <div>
-    <div class="sticky top-[50px] z-10 -mx-4 -mt-7 bg-[url(/res/backgrounds/arena.webp)] bg-cover bg-[center_35%]">
-      <div class="pointer-events-none absolute inset-0 bg-linear-to-b from-page/25 via-page/60 to-page" />
-      <div class="relative mx-auto flex h-27 max-w-[1632px] items-center gap-4 px-10">
+    <EntityHeader image="/res/backgrounds/arena.webp" :world="formatWorldName(player.Data.prefix)" :name="player.Name" :percent="player.XPNext ? (player.XP / player.XPNext) * 100 : 100" :identifier="DatabaseManager.getLinkedIdentifiers(props.identifier).join(' / ')">
+      <template #tile>
         <div class="relative w-[84px] shrink-0 overflow-hidden rounded-md border border-line bg-[radial-gradient(closest-side,rgb(5_121_160/0.7),rgb(9_26_34/0.9))]">
           <CharacterRenderer :data="player" />
           <img :src="getClassImageUrl(player.Class)" :alt="localize.global(`general.class${player.Class}`)" class="absolute bottom-1 left-1 size-[22%]" />
         </div>
-        <div class="min-w-0 text-shadow-[0_2px_6px_rgb(0_0_0/0.7)]">
-          <div class="text-sm leading-none font-bold text-[#7fc8e0] uppercase">{{ formatWorldName(player.Data.prefix) }}</div>
-          <SFHeading level="3" class="mt-1 truncate leading-tight">{{ player.Name }}</SFHeading>
-          <div class="mt-2 flex items-baseline gap-2.5">
-            <PlayerDetailValue :value="localize.global('stats.player.level', { level: player.Level })" :read="(scan) => scan.Level" :title="localize.global('general.level')" class="text-sm leading-none font-bold text-[#f0c042] uppercase" />
-            <span class="text-xs leading-none text-muted">{{ localize.global('stats.player.xp', { xp: formatSpacedNumber(player.XP), next: formatSpacedNumber(player.XPNext) }) }}</span>
-          </div>
-          <SFProgress :percent="player.XPNext ? (player.XP / player.XPNext) * 100 : 100" class="mt-1.5 w-80" />
-        </div>
-        <TablePicker v-if="tab === 'table'" :workspace="workspace" :identifier="props.identifier" class="ml-auto w-125 shrink-0" />
-        <ScanSelects v-else-if="timestampOptions.length > 1" v-model:timestamp="timestamp" v-model:reference="reference" :options="timestampOptions" class="mt-7 ml-auto shrink-0 self-start" />
-      </div>
-      <div class="relative border-b border-line">
-        <div class="mx-auto flex h-9 max-w-[1632px] items-center px-10">
-          <SFTabs v-model="tab" :options="tabs" class="gap-3!" />
-          <span class="ml-auto truncate pl-4 text-xs text-muted">{{ DatabaseManager.getLinkedIdentifiers(props.identifier).join(' / ') }}</span>
-        </div>
-      </div>
-    </div>
+      </template>
+      <template #details>
+        <PlayerDetailValue :value="localize.global('stats.player.level', { level: player.Level })" :read="(scan) => scan.Level" :title="localize.global('general.level')" class="text-sm leading-none font-bold text-[#f0c042] uppercase" />
+        <span class="text-xs leading-none text-muted">{{ localize.global('stats.player.xp', { xp: formatSpacedNumber(player.XP), next: formatSpacedNumber(player.XPNext) }) }}</span>
+      </template>
+      <template #controls>
+        <TableControls v-model:timestamp="timestamp" v-model:reference="reference" :workspace="workspace" :identifier="props.identifier" :options="timestampOptions" :scan-disabled="tab === 'table'" :table-disabled="tab !== 'table'" actions class="gap-1" />
+      </template>
+      <template #footer>
+        <SFTabs v-model="tab" :options="tabs" class="gap-3!" />
+      </template>
+    </EntityHeader>
     <TablePanel v-if="tab === 'table'" :workspace="workspace" :data="data" @open="showScan" />
     <div v-else role="tabpanel" class="mx-auto max-w-[1280px] px-4 pt-7 pb-14">
       <PlayerDetailOverview v-if="tab === 'overview'" :player="player" :compare="compare" />
@@ -38,8 +30,6 @@
 
 <script setup lang="ts">
 import { computed, provide, ref } from 'vue'
-import SFHeading from '@library/SFHeading.vue'
-import SFProgress from '@library/SFProgress.vue'
 import SFTabs from '@library/SFTabs.vue'
 import { type SelectOption } from '@utils/components'
 import { formatDate, formatSpacedNumber, formatWorldName } from '@utils/formatting'
@@ -54,9 +44,9 @@ import PlayerDetailItems from '~/pages/stats/components/PlayerDetailItems.vue'
 import PlayerDetailOverview from '~/pages/stats/components/PlayerDetailOverview.vue'
 import PlayerDetailValue from '~/pages/stats/components/PlayerDetailValue.vue'
 import { getPlayerDetailHistory, PLAYER_DETAIL_KEY } from '~/pages/stats/stats'
-import ScanSelects from '~/pages/tables/components/ScanSelects.vue'
+import EntityHeader from '~/pages/tables/components/EntityHeader.vue'
+import TableControls from '~/pages/tables/components/TableControls.vue'
 import TablePanel from '~/pages/tables/components/TablePanel.vue'
-import TablePicker from '~/pages/tables/components/TablePicker.vue'
 import { createEntries } from '~/pages/tables/sources'
 import { useTableWorkspace } from '~/pages/tables/table-workspace'
 import { type TableEntry } from '~/script/table'

@@ -1,6 +1,6 @@
 <template>
-  <div class="flex gap-1">
-    <SFSelect v-model="timestamp" :options="props.options" class="w-56">
+  <div class="flex gap-1" :class="{ 'opacity-50': props.disabled }">
+    <SFSelect v-model="timestamp" :options="props.options" :readonly="props.disabled" class="w-56">
       <template #value="{ option }">
         <span class="flex min-w-0 items-center gap-2 truncate">
           <span class="text-xs text-muted">{{ localize('scan') }}</span>
@@ -8,7 +8,7 @@
         </span>
       </template>
     </SFSelect>
-    <SFSelect v-model="reference" :options="referenceOptions" class="w-60">
+    <SFSelect v-model="reference" :options="referenceOptions" :readonly="props.disabled" class="w-60">
       <template #value="{ option }">
         <span class="flex min-w-0 items-center gap-2 truncate">
           <span class="text-xs text-muted">{{ localize('compare') }}</span>
@@ -34,6 +34,10 @@ const props = defineProps<{
    * Selectable scans, newest first
    */
   options: SelectOption<number>[]
+  /**
+   * Shows the picked scans but does not let them be changed
+   */
+  disabled?: boolean
 }>()
 
 const emit = defineEmits<{
