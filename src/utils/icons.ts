@@ -78,6 +78,8 @@ import { faFont } from '@fortawesome/free-solid-svg-icons/faFont'
 import { faFrog } from '@fortawesome/free-solid-svg-icons/faFrog'
 import { faGear } from '@fortawesome/free-solid-svg-icons/faGear'
 import { faGlobe } from '@fortawesome/free-solid-svg-icons/faGlobe'
+import { faGripLines } from '@fortawesome/free-solid-svg-icons/faGripLines'
+import { faGripLinesVertical } from '@fortawesome/free-solid-svg-icons/faGripLinesVertical'
 import { faGripVertical } from '@fortawesome/free-solid-svg-icons/faGripVertical'
 import { faHashtag } from '@fortawesome/free-solid-svg-icons/faHashtag'
 import { faHatWizard } from '@fortawesome/free-solid-svg-icons/faHatWizard'
@@ -97,6 +99,7 @@ import { faMessage } from '@fortawesome/free-solid-svg-icons/faMessage'
 import { faMinus } from '@fortawesome/free-solid-svg-icons/faMinus'
 import { faMoon } from '@fortawesome/free-solid-svg-icons/faMoon'
 import { faMusic } from '@fortawesome/free-solid-svg-icons/faMusic'
+import { faObjectGroup } from '@fortawesome/free-solid-svg-icons/faObjectGroup'
 import { faPaste } from '@fortawesome/free-solid-svg-icons/faPaste'
 import { faPause } from '@fortawesome/free-solid-svg-icons/faPause'
 import { faPaw } from '@fortawesome/free-solid-svg-icons/faPaw'
@@ -216,6 +219,8 @@ export const ICONS = {
   frog: faFrog,
   gear: faGear,
   globe: faGlobe,
+  'grip-lines': faGripLines,
+  'grip-lines-vertical': faGripLinesVertical,
   'grip-vertical': faGripVertical,
   hashtag: faHashtag,
   'hat-wizard': faHatWizard,
@@ -237,6 +242,7 @@ export const ICONS = {
   minus: faMinus,
   moon: faMoon,
   music: faMusic,
+  'object-group': faObjectGroup,
   paste: faPaste,
   pause: faPause,
   paw: faPaw,

@@ -45,7 +45,7 @@ export function createBorders(): TableBorders {
 export function createSlotContent(kind: TableSlotKind = 'text'): TableSlotContent {
   return {
     kind,
-    text: createBlockExpression(),
+    text: createStyleValue(''),
     image: createStyleValue<string | null>(null),
     width: null,
     height: null,

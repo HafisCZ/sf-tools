@@ -156,7 +156,7 @@ export type TableSlotKind = 'value' | 'text' | 'image'
 
 export type TableSlotContent = {
   kind: TableSlotKind
-  text: BlockExpression
+  text: TableStyleValue<string>
   image: TableStyleValue<string | null>
   width: number | null
   height: number | null

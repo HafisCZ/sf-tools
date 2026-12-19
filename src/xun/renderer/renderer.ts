@@ -958,7 +958,9 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     if (content.kind === 'value') {
       return own
     } else if (content.kind === 'text') {
-      const result = this.#evaluate(content.text, scope)
+      if (!content.text.dynamic) return escapeHtml(content.text.value)
+
+      const result = this.#evaluate(content.text.expression, scope)
 
       return result == undefined ? '' : String(result) === '[object Object]' ? '{ }' : String(result)
     }

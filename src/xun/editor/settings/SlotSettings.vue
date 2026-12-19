@@ -3,7 +3,9 @@
     <SFSelect v-model="kind" size="sm" :options="kindOptions" :aria-label="localize('shows')" />
   </SettingsRow>
   <SettingsRow v-if="content.kind === 'text'" :label="localize('text')">
-    <BlockExpressionField v-model="text" :label="localize('text')" :scope="props.scope" :editor="props.editor" />
+    <ValueOrExpression v-model="text" :label="localize('text')" :accepts="['any']" :scope="props.scope" :editor="props.editor">
+      <SFInput v-model="textValue" size="sm" :aria-label="localize('text')" />
+    </ValueOrExpression>
   </SettingsRow>
   <template v-else-if="content.kind === 'image'">
     <SettingsRow :label="localize('link')">
@@ -29,7 +31,6 @@ import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
 import type { BlockExpressionScope, TableSlotContent, TableSlotKind } from '~/xun/configuration/types'
 import type { TableEditorState } from '~/xun/editor/editor'
-import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
 import NumberInput from '~/xun/editor/inputs/NumberInput.vue'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
 import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
@@ -62,6 +63,16 @@ const text = useModelField(content, 'text')
 const image = useModelField(content, 'image')
 const imageWidth = useModelField(content, 'width')
 const imageHeight = useModelField(content, 'height')
+
+const textValue = computed({
+  get: () => text.value.value,
+  set: (value: string) => {
+    text.value = {
+      ...text.value,
+      value
+    }
+  }
+})
 
 const link = computed({
   get: () => image.value.value ?? '',

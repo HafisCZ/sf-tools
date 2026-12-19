@@ -125,19 +125,6 @@ export class TableController extends SignalSource<TableControllerSignals> {
       })
     }
 
-    const last = sections[sections.length - 1]
-
-    if (!this.#selection && last.columns.length > 0) {
-      points.push({
-        label: 'add_column',
-        x: Math.min(heading.right, this.#host.getBoundingClientRect().right),
-        y: (heading.top + heading.bottom) / 2,
-        line: null,
-        sectionId: last.id,
-        position: last.columns.length
-      })
-    }
-
     return this.#placePoints(points)
   }
 

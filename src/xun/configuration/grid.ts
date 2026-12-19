@@ -106,6 +106,138 @@ export function removeSlot<TContent>(grid: Grid<TContent>, id: number, create: (
   return taker?.id ?? grid.slots[grid.slots.length - 1].id
 }
 
+export function addTrack<TContent>(grid: Grid<TContent>, axis: GridAxis, index: number, create: () => TContent) {
+  const tracks = `${axis}s` as const
+  const across: GridAxis = axis === 'column' ? 'row' : 'column'
+  const neighbour = Math.max(0, index - 1)
+  const beside = grid.slots.filter((slot) => slot[axis] <= neighbour && neighbour < slot[axis] + slot[tracks])
+  const added: GridSlot<TContent>[] = []
+
+  let nextId = getNextId(grid)
+
+  grid[tracks].splice(index, 0, {
+    ...grid[tracks][neighbour]
+  })
+
+  for (const slot of grid.slots) {
+    if (slot[axis] >= index) {
+      slot[axis]++
+    } else if (slot[axis] + slot[tracks] > index) {
+      slot[tracks]++
+    }
+  }
+
+  for (const slot of beside) {
+    if (slot[axis] < index && slot[axis] + slot[tracks] > index) continue
+
+    const copied: GridSlot<TContent> = {
+      ...slot,
+      id: nextId++,
+      [axis]: index,
+      [tracks]: 1,
+      content: create()
+    }
+
+    added.push(copied)
+  }
+
+  grid.slots.push(...added)
+
+  return added.sort((a, b) => a[across] - b[across]).at(0)?.id
+}
+
+export function addWholeLine<TContent>(grid: Grid<TContent>, side: GridSide, create: () => TContent) {
+  const axis: GridAxis = side === 'left' || side === 'right' ? 'column' : 'row'
+  const before = side === 'left' || side === 'top'
+  const index = before ? 0 : grid[`${axis}s`].length
+
+  grid[`${axis}s`].splice(index, 0, createTrack())
+
+  if (before) {
+    for (const slot of grid.slots) {
+      slot[axis]++
+    }
+  }
+
+  const added: GridSlot<TContent> = {
+    id: getNextId(grid),
+    column: axis === 'column' ? index : 0,
+    row: axis === 'row' ? index : 0,
+    columns: axis === 'column' ? 1 : grid.columns.length,
+    rows: axis === 'row' ? 1 : grid.rows.length,
+    content: create()
+  }
+
+  grid.slots.push(added)
+
+  return added.id
+}
+
+export function splitSlot<TContent>(grid: Grid<TContent>, id: number, axis: GridAxis, create: () => TContent) {
+  const slot = grid.slots.find((candidate) => candidate.id === id)
+  if (!slot) return undefined
+
+  const tracks = `${axis}s` as const
+  const kept = Math.ceil(slot[tracks] / 2)
+  const index = slot[axis] + kept
+  const span = Math.max(1, slot[tracks] - kept)
+
+  if (slot[tracks] === 1) {
+    grid[tracks].splice(index, 0, createTrack())
+
+    for (const other of grid.slots) {
+      if (other === slot) continue
+
+      if (other[axis] >= index) {
+        other[axis]++
+      } else if (other[axis] + other[tracks] >= index) {
+        other[tracks]++
+      }
+    }
+  } else {
+    slot[tracks] = kept
+  }
+
+  const added: GridSlot<TContent> = {
+    ...slot,
+    id: getNextId(grid),
+    [axis]: index,
+    [tracks]: span,
+    content: create()
+  }
+
+  grid.slots.push(added)
+
+  return added.id
+}
+
+export function mergeSlots<TContent>(grid: Grid<TContent>, ids: number[]) {
+  const slots = grid.slots.filter((slot) => ids.includes(slot.id)).sort((a, b) => a.row - b.row || a.column - b.column)
+  if (slots.length < 2) return undefined
+
+  const left = Math.min(...slots.map((slot) => slot.column))
+  const top = Math.min(...slots.map((slot) => slot.row))
+  const right = Math.max(...slots.map((slot) => slot.column + slot.columns))
+  const bottom = Math.max(...slots.map((slot) => slot.row + slot.rows))
+  const covered = slots.reduce((sum, slot) => sum + slot.columns * slot.rows, 0)
+  if (covered !== (right - left) * (bottom - top)) return undefined
+
+  const kept = slots[0]
+
+  kept.column = left
+  kept.row = top
+  kept.columns = right - left
+  kept.rows = bottom - top
+
+  grid.slots = grid.slots.filter((slot) => slot === kept || !slots.includes(slot))
+
+  for (const axis of ['column', 'row'] as const) {
+    foldTracks(grid, axis)
+  }
+
+  return kept.id
+}
+
 function takeRoom<TContent>(grid: Grid<TContent>, place: GridSlot<TContent>) {
   const sameRows = (slot: GridSlot<TContent>) => slot.row === place.row && slot.rows === place.rows
   const sameColumns = (slot: GridSlot<TContent>) => slot.column === place.column && slot.columns === place.columns
@@ -128,9 +260,37 @@ function takeRoom<TContent>(grid: Grid<TContent>, place: GridSlot<TContent>) {
   if (upright) {
     upright.row = Math.min(upright.row, place.row)
     upright.rows += place.rows
+
+    return upright
   }
 
-  return upright
+  for (const axis of ['column', 'row'] as const) {
+    for (const before of [true, false]) {
+      const takers = getSlotsBeside(grid, place, axis, before)
+      if (takers.length === 0) continue
+
+      for (const slot of takers) {
+        slot[axis] = Math.min(slot[axis], place[axis])
+        slot[`${axis}s`] += place[`${axis}s`]
+      }
+
+      return takers[0]
+    }
+  }
+
+  return undefined
+}
+
+function getSlotsBeside<TContent>(grid: Grid<TContent>, place: GridSlot<TContent>, axis: GridAxis, before: boolean) {
+  const across: GridAxis = axis === 'column' ? 'row' : 'column'
+  const tracks = `${axis}s` as const
+  const acrossTracks = `${across}s` as const
+  const edge = before ? place[axis] : place[axis] + place[tracks]
+
+  const beside = grid.slots.filter((slot) => (before ? slot[axis] + slot[tracks] : slot[axis]) === edge && slot[across] >= place[across] && slot[across] + slot[acrossTracks] <= place[across] + place[acrossTracks])
+  const covered = beside.reduce((sum, slot) => sum + slot[acrossTracks], 0)
+
+  return covered === place[acrossTracks] ? beside : []
 }
 
 function foldTracks<TContent>(grid: Grid<TContent>, axis: GridAxis) {
