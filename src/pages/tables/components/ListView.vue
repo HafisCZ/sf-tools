@@ -1,15 +1,24 @@
 <template>
-  <TableWorkspace v-model:table="table" :type="props.type" :data="data" :query="query" @open="emit('open', $event)">
-    <div class="flex items-center gap-1 px-6" :style="{ maxWidth: '1600px', marginInline: 'auto' }">
-      <FilterInput v-model="filter" :placeholder="localize.global(`stats.filters.types.${props.type === 'players' ? 'players' : 'groups'}`)" :language="language" class="max-w-160 min-w-0 flex-1" @change="load" />
-      <SFTooltip v-for="toggle in toggles" :key="toggle.option" :content="toggle.label">
-        <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="toggle.label" :aria-pressed="switches[toggle.option]" :class="{ 'text-accent!': switches[toggle.option] }" @click="switchOption(toggle.option)">
-          <SFIcon :name="toggle.icon" />
-        </SFButton>
-      </SFTooltip>
-      <ScanSelects v-if="timestampOptions.length > 0" v-model:timestamp="source.timestamp" v-model:reference="source.reference" :options="timestampOptions" class="ml-auto pl-3" @change="load" />
+  <div>
+    <div class="sticky top-[50px] z-10 -mx-4 -mt-7 bg-page bg-cover px-4 py-7 shadow-[inset_0_-1px_0_var(--color-line)]" :style="{ backgroundImage: `${HEADER_SHADE}, url(res/backgrounds/${props.type === 'players' ? 'arena' : 'guild'}.webp)`, backgroundPosition: '50% 35%' }">
+      <div class="flex justify-between gap-6 px-6" :style="{ maxWidth: '1600px', marginInline: 'auto' }">
+        <div class="flex min-w-0 flex-1 flex-col gap-3">
+          <FilterInput v-model="filter" :placeholder="localize.global(`stats.filters.types.${props.type === 'players' ? 'players' : 'groups'}`)" :language="language" class="max-w-160" @change="load" />
+          <div class="flex h-9.5 items-center gap-1">
+            <SFTooltip v-for="toggle in toggles" :key="toggle.option" :content="toggle.label">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="toggle.label" :aria-pressed="switches[toggle.option]" :class="{ 'text-accent!': switches[toggle.option] }" @click="switchOption(toggle.option)">
+                <SFIcon :name="toggle.icon" />
+              </SFButton>
+            </SFTooltip>
+            <span v-if="workspace.table.value && !workspace.editing.value" class="mx-1.5 h-5 w-px bg-line" />
+            <TableActions :workspace="workspace" />
+          </div>
+        </div>
+        <TableControls v-model:timestamp="source.timestamp" v-model:reference="source.reference" :workspace="workspace" :options="timestampOptions" class="gap-3" @change="load" />
+      </div>
     </div>
-  </TableWorkspace>
+    <TablePanel :workspace="workspace" :data="data" :query="query" @open="emit('open', $event)" />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -25,9 +34,11 @@ import { type PlayerModel } from '~/core/models/player'
 import { Site } from '~/core/site'
 import FilterInput from '~/pages/stats/components/FilterInput.vue'
 import { createGroupQueryLanguage, createGroupQueryTarget, createPlayerQueryLanguage, createPlayerQueryTarget } from '~/pages/stats/stats'
-import ScanSelects from '~/pages/tables/components/ScanSelects.vue'
-import TableWorkspace from '~/pages/tables/components/TableWorkspace.vue'
+import TableActions from '~/pages/tables/components/TableActions.vue'
+import TableControls from '~/pages/tables/components/TableControls.vue'
+import TablePanel from '~/pages/tables/components/TablePanel.vue'
 import { createEntries, getTimestampOptions, type TableSource } from '~/pages/tables/sources'
+import { useTableWorkspace } from '~/pages/tables/table-workspace'
 import { ExpressionScope, type Expression } from '~/script/expression'
 import { matchesQuery, parseQuery, type QueryOptionName } from '~/script/query'
 import { type TableArray, type TableEntry } from '~/script/table'
@@ -62,6 +73,10 @@ const emit = defineEmits<{
 const table = defineModel<string | null>('table', { required: true })
 
 const localize = useLocalize('tables')
+
+const HEADER_SHADE = 'linear-gradient(0deg, var(--color-page) 0%, transparent 70%), linear-gradient(90deg, color-mix(in srgb, var(--color-page) 80%, transparent) 0%, color-mix(in srgb, var(--color-page) 55%, transparent) 50%, color-mix(in srgb, var(--color-page) 40%, transparent))'
+
+const workspace = useTableWorkspace(() => props.type, undefined, table)
 
 const QUERY_OPTIONS: QueryOptionName[] = ['sort', 'first', 'latest', 'hidden', 'own', 'others', 'all']
 

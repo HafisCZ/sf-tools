@@ -1,6 +1,6 @@
 <template>
   <div>
-    <button ref="trigger-ref" type="button" class="flex h-9.5 w-full cursor-pointer items-center gap-2.5 rounded-md border border-line bg-surface px-3 text-left leading-5 outline-none focus-visible:border-accent" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
+    <button ref="trigger-ref" type="button" class="flex h-9.5 w-full cursor-pointer items-center gap-2.5 rounded-md border border-line bg-surface px-3 text-left leading-5 outline-none focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50" aria-haspopup="menu" :aria-expanded="open" :disabled="props.disabled" @click="toggle">
       <span v-if="props.active" class="truncate font-bold text-white" :class="{ 'max-w-3/5 shrink-0': props.active.configuration.description }">{{ props.active.configuration.name }}</span>
       <span class="min-w-0 flex-1 truncate text-muted">{{ props.active ? props.active.configuration.description : localize('no_table') }}</span>
       <SFIcon name="chevron-down" class="text-muted" :class="{ 'rotate-180': open }" />
@@ -65,6 +65,10 @@ const props = defineProps<{
    * Guild or player the tables are shown for, lets a table become its own default
    */
   identifier?: string
+  /**
+   * Shows the open table but does not let another one be picked
+   */
+  disabled?: boolean
 }>()
 
 const emit = defineEmits<{
