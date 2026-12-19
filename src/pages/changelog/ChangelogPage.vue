@@ -23,7 +23,7 @@ import SFHeading from '@library/SFHeading.vue'
 import SFIcon from '@library/SFIcon.vue'
 import { useLocalize } from '@utils/localization'
 import { copyText } from '@utils/utils'
-import { CHANGELOG, SECTIONS, type ChangelogRelease, type ChangelogSection, type ChangelogSectionKey } from '~/core/changelog'
+import { CHANGELOG, releaseToMarkdown, type ChangelogRelease } from '~/core/changelog'
 import Page from '~/pages/Page.vue'
 import ChangelogSections from '~/pages/changelog/ChangelogSections.vue'
 
@@ -35,32 +35,8 @@ const localize = useLocalize('changelog')
 
 const RELEASES = Object.entries(CHANGELOG)
 
-function toMarkdown(entry: string) {
-  const body = new DOMParser().parseFromString(entry, 'text/html').body
-
-  for (const code of body.querySelectorAll('code')) {
-    code.replaceWith(`\`${code.textContent}\``)
-  }
-
-  return body.textContent.trim()
-}
-
-function sectionToMarkdown(section: ChangelogSection) {
-  if (typeof section === 'string') {
-    return section
-      .trim()
-      .split(/\n\s*\n/)
-      .map(toMarkdown)
-      .join('\n\n')
-  }
-
-  return section.map((entry) => `- ${toMarkdown(entry)}`).join('\n')
-}
-
 async function copyRelease(release: ChangelogRelease) {
-  const text = (Object.keys(release) as ChangelogSectionKey[]).map((key) => `**${SECTIONS[key].name}**\n\n${sectionToMarkdown(release[key] ?? [])}`).join('\n\n')
-
-  await copyText(text)
+  await copyText(releaseToMarkdown(release))
 }
 
 // The browser's own jump to #version happens before the content renders

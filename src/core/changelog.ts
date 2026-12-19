@@ -1161,3 +1161,29 @@ export const CHANGELOG: Record<string, ChangelogRelease> = {
     stats: ['Added ability to sort columns by anything using <code>order by</code> keyword including <code>difference</code> variable to sort by difference.', 'Added way to access compared object with <code>reference</code> variable.']
   }
 }
+
+function toMarkdown(entry: string) {
+  return entry
+    .replace(/<code>(.*?)<\/code>/g, '`$1`')
+    .replace(/<a href="([^"]*)"[^>]*>(.*?)<\/a>/g, '[$2]($1)')
+    .replace(/<b>(.*?)<\/b>/g, '**$1**')
+    .replace(/<[^>]+>/g, '')
+    .replaceAll('&amp;', '&')
+    .trim()
+}
+
+function sectionToMarkdown(section: ChangelogSection) {
+  if (typeof section === 'string') {
+    return section
+      .trim()
+      .split(/\n\s*\n/)
+      .map(toMarkdown)
+      .join('\n\n')
+  }
+
+  return section.map((entry) => `- ${toMarkdown(entry)}`).join('\n')
+}
+
+export function releaseToMarkdown(release: ChangelogRelease) {
+  return (Object.keys(release) as ChangelogSectionKey[]).map((key) => `**${SECTIONS[key].name}**\n\n${sectionToMarkdown(release[key] ?? [])}`).join('\n\n')
+}
