@@ -1,5 +1,5 @@
 <template>
-  <div class="fixed inset-0 flex items-center justify-center bg-black/85 p-4">
+  <div class="fixed inset-0 flex items-center justify-center bg-black/85 p-4" :class="{ 'max-sm:p-0': isFullScreen }">
     <div
       ref="dialog-ref"
       role="dialog"
@@ -7,7 +7,7 @@
       :aria-label="localize.global(TITLE_KEYS[step])"
       tabindex="-1"
       class="flex max-h-full min-h-[360px] w-full flex-col justify-center-safe gap-4 overflow-y-auto rounded-lg bg-tint p-5 text-body shadow-xl backdrop-blur-md outline-none"
-      :class="WIDTH_CLASSES[step] ?? 'max-w-[400px]'"
+      :class="[WIDTH_CLASSES[step] ?? 'max-w-[400px]', { 'max-sm:h-full max-sm:justify-start max-sm:gap-3 max-sm:rounded-none max-sm:p-4': isFullScreen }]"
     >
       <iframe ref="iframe-ref" title="Endpoint" tabindex="-1" aria-hidden="true" class="pointer-events-none fixed opacity-0" />
 
@@ -37,16 +37,20 @@
       </template>
 
       <template v-else-if="step === 'character'">
-        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-2">
-          <SFHeading level="3">{{ localize('step7.title') }}</SFHeading>
-          <div class="flex min-w-0 flex-[1_1_240px] flex-wrap items-center justify-end gap-x-4 gap-y-2">
-            <SFToggleGroup :model-value="multiple ? 'multiple' : 'one'" :options="selectionOptions" variant="soft" :aria-label="localize('selection.title')" @update:model-value="selectMode" />
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-2 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-2">
+          <SFHeading level="3" class="max-sm:col-span-2">{{ localize('step7.title') }}</SFHeading>
+          <div class="flex min-w-0 flex-[1_1_240px] flex-wrap items-center justify-end gap-x-4 gap-y-2 max-sm:contents">
+            <SFToggleGroup :model-value="multiple ? 'multiple' : 'one'" :options="selectionOptions" variant="soft" class="max-sm:order-1 max-sm:[&_button]:px-3" :aria-label="localize('selection.title')" @update:model-value="selectMode" />
             <div class="min-w-0 flex-[1_1_240px] sm:max-w-75">
               <SFInput v-model="search" type="search" :aria-label="localize('step7.search')" :placeholder="localize('step7.search')" />
             </div>
           </div>
         </div>
-        <ul ref="list-ref" class="-mr-5 grid max-h-[392px] grid-cols-[repeat(auto-fill,192px)] justify-center gap-2 overflow-y-auto pr-5" :style="{ minHeight: listHeight }">
+        <ul
+          ref="list-ref"
+          class="-mr-5 grid max-h-[392px] min-h-48 grid-cols-[repeat(auto-fill,192px)] justify-center gap-2 overflow-y-auto pr-5 max-sm:-mr-4 max-sm:max-h-none max-sm:min-h-[170px]! max-sm:flex-1 max-sm:basis-0 max-sm:grid-cols-[repeat(auto-fill,minmax(136px,1fr))] max-sm:content-start max-sm:pr-4"
+          :style="{ minHeight: listHeight }"
+        >
           <li v-for="character in visibleCharacters" :key="`${character.server_id}-${character.id}`">
             <CharacterTile
               :name="character.name"
@@ -66,7 +70,7 @@
             <span class="font-bold text-white">{{ localize('capture.title') }}</span>
             <span class="text-muted">{{ localize(multiple ? 'capture.note_multiple' : 'capture.note') }}</span>
           </div>
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
             <CaptureModeCard icon="/res/endpoint/mode_guild.webp" :title="localize('capture.guild')" :selected="capture.guild" :disabled="capture.base === 'hall_of_fame'" @click="capture.guild = !capture.guild" />
             <CaptureModeCard icon="/res/endpoint/mode_friends.webp" :title="localize('capture.friends')" :selected="capture.friends" :disabled="capture.base === 'hall_of_fame'" @click="capture.friends = !capture.friends" />
             <CaptureModeCard icon="/res/endpoint/mode_manual.webp" :title="localize('capture.manual')" :selected="capture.base === 'manual'" :disabled="multiple" @click="toggleBase('manual')" />
@@ -74,8 +78,8 @@
           </div>
         </div>
         <SFCheckbox v-if="props.allowTemporary" ref="temporary-ref" v-model="temporary" :label="localize('temporary')" />
-        <div class="grid grid-cols-3 gap-2">
-          <SFButton variant="ghost" block @click="useAnotherAccount">
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <SFButton variant="ghost" block class="max-sm:col-span-2 max-sm:-mb-1 max-sm:min-h-8 max-sm:py-1 max-sm:text-sm" @click="useAnotherAccount">
             {{ localize('another_account') }}
           </SFButton>
           <SFButton block @click="close(false)">
@@ -209,11 +213,15 @@ const WIDTH_CLASSES: Partial<Record<Step, string>> = {
   hall_of_fame: 'max-w-[720px]'
 }
 
+const FULL_SCREEN_STEPS: Step[] = ['character', 'hall_of_fame']
+
 const BASES: CaptureBase[] = ['own', 'manual', 'hall_of_fame']
 
 const localize = useLocalize('endpoint')
 
 const step = ref<Step>(getStartStep())
+
+const isFullScreen = computed(() => FULL_SCREEN_STEPS.includes(step.value))
 
 const username = ref('')
 const password = ref('')

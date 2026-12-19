@@ -3,12 +3,12 @@
 
   <SFTabs v-model="tab" :options="tabOptions" stretch />
 
-  <div class="relative">
+  <div class="relative max-sm:flex max-sm:min-h-44 max-sm:flex-1 max-sm:basis-0 max-sm:flex-col">
     <div v-if="loadingCount > 0" class="absolute inset-x-0 top-0 z-1 h-0.5 overflow-hidden rounded-full" role="progressbar" :aria-label="localize('loading')">
       <div class="h-full w-2/5 animate-loading-bar rounded-full bg-accent" />
     </div>
 
-    <ul ref="list-ref" class="-mr-5 flex h-140 max-h-[55vh] flex-col gap-1 overflow-y-auto pr-5" @scroll.passive="loadOnScroll">
+    <ul ref="list-ref" class="-mr-5 flex h-140 max-h-[55vh] flex-col gap-1 overflow-y-auto pr-5 max-sm:-mr-4 max-sm:h-auto max-sm:max-h-none max-sm:flex-1 max-sm:basis-0 max-sm:pr-4" @scroll.passive="loadOnScroll">
       <template v-if="tab === 'selected'">
         <li v-for="pick in visiblePicks" :key="`${pick.kind}-${pick.name}`" class="flex h-11 shrink-0 items-center gap-3 rounded border border-line bg-surface pr-1.5 pl-3">
           <img v-if="pick.kind === 'guilds'" :src="GUILD_ICON" alt="" class="size-8 shrink-0" />
