@@ -52,8 +52,6 @@ const SITE_OPTIONS = {
   debug: false,
   backup_reminder_frequency: 1,
   backup_reminder_timestamp: Date.now() + 2592000000,
-  announcement_accepted: 0,
-  announcements_viewed: [] as string[],
   favorite_tools: [] as string[],
   results_pinned: true,
   event_sleep_paralysis_demon: false,

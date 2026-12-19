@@ -153,66 +153,6 @@ export const SECTIONS: Record<
   }
 }
 
-export type Announcement = {
-  id: string
-  title: string
-  content: string
-  for?: string[]
-  disabled?: boolean
-}
-
-export const ANNOUNCEMENTS: Announcement[] = [
-  {
-    id: '17-11-2024',
-    title: 'Hellevator Themes & Google situation',
-    disabled: true,
-    content: `
-            <b>Hellevator Themes</b><br>
-            After going through all of your feedback I have decided to reintroduce Hellevator themes back. You will not be able to select which theme you want to simulate but it will now always use the latest available theme.<br><br>
-            <b>Google</b><br>
-            As you might have noticed, SF Tools pretty much disappeared from Google search. In the beginning of this month it suddenly got deindexed by Google and it refuses to let it go back. I hope that it will get resolved soon but until then it relies on you, to spread the word.<br><br>
-            And do not forget, if you want to support SF Tools then use the code <code class="text-orange" style="font-family: arial;">SFTOOLS</code> when buying mushrooms. 
-        `
-  },
-  {
-    id: '11-07-2024',
-    for: ['hellevator', 'raids'],
-    title: 'Hellevator & Raid Simulator',
-    disabled: true,
-    content: `
-            As you might quickly notice, Hellevator themes are no longer available for you to select in the simulator.<br>
-            This is because of the constant need to keep them up to date for upcoming Hellevators which is quite inpractical or impossible (for Hellevator Raids).<br>
-            Due to this I have decided to remove themes completely in favor of Min, Avg and Max win chances.<br>
-            These are calculated by simulating fights against all 9 combinations of monsters (3 classes and 3 runes) and showing the lowest, average and highest chances to beat them.
-        `
-  },
-  {
-    id: '10-07-2024',
-    title: 'WebShop Code',
-    disabled: true,
-    content: `
-            I am happy to announce that SF Tools was granted its very own WebShop code.<br><br>If you want to support the website development via your normal shroom purchases, simply introduce the code <code class="text-orange" style="font-family: arial;">SFTOOLS</code> at checkout.
-        `
-  },
-  {
-    id: '09-07-2024',
-    title: 'The age of Templates is over!',
-    disabled: true,
-    content: `
-            It took long enough but we are finally here, templates are no more.<br>
-            Now welcome new scripts, which is just like templates, but much much better! Here are some of the benefits:<br><br>
-            <div style="margin-inline: 2em;">
-                &bullet; One script can be applied to multiple tables. Previously a script would be duplicated for each table leading to a management nightmare.<br><br>
-                &bullet; Scripts can have a name and description, unlike templates which allowed only name. When publishing a script you will now also be required to specify your name so online scripts won't appear without author.<br><br>
-                &bullet; When using online script, you will be able to see if the author published a new version as well as see how many times the script was used.<br><br>
-                &bullet; You can easily duplicate existing scripts or create new ones from scratch.
-            </div>
-            <br>
-            Sound like a lot? Don't worry! <b class="text-orange">Your existing scripts and templates will all be safe and converted to the new system!</b> However you might need to clean your converted library a bit :).
-        `
-  }
-]
-
 export const CHANGELOG: Record<string, ChangelogRelease> = {
   'v8.XXXX': {
     extensions: `
