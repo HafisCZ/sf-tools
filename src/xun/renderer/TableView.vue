@@ -102,8 +102,10 @@ function handleClick(event: MouseEvent) {
 
   if (rowIndex > 1) {
     const entry = renderer.value.rows[rowIndex - 2]
+    const selection = window.getSelection()
+    const selecting = !!selection && !selection.isCollapsed && renderer.value.table.contains(selection.anchorNode)
 
-    if (entry && !props.readonly) {
+    if (entry && !props.readonly && !selecting) {
       emit('open', entry)
     }
 
