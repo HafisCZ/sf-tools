@@ -154,7 +154,7 @@ export const SECTIONS: Record<
 }
 
 export const CHANGELOG: Record<string, ChangelogRelease> = {
-  'v8.XXXX': {
+  'v8.5409': {
     extensions: `
       SFTools now has extensions for <a href="https://addons.mozilla.org/en-US/firefox/addon/sftools/" target="_blank">Firefox</a>, <a href="https://chromewebstore.google.com/detail/sftools/nfbjinbecipijbnflmalnmbdnfmomjfb" target="_blank">Chrome</a> and <a href="https://apps.microsoft.com/detail/9pk8d7jhbjkv" target="_blank">Steam</a>. They synchronize your character from the game to the tools while you play, so simulators and planners always work with your current character without the need to repeatedly import anything.
 
