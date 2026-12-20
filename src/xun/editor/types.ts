@@ -1,3 +1,4 @@
+import type { IconName } from '@utils/icons'
 import type { Rectangle } from '@utils/position'
 import type { TableItem } from '~/xun/configuration/types'
 
@@ -45,6 +46,14 @@ export type TableInsertPoint = {
 export type TableInsertLine = {
   top: number
   height: number
+}
+
+export type ValuePickerOption = {
+  value: string
+  label: string
+  icon: IconName
+  description: string
+  active: boolean
 }
 
 export type TableTab = 'general' | 'rows' | 'variables' | 'look' | 'sections' | 'headings' | 'cells'

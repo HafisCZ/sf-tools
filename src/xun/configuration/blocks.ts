@@ -57,7 +57,7 @@ export function getNodeType(node: TableNode, variables: TableVariable[]): BlockV
 }
 
 export function fitsType(type: BlockValueType, accepts: BlockValueType[]) {
-  return type === 'any' || accepts.includes('any') || accepts.includes(type) || (type === 'object' && accepts.includes('array'))
+  return type === 'any' || accepts.includes('any') || accepts.includes('boolean') || accepts.includes(type) || (type === 'object' && accepts.includes('array')) || (type === 'text' && accepts.includes('image')) || (type === 'image' && accepts.includes('text'))
 }
 
 const NO_CONTEXT: BlockContext = {

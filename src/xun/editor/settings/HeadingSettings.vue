@@ -3,9 +3,10 @@
   <template v-if="slot">
     <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
       <SlotSettings v-model="content" :value-label="localize('name')" :scope="scope" :editor="props.editor" />
-      <SlotSizeRow v-model="layout" :slot-id="slot.id" />
     </div>
-    <SettingsGroup id="appearance" :title="localize('appearance')" :editor="props.editor">
+    <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
+      <SlotSizeRow v-model="layout" :slot-id="slot.id" />
+      <div class="border-t border-line" />
       <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.headers, props.settings.table]" :scope="scope" :editor="props.editor" include-alignment>
         <BackgroundRow v-model="background" :parents="[props.settings.headers.background, props.settings.table.background]" :scope="scope" :editor="props.editor" />
       </TextSettings>
@@ -28,6 +29,7 @@ import SettingsGroup from '~/xun/editor/settings/SettingsGroup.vue'
 import SlotSettings from '~/xun/editor/settings/SlotSettings.vue'
 import SlotSizeRow from '~/xun/editor/settings/SlotSizeRow.vue'
 import TextSettings from '~/xun/editor/settings/TextSettings.vue'
+import { isChanged, isTextStyleChanged } from '~/xun/editor/styles'
 
 defineOptions({
   name: 'HeadingSettings'
@@ -65,4 +67,6 @@ const scope = computed((): BlockExpressionScope => ({
   ...NO_SCOPE,
   repeat: column.value.repeat.mode !== 'off'
 }))
+
+const isAppearanceChanged = computed(() => !!slot.value && (isTextStyleChanged(slot.value.content.style) || isChanged(column.value.heading.background)))
 </script>

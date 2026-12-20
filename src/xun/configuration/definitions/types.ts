@@ -191,6 +191,10 @@ export type BlockDefinition = {
    */
   family?: BlockFamily
   /**
+   * Name a column gets when it shows just this piece, in place of its label
+   */
+  alias?: string
+  /**
    * Value type the block gives
    */
   output: BlockValueType | ((block: TableBlock, context: BlockTypeContext) => BlockValueType)

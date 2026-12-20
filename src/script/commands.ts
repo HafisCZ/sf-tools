@@ -1,6 +1,7 @@
 import { formatDate, formatDigitGroups, formatDurationClock, formatNamedNumber } from '@utils/formatting'
 import { getCSSBackground, getCSSColor, getCSSFont } from '@utils/colors'
 import { globalLocalize } from '@utils/localization'
+import { escapeHtml } from '@utils/utils'
 import { Actions } from './actions'
 import { Expression, ExpressionScope } from './expression'
 import { TABLE_EXPRESSION_CONFIG } from './expression-config'
@@ -61,6 +62,7 @@ export const ARG_FORMATTERS: Record<string, ValueFormatter> = {
   time: (p, x: number) => (isNaN(x) ? '' : formatDate(x, false, true)),
   duration: (p, x: number) => (isNaN(x) ? '' : formatDurationClock(x)),
   weekday: (p, x: number) => (isNaN(x) || x < 0 ? '' : new Date(x).toLocaleDateString(undefined, { weekday: 'long' })),
+  image: (p, x: unknown) => (typeof x === 'string' && x !== '' ? `<img src="${escapeHtml(x)}" height="22" alt="" style="vertical-align: middle">` : ''),
   default: (p, x: string | number) => (typeof x == 'string' ? x : isNaN(x) ? undefined : Number.isInteger(x) ? x : x.toFixed(2))
 }
 

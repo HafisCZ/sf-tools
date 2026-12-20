@@ -56,7 +56,7 @@ export type BlockExpression = {
   loose: TableLooseBlock[]
 }
 
-export type BlockValueType = 'number' | 'text' | 'boolean' | 'color' | 'array' | 'object' | 'any'
+export type BlockValueType = 'number' | 'text' | 'boolean' | 'color' | 'image' | 'array' | 'object' | 'any'
 
 export type BlockCategory = 'literal' | 'local' | 'data' | 'cell' | 'variable' | 'math' | 'condition' | 'branch' | 'text' | 'color' | 'array' | 'other'
 
@@ -150,7 +150,7 @@ export type TableEdge = 'top' | 'right' | 'bottom' | 'left' | 'rows' | 'columns'
 
 export type TableBorders = Record<TableEdge, TableLine | null>
 
-export type TableFormat = 'number' | 'fnumber' | 'nnumber' | 'exponential_number' | 'boolean' | 'date' | 'time' | 'datetime' | 'duration' | 'weekday'
+export type TableFormat = 'number' | 'fnumber' | 'nnumber' | 'exponential_number' | 'boolean' | 'date' | 'time' | 'datetime' | 'duration' | 'weekday' | 'image'
 
 export type TableSlotKind = 'value' | 'text' | 'image'
 

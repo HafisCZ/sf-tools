@@ -1,11 +1,8 @@
 <template>
   <div>
     <div class="flex flex-col gap-2.5 px-5 py-3.5">
-      <SettingsRow :label="localize('game_value')">
-        <SFSelect ref="value-ref" v-model="gameValue" size="sm" :aria-label="localize('game_value')" :options="valueOptions" :page-size="50" search />
-      </SettingsRow>
-      <SettingsRow :label="localize('value')">
-        <BlockExpressionField v-model="value" :label="localize('value')" :scope="{ ...cellScope, value: false, change: false }" :editor="props.editor" />
+      <SettingsRow :label="localize('shows')">
+        <BlockExpressionField ref="value-ref" v-model="value" :label="localize('shows')" :scope="{ ...cellScope, value: false, change: false }" :editor="props.editor" @pick="reset" />
       </SettingsRow>
       <SettingsRow :label="localize('name')">
         <ValueOrExpression v-model="name" :label="localize('name')" :accepts="['text', 'number']" :scope="NO_SCOPE" :editor="props.editor">
@@ -15,14 +12,18 @@
       <SettingsRow :label="localize('width')" :changed="column.width !== null" @reset="width = null">
         <SFNumber v-model="width" size="sm" :min="1" suffix="px" :placeholder="String(getDefaultWidth(column.value, column.name.value))" :aria-label="localize('width')" />
       </SettingsRow>
+    </div>
+    <SettingsGroup id="column-sort" :title="localize('sorting')" :summary="describeExpression(column.sort, props.editor.variables.value, localize('by_its_value'), localize('formula'))" :editor="props.editor">
       <SettingsRow :label="localize('sort_by')">
         <BlockExpressionField v-model="sort" :label="localize('sort_by')" :scope="cellScope" :placeholder="localize('its_value')" :editor="props.editor" />
       </SettingsRow>
-    </div>
-    <SettingsGroup id="column-condition" :title="localize('condition')" always-open :editor="props.editor">
-      <BlockExpressionField v-model="condition" :label="localize('condition')" :accepts="['boolean']" :scope="NO_SCOPE" :placeholder="localize('always')" :editor="props.editor" />
     </SettingsGroup>
-    <SettingsGroup id="column-repeat" :title="localize('repeat')" always-open :editor="props.editor">
+    <SettingsGroup id="column-condition" :title="localize('show_if')" :summary="describeExpression(column.condition, props.editor.variables.value, localize('always'), localize('formula'))" :editor="props.editor">
+      <SettingsRow :label="localize('condition')">
+        <BlockExpressionField v-model="condition" :label="localize('condition')" :accepts="['boolean']" :scope="NO_SCOPE" :placeholder="localize('always')" :editor="props.editor" />
+      </SettingsRow>
+    </SettingsGroup>
+    <SettingsGroup id="column-repeat" :title="localize('repeat')" :summary="localize(`repeat_${column.repeat.mode}`)" :editor="props.editor">
       <SFSelect v-model="repeatMode" size="sm" :options="repeatOptions" :aria-label="localize('repeat')" />
       <template v-if="column.repeat.mode === 'each'">
         <SettingsRow :label="localize('items')">
@@ -40,21 +41,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, useTemplateRef, type ComponentPublicInstance } from 'vue'
+import { computed, onMounted, useTemplateRef } from 'vue'
 import SFInput from '@library/SFInput.vue'
 import SFNumber from '@library/SFNumber.vue'
 import SFSelect from '@library/SFSelect.vue'
 import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
-import { TABLE_EXPRESSION_CONFIG, type HeaderMapping } from '~/script/expression-config'
-import { createBlock, createBlockExpression, getBlocks, getHeaderName, isRowIndex } from '~/xun/configuration/block-expression'
+import { createBlock, createBlockExpression, getBlocks } from '~/xun/configuration/block-expression'
 import { fitsType, getNodeType, isBlock } from '~/xun/configuration/blocks'
 import { createColumn, getDefaultWidth } from '~/xun/configuration/defaults'
-import { hasHeader } from '~/xun/configuration/definitions/data'
-import type { BlockExpression, BlockExpressionScope, TableColumn, TableRepeatMode, TableSettings } from '~/xun/configuration/types'
+import type { BlockExpression, BlockExpressionScope, TableBlock, TableColumn, TableRepeatMode, TableSettings } from '~/xun/configuration/types'
 import type { TableEditorState } from '~/xun/editor/editor'
 import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
+import { describeExpression, getSimpleValue } from '~/xun/editor/expression/preview'
 import { CELL_SCOPE, NO_SCOPE, ROW_SCOPE } from '~/xun/editor/expression/workspace'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
 import SettingsGroup from '~/xun/editor/settings/SettingsGroup.vue'
@@ -83,15 +83,7 @@ const column = defineModel<TableColumn>({ required: true })
 
 const localize = useLocalize('tables')
 
-const valueSelect = useTemplateRef<ComponentPublicInstance>('value-ref')
-
-const GAME_VALUES = Array.from(TABLE_EXPRESSION_CONFIG.entries())
-  .filter(([, entry]) => entry.type === 'header' && !entry.isInternal && !entry.isDeprecated && !(entry.data as HeaderMapping).disabled)
-  .map(([name]) => name)
-  .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-
-const CUSTOM_VALUE = ':custom'
-const INDEX_VALUE = ':index'
+const valueField = useTemplateRef('value-ref')
 
 const value = useModelField(column, 'value')
 const name = useModelField(column, 'name')
@@ -102,23 +94,6 @@ const condition = useModelField(column, 'condition')
 const repeat = useModelField(column, 'repeat')
 const repeatItems = useModelField(repeat, 'items')
 const repeatHeading = useModelField(repeat, 'heading')
-
-const valueOptions = computed((): SelectOption[] => [{ value: CUSTOM_VALUE, label: localize('custom') }, { value: INDEX_VALUE, label: localize('index') }, ...GAME_VALUES.filter((entry) => hasHeader(props.editor.type.value, entry)).map((entry) => ({ value: entry, label: entry }))])
-
-const gameValue = computed({
-  get: () => {
-    const current = getHeaderName(column.value.value) ?? ''
-
-    return GAME_VALUES.includes(current) ? current : isRowIndex(column.value.value) ? INDEX_VALUE : CUSTOM_VALUE
-  },
-  set: (picked: string) => {
-    if (picked !== CUSTOM_VALUE) {
-      column.value = createColumn(column.value.id, picked === INDEX_VALUE ? '#' : picked, createBlockExpression(picked === INDEX_VALUE ? createBlock('row_index') : createBlock('header', { header: picked })))
-    } else if (gameValue.value !== CUSTOM_VALUE) {
-      value.value = createBlockExpression()
-    }
-  }
-})
 
 const cellScope = computed((): BlockExpressionScope => ({
   ...CELL_SCOPE,
@@ -176,11 +151,15 @@ const repeatCount = computed({
 
 onMounted(() => {
   if (props.pickValue) {
-    const element = valueSelect.value?.$el as HTMLElement | undefined
-
-    element?.querySelector('button')?.click()
+    valueField.value?.openPicker()
   }
 })
+
+function reset(block: TableBlock) {
+  const name = getSimpleValue(block, props.editor.variables.value)?.name ?? ''
+
+  column.value = createColumn(column.value.id, name, createBlockExpression(block))
+}
 
 function startRepeat(expression: BlockExpression): BlockExpression {
   if (getBlocks(expression.root).some((block) => block.type === 'item' || block.type === 'index')) return expression

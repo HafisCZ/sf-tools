@@ -10,6 +10,7 @@
           <span :class="{ 'text-muted': !available }">{{ props.title }}</span>
         </SFButton>
       </SFHeading>
+      <span v-if="props.summary && !open" class="pointer-events-none absolute top-1/2 max-w-1/2 -translate-y-1/2 truncate text-faint" :class="enabled === undefined ? 'right-5' : 'right-17'">{{ props.summary }}</span>
       <SFSwitch v-if="enabled !== undefined" v-model="enabled" class="absolute top-1/2 right-5 -translate-y-1/2" :label="props.title" />
     </div>
     <div v-if="open" :id="contentId" class="flex flex-col gap-2.5 pt-1 pr-5 pb-3.5" :class="props.alwaysOpen ? 'pl-8' : 'pl-10'">
@@ -39,6 +40,10 @@ const props = defineProps<{
    * Remembers whether the group is open, the same for every part
    */
   id: string
+  /**
+   * What is set in the group, shown at the right while it is closed
+   */
+  summary?: string
   /**
    * Keeps the group open, with no way to close it
    */

@@ -26,6 +26,7 @@ const SLOT_LABELS: Record<BlockValueType, string> = {
   text: 'text',
   boolean: 'condition',
   color: 'color',
+  image: 'text',
   array: 'array',
   object: 'value',
   any: 'value'

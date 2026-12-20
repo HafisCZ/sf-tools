@@ -189,6 +189,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
   #query: TableQuery | null = null
   #environment: TableEnvironment
   #compiled = new Map<BlockExpression, Expression | null>()
+  #slotContainers = new Map<BlockExpression, ScriptContainer | null>()
   #readsRow = new WeakSet<Expression>()
   #gap: TableItem | null = null
   #drawnRows = 0
@@ -451,6 +452,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
 
     this.#gap = gap
     this.#compiled.clear()
+    this.#slotContainers.clear()
     this.#unfiltered = undefined
 
     let rows = this.#prepareRows()
@@ -954,6 +956,25 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     return parts.filter(Boolean).join('; ')
   }
 
+  #getSlotContainer(expression: BlockExpression) {
+    let container = this.#slotContainers.get(expression)
+
+    if (container === undefined) {
+      const format = getHeaderMapping(expression)?.format
+
+      container = null
+
+      if (format) {
+        container = new ScriptContainer('')
+        container.format = format
+      }
+
+      this.#slotContainers.set(expression, container)
+    }
+
+    return container
+  }
+
   #getSlotContent(content: TableSlotContent, scope: CellScope, own: string) {
     if (content.kind === 'value') {
       return own
@@ -961,8 +982,12 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       if (!content.text.dynamic) return escapeHtml(content.text.value)
 
       const result = this.#evaluate(content.text.expression, scope)
+      if (result == undefined) return ''
 
-      return result == undefined ? '' : String(result) === '[object Object]' ? '{ }' : String(result)
+      const container = this.#getSlotContainer(content.text.expression)
+      const shown: unknown = container ? container.getValue(scope.current, scope.compare, this.#environment, result, this.#getExtra(scope), container) : result
+
+      return String(shown) === '[object Object]' ? '{ }' : String(shown)
     }
 
     const link = this.#pick([content.image], scope, toLink)

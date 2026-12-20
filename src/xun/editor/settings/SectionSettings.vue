@@ -4,6 +4,8 @@
       <SettingsRow :label="localize('name')">
         <SFInput v-model="name" size="sm" class="min-w-0" :aria-label="localize('name')" />
       </SettingsRow>
+    </SettingsGroup>
+    <SettingsGroup id="column-sort" :title="localize('sorting')" :summary="describeExpression(section.sort, props.editor.variables.value, localize('not_sortable'), localize('formula'))" :editor="props.editor">
       <SettingsRow :label="localize('sort_by')">
         <BlockExpressionField v-model="sort" :label="localize('sort_by')" :scope="ROW_SCOPE" :placeholder="localize('not_sortable')" :editor="props.editor" />
       </SettingsRow>
@@ -12,9 +14,10 @@
     <template v-if="slot">
       <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
         <SlotSettings v-model="content" :value-label="localize('name')" :scope="NO_SCOPE" :editor="props.editor" />
-        <SlotSizeRow v-model="layout" :slot-id="slot.id" />
       </div>
-      <SettingsGroup id="appearance" :title="localize('appearance')" :editor="props.editor">
+      <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
+        <SlotSizeRow v-model="layout" :slot-id="slot.id" />
+        <div class="border-t border-line" />
         <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.sections, props.settings.table]" :scope="NO_SCOPE" :editor="props.editor" include-alignment>
           <BackgroundRow v-model="background" :parents="[props.settings.sections.background, props.settings.table.background]" :scope="NO_SCOPE" :editor="props.editor" />
         </TextSettings>
@@ -32,6 +35,7 @@ import { useModelField } from '@utils/vue'
 import { createSlotContent } from '~/xun/configuration/defaults'
 import type { TablePartItem, TableSection, TableSettings } from '~/xun/configuration/types'
 import type { TableEditorState } from '~/xun/editor/editor'
+import { describeExpression } from '~/xun/editor/expression/preview'
 import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
 import { NO_SCOPE, ROW_SCOPE } from '~/xun/editor/expression/workspace'
 import GridEditor from '~/xun/editor/inputs/GridEditor.vue'
@@ -43,6 +47,7 @@ import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
 import SlotSettings from '~/xun/editor/settings/SlotSettings.vue'
 import SlotSizeRow from '~/xun/editor/settings/SlotSizeRow.vue'
 import TextSettings from '~/xun/editor/settings/TextSettings.vue'
+import { isChanged, isTextStyleChanged } from '~/xun/editor/styles'
 
 defineOptions({
   name: 'SectionSettings'
@@ -78,4 +83,6 @@ const part = computed((): TablePartItem => ({
 }))
 
 const preview = computed(() => props.editor.previewPart(part.value))
+
+const isAppearanceChanged = computed(() => !!slot.value && (isTextStyleChanged(slot.value.content.style) || isChanged(section.value.heading.background) || Object.values(section.value.borders).some((line) => line !== null)))
 </script>

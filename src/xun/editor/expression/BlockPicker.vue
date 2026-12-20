@@ -41,6 +41,7 @@ import SFInput from '@library/SFInput.vue'
 import { usePagedList } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { type Rectangle } from '@utils/position'
+import { HEADER_FAMILIES, TABLE_EXPRESSION_CONFIG } from '~/script/expression-config'
 import { fitsType, getBlockCategory, getNodeType, isBlock } from '~/xun/configuration/blocks'
 import { CATEGORIES } from '~/xun/configuration/definitions/categories'
 import { copyBlock, createLiteral, isComplete } from '~/xun/configuration/block-expression'
@@ -165,7 +166,7 @@ const literals = computed((): PickerEntry[] => {
     nodes.push(createLiteral('number', number))
   }
 
-  if (fitsType('color', props.accepts) && (/^#[0-9a-f]{6}$/i.test(text) || (text === '' && !props.accepts.includes('any')))) {
+  if ((fitsType('color', props.accepts) && /^#[0-9a-f]{6}$/i.test(text)) || (text === '' && props.accepts.includes('color'))) {
     nodes.push(createLiteral('color', text === '' ? '#ffa500' : text.toLowerCase()))
   }
 
@@ -207,9 +208,28 @@ const categories = computed(() => CATEGORIES.map((entry) => entry.id).filter((id
 
 const shownEntries = computed((): ShownEntry[] => {
   const shown = category.value === 'all' ? entries.value : entries.value.filter((entry) => entry.category === category.value)
+  const start = shown.findIndex((entry) => getFamily(entry) !== undefined)
 
-  return shown.map((entry) => ({ ...entry, heading: localize(`block_categories.${entry.category}`) }))
+  if (search.value !== '' || start === -1) {
+    return shown.map((entry) => ({ ...entry, heading: localize(`block_categories.${entry.category}`) }))
+  }
+
+  const others = shown.filter((entry) => getFamily(entry) === undefined)
+  const values = HEADER_FAMILIES.flatMap((family) => shown.filter((entry) => getFamily(entry) === family))
+
+  return [...others.slice(0, start), ...values, ...others.slice(start)].map((entry) => {
+    const family = getFamily(entry)
+
+    return { ...entry, heading: localize(family ? `value_sections.${family}` : `block_categories.${entry.category}`) }
+  })
 })
+
+function getFamily(entry: PickerEntry) {
+  const node = entry.node
+  if (!isBlock(node) || node.type !== 'header') return undefined
+
+  return TABLE_EXPRESSION_CONFIG.find(node.options.header ?? '', 'header')?.family ?? 'other'
+}
 
 const preferred = computed(() => {
   const isText = (entry: PickerEntry) => !isBlock(entry.node) && entry.node?.kind === 'text'

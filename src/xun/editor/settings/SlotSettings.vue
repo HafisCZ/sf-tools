@@ -1,15 +1,23 @@
 <template>
   <SettingsRow :label="localize('shows')">
-    <SFSelect v-model="kind" size="sm" :options="kindOptions" :aria-label="localize('shows')" />
+    <BlockExpressionField v-model="shown" :fixed="!isPicked" :options="kindOptions" :label="localize('shows')" :accepts="['any']" :scope="props.scope" :editor="props.editor" @option="setKind">
+      <template #fixed="{ open }">
+        <SFButton variant="ghost" block class="min-h-8.5! min-w-0 justify-start! gap-2! overflow-hidden border-line! bg-page! py-1.5! pr-9! pl-3! text-sm! font-normal!" :aria-label="localize('shows')" aria-haspopup="listbox" @click="open">
+          <span v-if="content.kind === 'value' && ownValue" class="min-w-0 truncate" :style="{ color: getCategoryColor(ownValue.category) }">{{ ownValue.label }}</span>
+          <template v-else>
+            <SFIcon :name="KIND_ICONS[content.kind]" class="text-muted" />
+            <span class="min-w-0 truncate text-white">{{ content.kind === 'value' ? props.valueLabel : localize(content.kind) }}</span>
+          </template>
+        </SFButton>
+      </template>
+    </BlockExpressionField>
   </SettingsRow>
-  <SettingsRow v-if="content.kind === 'text'" :label="localize('text')">
-    <ValueOrExpression v-model="text" :label="localize('text')" :accepts="['any']" :scope="props.scope" :editor="props.editor">
-      <SFInput v-model="textValue" size="sm" :aria-label="localize('text')" />
-    </ValueOrExpression>
+  <SettingsRow v-if="content.kind === 'text' && !isPicked" :label="localize('text')">
+    <SFInput v-model="textValue" size="sm" :aria-label="localize('text')" />
   </SettingsRow>
   <template v-else-if="content.kind === 'image'">
     <SettingsRow :label="localize('link')">
-      <ValueOrExpression v-model="image" :label="localize('link')" :accepts="['text']" :scope="props.scope" :editor="props.editor">
+      <ValueOrExpression v-model="image" :label="localize('link')" :accepts="['image']" :scope="props.scope" :editor="props.editor">
         <SFInput v-model="link" size="sm" placeholder="https://" :aria-label="localize('link')" />
       </ValueOrExpression>
     </SettingsRow>
@@ -24,16 +32,22 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import SFButton from '@library/SFButton.vue'
+import SFIcon from '@library/SFIcon.vue'
 import SFInput from '@library/SFInput.vue'
-import SFSelect from '@library/SFSelect.vue'
-import { type SelectOption } from '@utils/components'
+import type { IconName } from '@utils/icons'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
-import type { BlockExpressionScope, TableSlotContent, TableSlotKind } from '~/xun/configuration/types'
+import { createBlockExpression } from '~/xun/configuration/block-expression'
+import { getCategoryColor } from '~/xun/configuration/definitions/categories'
+import type { BlockExpression, BlockExpressionScope, TableSlotContent, TableSlotKind } from '~/xun/configuration/types'
 import type { TableEditorState } from '~/xun/editor/editor'
+import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
+import { getSimpleValue } from '~/xun/editor/expression/preview'
 import NumberInput from '~/xun/editor/inputs/NumberInput.vue'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
 import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
+import type { ValuePickerOption } from '~/xun/editor/types'
 
 defineOptions({
   name: 'SlotSettings'
@@ -44,6 +58,10 @@ const props = defineProps<{
    * Name of what the part shows by itself, like Value for cells and Name for headings
    */
   valueLabel: string
+  /**
+   * What the part shows by itself, its name stands in for the label when it is one value
+   */
+  valueExpression?: BlockExpression
   /**
    * What the expressions of the slot can use
    */
@@ -58,18 +76,40 @@ const content = defineModel<TableSlotContent>({ required: true })
 
 const localize = useLocalize('tables')
 
-const kind = useModelField(content, 'kind')
-const text = useModelField(content, 'text')
 const image = useModelField(content, 'image')
 const imageWidth = useModelField(content, 'width')
 const imageHeight = useModelField(content, 'height')
 
+const isPicked = computed(() => content.value.kind === 'text' && content.value.text.dynamic)
+
+const ownValue = computed(() => (props.valueExpression ? getSimpleValue(props.valueExpression.root, props.editor.variables.value) : undefined))
+
+const shown = computed({
+  get: () => content.value.text.expression,
+  set: (expression: BlockExpression) => {
+    const picked = expression.root !== null
+
+    content.value = {
+      ...content.value,
+      kind: picked ? 'text' : isPicked.value ? 'value' : content.value.kind,
+      text: {
+        ...content.value.text,
+        expression,
+        dynamic: picked
+      }
+    }
+  }
+})
+
 const textValue = computed({
-  get: () => text.value.value,
+  get: () => content.value.text.value,
   set: (value: string) => {
-    text.value = {
-      ...text.value,
-      value
+    content.value = {
+      ...content.value,
+      text: {
+        ...content.value.text,
+        value
+      }
     }
   }
 })
@@ -84,9 +124,36 @@ const link = computed({
   }
 })
 
-const kindOptions = computed((): SelectOption<TableSlotKind>[] => [
-  { value: 'value', label: props.valueLabel, image: 'align-left' },
-  { value: 'text', label: localize('text'), image: 'font' },
-  { value: 'image', label: localize('image'), image: 'image' }
-])
+const KIND_ICONS: Record<TableSlotKind, IconName> = {
+  value: 'align-left',
+  text: 'font',
+  image: 'image'
+}
+
+const KINDS: TableSlotKind[] = ['value', 'text', 'image']
+
+const kindOptions = computed((): ValuePickerOption[] =>
+  KINDS.map((kind) => ({
+    value: kind,
+    label: kind === 'value' ? props.valueLabel : localize(kind),
+    icon: KIND_ICONS[kind],
+    description: kind === 'value' ? (ownValue.value?.label ?? '') : localize(`${kind}_hint`),
+    active: !isPicked.value && content.value.kind === kind
+  }))
+)
+
+function setKind(value: string) {
+  const kind = KINDS.find((entry) => entry === value)
+  if (!kind) return
+
+  content.value = {
+    ...content.value,
+    kind,
+    text: {
+      ...content.value.text,
+      expression: createBlockExpression(),
+      dynamic: false
+    }
+  }
+}
 </script>

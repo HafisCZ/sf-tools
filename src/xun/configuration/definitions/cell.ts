@@ -53,6 +53,7 @@ export const CELL_BLOCKS: Record<CellBlockId, BlockDefinition> = {
     }
   },
   row_index: {
+    alias: '#',
     output: 'number',
     parts: [word('row_index')],
     available: function (place) {

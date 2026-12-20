@@ -2,23 +2,24 @@
   <GridEditor v-model="layout" v-model:selected="selected" class="border-t border-line" :preview="preview" :create="createSlotContent" />
   <template v-if="slot">
     <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
-      <SlotSettings v-model="content" :value-label="localize('value')" :scope="scope" :editor="props.editor" />
+      <SlotSettings v-model="content" :value-label="localize('column_value')" :value-expression="column.value" :scope="scope" :editor="props.editor" />
       <SettingsRow v-if="slot.content.kind === 'value'" :label="localize('format')">
         <FormatSelect v-model="format" :column-id="column.id" :scope="scope" :editor="props.editor" />
       </SettingsRow>
+    </div>
+    <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
       <SlotSizeRow v-model="layout" :slot-id="slot.id" />
       <SettingsRow :label="localize('wrap')">
         <SFSelect v-model="wrap" size="sm" :options="wrapOptions" :aria-label="localize('wrap')" />
       </SettingsRow>
-    </div>
-    <SettingsGroup id="appearance" :title="localize('appearance')" :editor="props.editor">
+      <div class="border-t border-line" />
       <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.cells, props.settings.table]" :scope="scope" :editor="props.editor" include-alignment>
         <BackgroundRow v-model="background" :parents="[props.settings.cells.background, props.settings.table.background]" :scope="scope" :editor="props.editor" />
       </TextSettings>
       <BorderSettings v-model="borders" :edges="edges" />
     </SettingsGroup>
     <template v-if="slot.content.kind === 'value'">
-      <SettingsGroup id="column-change" v-model:enabled="changeShown" :title="localize('change')" :editor="props.editor">
+      <SettingsGroup id="column-change" v-model:enabled="changeShown" :title="localize('change')" :summary="column.change.shown ? localize(`position_${column.change.position}`) : undefined" :editor="props.editor">
         <SettingsRow :label="localize('position')">
           <SFSelect v-model="changePosition" size="sm" :options="positionOptions" :aria-label="localize('position')" />
         </SettingsRow>
@@ -34,7 +35,7 @@
           <BackgroundRow v-model="changeBackground" :parents="[]" :scope="scope" :editor="props.editor" />
         </TextSettings>
       </SettingsGroup>
-      <SettingsGroup id="column-empty" :title="localize('empty_value')" :editor="props.editor">
+      <SettingsGroup id="column-empty" :title="localize('empty_value')" :summary="column.empty.text || localize('nothing')" :editor="props.editor">
         <SettingsRow :label="localize('text')">
           <SFInput v-model="emptyText" size="sm" :aria-label="localize('text')" />
         </SettingsRow>
@@ -69,6 +70,7 @@ import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
 import SlotSettings from '~/xun/editor/settings/SlotSettings.vue'
 import SlotSizeRow from '~/xun/editor/settings/SlotSizeRow.vue'
 import TextSettings from '~/xun/editor/settings/TextSettings.vue'
+import { isChanged, isTextStyleChanged } from '~/xun/editor/styles'
 
 defineOptions({
   name: 'CellSettings'
@@ -142,6 +144,8 @@ const changeInverted = computed({
     }
   }
 })
+
+const isAppearanceChanged = computed(() => !!slot.value && (isTextStyleChanged(slot.value.content.style) || isChanged(column.value.cells.background) || Object.values(column.value.borders).some((line) => line !== null)))
 
 const edges = computed((): TableEdge[] => (column.value.repeat.mode === 'off' ? ['left', 'right', 'top', 'bottom', 'rows'] : ['left', 'right', 'top', 'bottom', 'rows', 'columns']))
 </script>

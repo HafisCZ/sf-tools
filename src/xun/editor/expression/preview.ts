@@ -1,14 +1,44 @@
 import { BLOCKS, getBlockCategory, getGroupCount, getGroupRange, isBlock } from '~/xun/configuration/blocks'
 import { closed, PRECEDENCE, range } from '~/xun/configuration/definitions/templates'
-import type { ScriptPrecedence, ScriptTemplate } from '~/xun/configuration/definitions/types'
+import type { BlockId, ScriptPrecedence, ScriptTemplate } from '~/xun/configuration/definitions/types'
 import { getSlotPart } from '~/xun/configuration/block-expression'
-import type { BlockCategory, BlockOption, TableBlock, TableNode, TableVariable } from '~/xun/configuration/types'
-import { getLiteralLabel, getSlotNames } from './forms'
+import type { BlockCategory, BlockExpression, BlockOption, TableBlock, TableNode, TableVariable } from '~/xun/configuration/types'
+import { capitalize, getBlockLabel, getLiteralLabel, getSlotNames } from './forms'
 
 export type ScriptToken = {
   text: string
   category?: BlockCategory
   color?: string
+}
+
+export type SimpleValue = {
+  label: string
+  name: string
+  category: BlockCategory
+}
+
+const SIMPLE_VALUES: BlockId[] = ['header', 'this', 'change', 'item', 'index', 'row_index', 'table_variable', 'constant']
+
+export function isSimpleValue(node: TableNode): node is TableBlock {
+  return isBlock(node) && SIMPLE_VALUES.includes(node.type)
+}
+
+export function getSimpleValue(node: TableNode, variables: TableVariable[]): SimpleValue | undefined {
+  if (!isSimpleValue(node)) return undefined
+
+  const label = capitalize(getBlockLabel(node, variables, null))
+
+  return {
+    label,
+    name: BLOCKS[node.type].alias ?? label,
+    category: getBlockCategory(node.type)
+  }
+}
+
+export function describeExpression(expression: BlockExpression, variables: TableVariable[], empty: string, formula: string) {
+  if (expression.root === null) return empty
+
+  return getSimpleValue(expression.root, variables)?.label ?? formula
 }
 
 function getTemplate(block: TableBlock, variables: TableVariable[], parameters: string[] | null, depth: number): ScriptTemplate {

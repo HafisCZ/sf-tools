@@ -1,5 +1,5 @@
 <template>
-  <ValueOrExpression v-model="setting" :label="localize('format')" :accepts="['any']" :scope="props.scope" :editor="props.editor">
+  <ValueOrExpression v-model="setting" formula-only :label="localize('format')" :accepts="['any']" :scope="props.scope" :editor="props.editor">
     <SFSelect v-model="format" size="sm" :options="options" :aria-label="localize('format')">
       <template #option="{ option }">
         <span class="flex min-w-0 flex-1 justify-between gap-3">
@@ -54,7 +54,7 @@ const DEFAULT = 'default'
 
 type FormatOption = TableFormat | typeof DEFAULT
 
-const CHOICES: FormatOption[] = [DEFAULT, 'number', 'fnumber', 'nnumber', 'exponential_number', 'boolean', 'date', 'time', 'datetime', 'duration', 'weekday']
+const CHOICES: FormatOption[] = [DEFAULT, 'number', 'fnumber', 'nnumber', 'exponential_number', 'boolean', 'date', 'time', 'datetime', 'duration', 'weekday', 'image']
 
 const options = computed((): SelectOption<FormatOption>[] => CHOICES.map((value) => ({ value, label: localize(`formats.${value}`) })))
 

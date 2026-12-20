@@ -83,6 +83,10 @@ export function mixCategoryColor(id: BlockCategory, amount: number, base: 'surfa
   return `color-mix(in srgb, ${color} ${amount}%, var(--color-${base}))`
 }
 
+export function getCategoryColor(id: BlockCategory) {
+  return CATEGORIES.find((category) => category.id === id)?.color ?? undefined
+}
+
 export function getWordColor(id: BlockCategory) {
   return mixCategoryColor(id, 65, 'white')
 }

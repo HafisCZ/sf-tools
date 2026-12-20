@@ -56,7 +56,7 @@ type LegacyRuleName = 'above or equal' | 'below or equal' | 'equal or above' | '
 
 type LegacyLined = 'off' | 'on' | 'thin' | 'thick'
 
-type LegacyFormat = 'number' | 'fnumber' | 'spaced_number' | 'nnumber' | 'exponential_number' | 'date' | 'bool' | 'boolean' | 'datetime' | 'time' | 'duration' | 'weekday' | 'default'
+type LegacyFormat = 'number' | 'fnumber' | 'spaced_number' | 'nnumber' | 'exponential_number' | 'date' | 'bool' | 'boolean' | 'datetime' | 'time' | 'duration' | 'weekday' | 'image' | 'default'
 
 type LegacyHeader = {
   name: string
@@ -626,6 +626,7 @@ const FORMATS: Record<LegacyFormat, TableFormat | null> = {
   time: 'time',
   duration: 'duration',
   weekday: 'weekday',
+  image: 'image',
   default: null
 }
 
