@@ -39,6 +39,7 @@ type LegacyShared = {
   text?: string
   empty?: string
   emptyColor?: string
+  padding?: number
 }
 
 type LegacyOrder = {
@@ -219,6 +220,8 @@ const RULES: Record<LegacyRuleName, RuleCondition> = {
   below: 'b',
   equal: 'e'
 }
+
+const LARGE_ROW_HEIGHT = 56.7
 
 const LINED: Record<LegacyLined, number> = {
   off: 0,
@@ -429,6 +432,9 @@ function readScript(text: string, type: TableType): LegacyScript {
       case 'TABLE_NOT_DEFINED_COLOR':
         setShared('emptyColor', fetchColor(params[0]))
         break
+      case 'TABLE_PADDING':
+        setShared('padding', toPixels(params[0]))
+        break
       case 'TABLE_SERVER':
         script.globals.server = params[0] === 'on' ? 100 : params[0] === 'off' ? 0 : toNumber(fetch(params[0]))
         break
@@ -452,6 +458,9 @@ function readScript(text: string, type: TableType): LegacyScript {
         break
       case 'TABLE_ROW_HEIGHT':
         script.globals.rowHeight = Number(params[0])
+        break
+      case 'TABLE_GLOBAL_LARGE_ROWS':
+        script.globals.rowHeight = params[1] === 'off' ? 0 : LARGE_ROW_HEIGHT
         break
       case 'TABLE_GLOBAL_LINED':
         script.globals.lined = params[1] === undefined ? 1 : LINED[params[1] as LegacyLined]
@@ -512,6 +521,12 @@ function toNumber(value: unknown) {
   return isNaN(number) ? undefined : number
 }
 
+function toPixels(value: string) {
+  const match = /^(\d+(?:\.\d+)?)(?:px)?$/.exec(value.trim())
+
+  return match && (match[2] !== undefined || Number(match[1]) === 0) ? Number(match[1]) : undefined
+}
+
 function getMapping(name: string): HeaderMapping | undefined {
   const config = TABLE_EXPRESSION_CONFIG.find(name, 'header')
 
@@ -565,6 +580,7 @@ function createLegacyColumn(header: LegacyHeader, category: LegacyCategory, scri
   }
 
   cellStyle.alignment.horizontal = merged.align ?? null
+  cellStyle.padding.left = merged.padding ?? null
   column.heading.layout.slots[0].content.style.alignment.horizontal = merged.alignTitle ?? null
 
   if (merged.text !== undefined) {
