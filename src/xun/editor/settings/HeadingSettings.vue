@@ -6,6 +6,7 @@
     </div>
     <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
       <SlotSizeRow v-model="layout" :slot-id="slot.id" />
+      <WrapRow v-model="wrap" />
       <div class="border-t border-line" />
       <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.headers, props.settings.table]" :scope="scope" :editor="props.editor" include-alignment>
         <BackgroundRow v-model="background" :parents="[props.settings.headers.background, props.settings.table.background]" :scope="scope" :editor="props.editor" />
@@ -29,6 +30,7 @@ import SettingsGroup from '~/xun/editor/settings/SettingsGroup.vue'
 import SlotSettings from '~/xun/editor/settings/SlotSettings.vue'
 import SlotSizeRow from '~/xun/editor/settings/SlotSizeRow.vue'
 import TextSettings from '~/xun/editor/settings/TextSettings.vue'
+import WrapRow from '~/xun/editor/settings/WrapRow.vue'
 import { isChanged, isTextStyleChanged } from '~/xun/editor/styles'
 
 defineOptions({
@@ -53,6 +55,7 @@ const localize = useLocalize('tables')
 const heading = useModelField(column, 'heading')
 const layout = useModelField(heading, 'layout')
 const background = useModelField(heading, 'background')
+const wrap = useModelField(heading, 'wrap')
 
 const { selected, slot, content, style } = useSelectedGridSlot(layout)
 

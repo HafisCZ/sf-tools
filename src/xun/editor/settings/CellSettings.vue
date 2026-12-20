@@ -9,9 +9,7 @@
     </div>
     <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
       <SlotSizeRow v-model="layout" :slot-id="slot.id" />
-      <SettingsRow :label="localize('wrap')">
-        <SFSelect v-model="wrap" size="sm" :options="wrapOptions" :aria-label="localize('wrap')" />
-      </SettingsRow>
+      <WrapRow v-model="wrap" />
       <div class="border-t border-line" />
       <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.cells, props.settings.table]" :scope="scope" :editor="props.editor" include-alignment>
         <BackgroundRow v-model="background" :parents="[props.settings.cells.background, props.settings.table.background]" :scope="scope" :editor="props.editor" />
@@ -57,7 +55,7 @@ import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
 import { createSlotContent, getHeaderMapping } from '~/xun/configuration/defaults'
-import type { BlockExpressionScope, TableChangePosition, TableColumn, TableEdge, TablePartItem, TableSettings, TableWrap } from '~/xun/configuration/types'
+import type { BlockExpressionScope, TableChangePosition, TableColumn, TableEdge, TablePartItem, TableSettings } from '~/xun/configuration/types'
 import type { TableEditorState } from '~/xun/editor/editor'
 import { CELL_SCOPE } from '~/xun/editor/expression/workspace'
 import FormatSelect from '~/xun/editor/inputs/FormatSelect.vue'
@@ -70,6 +68,7 @@ import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
 import SlotSettings from '~/xun/editor/settings/SlotSettings.vue'
 import SlotSizeRow from '~/xun/editor/settings/SlotSizeRow.vue'
 import TextSettings from '~/xun/editor/settings/TextSettings.vue'
+import WrapRow from '~/xun/editor/settings/WrapRow.vue'
 import { isChanged, isTextStyleChanged } from '~/xun/editor/styles'
 
 defineOptions({
@@ -96,7 +95,7 @@ const layout = useModelField(cells, 'layout')
 const background = useModelField(cells, 'background')
 const format = useModelField(column, 'format')
 const borders = useModelField(column, 'borders')
-const wrap = useModelField(column, 'wrap')
+const wrap = useModelField(cells, 'wrap')
 const change = useModelField(column, 'change')
 const changeShown = useModelField(change, 'shown')
 const changePosition = useModelField(change, 'position')
@@ -127,12 +126,6 @@ const scope = computed((): BlockExpressionScope => ({
 const positionOptions = computed((): SelectOption<TableChangePosition>[] => [
   { value: 'inline', label: localize('position_inline') },
   { value: 'below', label: localize('position_below') }
-])
-
-const wrapOptions = computed((): SelectOption<TableWrap>[] => [
-  { value: 'grow', label: localize('wrap_grow') },
-  { value: 'wrap', label: localize('wrap_wrap') },
-  { value: 'cut', label: localize('wrap_cut') }
 ])
 
 const changeInverted = computed({

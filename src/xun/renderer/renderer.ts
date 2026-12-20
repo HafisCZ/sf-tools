@@ -12,7 +12,7 @@ import { getVariableKey } from '~/xun/configuration/definitions/variables'
 import { compileBlockExpression, createBlock, createBlockExpression, createLiteral } from '~/xun/configuration/block-expression'
 import { getTemplate } from '~/xun/configuration/grid'
 import { findColumn, findSection, getTableContent, replaceTableContent } from '~/xun/configuration/structure'
-import type { BlockExpression, BlockExpressionScope, Grid, TableColumn, TableConfiguration, TableFormat, TableHorizontal, TableItem, TableLayer, TableLine, TableNode, TablePartItem, TableSection, TableSlotContent, TableSortLevel, TableStyleValue, TableTextStyle, TableVertical } from '~/xun/configuration/types'
+import type { BlockExpression, BlockExpressionScope, Grid, TableColumn, TableConfiguration, TableFormat, TableHorizontal, TableItem, TableLayer, TableLine, TableNode, TablePartItem, TableSection, TableSlotContent, TableSortLevel, TableStyleValue, TableTextStyle, TableVertical, TableWrap } from '~/xun/configuration/types'
 import { TableEnvironment } from './environment'
 
 export type GridPreview = {
@@ -414,7 +414,9 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       const layers = [settings.sections, settings.table]
       const width = this.shownColumns.filter((shown) => shown.section === section).reduce((sum, shown) => sum + this.#getWidth(shown) * shown.span, 0)
 
-      return this.#getPreview(this.#renderLayout(section.heading.layout, {}, layers, escapeHtml(section.name), true), this.#getCellStyle([], section.heading.background, layers, {}, false), width)
+      const content = this.#wrap(section.heading.wrap, this.#renderLayout(section.heading.layout, {}, layers, escapeHtml(section.name), true), width, 0)
+
+      return this.#getPreview(content, this.#getCellStyle([], section.heading.background, layers, {}, false), width)
     }
 
     const shown = this.shownColumns.find((candidate) => candidate.column?.id === part.id)
@@ -426,7 +428,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       const scope = { repeat: shown.repeat }
 
       const width = this.#getWidth(shown) * shown.span
-      const content = this.#wrap(shown, this.#renderLayout(column.heading.layout, scope, layers, escapeHtml(shown.name), true), width, 0)
+      const content = this.#wrap(column.heading.wrap, this.#renderLayout(column.heading.layout, scope, layers, escapeHtml(shown.name), true), width, 0)
 
       return this.#getPreview(content, this.#getCellStyle([], column.heading.background, layers, scope, false), width)
     }
@@ -435,7 +437,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     const layers = [settings.cells, settings.table]
     const scope = cell?.scope ?? {}
     const width = this.#getWidth(shown)
-    const content = this.#wrap(shown, this.#renderLayout(column.cells.layout, scope, layers, cell && !cell.empty ? cell.content : '', true), width, 0)
+    const content = this.#wrap(column.cells.wrap, this.#renderLayout(column.cells.layout, scope, layers, cell && !cell.empty ? cell.content : '', true), width, 0)
 
     return this.#getPreview(content, this.#getCellStyle([], column.cells.background, layers, scope, false), width)
   }
@@ -1053,7 +1055,9 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       const grid = !dragged && layout.slots.length > 1
       const style = this.#getCellStyle(dragged ? [] : this.#getOwnStyle(layout), dragged ? null : section.heading.background, layers, {}, !grid)
       const name = escapeHtml(section.name)
-      const content = dragged ? '' : grid ? this.#renderLayout(layout, {}, layers, name) : this.#getSlotContent(layout.slots[0].content, {}, name)
+      const width = columns.reduce((sum, shown) => sum + this.#getWidth(shown) * shown.span, 0)
+      const inner = grid ? this.#renderLayout(layout, {}, layers, name) : this.#getSlotContent(layout.slots[0].content, {}, name)
+      const content = dragged ? '' : this.#wrap(section.heading.wrap, inner, width, grid ? 0 : this.#getSidePadding([...this.#getOwnStyle(layout), ...layers]))
       const top = this.#getLine([section.borders.top, settings.table.borders.top])
       const borders = [`border-top: ${top}`, `border-right: ${this.#getVerticalLine(end, 'band')}`]
 
@@ -1101,7 +1105,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
 
       const name = escapeHtml(shown.name)
       const inner = blank || !layout ? '' : grid ? this.#renderLayout(layout, scope, layers, name) : this.#getSlotContent(layout.slots[0].content, scope, name)
-      const content = blank ? '' : this.#wrap(shown, inner, width, grid ? 0 : this.#getSidePadding([...own, ...layers]))
+      const content = blank ? '' : this.#wrap(column.heading.wrap, inner, width, grid ? 0 : this.#getSidePadding([...own, ...layers]))
 
       html += `<td colspan="${shown.span}"${this.#getSortAttributes(this.#getColumnKey(shown))} style="width: ${width}px; cursor: ${column && this.#editing ? 'grab' : 'pointer'}; ${shown.dimmed ? 'opacity: 0.35; ' : ''}${style} ${borders.join('; ')}">${content}</td>`
     })
@@ -1142,7 +1146,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
 
         const width = this.#getWidth(shown)
         const inner = blank || cell.empty || !layout ? cell.content : grid ? this.#renderLayout(layout, scope, layers, cell.content) : this.#getSlotContent(layout.slots[0].content, scope, cell.content)
-        const content = blank ? '' : this.#wrap(shown, inner, width, grid ? 0 : this.#getSidePadding([...own, ...layers]))
+        const content = blank ? '' : this.#wrap(column.cells.wrap, inner, width, grid ? 0 : this.#getSidePadding([...own, ...layers]))
 
         html += `<td style="${shown.span > 1 ? `width: ${width}px; ` : ''}cursor: pointer; ${shown.dimmed ? 'opacity: 0.35; ' : ''}${style} ${borders.join('; ')}">${content}</td>`
       })
@@ -1161,12 +1165,11 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     return shown.column ? (shown.column.width ?? getDefaultWidth(shown.value ?? shown.column.value, shown.name)) : 100
   }
 
-  #wrap(shown: ShownColumn, content: string, width: number, padding: number) {
+  #wrap(wrap: TableWrap, content: string, width: number, padding: number) {
     const fixed = this.#content.settings.widths === 'fixed'
     const inner = Math.max(20, width - padding - 2)
-    const wrap = shown.column?.wrap
 
-    if (!wrap || (wrap === 'grow' && !fixed)) {
+    if (wrap === 'grow' && !fixed) {
       return content
     } else if (wrap !== 'wrap') {
       return `<div style="width: ${inner}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${content}</div>`

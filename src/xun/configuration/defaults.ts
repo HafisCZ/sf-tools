@@ -56,7 +56,8 @@ export function createSlotContent(kind: TableSlotKind = 'text'): TableSlotConten
 export function createPart(): TablePart {
   return {
     layout: createGrid(createSlotContent('value')),
-    background: createStyleValue<string | null>(null)
+    background: createStyleValue<string | null>(null),
+    wrap: 'grow'
   }
 }
 
@@ -93,7 +94,6 @@ export function createColumn(id: number, name = '', value = createBlockExpressio
       background: null
     },
     width: null,
-    wrap: 'grow',
     cells: createPart(),
     heading: createPart(),
     borders: createBorders()

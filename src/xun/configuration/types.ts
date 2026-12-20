@@ -163,9 +163,12 @@ export type TableSlotContent = {
   style: TableTextStyle
 }
 
+export type TableWrap = 'grow' | 'wrap' | 'cut'
+
 export type TablePart = {
   layout: Grid<TableSlotContent>
   background: TableStyleValue<string | null>
+  wrap: TableWrap
 }
 
 export type TableRepeatMode = 'off' | 'each' | 'split'
@@ -198,8 +201,6 @@ export type TableEmptyValue = {
   background: string | null
 }
 
-export type TableWrap = 'grow' | 'wrap' | 'cut'
-
 export type TableColumn = {
   id: number
   value: BlockExpression
@@ -211,7 +212,6 @@ export type TableColumn = {
   change: TableChange
   empty: TableEmptyValue
   width: number | null
-  wrap: TableWrap
   cells: TablePart
   heading: TablePart
   borders: TableBorders
