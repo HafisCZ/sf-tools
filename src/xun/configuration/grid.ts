@@ -100,7 +100,9 @@ export function removeSlot<TContent>(grid: Grid<TContent>, id: number, create: (
   }
 
   for (const axis of ['column', 'row'] as const) {
-    foldTracks(grid, axis)
+    const removed = taker ? Array.from({ length: slot[`${axis}s`] }, (_, offset) => slot[axis] + offset) : []
+
+    foldTracks(grid, axis, new Set(removed))
   }
 
   return taker?.id ?? grid.slots[grid.slots.length - 1].id
@@ -293,11 +295,16 @@ function getSlotsBeside<TContent>(grid: Grid<TContent>, place: GridSlot<TContent
   return covered === place[acrossTracks] ? beside : []
 }
 
-function foldTracks<TContent>(grid: Grid<TContent>, axis: GridAxis) {
+function foldTracks<TContent>(grid: Grid<TContent>, axis: GridAxis, removed = new Set<number>()) {
   const tracks = `${axis}s` as const
 
   for (let index = grid[tracks].length - 1; index > 0; index--) {
     if (grid.slots.some((slot) => slot[axis] === index)) continue
+
+    if (removed.has(index - 1) && !removed.has(index)) {
+      grid[tracks][index - 1] = grid[tracks][index]
+      removed.delete(index - 1)
+    }
 
     grid[tracks].splice(index, 1)
 
