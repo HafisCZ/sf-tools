@@ -2,7 +2,7 @@
   <SFDialog :title="localize('title')" size="sm">
     <div v-if="code === null" class="flex flex-col gap-4">
       <SFSelect v-if="fileOptions.length > 0" ref="file-ref" v-model="fileKey" :label="localize('file')" :options="fileOptions" />
-      <SFSelect ref="format-ref" v-model="format" :label="localize('format')" :options="formatOptions" />
+      <SFSelect v-if="!props.fileOnly" ref="format-ref" v-model="format" :label="localize('format')" :options="formatOptions" />
       <SFCheckbox ref="public-ref" v-model="publicOnly" :label="localize('public')" class="mt-2" />
     </div>
     <div v-else class="flex flex-col gap-6">
@@ -57,6 +57,10 @@ const props = defineProps<{
    * Start of the downloaded file name
    */
   filesPrefix?: string
+  /**
+   * Offers only the file download, no share codes
+   */
+  fileOnly?: boolean
 }>()
 
 const emit = defineEmits<{

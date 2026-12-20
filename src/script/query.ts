@@ -1,7 +1,8 @@
+import { toArray } from '@utils/utils'
 import { Expression } from './expression'
 import { Highlighter } from './highlighter'
 
-export type QueryField = 'class' | 'name' | 'guild' | 'server'
+export type QueryField = 'class' | 'name' | 'player' | 'guild' | 'server' | 'date'
 
 export type QueryValueKind = Exclude<QueryField, 'class'> | 'tag'
 
@@ -52,8 +53,9 @@ export type QueryOptions = {
 
 export type QueryTarget = {
   values: () => string[]
-  field: (field: Exclude<QueryField, 'class'>) => string
+  field: (field: Exclude<QueryField, 'class'>) => string | string[]
   classId: () => number
+  date?: (range: string) => boolean
   tags: () => string[]
   evaluate: (expression: Expression) => unknown
 }
@@ -185,7 +187,7 @@ function toClassSlug(name: string) {
   return name.toLowerCase().replace(/[\s_-]/g, '')
 }
 
-const FIELDS: QueryField[] = ['class', 'name', 'guild', 'server']
+const FIELDS: QueryField[] = ['class', 'name', 'player', 'guild', 'server', 'date']
 
 function isField(name: string): name is QueryField {
   return (FIELDS as string[]).includes(name)
@@ -923,9 +925,13 @@ function matchesToken(token: QueryToken, target: QueryTarget) {
         return token.classes.includes(target.classId())
       }
 
-      const field = token.field ? target.field(token.field) : ''
+      if (token.field === 'date') {
+        return (token.values ?? []).some((item) => target.date?.(item.value) ?? false)
+      }
 
-      return (token.values ?? []).some((item) => (item.exact ? field === item.value : field.toLowerCase().includes(item.value)))
+      const fields = token.field ? toArray(target.field(token.field)) : ['']
+
+      return (token.values ?? []).some((item) => fields.some((field) => (item.exact ? field === item.value : field.toLowerCase().includes(item.value))))
     }
     case 'expression':
       return (token.expressions ?? []).some((expression) => Boolean(target.evaluate(expression)))
@@ -1059,7 +1065,10 @@ export function suggestQuery(text: string, caret: number, language: QueryLanguag
     }
 
     add('tag(', 'tag(', 'field', true, 'tag')
-    add('eval(', 'eval(', 'field', true, 'eval')
+
+    if (language.headers.length) {
+      add('eval(', 'eval(', 'field', true, 'eval')
+    }
 
     if (withNot) {
       add('not', 'not', 'logic')
@@ -1208,7 +1217,7 @@ export function suggestQuery(text: string, caret: number, language: QueryLanguag
     }
   }
 
-  for (const field of [...language.fields, 'tag', 'eval']) {
+  for (const field of [...language.fields, 'tag', ...(language.headers.length ? ['eval'] : [])]) {
     if (field.startsWith(lower)) {
       add(`${field}(`, `${field}(`, 'field', true, field)
     }
