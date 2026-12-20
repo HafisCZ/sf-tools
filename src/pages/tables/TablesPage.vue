@@ -8,7 +8,7 @@
         class="-mb-px flex h-[50px] items-center gap-2 border-b-2 px-3.5 font-bold transition outline-none focus-visible:bg-surface-hover"
         :class="activeNav === item.view ? 'border-accent text-white' : 'border-transparent text-muted hover:text-white'"
         :aria-current="activeNav === item.view ? 'page' : undefined"
-        @click.prevent="navigate({ view: item.view, id: null, table: null, tab: null })"
+        @click.prevent="openNavigation(item.view)"
       >
         <SFIcon :name="item.icon" />
         {{ localize(`views.${item.view}`) }}
@@ -16,17 +16,19 @@
     </template>
 
     <div v-if="loaded" class="relative isolate pt-2">
-      <ListView v-if="route.view === 'guilds' || route.view === 'players'" :key="route.view" v-model:table="table" :type="route.view" @open="openEntry" />
-      <EntityView v-else-if="route.view === 'guild' && route.id" :key="`guild:${route.id}`" v-model:table="table" :identifier="route.id" @open="openEntry" />
-      <PlayerView v-else-if="route.view === 'player' && route.id" :key="`player:${route.id}`" v-model:table="table" v-model:tab="tab" :identifier="route.id" />
-      <TableEditorView v-else-if="route.view === 'edit' && route.id" :id="route.id" :key="route.id" @close="navigate({ view: 'tables', id: null, table: null, tab: null })" />
-      <TablesGallery v-else @edit="(id) => navigate({ view: 'edit', id, table: null, tab: null })" />
+      <KeepAlive :include="['ListView', 'EntityView', 'PlayerView']" :max="6">
+        <ListView v-if="route.view === 'guilds' || route.view === 'players'" :key="viewKey" v-model:table="table" :type="route.view" @open="openEntry" />
+        <EntityView v-else-if="route.view === 'guild' && route.id" :key="viewKey" v-model:table="table" :identifier="route.id" @open="openEntry" />
+        <PlayerView v-else-if="route.view === 'player' && route.id" :key="viewKey" v-model:table="table" v-model:tab="tab" :identifier="route.id" />
+        <TableEditorView v-else-if="route.view === 'edit' && route.id" :id="route.id" :key="route.id" @close="navigate({ view: 'tables', id: null, table: null, tab: null })" />
+        <TablesGallery v-else @edit="(id) => navigate({ view: 'edit', id, table: null, tab: null })" />
+      </KeepAlive>
     </div>
   </Page>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import SFIcon from '@library/SFIcon.vue'
 import { type IconName } from '@utils/icons'
 import { useLoader } from '@utils/loader'
@@ -45,6 +47,19 @@ import { type TableEntry } from '~/script/table'
 type TablesView = 'guilds' | 'players' | 'tables' | 'guild' | 'player' | 'edit'
 
 type TablesNavigation = 'guilds' | 'players' | 'tables'
+
+type TablesList = 'guilds' | 'players'
+
+type ListState = {
+  /**
+   * Counts up when the list starts over
+   */
+  reset: number
+  /**
+   * Table the list was left with
+   */
+  table: string | null
+}
 
 type TablesRoute = {
   view: TablesView
@@ -79,6 +94,37 @@ const VIEWS: TablesView[] = ['guilds', 'players', 'tables', 'guild', 'player', '
 
 const loaded = ref(false)
 const route = ref<TablesRoute>(readRoute())
+const entry = ref(readEntry())
+
+const lists = reactive<Record<TablesList, ListState>>({
+  guilds: {
+    reset: 0,
+    table: null
+  },
+  players: {
+    reset: 0,
+    table: null
+  }
+})
+
+const scrolls = new Map<string, number>()
+
+let lastEntry = entry.value
+
+const viewKey = computed(() => {
+  const value = route.value
+
+  switch (value.view) {
+    case 'guilds':
+    case 'players':
+      return `${value.view}:${lists[value.view].reset}`
+    case 'guild':
+    case 'player':
+      return `${value.view}:${value.id}:${entry.value}`
+    default:
+      return undefined
+  }
+})
 
 const activeNav = computed((): TablesNavigation => {
   switch (route.value.view) {
@@ -98,6 +144,10 @@ const table = computed({
   set: (value: string | null) => {
     route.value = { ...route.value, table: value }
 
+    if (route.value.view === 'guilds' || route.value.view === 'players') {
+      lists[route.value.view].table = value
+    }
+
     writeRoute(route.value, true)
   }
 })
@@ -112,6 +162,7 @@ const tab = computed({
 })
 
 onMounted(async () => {
+  window.history.scrollRestoration = 'manual'
   window.addEventListener('popstate', followHistory)
 
   loader.start()
@@ -125,12 +176,23 @@ onMounted(async () => {
   route.value = checkRoute(route.value)
   loaded.value = true
 
+  if (route.value.view === 'guilds' || route.value.view === 'players') {
+    lists[route.value.view].table = route.value.table
+  }
+
   writeRoute(route.value, true)
 })
 
 onBeforeUnmount(() => {
+  window.history.scrollRestoration = 'auto'
   window.removeEventListener('popstate', followHistory)
 })
+
+function readEntry() {
+  const state = window.history.state as { entry?: number } | null
+
+  return state?.entry ?? 0
+}
 
 function readRoute(): TablesRoute {
   const params = new URLSearchParams(window.location.search)
@@ -190,19 +252,66 @@ function writeRoute(value: TablesRoute, replace: boolean) {
   if (replace) {
     window.history.replaceState(window.history.state, '', href)
   } else if (href !== window.location.href) {
-    window.history.pushState(null, '', href)
+    entry.value = ++lastEntry
+
+    window.history.pushState(
+      {
+        entry: entry.value
+      },
+      '',
+      href
+    )
   }
 }
 
-function navigate(value: TablesRoute) {
+function rememberScroll() {
+  if (viewKey.value) {
+    scrolls.set(viewKey.value, window.scrollY)
+  }
+}
+
+async function restoreScroll() {
+  await nextTick()
+
+  window.scrollTo(0, (viewKey.value && scrolls.get(viewKey.value)) || 0)
+}
+
+async function navigate(value: TablesRoute) {
+  rememberScroll()
+
   route.value = checkRoute(value)
 
   writeRoute(route.value, false)
-  window.scrollTo(0, 0)
+
+  await restoreScroll()
 }
 
-function followHistory() {
+async function followHistory() {
+  rememberScroll()
+
+  entry.value = readEntry()
   route.value = checkRoute(readRoute())
+
+  if (route.value.view === 'guilds' || route.value.view === 'players') {
+    lists[route.value.view].table = route.value.table
+  }
+
+  await restoreScroll()
+}
+
+async function openNavigation(view: TablesNavigation) {
+  if (view === 'tables') {
+    await navigate({ view, id: null, table: null, tab: null })
+  } else if (route.value.view === view) {
+    scrolls.delete(`${view}:${lists[view].reset}`)
+
+    lists[view].reset++
+    lists[view].table = null
+
+    await navigate({ view, id: null, table: null, tab: null })
+  } else {
+    await navigate({ view, id: null, table: lists[view].table, tab: null })
+  }
 }
 
 function openEntry(entry: TableEntry) {

@@ -1,9 +1,9 @@
 <template>
-  <div ref="table-ref" class="relative mx-auto w-fit max-w-full overflow-x-auto pb-3" :class="{ '[&_tr:nth-child(n+3)>td]:cursor-default!': props.readonly }" @pointerdown="keepSelection" @click="handleClick" @contextmenu="handleMenu" />
+  <div ref="table-ref" class="relative mx-auto w-fit max-w-full overflow-x-auto pb-3" :class="{ '[&_tr:nth-child(n+3)>td]:cursor-default!': props.readonly }" @pointerdown="keepSelection" @click="handleClick" @contextmenu="handleMenu" @scroll.passive="rememberScroll" />
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { onActivated, onBeforeUnmount, onDeactivated, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { type TableArray, type TableEntry } from '~/script/table'
 import type { TableConfiguration } from '~/xun/configuration/types'
 import { TableRenderer, type TableQuery } from '~/xun/renderer/renderer'
@@ -65,6 +65,29 @@ onMounted(() => {
 onBeforeUnmount(() => {
   renderer.value?.destroy()
 })
+
+let scrollTop = 0
+let scrollLeft = 0
+let isShown = true
+
+onDeactivated(() => {
+  isShown = false
+})
+
+onActivated(() => {
+  isShown = true
+
+  tableElement.value?.scrollTo(scrollLeft, scrollTop)
+})
+
+function rememberScroll() {
+  const element = tableElement.value
+
+  if (element && isShown) {
+    scrollTop = element.scrollTop
+    scrollLeft = element.scrollLeft
+  }
+}
 
 defineExpose({
   toImage
