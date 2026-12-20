@@ -12,7 +12,7 @@
         <span class="text-xs leading-none text-muted">{{ localize('guild_members', { count: group.MembersTotal, max: MEMBERS_MAX }) }}</span>
       </template>
       <template #controls>
-        <TableControls v-model:timestamp="source.timestamp" v-model:reference="source.reference" :workspace="workspace" :identifier="props.identifier" :options="timestampOptions" actions class="gap-1" @change="load" />
+        <TableControls v-model:timestamp="source.timestamp" v-model:reference="source.reference" :workspace="workspace" :identifier="props.identifier" :options="timestampOptions" actions class="gap-3" @change="load" />
       </template>
       <template #footer>
         <div class="flex items-center gap-5 pl-3">

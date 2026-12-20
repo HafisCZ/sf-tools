@@ -12,7 +12,7 @@
         <span class="text-xs leading-none text-muted">{{ localize.global('stats.player.xp', { xp: formatSpacedNumber(player.XP), next: formatSpacedNumber(player.XPNext) }) }}</span>
       </template>
       <template #controls>
-        <TableControls v-model:timestamp="timestamp" v-model:reference="reference" :workspace="workspace" :identifier="props.identifier" :options="timestampOptions" :scan-disabled="tab === 'table'" :table-disabled="tab !== 'table'" actions class="gap-1" />
+        <TableControls v-model:timestamp="timestamp" v-model:reference="reference" :workspace="workspace" :identifier="props.identifier" :options="timestampOptions" :scan-disabled="tab === 'table'" :table-disabled="tab !== 'table'" actions class="gap-3" />
       </template>
       <template #footer>
         <SFTabs v-model="tab" :options="tabs" class="gap-3!" />
