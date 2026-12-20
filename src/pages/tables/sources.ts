@@ -16,7 +16,6 @@ export type TableSource = {
 }
 
 export type ListFilter = {
-  hidden: boolean
   others: boolean
   own: boolean
   latest: boolean
@@ -34,14 +33,10 @@ type ExampleScan = {
  */
 export const EXAMPLE = 'example'
 
-function isVisible(identifier: string) {
-  return !DatabaseManager.isIdentifierHidden(identifier)
-}
-
 export function getIdentifierOptions(type: TableType): SelectOption[] {
   if (type === 'players' || type === 'guilds') return []
 
-  const histories = Object.entries<{ Latest: GroupModel | PlayerModel }>(type === 'guild' ? DatabaseManager.Groups : DatabaseManager.Players).filter(([identifier]) => isVisible(identifier))
+  const histories = Object.entries<{ Latest: GroupModel | PlayerModel }>(type === 'guild' ? DatabaseManager.Groups : DatabaseManager.Players)
 
   return sortDescending(histories, ([, history]) => history.Latest.Timestamp).map(([identifier, history]) => ({
     value: identifier,
@@ -81,7 +76,6 @@ function getGuildScans(identifier: string) {
 }
 
 const EVERY_ROW: ListFilter = {
-  hidden: false,
   others: true,
   own: false,
   latest: false,
@@ -146,9 +140,8 @@ function createBrowseEntries<THistory extends { Own: boolean }, TScan extends Gr
     reference: source.reference
   })
 
-  for (const [identifier, history] of Object.entries(histories)) {
-    const hidden = !isVisible(identifier)
-    if ((hidden && !filter.hidden) || (!history.Own && (filter.own || !filter.others))) continue
+  for (const history of Object.values(histories)) {
+    if (!history.Own && (filter.own || !filter.others)) continue
 
     const scans = getScans(history)
     const current = scans.find((scan) => scan.Timestamp <= source.timestamp)
@@ -158,7 +151,7 @@ function createBrowseEntries<THistory extends { Own: boolean }, TScan extends Gr
     const compare = findCompareScan(scans, current, source.reference)
 
     if ((latest || !filter.latest) && filter.matches(current, compare)) {
-      entries.add(current, compare, latest, hidden)
+      entries.add(current, compare, latest, false)
     }
   }
 

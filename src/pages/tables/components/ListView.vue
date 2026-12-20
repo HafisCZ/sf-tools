@@ -44,7 +44,7 @@ import { matchesQuery, parseQuery, type QueryOptionName } from '~/script/query'
 import { type TableArray, type TableEntry } from '~/script/table'
 import { type TableQuery } from '~/xun/renderer/renderer'
 
-type ListOption = 'players_hidden' | 'players_other' | 'groups_hidden' | 'groups_other' | 'groups_empty'
+type ListOption = 'players_other' | 'groups_other' | 'groups_empty'
 
 type ListToggle = {
   option: ListOption
@@ -78,18 +78,14 @@ const HEADER_SHADE = 'linear-gradient(0deg, var(--color-page) 0%, transparent 70
 
 const workspace = useTableWorkspace(() => props.type, undefined, table)
 
-const QUERY_OPTIONS: QueryOptionName[] = ['sort', 'first', 'latest', 'hidden', 'own', 'others', 'all']
+const QUERY_OPTIONS: QueryOptionName[] = ['sort', 'first', 'latest', 'own', 'others', 'all']
 
 const language = { ...(props.type === 'players' ? createPlayerQueryLanguage(true) : createGroupQueryLanguage(true)), options: QUERY_OPTIONS }
 
 const toggles = computed((): ListToggle[] =>
   props.type === 'players'
-    ? [
-        { option: 'players_hidden', icon: 'eye-low-vision', label: localize.global('stats.players.hidden') },
-        { option: 'players_other', icon: 'circle-user', label: localize.global('stats.players.other') }
-      ]
+    ? [{ option: 'players_other', icon: 'circle-user', label: localize.global('stats.players.other') }]
     : [
-        { option: 'groups_hidden', icon: 'eye-low-vision', label: localize.global('stats.guilds.hidden') },
         { option: 'groups_other', icon: 'circle-user', label: localize.global('stats.guilds.other') },
         { option: 'groups_empty', icon: 'eraser', label: localize.global('stats.guilds.empty') }
       ]
@@ -105,9 +101,7 @@ const source = reactive<TableSource>({
 })
 
 const switches = reactive<Record<ListOption, boolean>>({
-  players_hidden: Site.options.players_hidden,
   players_other: Site.options.players_other,
-  groups_hidden: Site.options.groups_hidden,
   groups_other: Site.options.groups_other,
   groups_empty: Site.options.groups_empty
 })
@@ -125,7 +119,6 @@ function load() {
   const sort = options.sort
 
   data.value = createEntries(props.type, source, {
-    hidden: (props.type === 'players' ? switches.players_hidden : switches.groups_hidden) || !!options.hidden,
     others: (props.type === 'players' ? switches.players_other : switches.groups_other) || !!options.others,
     own: !!options.own,
     latest: !!options.latest,
