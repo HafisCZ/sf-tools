@@ -9,7 +9,7 @@ import { type RawEntity, type RawGroup, type RawPlayer } from '~/data/types'
 import ExportFileDialog from '~/pages/stats/dialogs/ExportFileDialog.vue'
 import TagDialog from '~/pages/stats/dialogs/TagDialog.vue'
 import TableConfirmDialog from '~/pages/tables/dialogs/TableConfirmDialog.vue'
-import { type QueryLanguage, type QueryTarget } from '~/script/query'
+import { quote, type QueryLanguage, type QueryTarget } from '~/script/query'
 
 export type Scan = {
   timestamp: number
@@ -27,6 +27,10 @@ export function getEntityKey(entity: RawEntity) {
 
 export function getScanEntities(scan: Scan): RawEntity[] {
   return [...scan.groups, ...scan.players]
+}
+
+export function getScanSearch(entity: RawEntity) {
+  return `id(${quote(DatabaseManager.getLink(entity.identifier) as string)})`
 }
 
 export function countItems(name: 'scan' | 'entry', value: number) {
@@ -200,7 +204,7 @@ export async function deleteEntries(timestamps: number[], instances: RawEntity[]
 
 export function createScanQueryLanguage(): QueryLanguage {
   return {
-    fields: ['player', 'guild', 'server', 'date'],
+    fields: ['player', 'guild', 'server', 'date', 'id'],
     aliases: {
       p: 'player',
       g: 'guild',
@@ -220,6 +224,8 @@ export function createScanQueryLanguage(): QueryLanguage {
           return DatabaseManager.Prefixes.map(formatPrefix)
         case 'tag':
           return Object.keys(DatabaseManager.getTagsForTimestamp()).filter((tag) => tag !== 'undefined')
+        case 'id':
+          return unique([...Object.keys(DatabaseManager.Players), ...Object.keys(DatabaseManager.Groups)].flatMap((identifier) => [identifier, ...DatabaseManager.getLinkedIdentifiers(identifier)]))
         default:
           return []
       }
@@ -230,6 +236,7 @@ export function createScanQueryLanguage(): QueryLanguage {
 export function createScanQueryTarget(scan: Scan): QueryTarget {
   const players = scan.players.map((player) => player.name)
   const guilds = scan.groups.map((group) => group.name)
+  const identifiers = unique(getScanEntities(scan).flatMap((entity) => [entity.identifier, DatabaseManager.getLink(entity.identifier) as string]))
 
   return {
     values: () => [...players, ...guilds, ...scan.servers],
@@ -241,6 +248,8 @@ export function createScanQueryTarget(scan: Scan): QueryTarget {
           return guilds
         case 'server':
           return scan.servers
+        case 'id':
+          return identifiers
         default:
           return [...players, ...guilds]
       }

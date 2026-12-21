@@ -525,6 +525,7 @@
                 "server": "Server contains one of these, \"Server\" is exact",
                 "tag": "Has one of these tags",
                 "date": "Scanned on this day, or from..to with either end left out",
+                "id": "Player or guild ID contains one of these, \"ID\" is exact",
                 "eval": "One of these table script expressions is true",
                 "sort": "Sort by a header or table script expression, - for highest first",
                 "first": "Only the first n entries",
@@ -2691,6 +2692,17 @@
             "title": "Copy",
             "message": "Image has been copied"
         },
+        "copy_simulator": "Copy for simulator",
+        "copy_player_companions": "Copy with companions",
+        "copy_player_toast": {
+            "title": "Copy",
+            "message": "Player has been copied"
+        },
+        "copy_guild_toast": {
+            "title": "Copy",
+            "message": "Guild has been copied"
+        },
+        "show_scans": "Show scans",
         "search_tables": "Search tables",
         "pinned": "Pinned",
         "other_tables": "Other tables",

@@ -17,7 +17,7 @@
         <TableControls v-model:timestamp="source.timestamp" v-model:reference="source.reference" :workspace="workspace" :options="timestampOptions" class="gap-3" @change="load" />
       </div>
     </ListHeader>
-    <TablePanel :workspace="workspace" :data="data" :query="query" @open="emit('open', $event)" />
+    <TablePanel :workspace="workspace" :data="data" :query="query" @open="emit('open', $event)" @scans="emit('scans', $event)" />
   </div>
 </template>
 
@@ -69,6 +69,10 @@ const emit = defineEmits<{
    * A row was clicked
    */
   open: [entry: TableEntry]
+  /**
+   * Show scans was picked, with the search that finds the guild or player
+   */
+  scans: [search: string]
 }>()
 
 const table = defineModel<string | null>('table', { required: true })

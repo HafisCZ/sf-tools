@@ -12,7 +12,21 @@
         <span class="text-xs leading-none text-muted">{{ localize('guild_members', { count: group.MembersTotal, max: MEMBERS_MAX }) }}</span>
       </template>
       <template #controls>
-        <TableControls v-model:timestamp="source.timestamp" v-model:reference="source.reference" :workspace="workspace" :identifier="props.identifier" :options="timestampOptions" actions class="gap-3" @change="load" />
+        <TableControls v-model:timestamp="source.timestamp" v-model:reference="source.reference" :workspace="workspace" :identifier="props.identifier" :options="timestampOptions" class="gap-3" @change="load">
+          <template #buttons>
+            <SFTooltip :content="localize('copy_simulator')">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('copy_simulator')" :disabled="isCopying && 'loading'" @click="copyGuild">
+                <SFIcon name="copy-solid" />
+              </SFButton>
+            </SFTooltip>
+            <SFTooltip :content="localize('show_scans')">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('show_scans')" @click="emit('scans', getScanSearch(group.Data))">
+                <SFIcon name="box-archive" />
+              </SFButton>
+            </SFTooltip>
+            <TableActions :workspace="workspace" />
+          </template>
+        </TableControls>
       </template>
       <template #footer>
         <div class="flex items-center gap-5 pl-3">
@@ -25,22 +39,27 @@
         </div>
       </template>
     </EntityHeader>
-    <TablePanel :workspace="workspace" :data="data" @open="emit('open', $event)" />
+    <TablePanel :workspace="workspace" :data="data" @open="emit('open', $event)" @scans="emit('scans', $event)" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, shallowRef } from 'vue'
+import SFButton from '@library/SFButton.vue'
+import SFIcon from '@library/SFIcon.vue'
 import SFTooltip from '@library/SFTooltip.vue'
 import { isSelectable } from '@utils/components'
 import { formatSpacedNumber, formatWorldName } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
-import { sum } from '@utils/utils'
+import { useSuccessToast } from '@utils/toasts'
+import { copyJson, sum, useSubmit } from '@utils/utils'
 import { DatabaseManager, type GroupHistory } from '~/data/database-manager'
 import EntityHeader from '~/pages/tables/components/EntityHeader.vue'
+import TableActions from '~/pages/tables/components/TableActions.vue'
 import TableControls from '~/pages/tables/components/TableControls.vue'
 import TablePanel from '~/pages/tables/components/TablePanel.vue'
-import { createEntries, getTimestampOptions, type TableSource } from '~/pages/tables/sources'
+import { getScanSearch } from '~/pages/tables/scans'
+import { createEntries, getGuildSimulatorData, getTimestampOptions, type TableSource } from '~/pages/tables/sources'
 import { useTableWorkspace } from '~/pages/tables/table-workspace'
 import { type TableArray, type TableEntry } from '~/script/table'
 
@@ -66,6 +85,10 @@ const emit = defineEmits<{
    * A row was clicked
    */
   open: [entry: TableEntry]
+  /**
+   * Show scans was picked, with the search that finds the guild or player
+   */
+  scans: [search: string]
 }>()
 
 const table = defineModel<string | null>('table', { required: true })
@@ -112,6 +135,12 @@ const values = computed((): GuildValue[] => [
   { icon: 'knights', label: localize.global('stats.player.knights'), value: group.value.TotalKnights },
   { icon: 'raids', label: localize('guild_raids'), value: group.value.Raid }
 ])
+
+const { submit: copyGuild, isSubmitting: isCopying } = useSubmit(async function () {
+  await copyJson(getGuildSimulatorData(props.identifier, source.timestamp))
+
+  useSuccessToast(localize('copy_guild_toast.title'), localize('copy_guild_toast.message'))
+})
 
 load()
 

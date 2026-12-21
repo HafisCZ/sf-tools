@@ -100,6 +100,13 @@ defineOptions({
   name: 'ScansView'
 })
 
+const props = defineProps<{
+  /**
+   * Search the list starts with
+   */
+  search?: string
+}>()
+
 const emit = defineEmits<{
   /**
    * Scans were added, changed or removed
@@ -118,8 +125,8 @@ const language = createScanQueryLanguage()
 
 const scans = shallowRef(createScans())
 
-const filter = ref('')
-const parsed = shallowRef(parseQuery('', language))
+const filter = ref(props.search ?? '')
+const parsed = shallowRef(parseQuery(filter.value, language))
 
 const selected = shallowRef(new Set<number>())
 const dragging = ref(false)

@@ -4,6 +4,7 @@
 
 <script setup lang="ts">
 import { onActivated, onBeforeUnmount, onDeactivated, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { type Rectangle } from '@utils/position'
 import { type TableArray, type TableEntry } from '~/script/table'
 import type { TableConfiguration } from '~/xun/configuration/types'
 import { TableRenderer, type TableQuery } from '~/xun/renderer/renderer'
@@ -36,6 +37,10 @@ const emit = defineEmits<{
    * A row was clicked
    */
   open: [entry: TableEntry]
+  /**
+   * A row was right-clicked, with the pointer position
+   */
+  menu: [entry: TableEntry, anchor: Rectangle]
 }>()
 
 const tableElement = useTemplateRef('table-ref')
@@ -109,6 +114,12 @@ function getRowIndex(cell: HTMLTableCellElement) {
   return (cell.parentElement as HTMLTableRowElement).rowIndex
 }
 
+function isSelectingText() {
+  const selection = window.getSelection()
+
+  return !!selection && !selection.isCollapsed && !!renderer.value?.table.contains(selection.anchorNode)
+}
+
 function keepSelection(event: PointerEvent) {
   const cell = getCell(event)
 
@@ -125,10 +136,8 @@ function handleClick(event: MouseEvent) {
 
   if (rowIndex > 1) {
     const entry = renderer.value.rows[rowIndex - 2]
-    const selection = window.getSelection()
-    const selecting = !!selection && !selection.isCollapsed && renderer.value.table.contains(selection.anchorNode)
 
-    if (entry && !props.readonly && !selecting) {
+    if (entry && !props.readonly && !isSelectingText()) {
       emit('open', entry)
     }
 
@@ -145,7 +154,26 @@ function handleClick(event: MouseEvent) {
 
 function handleMenu(event: MouseEvent) {
   const cell = getCell(event)
-  if (!cell || !renderer.value || getRowIndex(cell) > 1) return
+  if (!cell || !renderer.value) return
+
+  const rowIndex = getRowIndex(cell)
+
+  if (rowIndex > 1) {
+    const entry = renderer.value.rows[rowIndex - 2]
+
+    if (entry && !props.readonly && !isSelectingText()) {
+      event.preventDefault()
+
+      emit('menu', entry, {
+        top: event.clientY,
+        bottom: event.clientY,
+        left: event.clientX,
+        right: event.clientX
+      })
+    }
+
+    return
+  }
 
   event.preventDefault()
 

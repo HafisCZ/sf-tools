@@ -50,7 +50,7 @@
           <td class="w-15" />
           <td>{{ localize('guild') }}</td>
         </template>
-        <tr v-for="guild in guilds" :key="guild.key" class="cursor-pointer" :class="picked.has(guild.key) ? 'bg-accent/12' : 'hover:bg-surface-hover'" @click="pick(guild)">
+        <tr v-for="guild in guilds" :key="guild.key" class="cursor-pointer" :class="picked.has(guild.key) ? 'bg-accent/12' : 'hover:bg-surface-hover'" @click="pick(guild)" @contextmenu.prevent="openMenu(guild.data, $event)">
           <td @click.stop>
             <div class="flex justify-center">
               <SFCheckbox :model-value="picked.has(guild.key)" :aria-label="guild.name" @update:model-value="pick(guild)" />
@@ -78,7 +78,7 @@
           <td class="w-47.5 pl-9!">{{ localize('class') }}</td>
           <td class="w-47.5">{{ localize('guild') }}</td>
         </template>
-        <tr v-for="player in players" :key="player.key" class="cursor-pointer" :class="picked.has(player.key) ? 'bg-accent/12' : 'hover:bg-surface-hover'" @click="pick(player)">
+        <tr v-for="player in players" :key="player.key" class="cursor-pointer" :class="picked.has(player.key) ? 'bg-accent/12' : 'hover:bg-surface-hover'" @click="pick(player)" @contextmenu.prevent="openMenu(player.data, $event)">
           <td @click.stop>
             <div class="flex justify-center">
               <SFCheckbox :model-value="picked.has(player.key)" :aria-label="player.name" @update:model-value="pick(player)" />
@@ -97,11 +97,12 @@
         </tr>
       </ListTable>
     </div>
+    <EntityMenu ref="menu-ref" @scans="emit('scans', $event)" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, shallowRef } from 'vue'
+import { computed, onActivated, shallowRef, useTemplateRef } from 'vue'
 import SFButton from '@library/SFButton.vue'
 import SFCheckbox from '@library/SFCheckbox.vue'
 import SFIcon from '@library/SFIcon.vue'
@@ -112,6 +113,7 @@ import { getClassImageUrl, sortDescending, useSubmit } from '@utils/utils'
 import { DatabaseManager } from '~/data/database-manager'
 import { type RawEntity } from '~/data/types'
 import { getTagStyle } from '~/pages/stats/stats'
+import EntityMenu from '~/pages/tables/components/EntityMenu.vue'
 import ListHeader from '~/pages/tables/components/ListHeader.vue'
 import ListTable from '~/pages/tables/components/ListTable.vue'
 import { countItems, createScan, deleteEntries, exportEntries, getEntityKey, getScanEntities, getScanSummary, tagEntries } from '~/pages/tables/scans'
@@ -150,9 +152,15 @@ const emit = defineEmits<{
    * Nothing is left of the scan
    */
   close: []
+  /**
+   * Show scans was picked in a row's menu, with the search that finds the guild or player
+   */
+  scans: [search: string]
 }>()
 
 const localize = useLocalize('tables.scans')
+
+const menu = useTemplateRef('menu-ref')
 
 const scan = shallowRef(createScan(props.timestamp))
 const picked = shallowRef(new Map<string, RawEntity>())
@@ -227,6 +235,15 @@ function pickAll(entries: ScanEntry[]) {
 
 function clearPicked() {
   picked.value = new Map()
+}
+
+function openMenu(entity: RawEntity, event: MouseEvent) {
+  menu.value?.open(entity, {
+    top: event.clientY,
+    bottom: event.clientY,
+    left: event.clientX,
+    right: event.clientX
+  })
 }
 
 function reload() {

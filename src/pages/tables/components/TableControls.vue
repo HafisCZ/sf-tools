@@ -2,7 +2,7 @@
   <div class="flex shrink-0 flex-col items-end">
     <ScanSelects v-if="props.options.length > 0" v-model:timestamp="timestamp" v-model:reference="reference" :options="props.options" :disabled="props.scanDisabled" @change="emit('change')" />
     <div class="flex items-center gap-1">
-      <TableActions v-if="props.actions" :workspace="workspace" :disabled="props.tableDisabled" />
+      <slot name="buttons" />
       <TableDropdown :tables="workspace.tables.value" :active="workspace.table.value" :identifier="props.identifier" :disabled="props.tableDisabled" class="w-117" @select="workspace.select" @create="workspace.askCreate" @action="workspace.runAction" />
     </div>
   </div>
@@ -11,7 +11,6 @@
 <script setup lang="ts">
 import { type SelectOption } from '@utils/components'
 import ScanSelects from '~/pages/tables/components/ScanSelects.vue'
-import TableActions from '~/pages/tables/components/TableActions.vue'
 import TableDropdown from '~/pages/tables/components/TableDropdown.vue'
 import type { TableWorkspaceState } from '~/pages/tables/table-workspace'
 
@@ -40,10 +39,6 @@ const props = defineProps<{
    * Shows the open table but does not let it be changed
    */
   tableDisabled?: boolean
-  /**
-   * Puts the table buttons in front of the dropdown
-   */
-  actions?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -51,6 +46,13 @@ const emit = defineEmits<{
    * The scan or the compared scan was changed by the user
    */
   change: []
+}>()
+
+defineSlots<{
+  /**
+   * Buttons in front of the table dropdown
+   */
+  buttons?: () => unknown
 }>()
 
 const timestamp = defineModel<number>('timestamp', { required: true })

@@ -17,12 +17,12 @@
 
     <div v-if="loaded" class="relative isolate pt-2">
       <KeepAlive :include="['ListView', 'EntityView', 'PlayerView', 'ScansView', 'ScanView']" :max="6">
-        <ListView v-if="route.view === 'guilds' || route.view === 'players'" :key="viewKey" v-model:table="table" :type="route.view" @open="openEntry" />
-        <EntityView v-else-if="route.view === 'guild' && route.id" :key="viewKey" v-model:table="table" :identifier="route.id" @open="openEntry" />
-        <PlayerView v-else-if="route.view === 'player' && route.id" :key="viewKey" v-model:table="table" v-model:tab="tab" :identifier="route.id" />
+        <ListView v-if="route.view === 'guilds' || route.view === 'players'" :key="viewKey" v-model:table="table" :type="route.view" @open="openEntry" @scans="showScans" />
+        <EntityView v-else-if="route.view === 'guild' && route.id" :key="viewKey" v-model:table="table" :identifier="route.id" @open="openEntry" @scans="showScans" />
+        <PlayerView v-else-if="route.view === 'player' && route.id" :key="viewKey" v-model:table="table" v-model:tab="tab" :identifier="route.id" @scans="showScans" />
         <TableEditorView v-else-if="route.view === 'edit' && route.id" :id="route.id" :key="route.id" @close="navigate({ view: 'tables', id: null, table: null, tab: null })" />
-        <ScansView v-else-if="route.view === 'scans'" :key="viewKey" @change="refreshLists" @open="(timestamp) => navigate({ view: 'scan', id: String(timestamp), table: null, tab: null })" />
-        <ScanView v-else-if="route.view === 'scan' && route.id" :key="viewKey" :timestamp="Number(route.id)" @change="refreshLists" @close="navigate({ view: 'scans', id: null, table: null, tab: null })" />
+        <ScansView v-else-if="route.view === 'scans'" :key="viewKey" :search="scanSearch" @change="refreshLists" @open="(timestamp) => navigate({ view: 'scan', id: String(timestamp), table: null, tab: null })" />
+        <ScanView v-else-if="route.view === 'scan' && route.id" :key="viewKey" :timestamp="Number(route.id)" @change="refreshLists" @close="navigate({ view: 'scans', id: null, table: null, tab: null })" @scans="showScans" />
         <TablesGallery v-else @edit="(id) => navigate({ view: 'edit', id, table: null, tab: null })" />
       </KeepAlive>
     </div>
@@ -115,6 +115,8 @@ const lists = reactive<Record<TablesList, ListState>>({
     table: null
   }
 })
+
+const scanSearch = ref('')
 
 const scrolls = new Map<string, number>()
 
@@ -327,6 +329,10 @@ async function openNavigation(view: TablesNavigation) {
   } else if (route.value.view === view) {
     scrolls.delete(`${view}:${lists[view].reset}`)
 
+    if (view === 'scans') {
+      scanSearch.value = ''
+    }
+
     lists[view].reset++
     lists[view].table = null
 
@@ -334,6 +340,13 @@ async function openNavigation(view: TablesNavigation) {
   } else {
     await navigate({ view, id: null, table: lists[view].table, tab: null })
   }
+}
+
+async function showScans(search: string) {
+  scanSearch.value = search
+  lists.scans.reset++
+
+  await navigate({ view: 'scans', id: null, table: null, tab: null })
 }
 
 function openEntry(entry: TableEntry) {

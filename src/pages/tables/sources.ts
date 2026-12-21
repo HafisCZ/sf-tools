@@ -4,6 +4,7 @@ import { sortDescending } from '@utils/utils'
 import { Site } from '~/core/site'
 import { GroupModel } from '~/core/models/group'
 import { PlayerModel } from '~/core/models/player'
+import { ModelUtils } from '~/core/models/utils'
 import { DatabaseManager } from '~/data/database-manager'
 import { PlayaResponse } from '~/data/playa-response'
 import { BrowseTableArray, GroupTableArray, PlayerTableArray, type TableArray } from '~/script/table'
@@ -114,6 +115,12 @@ function createGuildEntries(source: TableSource) {
   }
 
   return entries
+}
+
+export function getGuildSimulatorData(identifier: string, timestamp: number) {
+  const members = DatabaseManager.getGroup(identifier, timestamp)?.Players ?? []
+
+  return members.flatMap((member) => DatabaseManager.getPlayer(member.LinkId as string, timestamp) ?? []).map((player) => ModelUtils.toSimulatorData(player))
 }
 
 function getReference(player: PlayerModel, reference: number) {

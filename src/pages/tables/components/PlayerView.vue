@@ -12,13 +12,22 @@
         <span class="text-xs leading-none text-muted">{{ localize.global('stats.player.xp', { xp: formatSpacedNumber(player.XP), next: formatSpacedNumber(player.XPNext) }) }}</span>
       </template>
       <template #controls>
-        <TableControls v-model:timestamp="timestamp" v-model:reference="reference" :workspace="workspace" :identifier="props.identifier" :options="timestampOptions" :scan-disabled="tab === 'table'" :table-disabled="tab !== 'table'" actions class="gap-3" />
+        <TableControls v-model:timestamp="timestamp" v-model:reference="reference" :workspace="workspace" :identifier="props.identifier" :options="timestampOptions" :scan-disabled="tab === 'table'" :table-disabled="tab !== 'table'" class="gap-3">
+          <template #buttons>
+            <SFTooltip :content="localize('show_scans')">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('show_scans')" @click="emit('scans', getScanSearch(player.Data))">
+                <SFIcon name="box-archive" />
+              </SFButton>
+            </SFTooltip>
+            <TableActions :workspace="workspace" :disabled="tab !== 'table'" />
+          </template>
+        </TableControls>
       </template>
       <template #footer>
         <SFTabs v-model="tab" :options="tabs" class="gap-3!" />
       </template>
     </EntityHeader>
-    <TablePanel v-if="tab === 'table'" :workspace="workspace" :data="data" @open="showScan" />
+    <TablePanel v-if="tab === 'table'" :workspace="workspace" :data="data" @open="showScan" @scans="emit('scans', $event)" />
     <div v-else role="tabpanel" class="mx-auto max-w-[1280px] px-4 pt-7 pb-14">
       <PlayerDetailOverview v-if="tab === 'overview'" :player="player" :compare="compare" />
       <PlayerDetailAttributes v-else-if="tab === 'attributes'" :player="player" :compare="compare" />
@@ -30,7 +39,10 @@
 
 <script setup lang="ts">
 import { computed, provide, ref } from 'vue'
+import SFButton from '@library/SFButton.vue'
+import SFIcon from '@library/SFIcon.vue'
 import SFTabs from '@library/SFTabs.vue'
+import SFTooltip from '@library/SFTooltip.vue'
 import { type SelectOption } from '@utils/components'
 import { formatDate, formatSpacedNumber, formatWorldName } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
@@ -45,8 +57,10 @@ import PlayerDetailOverview from '~/pages/stats/components/PlayerDetailOverview.
 import PlayerDetailValue from '~/pages/stats/components/PlayerDetailValue.vue'
 import { getPlayerDetailHistory, PLAYER_DETAIL_KEY } from '~/pages/stats/stats'
 import EntityHeader from '~/pages/tables/components/EntityHeader.vue'
+import TableActions from '~/pages/tables/components/TableActions.vue'
 import TableControls from '~/pages/tables/components/TableControls.vue'
 import TablePanel from '~/pages/tables/components/TablePanel.vue'
+import { getScanSearch } from '~/pages/tables/scans'
 import { createEntries } from '~/pages/tables/sources'
 import { useTableWorkspace } from '~/pages/tables/table-workspace'
 import { type TableEntry } from '~/script/table'
@@ -62,6 +76,13 @@ const props = defineProps<{
    * Identifier of the player
    */
   identifier: string
+}>()
+
+const emit = defineEmits<{
+  /**
+   * Show scans was picked, with the search that finds the player
+   */
+  scans: [search: string]
 }>()
 
 const tableModel = defineModel<string | null>('table', { required: true })

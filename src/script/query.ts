@@ -2,7 +2,7 @@ import { toArray } from '@utils/utils'
 import { Expression } from './expression'
 import { Highlighter } from './highlighter'
 
-export type QueryField = 'class' | 'name' | 'player' | 'guild' | 'server' | 'date'
+export type QueryField = 'class' | 'name' | 'player' | 'guild' | 'server' | 'date' | 'id'
 
 export type QueryValueKind = Exclude<QueryField, 'class'> | 'tag'
 
@@ -162,7 +162,7 @@ function unescape(text: string) {
   return text.replace(/\\([\s\S])/g, '$1')
 }
 
-function quote(text: string) {
+export function quote(text: string) {
   return `"${text.replace(/["\\]/g, (character) => `\\${character}`)}"`
 }
 
@@ -187,7 +187,7 @@ function toClassSlug(name: string) {
   return name.toLowerCase().replace(/[\s_-]/g, '')
 }
 
-const FIELDS: QueryField[] = ['class', 'name', 'player', 'guild', 'server', 'date']
+const FIELDS: QueryField[] = ['class', 'name', 'player', 'guild', 'server', 'date', 'id']
 
 function isField(name: string): name is QueryField {
   return (FIELDS as string[]).includes(name)
