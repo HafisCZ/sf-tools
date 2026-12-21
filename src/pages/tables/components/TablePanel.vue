@@ -3,7 +3,7 @@
     <TableEditor v-if="workspace.editing.value && draft && table" :key="workspace.editorKey.value" v-model="draft" :data="props.data">
       <template #actions>
         <SFButton variant="ghost" @click="workspace.stopEditing">{{ localize('discard') }}</SFButton>
-        <SFButton variant="primary" class="uppercase" :disabled="workspace.isSaving.value ? 'loading' : !workspace.changed.value || draft.name.trim() === ''" @click="workspace.save(table.id, draft)">{{ localize('save') }}</SFButton>
+        <SFButton variant="primary" class="uppercase" :disabled="workspace.isSaving.value ? 'loading' : !workspace.changed.value || draft.name.trim() === ''" @click="workspace.save(table.id, draft)">{{ localize.global('dialog.shared.save') }}</SFButton>
       </template>
     </TableEditor>
     <TableView v-else-if="table" :ref="setView" class="w-full! [&>table]:mx-auto!" :configuration="table.configuration" :data="props.data" :query="props.query" @open="emit('open', $event)" @menu="openMenu" />

@@ -25,7 +25,7 @@
       <SFIcon name="droplet" />
     </span>
   </SFTooltip>
-  <SFTooltip v-else-if="props.state.type === 'blood_weaver_revived'" :content="localize('blood_weaver_revived')">
+  <SFTooltip v-else-if="props.state.type === 'blood_weaver_revived'" :content="localize.global('general.attack23')">
     <SFIcon name="heart-pulse" class="text-[orangered]" />
   </SFTooltip>
   <SFTooltip v-else :content="localize('plague_doctor_tincture')">

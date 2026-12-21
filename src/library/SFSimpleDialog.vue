@@ -44,7 +44,7 @@ const emit = defineEmits<{
   close: [accepted: boolean]
 }>()
 
-const localize = useLocalize('dialog.confirm')
+const localize = useLocalize('dialog.shared')
 
 const accepted = ref(false)
 

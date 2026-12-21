@@ -11,16 +11,16 @@
     <div v-if="tab === 'fortress' || tab === 'underworld'" class="fixed top-[84px] right-[28px] z-[99] w-[216px] rounded-md border border-line bg-surface p-3.5">
       <SFHeading level="5" class="mb-3.5">{{ localize('float.title') }}</SFHeading>
       <div class="flex flex-col gap-3.5">
-        <SFNumber v-model="fortressLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
+        <SFNumber v-model="fortressLevel" :label="localize.global('general.level')" :min="1" :max="999" :step="1" />
         <SFNumber v-model="quartersLevel" :label="localize('float.quarters')" :min="0" :max="15" :step="1" />
       </div>
     </div>
 
     <div v-show="tab === 'gold_experience'" role="tabpanel" class="flex flex-col gap-3.5 [&_label]:text-xs">
       <div class="rounded-md border border-line bg-surface p-3.5">
-        <SFHeading level="5" class="mb-3.5">{{ localize('gold.title') }}</SFHeading>
+        <SFHeading level="5" class="mb-3.5">{{ localize.global('general.gold') }}</SFHeading>
         <div class="grid grid-cols-2 gap-3.5 md:grid-cols-6">
-          <SFNumber v-model="goldLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
+          <SFNumber v-model="goldLevel" :label="localize.global('general.level')" :min="1" :max="999" :step="1" />
           <SFNumber v-model="goldGuild" :min="0" :max="200" :step="1">
             <template #label><SFPing color="blue" /> {{ localize('gold.group') }}</template>
           </SFNumber>
@@ -28,10 +28,10 @@
             <template #label><SFPing color="blue" /> {{ localize('gold.tower') }}</template>
           </SFNumber>
           <SFNumber v-model="goldMine" :min="1" :max="100" :step="1">
-            <template #label><SFPing color="red" /> {{ localize('gold.mine') }}</template>
+            <template #label><SFPing color="red" /> {{ localize.global('general.buildings.fortress5') }}</template>
           </SFNumber>
           <SFNumber v-model="goldPit" :min="1" :max="100" :step="1">
-            <template #label><SFPing color="accent" /> {{ localize('gold.pit') }}</template>
+            <template #label><SFPing color="accent" /> {{ localize.global('general.buildings.underworld3') }}</template>
           </SFNumber>
           <SFNumber v-model="goldRunes" :min="0" :max="5" :step="1">
             <template #label><SFPing color="green" /> {{ localize('gold.rune') }}</template>
@@ -105,12 +105,12 @@
       <div class="rounded-md border border-line bg-surface p-3.5">
         <SFHeading level="5" class="mb-3.5">{{ localize('experience.title') }}</SFHeading>
         <div class="grid grid-cols-2 gap-3.5 md:grid-cols-6">
-          <SFNumber v-model="experienceLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
+          <SFNumber v-model="experienceLevel" :label="localize.global('general.level')" :min="1" :max="999" :step="1" />
           <SFNumber v-model="experienceHydra" :min="0" :max="20" :step="1">
             <template #label><SFPing color="green" /> {{ localize('experience.hydra') }}</template>
           </SFNumber>
           <SFNumber v-model="experienceAcademy" :min="1" :max="20" :step="1">
-            <template #label><SFPing color="accent" /> {{ localize('experience.academy') }}</template>
+            <template #label><SFPing color="accent" /> {{ localize.global('general.buildings.fortress6') }}</template>
           </SFNumber>
           <div class="hidden md:block" />
           <div class="hidden md:block" />
@@ -150,7 +150,7 @@
       <div class="rounded-md border border-line bg-surface p-3.5">
         <SFHeading level="5" class="mb-3.5">{{ localize('expeditions.title') }}</SFHeading>
         <div class="grid grid-cols-2 gap-3.5 md:grid-cols-7">
-          <SFNumber v-model="expeditionLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
+          <SFNumber v-model="expeditionLevel" :label="localize.global('general.level')" :min="1" :max="999" :step="1" />
           <SFSelect v-model="expeditionMount" :label="localize('expeditions.mount.title')" :options="mountOptions" />
           <div class="hidden md:block" />
           <div class="hidden md:block" />
@@ -206,7 +206,7 @@
       <div class="rounded-md border border-line bg-surface p-3.5">
         <SFHeading level="5" class="mb-3.5">{{ localize('quests.title') }}</SFHeading>
         <div class="grid grid-cols-2 gap-3.5 md:grid-cols-6">
-          <SFNumber v-model="questLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
+          <SFNumber v-model="questLevel" :label="localize.global('general.level')" :min="1" :max="999" :step="1" />
           <div class="hidden md:block" />
           <div class="hidden md:block" />
           <div class="hidden md:block" />
@@ -257,12 +257,12 @@
       <div class="rounded-md border border-line bg-surface p-3.5">
         <SFHeading level="5" class="mb-3.5">{{ localize('misc.title') }}</SFHeading>
         <div class="grid grid-cols-2 gap-3.5 md:grid-cols-6">
-          <SFNumber v-model="miscLevel" :label="localize.global('editor.level')" :min="1" :max="999" :step="1" />
+          <SFNumber v-model="miscLevel" :label="localize.global('general.level')" :min="1" :max="999" :step="1" />
           <SFNumber v-model="miscGate" :min="0" :max="15" :step="1">
-            <template #label><SFPing color="blue" /> {{ localize('misc.gate') }}</template>
+            <template #label><SFPing color="blue" /> {{ localize.global('general.buildings.underworld2') }}</template>
           </SFNumber>
           <SFNumber v-model="miscTorture" :min="0" :max="15" :step="1">
-            <template #label><SFPing color="red" /> {{ localize('misc.torture') }}</template>
+            <template #label><SFPing color="red" /> {{ localize.global('general.buildings.underworld6') }}</template>
           </SFNumber>
           <div class="hidden md:block" />
           <div class="hidden md:block" />
@@ -453,7 +453,7 @@ const yesNoOptions = computed<SelectOption<number>[]>(() => [
 ])
 
 const mountOptions = computed<SelectOption<number>[]>(() => [
-  { value: 0, label: localize('expeditions.mount.none') },
+  { value: 0, label: localize.global('general.none') },
   { value: 1, label: localize('expeditions.mount.pig') },
   { value: 2, label: localize('expeditions.mount.wolf') },
   { value: 3, label: localize('expeditions.mount.raptor') },

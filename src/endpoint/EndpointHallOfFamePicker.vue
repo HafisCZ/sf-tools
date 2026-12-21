@@ -36,7 +36,7 @@
             <img :src="entry.characterClass ? getClassImageUrl(entry.characterClass) : GUILD_ICON" alt="" class="size-8 shrink-0" />
             <span class="min-w-0 flex-1 truncate font-bold" :class="isPicked(tab, entry.name) ? 'text-accent' : 'text-body'">{{ entry.name }}</span>
             <span class="w-24 shrink-0 text-right">
-              <span v-if="tab === 'players'" class="mr-1.5 text-xs text-muted">{{ localize('level') }}</span>
+              <span v-if="tab === 'players'" class="mr-1.5 text-xs text-muted">{{ localize.global('general.level') }}</span>
               <span class="font-bold text-body">{{ entry.count }}</span>
             </span>
             <span class="flex w-4 shrink-0 justify-end">
@@ -52,7 +52,7 @@
 
   <div class="grid grid-cols-2 gap-2">
     <SFButton block @click="emit('cancel')">
-      {{ localize.global('endpoint.cancel') }}
+      {{ localize.global('dialog.shared.cancel') }}
     </SFButton>
     <SFButton variant="primary" block @click="confirm">
       {{ localize.global('endpoint.continue') }}

@@ -13,7 +13,7 @@
           <div class="flex flex-col gap-2 border-b border-line py-2.5 pr-3 pl-6">
             <div class="flex h-7 items-center justify-between gap-2">
               <SFHeading level="6">{{ sideTitle }}</SFHeading>
-              <SFButton variant="ghost" icon class="size-7! min-h-0!" :aria-label="localize('close_editor')" :title="localize('close_editor')" @click="props.editor.closeVariable()">
+              <SFButton variant="ghost" icon class="size-7! min-h-0!" :aria-label="localize.global('dialog.shared.close')" :title="localize.global('dialog.shared.close')" @click="props.editor.closeVariable()">
                 <SFIcon name="xmark" />
               </SFButton>
             </div>

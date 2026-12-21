@@ -4,10 +4,10 @@
 
     <template #buttons>
       <SFButton block @click="emit('close', false)">
-        {{ localize.global('dialog.confirm.cancel') }}
+        {{ localize.global('dialog.shared.cancel') }}
       </SFButton>
       <SFButton variant="primary" block :disabled="countdown > 0" @click="emit('close', true)">
-        {{ countdown > 0 ? localize.global('dialog.confirm.wait_n_seconds').replace('%1', String(countdown)) : localize.global('dialog.confirm.ok') }}
+        {{ countdown > 0 ? localize.global('dialog.confirm.wait_n_seconds').replace('%1', String(countdown)) : localize.global('dialog.shared.ok') }}
       </SFButton>
     </template>
   </SFDialog>

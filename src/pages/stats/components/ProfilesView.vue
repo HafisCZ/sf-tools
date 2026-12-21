@@ -96,12 +96,12 @@ function describeRule(rule: ProfileRule | null | undefined) {
       return `${title} ${MODE_SYMBOLS[mode] || '??'} ${value ? value.map((item) => highlight(item, DEFAULT_EXPRESSION_CONFIG)).join('<br/>') : ''}`
     }
   } else {
-    return `<b>${localize('none')}</b>`
+    return `<b>${localize.global('general.none')}</b>`
   }
 }
 
 function describeExpression(value: string | null | undefined, config: ExpressionConfig) {
-  return value ? highlight(value, config) : `<b>${localize('none')}</b>`
+  return value ? highlight(value, config) : `<b>${localize.global('general.none')}</b>`
 }
 
 function activate(key: string) {

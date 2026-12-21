@@ -34,7 +34,7 @@
               <SFTableHeader align="center" class="w-[12.5%]">#</SFTableHeader>
               <SFTableHeader align="center" class="w-[18.75%]">{{ localize.global('editor.class') }}</SFTableHeader>
               <SFTableHeader align="center" class="w-[18.75%]">{{ localize('element') }}</SFTableHeader>
-              <SFTableHeader align="center" class="w-[18.75%]">{{ localize.global('editor.level') }}</SFTableHeader>
+              <SFTableHeader align="center" class="w-[18.75%]">{{ localize.global('general.level') }}</SFTableHeader>
               <SFTableHeader align="center">{{ localize.global('simulator.win_chance') }}</SFTableHeader>
             </SFTableRow>
           </template>

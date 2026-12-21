@@ -44,7 +44,7 @@
       <div class="grid grid-cols-5 gap-3.5">
         <SFSelect v-if="!props.classHidden" ref="class-ref" v-model="classId" :label="localize('class')" :options="classOptions" search :readonly="props.companion || isCharacterMode || props.classReadonly" class="col-span-3" />
         <div :class="props.classHidden ? 'col-span-5' : 'col-span-2'">
-          <SFNumber ref="level-ref" v-model="level" :label="localize('level')" placeholder="1 - 999" required :min="1" :max="999" :step="1" centered :readonly="props.companion" />
+          <SFNumber ref="level-ref" v-model="level" :label="localize.global('general.level')" placeholder="1 - 999" required :min="1" :max="999" :step="1" centered :readonly="props.companion" />
         </div>
         <template v-if="props.snacks">
           <SFSelect ref="snack-ref" v-model="snack" :label="localize('snack')" :options="snackOptions" class="col-span-3" />
@@ -64,8 +64,8 @@
       </div>
 
       <div v-for="(weapon, index) in visibleWeapons" v-show="!isCharacterMode" :key="index" class="grid grid-cols-5 gap-3.5 border-t border-line pt-3.5">
-        <SFNumber ref="weapon-refs" v-model="weapon.min" :label="localize('min')" :placeholder="localize('min_placeholder')" :min="0" :step="1" centered />
-        <SFNumber ref="weapon-refs" v-model="weapon.max" :label="localize('max')" :placeholder="localize('max_placeholder')" :min="0" :step="1" centered />
+        <SFNumber ref="weapon-refs" v-model="weapon.min" :label="localize.global('general.min')" :placeholder="localize('min_placeholder')" :min="0" :step="1" centered />
+        <SFNumber ref="weapon-refs" v-model="weapon.max" :label="localize.global('general.max')" :placeholder="localize('max_placeholder')" :min="0" :step="1" centered />
         <SFSelect ref="weapon-refs" v-model="weapon.enchantment" :label="localize('weapon_enchant')" :options="yesNoOptions" />
         <SFSelect ref="weapon-refs" v-model="weapon.rune" :label="localize('rune')" :options="runeOptions" />
         <div class="self-end">
@@ -286,7 +286,7 @@ const classOptions = computed<SelectOption[]>(() => CONFIG.enabledIds().map((id)
 const changeClassItems = computed<DropdownItem[]>(() => CONFIG.enabledIds().map((id) => ({ label: localize.global(`general.class${id}`), image: getClassImageUrl(id), action: () => changeClass(id) })))
 
 const snackOptions = computed<SelectOption[]>(() => [
-  { value: '', label: localize('none') },
+  { value: '', label: localize.global('general.none') },
   ...Object.keys(SNACKS).map((key): SelectOption => ({
     value: key,
     label: localize(`snacks.${key.replace('_legendary', '')}`),
@@ -306,7 +306,7 @@ const lifePotionOptions = computed<SelectOption[]>(() => [
 ])
 
 const runeOptions = computed<SelectOption[]>(() => [
-  { value: '0', label: localize('none') },
+  { value: '0', label: localize.global('general.none') },
   { value: String(RUNE_FIRE_DAMAGE), label: localize('fire') },
   { value: String(RUNE_COLD_DAMAGE), label: localize('cold') },
   { value: String(RUNE_LIGHTNING_DAMAGE), label: localize('lightning') },

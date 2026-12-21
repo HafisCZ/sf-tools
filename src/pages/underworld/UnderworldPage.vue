@@ -14,15 +14,15 @@
 
         <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-2">
           <div class="grid grid-cols-2 gap-3.5">
-            <SFNumber ref="building-refs" v-model="goblin" :label="localize('goblin_pit')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
+            <SFNumber ref="building-refs" v-model="goblin" :label="localize.global('general.buildings.underworld5')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
             <SFNumber ref="building-refs" v-model="goblinUpgrades" :label="localize('goblin_upgrades')" :min="0" :step="1" centered />
           </div>
           <div class="grid grid-cols-2 gap-3.5">
-            <SFNumber ref="building-refs" v-model="troll" :label="localize('troll_block')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
+            <SFNumber ref="building-refs" v-model="troll" :label="localize.global('general.buildings.underworld8')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
             <SFNumber ref="building-refs" v-model="trollUpgrades" :label="localize('troll_upgrades')" :min="0" :step="1" centered />
           </div>
           <div class="grid grid-cols-2 gap-3.5">
-            <SFNumber ref="building-refs" v-model="keeper" :label="localize('keeper')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
+            <SFNumber ref="building-refs" v-model="keeper" :label="localize.global('general.buildings.underworld10')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
             <SFNumber ref="building-refs" v-model="keeperUpgrades" :label="localize('keeper_upgrades')" :min="0" :step="1" centered />
           </div>
         </div>
@@ -35,7 +35,7 @@
           </SFButton>
           <div class="col-span-4">
             <SFButton v-if="selectedIndex >= 0" variant="outline" block :disabled="!isEditorValid" @click="savePlayer">
-              {{ localize.global('simulator.save') }}
+              {{ localize.global('dialog.shared.save') }}
             </SFButton>
           </div>
           <div class="col-span-8 flex justify-end gap-2">
@@ -76,7 +76,7 @@
             <SFTableRow>
               <SFTableHeader align="center" class="w-12">#</SFTableHeader>
               <SFTableHeader align="center" class="w-20">{{ localize.global('editor.class') }}</SFTableHeader>
-              <SFTableHeader align="center" class="w-16">{{ localize.global('editor.level') }}</SFTableHeader>
+              <SFTableHeader align="center" class="w-16">{{ localize.global('general.level') }}</SFTableHeader>
               <SFTableHeader>{{ localize.global('editor.name') }}</SFTableHeader>
               <SFTableHeader align="center">{{ localize.global('simulator.win_chance') }}</SFTableHeader>
               <SFTableHeader class="w-12" />

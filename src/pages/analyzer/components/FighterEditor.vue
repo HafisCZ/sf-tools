@@ -12,7 +12,7 @@
     </div>
     <div class="grid grid-cols-3 gap-3.5">
       <SFSelect ref="class-ref" v-model="classId" :label="localize('class')" :options="classOptions" readonly />
-      <SFNumber ref="level-ref" v-model="level" :label="localize('level')" readonly centered />
+      <SFNumber ref="level-ref" v-model="level" :label="localize.global('general.level')" readonly centered />
       <SFInput ref="health-ref" v-model="health" :label="localize.global('stats.player.health')" readonly class="text-center" />
     </div>
     <div class="grid grid-cols-5 gap-3.5">
@@ -26,8 +26,8 @@
     <SFHeading level="4" class="text-center">{{ localize.global('analyzer.form.editable_data') }}</SFHeading>
 
     <div v-for="(weapon, index) in visibleWeapons" :key="index" class="grid grid-cols-5 gap-3.5">
-      <SFNumber ref="weapon-refs" v-model="weapon.min" :label="localize('min')" :placeholder="localize('min_placeholder')" :min="0" :step="1" centered @update:model-value="handleInput" />
-      <SFNumber ref="weapon-refs" v-model="weapon.max" :label="localize('max')" :placeholder="localize('max_placeholder')" :min="0" :step="1" centered @update:model-value="handleInput" />
+      <SFNumber ref="weapon-refs" v-model="weapon.min" :label="localize.global('general.min')" :placeholder="localize('min_placeholder')" :min="0" :step="1" centered @update:model-value="handleInput" />
+      <SFNumber ref="weapon-refs" v-model="weapon.max" :label="localize.global('general.max')" :placeholder="localize('max_placeholder')" :min="0" :step="1" centered @update:model-value="handleInput" />
       <SFSelect ref="weapon-refs" v-model="weapon.enchantment" :label="localize('weapon_enchant')" :options="yesNoOptions" @update:model-value="handleInput" />
       <SFSelect ref="weapon-refs" v-model="weapon.rune" :label="localize('rune')" :options="runeOptions" @update:model-value="handleInput" />
       <div class="flex flex-col gap-1.5">
@@ -150,7 +150,7 @@ const yesNoOptions = computed<SelectOption[]>(() => [
 ])
 
 const runeOptions = computed<SelectOption[]>(() => [
-  { value: '0', label: localize('none') },
+  { value: '0', label: localize.global('general.none') },
   { value: String(RUNE_FIRE_DAMAGE), label: localize('fire') },
   { value: String(RUNE_COLD_DAMAGE), label: localize('cold') },
   { value: String(RUNE_LIGHTNING_DAMAGE), label: localize('lightning') },

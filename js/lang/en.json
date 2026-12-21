@@ -437,12 +437,10 @@
             },
             "tags": {
                 "multiple": "Tags",
-                "all": "All",
-                "none": "None"
+                "all": "All"
             },
             "filters": {
                 "any": "Any",
-                "none": "None",
                 "n_unique": "unique",
                 "expression": "Expression",
                 "expression_placeholder": "Your expression",
@@ -461,9 +459,7 @@
             "online": {
                 "title": "File sharing",
                 "prompt": "Enter your code:",
-                "invalid": "Invalid or expired code!",
-                "cancel": "Cancel",
-                "ok": "Ok"
+                "invalid": "Invalid or expired code!"
             }
         },
         "copy": {
@@ -488,7 +484,6 @@
             "groups": "Guilds",
             "primary": "Primary filter",
             "secondary": "Secondary filter",
-            "none": "None",
             "create": "Create new profile",
             "between": "between",
             "and": "and"
@@ -539,9 +534,6 @@
             "target": "Current table",
             "script": "Current script",
             "quick_swap": "Quick swap script",
-            "targets": {
-                "none": "None"
-            },
             "targets_category": {
                 "default": "Defaults",
                 "existing": "Assigned tables"
@@ -559,7 +551,6 @@
                 "scripts": "Online scripts",
                 "assign": "Assign selected script to current table",
                 "unassign": "Unassign script from current table",
-                "save": "Save",
                 "copy": "Copy",
                 "archive": "Archived scripts",
                 "recover": "Load version v#{version}",
@@ -883,7 +874,6 @@
             }
         },
         "editor": {
-            "none": "None",
             "type": "Type",
             "pet": "Pet",
             "habitat": "Habitat",
@@ -980,7 +970,6 @@
             "dungeon": "Dungeon",
             "position": "Position",
             "enemy": "Enemy",
-            "level": "Level",
             "class": "Class",
             "companions": "With companions",
             "damage_rune": "Damage rune",
@@ -1018,7 +1007,6 @@
         "modifiers": {
             "enchantments": "Apply enchantments & potions",
             "equipment": "Apply your equipment to companions",
-            "levels": "Level",
             "attributes": "Base attributes"
         },
         "zones": {
@@ -1106,7 +1094,6 @@
         "floors": {
             "include": "Include in the plan",
             "floor": "Floor",
-            "level": "Level",
             "chance": "Win chance",
             "experience": "XP"
         },
@@ -1130,11 +1117,8 @@
         }
     },
     "underworld": {
-        "goblin_pit": "Goblin Pit",
         "goblin_upgrades": "Goblin Upgrades",
-        "troll_block": "Troll Block",
         "troll_upgrades": "Troll Upgrades",
-        "keeper": "Keeper",
         "keeper_upgrades": "Keeper Upgrades",
         "shield_mode": "Allow underworld units to use shield"
     },
@@ -1191,8 +1175,7 @@
             "paladin_stance_2": "Defensive",
             "paladin_stance_3": "Offensive",
             "plague_doctor_tincture": "Tincture is affecting the player",
-            "blood_weaver_pact": "Blood Pact applied",
-            "blood_weaver_revived": "Seal of Death"
+            "blood_weaver_pact": "Blood Pact applied"
         },
         "sidebar": {
             "damages": {
@@ -1282,11 +1265,8 @@
         "guild2": "Guild B"
     },
     "fortress": {
-        "warrior_count": "Warriors",
         "warrior_level": "Warrior Level",
-        "archer_count": "Archers",
         "archer_level": "Archer Level",
-        "mage_count": "Mages",
         "mage_level": "Mage Level"
     },
     "hydra": {
@@ -1361,7 +1341,6 @@
         "threads": "Simulator threads. Keep this number BELOW your processor core count!",
         "iterations": "Amount of iterations per thread.",
         "add": "Add",
-        "save": "Save",
         "simulate": "Simulate",
         "fight_as_player": "Fight as this player",
         "configure": "Configure simulator",
@@ -1391,7 +1370,6 @@
     "editor": {
         "name": "Name",
         "class": "Class",
-        "level": "Level",
         "mask": "Mask",
         "instrument": "Instrument",
         "armor": "Armor",
@@ -1415,9 +1393,7 @@
             "14": "Protein Shake"
         },
         "armor_placeholder": "Armor points",
-        "min": "Min",
         "min_placeholder": "Item Min",
-        "max": "Max",
         "max_placeholder": "Item Max",
         "weapon_enchant": "Crit",
         "rune": "Rune",
@@ -1440,7 +1416,6 @@
             "character": "Character"
         },
         "copy": "Copy",
-        "none": "None",
         "equipment": {
             "equipment": "Equipment",
             "swap_mannequin": "Swap with Mannequin",
@@ -1451,7 +1426,6 @@
                 "EpicAll": "Best in slot 5-stat"
             },
             "empty": "Empty",
-            "none": "None",
             "reset_to": "Change back to #{item}",
             "details": "Rune, gem and enchantment",
             "extras_from": "Extras from",
@@ -1513,7 +1487,6 @@
             "players": "Players",
             "guilds": "Guilds",
             "selected": "Selected (#{count})",
-            "level": "Level",
             "loading": "Loading",
             "empty": "Nothing selected yet",
             "remove": "Remove #{name}",
@@ -1529,7 +1502,6 @@
         "temporary": "Discard capture when page is closed",
         "remember": "Remember me",
         "another_account": "Use another account",
-        "cancel": "Cancel",
         "continue": "Continue",
         "selection": {
             "title": "Selection",
@@ -1609,7 +1581,6 @@
         "backup_reminder": {
             "title": "Backup Reminder",
             "message": "Hello. This is a reminder for you to backup your data regularly.<br><br><i>You can disable or change the frequency of this reminder in the settings.</i>",
-            "close": "Close",
             "save": "Download backup"
         },
         "manage_link": {
@@ -1879,14 +1850,11 @@
         },
         "file_edit": {
             "title": "Edit file",
-            "timestamp": "Timestamp",
-            "cancel": "Cancel",
-            "save": "Save"
+            "timestamp": "Timestamp"
         },
         "edit_file_tag": {
             "title": "Edit tags",
             "current": "Tags",
-            "cancel": "Cancel",
             "clear": "Remove all tags",
             "color": {
                 "background": "Background",
@@ -1911,11 +1879,8 @@
             "between": "Between",
             "value": "Value",
             "secondary": "Secondary filter",
-            "cancel": "Cancel",
-            "save": "Save",
             "default": "Default",
             "profile": "Profile",
-            "none": "None",
             "ast": {
                 "primary": "Primary AST expression",
                 "secondary": "Secondary AST expression"
@@ -1930,12 +1895,9 @@
             }
         },
         "confirm": {
-            "cancel": "Cancel",
-            "ok": "Ok",
             "wait_n_seconds": "Wait %1 seconds ..."
         },
         "data_manage": {
-            "cancel": "Cancel",
             "ok": "Delete",
             "title": "Are you sure you want to delete these files, players or guilds?",
             "skip_next": "Do not show next time",
@@ -1946,7 +1908,6 @@
             }
         },
         "simulator_debug": {
-            "cancel": "Cancel",
             "fields": {
                 "CritBase": "Damage multiplier of a critical hit before any bonus.",
                 "CritGladiatorBonus": "Critical damage added for each Gladiator level above the opponent's.",
@@ -2012,7 +1973,6 @@
                 "Summons": "Summon #{index}",
                 "TinctureRounds": "Turns left: #{index}"
             },
-            "ok": "Apply",
             "opponents": {
                 "bonus": "Bonus (%)",
                 "description": "Changes the damage dealt to each class. The bonus is added to the damage multiplier, then the result is multiplied by the multiplier.",
@@ -2060,7 +2020,6 @@
         },
         "simulator_custom_preset": {
             "title": "Add custom preset",
-            "close": "Close",
             "insert": "Insert preset"
         }
     },
@@ -2076,11 +2035,8 @@
             "quarters": "Labourer's Quarters"
         },
         "gold": {
-            "title": "Gold",
             "group": "Guild bonus %",
             "tower": "Tower bonus %",
-            "mine": "Gem Mine",
-            "pit": "Gold Pit",
             "pit_cap": "Gold Pit capacity",
             "pit_hr": "Hourly Gold Pit",
             "pit_time": "Gold Pit time",
@@ -2112,7 +2068,6 @@
         "experience": {
             "title": "Experience",
             "hydra": "Hydra heads",
-            "academy": "Academy",
             "academy_hr": "Hourly Academy",
             "academy_time": "Academy time",
             "academy_cap": "Academy capacity",
@@ -2156,7 +2111,6 @@
             "stars": "Stars",
             "mount": {
                 "title": "Mount",
-                "none": "None",
                 "pig": "Pig / Cow",
                 "wolf": "Wolf / Horse",
                 "raptor": "Raptor / Tiger",
@@ -2171,8 +2125,6 @@
         },
         "misc": {
             "title": "Miscellaneous",
-            "gate": "Underworld Gate",
-            "torture": "Torture Chamber",
             "souls": "Souls (Level is enemy level)"
         },
         "calc": {
@@ -2266,7 +2218,6 @@
         "table": {
             "building": "Building",
             "upgrades": "Upgrades",
-            "level": "Level",
             "level_next": "Next Level",
             "cycle_duration": "Cycle",
             "cycle_money": "Money per Cycle",
@@ -2475,7 +2426,6 @@
         "build": "Build",
         "skip": "Skip",
         "resources": "Resources",
-        "max": "Max",
         "needs": "Needs #{building} #{level}",
         "removed": {
             "title": "Steps removed",
@@ -2494,7 +2444,6 @@
         }
     },
     "guild_activity": {
-        "member": "Member",
         "average": "Average",
         "copy_image": "Copy as image",
         "save_image": "Save as image",
@@ -2503,7 +2452,6 @@
             "message": "Image has been copied"
         },
         "time": {
-            "title": "Time",
             "previous": "Earlier",
             "next": "Later",
             "start": "First day",
@@ -2590,7 +2538,6 @@
             "servers": "Servers",
             "tags": "Tags",
             "player": "Player",
-            "level": "Level",
             "class": "Class",
             "guild": "Guild",
             "members": "Members",
@@ -2656,7 +2603,6 @@
         "use_as_default_here": "Use as default here",
         "delete": "Delete",
         "discard": "Discard",
-        "save": "Save",
         "copy_name": "#{name} copy",
         "duplicate_title": "Duplicate #{name}",
         "delete_title": "Delete #{name}?",
@@ -2735,7 +2681,6 @@
         "border_color": "#{name} color",
         "thin": "Thin",
         "thick": "Thick",
-        "border_none": "None",
         "edge_top": "Top border",
         "edge_bottom": "Bottom border",
         "edge_left": "Left border",
@@ -2847,7 +2792,6 @@
         "wrap_wrap": "Wrap",
         "wrap_cut": "Cut off",
         "player": "Player",
-        "close_editor": "Close",
         "add_piece": "Add a piece",
         "results_for": "Results for",
         "zoom_in": "Zoom in",
@@ -2866,8 +2810,6 @@
         "save_as_variable": "Save as variable",
         "save_as_function": "Save as function",
         "delete_block": "Delete",
-        "yes": "Yes",
-        "no": "No",
         "block_categories": {
             "literal": "Values",
             "local": "Names",

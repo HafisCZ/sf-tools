@@ -21,7 +21,7 @@
             {{ localize('add') }}
           </SFButton>
           <SFButton variant="outline" block class="col-span-3" :disabled="!isEditorValid" @click="savePlayer">
-            {{ localize('save') }}
+            {{ localize.global('dialog.shared.save') }}
           </SFButton>
           <SFSelect ref="mode-ref" v-model="mode" :options="modeOptions" class="col-span-5" />
           <div class="col-span-5 flex justify-end gap-2">
@@ -78,7 +78,7 @@
                   <SFTableSort column="name">{{ localize('player') }}</SFTableSort>
                   <div class="mt-1 flex gap-3.5 text-xs font-normal text-muted">
                     <SFTableSort column="class">{{ localize.global('editor.class') }}</SFTableSort>
-                    <SFTableSort column="level" descending>{{ localize.global('editor.level') }}</SFTableSort>
+                    <SFTableSort column="level" descending>{{ localize.global('general.level') }}</SFTableSort>
                   </div>
                 </SFTableHeader>
                 <SFTableHeader align="right">

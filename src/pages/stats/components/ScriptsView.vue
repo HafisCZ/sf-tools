@@ -47,8 +47,8 @@
             </div>
           </div>
           <div class="flex w-full gap-2">
-            <SFTooltip :content="localize('sidebar.save')">
-              <SFButton variant="outline" icon class="min-h-9.5 flex-1" :aria-label="localize('sidebar.save')" :disabled="!changed" @click="saveScript($event.ctrlKey)">
+            <SFTooltip :content="localize.global('dialog.shared.save')">
+              <SFButton variant="outline" icon class="min-h-9.5 flex-1" :aria-label="localize.global('dialog.shared.save')" :disabled="!changed" @click="saveScript($event.ctrlKey)">
                 <SFIcon :name="ctrlDown && returnTo ? 'reply' : 'floppy-disk'" />
               </SFButton>
             </SFTooltip>
@@ -370,7 +370,7 @@ function createTargetOption(identifier: string): SelectOption {
 
 function updateTarget() {
   const options: SelectOption[] = [
-    { value: '', label: localize('targets.none'), image: 'globe' },
+    { value: '', label: localize.global('general.none'), image: 'globe' },
     { type: 'header', label: localize('targets_category.default') },
     { value: 'players', label: localize.global('stats.topbar.players'), image: 'database' },
     { value: 'groups', label: localize.global('stats.topbar.groups'), image: 'database' },

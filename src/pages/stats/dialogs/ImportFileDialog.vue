@@ -7,10 +7,10 @@
 
     <template #buttons>
       <SFButton block :disabled="isSubmitting" @click="emit('close', false)">
-        {{ localize('cancel') }}
+        {{ localize.global('dialog.shared.cancel') }}
       </SFButton>
       <SFButton variant="primary" block :disabled="isSubmitting ? 'loading' : !isValid" @click="submit">
-        {{ localize('ok') }}
+        {{ localize.global('dialog.shared.ok') }}
       </SFButton>
     </template>
   </SFDialog>

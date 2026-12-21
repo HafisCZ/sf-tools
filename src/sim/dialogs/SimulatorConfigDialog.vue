@@ -85,13 +85,13 @@
 
     <template #buttons>
       <SFButton block @click="emit('close')">
-        {{ localize('cancel') }}
+        {{ localize.global('dialog.shared.cancel') }}
       </SFButton>
       <SFButton block @click="reset">
         {{ localize('reset') }}
       </SFButton>
       <SFButton variant="primary" block :disabled="!isValid" @click="apply">
-        {{ localize('ok') }}
+        {{ localize.global('dialog.shared.apply') }}
       </SFButton>
     </template>
   </SFDialog>

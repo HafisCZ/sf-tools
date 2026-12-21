@@ -4,7 +4,7 @@
       <div class="grid grid-cols-2 gap-3.5">
         <SFSelect ref="boss-ref" v-model="boss" :label="localize('editor.habitat')" :options="bossOptions" />
         <div :inert="isBoss" :class="{ 'opacity-45': isBoss }">
-          <SFNumber ref="level-ref" v-model="level" :label="localize.global('editor.level')" placeholder="1 - 200" :required="!isBoss" :min="1" :max="200" :step="1" centered />
+          <SFNumber ref="level-ref" v-model="level" :label="localize.global('general.level')" placeholder="1 - 200" :required="!isBoss" :min="1" :max="200" :step="1" centered />
         </div>
       </div>
 
@@ -106,7 +106,7 @@ const bossOptions = computed(() => [
   { value: 1, label: localize.global('general.yes') }
 ])
 
-const gladiatorOptions = computed(() => [{ value: 0, label: localize('editor.none') }, ...sequence(15, 1).map((value) => ({ value, label: `${value} (${100 * value * CONFIG.General.CritGladiatorBonus}%)` }))])
+const gladiatorOptions = computed(() => [{ value: 0, label: localize.global('general.none') }, ...sequence(15, 1).map((value) => ({ value, label: `${value} (${100 * value * CONFIG.General.CritGladiatorBonus}%)` }))])
 
 const UNKNOWN_STATS = {
   class: '?',
@@ -147,7 +147,7 @@ function getMonsterId(petType: number, index: number) {
 }
 
 function formatChance(value: number) {
-  return value > 0 ? `${(100 * value).toFixed(2)}%` : localize('editor.none')
+  return value > 0 ? `${(100 * value).toFixed(2)}%` : localize.global('general.none')
 }
 
 function read(): SimulatorPet {

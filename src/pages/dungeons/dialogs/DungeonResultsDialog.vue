@@ -238,7 +238,7 @@ function saveCSV() {
     localize('csv.dungeon'),
     localize('csv.position'),
     localize('csv.enemy'),
-    localize('csv.level'),
+    localize.global('general.level'),
     localize('csv.class'),
     localize('csv.companions'),
     localize('csv.damage_rune'),

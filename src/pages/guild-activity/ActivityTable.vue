@@ -2,7 +2,7 @@
   <table class="sftools-table static! mt-0! text-base! whitespace-nowrap">
     <thead class="sticky top-0 z-2 text-white">
       <tr>
-        <th rowspan="2" scope="col" class="sticky left-0 z-1 border-r border-b-2 border-white bg-page px-3.5 font-light">{{ localize('member') }}</th>
+        <th rowspan="2" scope="col" class="sticky left-0 z-1 border-r border-b-2 border-white bg-page px-3.5 font-light">{{ localize.global('general.rank3') }}</th>
         <th rowspan="2" scope="col" class="min-w-25 border-r border-b-2 border-white bg-page px-[7px] font-light">{{ props.totalLabel }}</th>
         <th v-for="(day, index) in props.days" :key="day.day" :colspan="day.columns" scope="colgroup" class="h-8 border-white bg-page font-light" :class="{ 'border-r': index < props.days.length - 1 }">{{ day.label }}</th>
       </tr>

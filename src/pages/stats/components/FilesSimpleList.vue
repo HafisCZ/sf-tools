@@ -99,7 +99,7 @@ const localize = useLocalize('stats.files')
 
 const { visibleItems } = useIncrementalList(toRef(props, 'files'), 25, useTemplateRef('sentinel-ref'))
 
-const tagButtons = computed(() => [{ value: undefined, label: localize('tags.all'), style: undefined }, { value: '', label: localize('tags.none'), style: undefined }, ...props.tags.map((tag) => ({ value: tag, label: tag, style: getTagStyle(tag) }))])
+const tagButtons = computed(() => [{ value: undefined, label: localize('tags.all'), style: undefined }, { value: '', label: localize.global('general.none'), style: undefined }, ...props.tags.map((tag) => ({ value: tag, label: tag, style: getTagStyle(tag) }))])
 
 function selectTag(value: string | undefined) {
   if (value !== tagFilter.value) {

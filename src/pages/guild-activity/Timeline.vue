@@ -1,5 +1,5 @@
 <template>
-  <section class="flex flex-col gap-3" :aria-label="localize('time.title')">
+  <section class="flex flex-col gap-3" :aria-label="localize.global('general.time')">
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
       <div class="flex items-center gap-1">
         <SFButton variant="ghost" icon class="-ml-2.5 size-9.5" :title="localize('time.previous')" :aria-label="localize('time.previous')" @click="period = getMovedPeriod(-shownLength)">

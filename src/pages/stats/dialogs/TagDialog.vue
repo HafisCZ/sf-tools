@@ -28,7 +28,7 @@
 
     <template #buttons>
       <SFButton block :disabled="isSubmitting" @click="emit('close', false)">
-        {{ localize('cancel') }}
+        {{ localize.global('dialog.shared.cancel') }}
       </SFButton>
       <SFButton block :disabled="isSubmitting" @click="clearTags">
         {{ localize('clear') }}

@@ -187,7 +187,7 @@ export function getLiteralLabel(node: TableLiteral, names?: BlockOption[] | null
   const value = node.value
 
   if (typeof value === 'boolean') {
-    return globalLocalize(value ? 'tables.yes' : 'tables.no')
+    return globalLocalize(value ? 'general.yes' : 'general.no')
   }
 
   return names?.find((name) => name.value === String(value))?.label ?? (node.kind === 'color' ? String(value).toUpperCase() : String(value))
@@ -201,7 +201,7 @@ export function describeValue(value: unknown): string | undefined {
   } else if (Array.isArray(value)) {
     return value.length <= 20 && value.every((entry) => typeof entry !== 'object') ? `[${value.join(', ')}]` : `[${value.length}]`
   } else if (typeof value === 'boolean') {
-    return globalLocalize(value ? 'tables.yes' : 'tables.no')
+    return globalLocalize(value ? 'general.yes' : 'general.no')
   }
 
   return typeof value === 'object' ? '{ }' : String(value)

@@ -42,10 +42,10 @@
 
     <template #buttons>
       <SFButton block @click="emit('close', false)">
-        {{ localize('cancel') }}
+        {{ localize.global('dialog.shared.cancel') }}
       </SFButton>
       <SFButton variant="primary" block :disabled="!isValid" @click="save">
-        {{ localize('save') }}
+        {{ localize.global('dialog.shared.save') }}
       </SFButton>
     </template>
   </SFDialog>
@@ -151,7 +151,7 @@ function createRuleState(rule: ProfileRule | null | undefined, secondary: string
 }
 
 function createIndexOptions(names: string[]): SelectOption[] {
-  return names.map((value) => ({ value, label: value === 'none' ? localize('none') : value.charAt(0).toUpperCase() + value.slice(1) }))
+  return names.map((value) => ({ value, label: value === 'none' ? localize.global('general.none') : value.charAt(0).toUpperCase() + value.slice(1) }))
 }
 
 function highlight(value: string, config: ExpressionConfig) {

@@ -179,7 +179,7 @@ const literals = computed((): PickerEntry[] => {
   }
 
   if (fitsType('boolean', props.accepts)) {
-    const answers = [true, false].map((value) => ({ value, label: localize(value ? 'yes' : 'no').toLowerCase() }))
+    const answers = [true, false].map((value) => ({ value, label: localize.global(value ? 'general.yes' : 'general.no').toLowerCase() }))
 
     nodes.push(...answers.filter((answer) => answer.label.startsWith(search.value)).map((answer) => createLiteral('boolean', answer.value)))
   }

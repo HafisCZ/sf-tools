@@ -6,10 +6,10 @@
 
     <template #buttons>
       <SFButton block @click="emit('close', false)">
-        {{ localize.global('dialog.confirm.cancel') }}
+        {{ localize.global('dialog.shared.cancel') }}
       </SFButton>
       <SFButton variant="primary" block @click="emit('close', true)">
-        {{ localize.global('dialog.confirm.ok') }}
+        {{ localize.global('dialog.shared.ok') }}
       </SFButton>
     </template>
   </SFDialog>

@@ -3,17 +3,17 @@
     <div class="grid gap-7 md:grid-cols-2">
       <div class="flex flex-col gap-2">
         <div class="grid grid-cols-2 gap-3.5 rounded-md border border-line bg-surface p-2">
-          <SFNumber ref="warrior-count-ref" v-model="warriorCount" :label="localize('warrior_count')" placeholder="1 - 45" required :min="1" :max="45" :step="1" centered />
+          <SFNumber ref="warrior-count-ref" v-model="warriorCount" :label="localize.global('general.buildings.warriors')" placeholder="1 - 45" required :min="1" :max="45" :step="1" centered />
           <SFSelect ref="warrior-level-ref" v-model="warriorLevel" :label="localize('warrior_level')" :options="WARRIOR_LEVEL_OPTIONS" />
         </div>
         <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-2">
           <SFSelect ref="fortifications-ref" v-model="fortificationsLevel" :label="localize.global('stats.player.fortress.building12')" :options="fortificationsOptions" />
           <div class="grid grid-cols-2 gap-3.5">
-            <SFNumber ref="archer-count-ref" v-model="archerCount" :label="localize('archer_count')" placeholder="0 - 30" :min="0" :max="30" :step="1" centered />
+            <SFNumber ref="archer-count-ref" v-model="archerCount" :label="localize.global('general.buildings.archers')" placeholder="0 - 30" :min="0" :max="30" :step="1" centered />
             <SFSelect ref="archer-level-ref" v-model="archerLevel" :label="localize('archer_level')" :options="ARCHER_LEVEL_OPTIONS" />
           </div>
           <div class="grid grid-cols-2 gap-3.5">
-            <SFNumber ref="mage-count-ref" v-model="mageCount" :label="localize('mage_count')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
+            <SFNumber ref="mage-count-ref" v-model="mageCount" :label="localize.global('general.buildings.mages')" placeholder="0 - 15" :min="0" :max="15" :step="1" centered />
             <SFSelect ref="mage-level-ref" v-model="mageLevel" :label="localize('mage_level')" :options="MAGE_LEVEL_OPTIONS" />
           </div>
         </div>
@@ -27,8 +27,8 @@
                 <SFIcon name="plus" />
               </SFButton>
             </SFTooltip>
-            <SFTooltip :content="localize.global('simulator.save')">
-              <SFButton variant="outline" class="flex-1" :aria-label="localize.global('simulator.save')" :disabled="selectedIndex < 0 || !isEditorValid" @click="saveSetup">
+            <SFTooltip :content="localize.global('dialog.shared.save')">
+              <SFButton variant="outline" class="flex-1" :aria-label="localize.global('dialog.shared.save')" :disabled="selectedIndex < 0 || !isEditorValid" @click="saveSetup">
                 <SFIcon name="floppy-disk" />
               </SFButton>
             </SFTooltip>
@@ -42,10 +42,10 @@
         <SFTable fixed dense class="mt-3.5">
           <template #header>
             <SFTableRow>
-              <SFTableHeader align="center">{{ localize('warrior_count') }}</SFTableHeader>
+              <SFTableHeader align="center">{{ localize.global('general.buildings.warriors') }}</SFTableHeader>
               <SFTableHeader align="center">{{ localize.global('stats.player.fortress.building12') }}</SFTableHeader>
-              <SFTableHeader align="center">{{ localize('archer_count') }}</SFTableHeader>
-              <SFTableHeader align="center">{{ localize('mage_count') }}</SFTableHeader>
+              <SFTableHeader align="center">{{ localize.global('general.buildings.archers') }}</SFTableHeader>
+              <SFTableHeader align="center">{{ localize.global('general.buildings.mages') }}</SFTableHeader>
               <SFTableHeader align="center">{{ localize.global('simulator.win_chance') }}</SFTableHeader>
               <SFTableHeader class="w-12" />
             </SFTableRow>
@@ -141,7 +141,7 @@ const isSettingsValid = useComponentValidation(settings)
 
 const { submit: simulate, isSubmitting: isSimulating } = useSubmit(runSimulation)
 
-const fortificationsOptions = computed(() => Object.entries(FORTRESS_WALL_MAP).map(([id, unit]) => ({ value: id, label: `${id === '0' ? localize.global('editor.none') : id} - ${localize.global('editor.level')} ${unit.level}` })))
+const fortificationsOptions = computed(() => Object.entries(FORTRESS_WALL_MAP).map(([id, unit]) => ({ value: id, label: `${id === '0' ? localize.global('general.none') : id} - ${localize.global('general.level')} ${unit.level}` })))
 
 function toLevelOptions(map: Record<number, FortressUnit>) {
   return Object.entries(map).map(([id, unit]) => ({ value: id, label: String(unit.level) }))

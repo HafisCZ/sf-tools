@@ -349,7 +349,7 @@ function updateEntryLists() {
   const prefixMap = toRecord(DatabaseManager.Prefixes, (prefix) => [prefix, formatPrefix(prefix)])
   const timeMap = toRecord(Array.from(DatabaseManager.Timestamps.keys()), (timestamp) => [timestamp, formatDate(timestamp)])
   const playerMap = DatabaseManager.PlayerNames
-  const groupMap: Record<string, string> = { 0: localize('filters.none'), ...DatabaseManager.GroupNames }
+  const groupMap: Record<string, string> = { 0: localize.global('general.none'), ...DatabaseManager.GroupNames }
 
   const tags = Object.keys(DatabaseManager.getTagsForTimestamp()).filter((tag) => tag !== 'undefined')
 
@@ -363,7 +363,7 @@ function updateEntryLists() {
   playerOptions.value = Object.entries(playerMap).map(([value, name]) => ({ value, label: `${name}${playerNameFrequency[name] > 1 ? ` - ${formatPrefix(value)}` : ''}` }))
   groupOptions.value = Object.entries(groupMap).map(([value, name]) => ({ value, label: `${name}${groupNameFrequency[name] > 1 ? ` - ${formatPrefix(value)}` : ''}` }))
   prefixOptions.value = Object.entries(prefixMap).map(([value, label]) => ({ value, label }))
-  tagOptions.value = [{ value: 'undefined', label: localize('tags.none') }, ...tags.map((tag) => ({ value: tag, label: tag }))]
+  tagOptions.value = [{ value: 'undefined', label: localize.global('general.none') }, ...tags.map((tag) => ({ value: tag, label: tag }))]
 
   typeFilter.value = '0'
   timestampFilter.value = []
@@ -417,7 +417,7 @@ function updateEntryResults() {
 
   currentEntries = toRecord(entries, (entry) => [getEntryKey(entry), entry])
 
-  const groupNames: Record<string, string> = { 0: localize('filters.none'), ...DatabaseManager.GroupNames }
+  const groupNames: Record<string, string> = { 0: localize.global('general.none'), ...DatabaseManager.GroupNames }
 
   entryList.value = entries
     .sort((a, b) => b.timestamp - a.timestamp)

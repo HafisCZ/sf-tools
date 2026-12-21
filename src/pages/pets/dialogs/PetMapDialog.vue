@@ -17,7 +17,7 @@
       <SFTable dense>
         <template #header>
           <SFTableRow>
-            <SFTableHeader align="center">{{ localize.global('editor.level') }}</SFTableHeader>
+            <SFTableHeader align="center">{{ localize.global('general.level') }}</SFTableHeader>
             <SFTableHeader v-for="gladiator in table.gladiators" :key="gladiator" align="center">{{ localize('map.gladiator') }} {{ gladiator }}</SFTableHeader>
           </SFTableRow>
         </template>
@@ -170,7 +170,7 @@ async function drawMap(boss: SimulatorPet, width: number) {
     columns: [{ width: 70, align: 'center' }, ...table.value.gladiators.map((): CanvasGridColumn => ({ width: 'fill', align: 'center' }))],
     padding: { top: getGridHeight(title), left: 8, right: 8, bottom: 8 },
     rows: [
-      { cells: [headerCell(localize.global('editor.level')), ...table.value.gladiators.map((gladiator) => headerCell(`${localize('map.gladiator')} ${gladiator}`))] },
+      { cells: [headerCell(localize.global('general.level')), ...table.value.gladiators.map((gladiator) => headerCell(`${localize('map.gladiator')} ${gladiator}`))] },
       ...table.value.rows.map(({ level, chances }): CanvasGridRow => ({
         cells: [
           { lines: [{ height: lineHeight, items: [{ text: String(level), font: 'bold 14px Lato', color: text }] }] },

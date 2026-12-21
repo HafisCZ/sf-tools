@@ -4,7 +4,7 @@
 
     <template #buttons>
       <SFButton block @click="emit('close')">
-        {{ localize('close') }}
+        {{ localize.global('dialog.shared.close') }}
       </SFButton>
       <SFButton variant="primary" block :disabled="!isValid" @click="insert">
         {{ localize('insert') }}

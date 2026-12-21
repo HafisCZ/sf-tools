@@ -287,7 +287,7 @@ const runeOptions = computed(() => Object.keys(RUNE_LIMITS).map((type) => ({ val
 
 const WEAPON_RUNES = ['40', '41', '42']
 
-const gemOptions = computed<SelectOption[]>(() => [{ value: '0', label: localize('none') }, ...GEM_TYPES.map((type) => ({ value: String(type), label: localize.global(`general.gem${type}`), image: `/res/gem${type}.png` as const }))])
+const gemOptions = computed<SelectOption[]>(() => [{ value: '0', label: localize.global('general.none') }, ...GEM_TYPES.map((type) => ({ value: String(type), label: localize.global(`general.gem${type}`), image: `/res/gem${type}.png` as const }))])
 
 const yesNoOptions = computed<SelectOption[]>(() => [
   { value: 'false', label: localize.global('general.no') },
@@ -301,7 +301,7 @@ function getPotionValue(potion: CharacterPotion) {
 }
 
 function getPotionOptions(index: number): SelectOption[] {
-  const options: SelectOption[] = [{ value: '0', label: localize('none') }]
+  const options: SelectOption[] = [{ value: '0', label: localize.global('general.none') }]
 
   for (const type of POTION_TYPES) {
     if (type !== props.character.potions[index].type && usedPotionTypes.value.includes(type)) continue
@@ -370,7 +370,7 @@ function canHaveRune(slot: AnyEquipmentSlot) {
 function getRuneOptions(slot: AnyEquipmentSlot): SelectOption[] {
   const weapon = getItem(slot).Type === 1
 
-  return [{ value: '0', label: localize('none') }, ...runeOptions.value.filter((option) => WEAPON_RUNES.includes(option.value) === weapon)]
+  return [{ value: '0', label: localize.global('general.none') }, ...runeOptions.value.filter((option) => WEAPON_RUNES.includes(option.value) === weapon)]
 }
 
 function getRuneLimit(type: number) {

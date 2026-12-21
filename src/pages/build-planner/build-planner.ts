@@ -302,7 +302,7 @@ export function getNextOptions(config: PlannerConfig, plan: PlannerPlan, state: 
       name,
       label: block ? name : globalLocalize('build_planner.add', { name }),
       block,
-      badge: block ? (maxed ? globalLocalize('build_planner.max') : undefined) : String(level),
+      badge: block ? (maxed ? globalLocalize('general.max') : undefined) : String(level),
       picture: Math.min(block ? current : level, building.pictures),
       cost,
       discount: cost.map((value, resource) => Math.min(value, state.mined[resource])),

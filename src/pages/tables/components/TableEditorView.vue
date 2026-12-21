@@ -22,7 +22,7 @@
       <TableEditor v-else v-model="draft" :data="data">
         <template #actions>
           <SFButton variant="ghost" @click="emit('close')">{{ localize('discard') }}</SFButton>
-          <SFButton variant="primary" class="uppercase" :disabled="isSubmitting ? 'loading' : !changed || draft.name.trim() === ''" @click="save">{{ localize('save') }}</SFButton>
+          <SFButton variant="primary" class="uppercase" :disabled="isSubmitting ? 'loading' : !changed || draft.name.trim() === ''" @click="save">{{ localize.global('dialog.shared.save') }}</SFButton>
         </template>
       </TableEditor>
     </div>

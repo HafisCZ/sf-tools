@@ -42,7 +42,7 @@
         <SFTableRow>
           <SFTableHeader align="center">{{ localize('table.building') }}</SFTableHeader>
           <SFTableHeader align="center">{{ localize('table.upgrades') }}</SFTableHeader>
-          <SFTableHeader align="center" class="w-[8%]">{{ localize('table.level') }}</SFTableHeader>
+          <SFTableHeader align="center" class="w-[8%]">{{ localize.global('general.level') }}</SFTableHeader>
           <SFTableHeader align="center" class="w-[8%]">{{ localize('table.level_next') }}</SFTableHeader>
           <SFTableHeader align="center">{{ localize('table.cycle_duration') }}</SFTableHeader>
           <SFTableHeader align="center">{{ localize('table.cycle_money') }}</SFTableHeader>

@@ -180,7 +180,7 @@ function saveCSV() {
   const headers = [
     localize('editor.type'),
     localize('editor.pet'),
-    localize.global('editor.level'),
+    localize.global('general.level'),
     localize('editor.pack.title'),
     localize('editor.at100.title'),
     localize('editor.at150.title'),

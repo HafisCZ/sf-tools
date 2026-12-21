@@ -10,7 +10,7 @@
         <SFTableHeader class="w-15" />
         <template v-if="props.type === 'players'">
           <SFTableHeader>{{ localize('player') }}</SFTableHeader>
-          <SFTableHeader align="right" class="w-22.5">{{ localize('level') }}</SFTableHeader>
+          <SFTableHeader align="right" class="w-22.5">{{ localize.global('general.level') }}</SFTableHeader>
           <SFTableHeader class="w-45 pl-9!">{{ localize('class') }}</SFTableHeader>
           <SFTableHeader class="w-50">{{ localize('guild') }}</SFTableHeader>
           <SFTableHeader class="w-37.5">{{ localize('scan') }}</SFTableHeader>

@@ -18,7 +18,7 @@
         <SFCheckbox v-if="Store.isPermanent()" v-model="remember" :label="localize('remember')" />
         <div class="mt-auto flex gap-2">
           <SFButton block @click="close(false)">
-            {{ localize('cancel') }}
+            {{ localize.global('dialog.shared.cancel') }}
           </SFButton>
           <SFButton variant="primary" type="submit" block :disabled="isSubmitting ? 'loading' : !isLoginValid">
             {{ localize('continue') }}
@@ -83,7 +83,7 @@
             {{ localize('another_account') }}
           </SFButton>
           <SFButton block @click="close(false)">
-            {{ localize('cancel') }}
+            {{ localize.global('dialog.shared.cancel') }}
           </SFButton>
           <SFButton variant="primary" block :disabled="selectedCharacters.length === 0 || !isCharacterValid" @click="selectCharacters">
             {{ localize('continue') }}

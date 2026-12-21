@@ -18,7 +18,7 @@
           </SFButton>
           <div class="col-span-4">
             <SFButton v-if="selectedIndex >= 0" variant="outline" block :disabled="!isEditorValid" @click="savePlayer">
-              {{ localize.global('simulator.save') }}
+              {{ localize.global('dialog.shared.save') }}
             </SFButton>
           </div>
           <div class="col-span-8 flex justify-end">
@@ -61,7 +61,7 @@
             <SFTableRow>
               <SFTableHeader align="center" class="w-12">#</SFTableHeader>
               <SFTableHeader align="center" class="w-20">{{ localize.global('editor.class') }}</SFTableHeader>
-              <SFTableHeader align="center" class="w-16">{{ localize.global('editor.level') }}</SFTableHeader>
+              <SFTableHeader align="center" class="w-16">{{ localize.global('general.level') }}</SFTableHeader>
               <SFTableHeader>{{ localize.global('editor.name') }}</SFTableHeader>
               <SFTableHeader class="w-12" />
               <SFTableHeader class="w-12" />

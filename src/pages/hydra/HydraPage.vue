@@ -12,7 +12,7 @@
         <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-2">
           <div class="grid grid-cols-2 gap-3.5">
             <SFNumber ref="player-count-ref" v-model="playerCount" :label="localize('player_count')" placeholder="10 - 50" required :min="10" :max="50" :step="1" centered />
-            <SFNumber ref="level-ref" v-model="level" :label="localize.global('editor.level')" placeholder="1 - 600" required :min="1" :max="600" :step="1" centered />
+            <SFNumber ref="level-ref" v-model="level" :label="localize.global('general.level')" placeholder="1 - 600" required :min="1" :max="600" :step="1" centered />
           </div>
           <div class="grid grid-cols-5 gap-3.5">
             <SFNumber ref="main-ref" v-model="main" :label="localize('main')" required :min="1" :step="1" centered />

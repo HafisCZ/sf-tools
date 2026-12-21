@@ -7,7 +7,7 @@
       <div v-if="slots.actions" class="ml-auto flex shrink-0 items-center gap-1">
         <slot name="actions" />
       </div>
-      <SFButton v-else-if="props.closable" variant="ghost" icon class="ml-auto size-8! min-h-0! text-xs!" :aria-label="localize('close_editor')" :title="localize('close_editor')" @click="emit('close')">
+      <SFButton v-else-if="props.closable" variant="ghost" icon class="ml-auto size-8! min-h-0! text-xs!" :aria-label="localize.global('dialog.shared.close')" :title="localize.global('dialog.shared.close')" @click="emit('close')">
         <SFIcon name="xmark" />
       </SFButton>
     </div>
