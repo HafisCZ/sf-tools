@@ -43,21 +43,23 @@
         </div>
       </div>
     </ListHeader>
-    <ListTable v-if="scans.length > 0" class="mx-auto mt-3 w-300 [&>table]:min-w-225">
+    <SFTable v-if="scans.length > 0" dense fixed class="mx-auto mt-3 w-300 max-w-full [&>table]:min-w-225">
       <template #header>
-        <td class="w-14">
-          <div class="flex justify-center">
-            <SFCheckbox :model-value="selection === 'all'" :indeterminate="selection === 'some'" :aria-label="localize('select_all')" @update:model-value="selectAll" />
-          </div>
-        </td>
-        <td class="w-55">{{ localize('date') }}</td>
-        <td class="w-28 text-right">{{ localize('players') }}</td>
-        <td class="w-28 text-right">{{ localize('guilds') }}</td>
-        <td class="pl-10!">{{ localize('servers') }}</td>
-        <td class="w-65">{{ localize('tags') }}</td>
+        <SFTableRow>
+          <SFTableHeader class="w-14">
+            <div class="flex justify-center">
+              <SFCheckbox :model-value="selection === 'all'" :indeterminate="selection === 'some'" :aria-label="localize('select_all')" @update:model-value="selectAll" />
+            </div>
+          </SFTableHeader>
+          <SFTableHeader class="w-55">{{ localize('date') }}</SFTableHeader>
+          <SFTableHeader align="right" class="w-28">{{ localize('players') }}</SFTableHeader>
+          <SFTableHeader align="right" class="w-28">{{ localize('guilds') }}</SFTableHeader>
+          <SFTableHeader class="pl-10!">{{ localize('servers') }}</SFTableHeader>
+          <SFTableHeader class="w-65">{{ localize('tags') }}</SFTableHeader>
+        </SFTableRow>
       </template>
       <ScanRow v-for="scan in visibleItems" :key="scan.timestamp" :scan="scan" :selected="selected.has(scan.timestamp)" @open="emit('open', scan.timestamp)" @mark="markScan(scan, $event)" />
-    </ListTable>
+    </SFTable>
     <div ref="sentinel-ref" />
     <div v-if="dragging" class="pointer-events-none fixed inset-x-0 top-[50px] bottom-0 z-30 bg-page/70 p-4.5">
       <div class="flex h-full flex-col items-center justify-center rounded-md border-2 border-dashed border-accent">
@@ -77,6 +79,9 @@ import SFButton from '@library/SFButton.vue'
 import SFCheckbox from '@library/SFCheckbox.vue'
 import SFDropdownMenu from '@library/SFDropdownMenu.vue'
 import SFIcon from '@library/SFIcon.vue'
+import SFTable from '@library/SFTable.vue'
+import SFTableHeader from '@library/SFTableHeader.vue'
+import SFTableRow from '@library/SFTableRow.vue'
 import SFTooltip from '@library/SFTooltip.vue'
 import { type DropdownItem } from '@utils/components'
 import { useDialog, useFilePicker } from '@utils/dialogs'
@@ -91,7 +96,6 @@ import EndpointDialog from '~/endpoint/EndpointDialog.vue'
 import FilterInput from '~/pages/stats/components/FilterInput.vue'
 import { useIncrementalList } from '~/pages/stats/stats'
 import ListHeader from '~/pages/tables/components/ListHeader.vue'
-import ListTable from '~/pages/tables/components/ListTable.vue'
 import ScanRow from '~/pages/tables/components/ScanRow.vue'
 import { countItems, createScanQueryLanguage, createScanQueryTarget, createScans, deleteEntries, exportEntries, getScanEntities, runWithLoader, tagEntries, type Scan } from '~/pages/tables/scans'
 import { matchesQuery, parseQuery } from '~/script/query'

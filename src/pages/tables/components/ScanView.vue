@@ -40,62 +40,66 @@
       </div>
     </ListHeader>
     <div class="mt-3 flex items-start justify-center gap-4 max-md:flex-col">
-      <ListTable v-if="guilds.length > 0" class="w-90 shrink-0 max-md:w-full">
+      <SFTable v-if="guilds.length > 0" dense fixed class="w-90 max-w-full shrink-0 max-md:w-full">
         <template #header>
-          <td class="w-14">
-            <div class="flex justify-center">
-              <SFCheckbox :model-value="getSelection(guilds) === 'all'" :indeterminate="getSelection(guilds) === 'some'" :aria-label="localize('select_all')" @update:model-value="pickAll(guilds)" />
-            </div>
-          </td>
-          <td class="w-15" />
-          <td>{{ localize('guild') }}</td>
+          <SFTableRow>
+            <SFTableHeader class="w-14">
+              <div class="flex justify-center">
+                <SFCheckbox :model-value="getSelection(guilds) === 'all'" :indeterminate="getSelection(guilds) === 'some'" :aria-label="localize('select_all')" @update:model-value="pickAll(guilds)" />
+              </div>
+            </SFTableHeader>
+            <SFTableHeader class="w-15" />
+            <SFTableHeader>{{ localize('guild') }}</SFTableHeader>
+          </SFTableRow>
         </template>
-        <tr v-for="guild in guilds" :key="guild.key" class="cursor-pointer" :class="picked.has(guild.key) ? 'bg-accent/12' : 'hover:bg-surface-hover'" @click="pick(guild)" @contextmenu.prevent="openMenu(guild.data, $event)">
-          <td @click.stop>
+        <SFTableRow v-for="guild in guilds" :key="guild.key" class="cursor-pointer" :class="picked.has(guild.key) ? 'bg-tint-strong' : 'hover:bg-tint'" @click="pick(guild)" @contextmenu.prevent="openMenu(guild.data, $event)">
+          <SFTableCell @click.stop>
             <div class="flex justify-center">
               <SFCheckbox :model-value="picked.has(guild.key)" :aria-label="guild.name" @update:model-value="pick(guild)" />
             </div>
-          </td>
-          <td>
+          </SFTableCell>
+          <SFTableCell>
             <img src="/res/group.png" alt="" class="block size-7.5 object-contain" />
-          </td>
-          <td class="truncate">
+          </SFTableCell>
+          <SFTableCell class="truncate">
             <span class="block truncate font-bold">{{ guild.name }}</span>
             <span class="block text-xs text-white/50">{{ guild.server }}</span>
-          </td>
-        </tr>
-      </ListTable>
-      <ListTable v-if="players.length > 0" class="w-210 max-md:w-full [&>table]:min-w-190">
+          </SFTableCell>
+        </SFTableRow>
+      </SFTable>
+      <SFTable v-if="players.length > 0" dense fixed class="w-210 max-w-full max-md:w-full [&>table]:min-w-190">
         <template #header>
-          <td class="w-14">
-            <div class="flex justify-center">
-              <SFCheckbox :model-value="getSelection(players) === 'all'" :indeterminate="getSelection(players) === 'some'" :aria-label="localize('select_all')" @update:model-value="pickAll(players)" />
-            </div>
-          </td>
-          <td class="w-15" />
-          <td>{{ localize('player') }}</td>
-          <td class="w-22.5 text-right">{{ localize('level') }}</td>
-          <td class="w-47.5 pl-9!">{{ localize('class') }}</td>
-          <td class="w-47.5">{{ localize('guild') }}</td>
+          <SFTableRow>
+            <SFTableHeader class="w-14">
+              <div class="flex justify-center">
+                <SFCheckbox :model-value="getSelection(players) === 'all'" :indeterminate="getSelection(players) === 'some'" :aria-label="localize('select_all')" @update:model-value="pickAll(players)" />
+              </div>
+            </SFTableHeader>
+            <SFTableHeader class="w-15" />
+            <SFTableHeader>{{ localize('player') }}</SFTableHeader>
+            <SFTableHeader align="right" class="w-22.5">{{ localize('level') }}</SFTableHeader>
+            <SFTableHeader class="w-47.5 pl-9!">{{ localize('class') }}</SFTableHeader>
+            <SFTableHeader class="w-47.5">{{ localize('guild') }}</SFTableHeader>
+          </SFTableRow>
         </template>
-        <tr v-for="player in players" :key="player.key" class="cursor-pointer" :class="picked.has(player.key) ? 'bg-accent/12' : 'hover:bg-surface-hover'" @click="pick(player)" @contextmenu.prevent="openMenu(player.data, $event)">
-          <td @click.stop>
+        <SFTableRow v-for="player in players" :key="player.key" class="cursor-pointer" :class="picked.has(player.key) ? 'bg-tint-strong' : 'hover:bg-tint'" @click="pick(player)" @contextmenu.prevent="openMenu(player.data, $event)">
+          <SFTableCell @click.stop>
             <div class="flex justify-center">
               <SFCheckbox :model-value="picked.has(player.key)" :aria-label="player.name" @update:model-value="pick(player)" />
             </div>
-          </td>
-          <td>
+          </SFTableCell>
+          <SFTableCell>
             <img :src="player.image" alt="" class="block size-7.5 object-contain" />
-          </td>
-          <td class="truncate">
+          </SFTableCell>
+          <SFTableCell class="truncate">
             <span class="block truncate font-bold">{{ player.name }}</span>
             <span class="block text-xs text-white/50">{{ player.server }}</span>
-          </td>
-          <td class="text-right">{{ player.level }}</td>
-          <td class="truncate pl-9!">{{ player.className }}</td>
-          <td class="truncate">{{ player.guild }}</td>
-        </tr>
-      </ListTable>
+          </SFTableCell>
+          <SFTableCell align="right">{{ player.level }}</SFTableCell>
+          <SFTableCell class="truncate pl-9!">{{ player.className }}</SFTableCell>
+          <SFTableCell class="truncate">{{ player.guild }}</SFTableCell>
+        </SFTableRow>
+      </SFTable>
     </div>
     <EntityMenu ref="menu-ref" @scans="emit('scans', $event)" />
   </div>
@@ -106,6 +110,10 @@ import { computed, onActivated, shallowRef, useTemplateRef } from 'vue'
 import SFButton from '@library/SFButton.vue'
 import SFCheckbox from '@library/SFCheckbox.vue'
 import SFIcon from '@library/SFIcon.vue'
+import SFTable from '@library/SFTable.vue'
+import SFTableCell from '@library/SFTableCell.vue'
+import SFTableHeader from '@library/SFTableHeader.vue'
+import SFTableRow from '@library/SFTableRow.vue'
 import SFTooltip from '@library/SFTooltip.vue'
 import { formatPrefix } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
@@ -115,7 +123,6 @@ import { type RawEntity } from '~/data/types'
 import { getTagStyle } from '~/pages/stats/stats'
 import EntityMenu from '~/pages/tables/components/EntityMenu.vue'
 import ListHeader from '~/pages/tables/components/ListHeader.vue'
-import ListTable from '~/pages/tables/components/ListTable.vue'
 import { countItems, createScan, deleteEntries, exportEntries, getEntityKey, getScanEntities, getScanSummary, tagEntries } from '~/pages/tables/scans'
 
 type ScanEntry = {
