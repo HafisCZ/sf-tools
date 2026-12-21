@@ -1,50 +1,30 @@
 <template>
-  <SFDropdownMenu :anchor="props.anchor" :width="380" float="right" position="bottom" @close="emit('close')" @scroll="loadMore">
+  <SFDropdownMenu :anchor="props.anchor" :width="348" :max-height="480" float="right" position="bottom" @close="emit('close')" @scroll="loadMore">
     <div class="sticky -top-1 z-10 -mx-1 -mt-1 border-b border-line bg-surface p-1">
-      <SFInput v-model="query" type="search" :aria-label="localize('search_blocks')" :placeholder="localize('search_blocks')" @update:model-value="changeQuery" @focus="selectText" @keydown.enter.prevent="selectPreferred" />
-      <div v-if="categories.length > 1" class="flex flex-wrap gap-1 px-0.5 pt-2 pb-1" role="group" :aria-label="localize('categories')">
-        <SFButton
-          v-for="entry in ['all', ...categories] as const"
-          :key="entry"
-          variant="ghost"
-          class="min-h-0! rounded-full! border-line! px-2.5! py-0.5! text-xs! leading-4.5!"
-          :class="entry === category ? 'border-accent/50! bg-accent-tint! text-accent!' : 'font-normal! text-muted!'"
-          :aria-pressed="entry === category"
-          @click="selectCategory(entry)"
-        >
-          {{ entry === 'all' ? localize('all') : localize(`block_categories.${entry}`) }}
-        </SFButton>
-      </div>
+      <SFInput v-model="query" type="search" :aria-label="localize('search_blocks')" :placeholder="localize('search_blocks')" @update:model-value="showPage(0)" @focus="selectText" @keydown.enter.prevent="selectPreferred" />
     </div>
-    <ul ref="list-ref" role="menu" class="flex flex-col">
-      <template v-for="(entry, index) in renderedItems" :key="entry.key">
-        <li v-if="entry.heading !== renderedItems[index - 1]?.heading" role="presentation" class="px-3 pt-2 pb-1 text-xs font-bold text-muted">{{ entry.heading }}</li>
-        <li role="none">
-          <SFButton variant="ghost" block role="menuitem" class="justify-start! px-2! py-1! font-normal!" :class="{ 'bg-accent-tint!': search !== '' && entry === preferred }" @pointerdown="startDrag($event, entry.node)" @click="emit('select', entry.node, $event.detail === 0)">
-            <span class="shrink-0">
-              <BlockPiece v-if="isBlock(entry.node)" :block="entry.node" :workspace="props.workspace" :parameters="props.parameters" compact readonly />
-              <BlockSlot v-else :node="entry.node" :address="{ parent: null, index: 0 }" :workspace="props.workspace" shape="value" :names="props.names" :parameters="props.parameters" root readonly />
-            </span>
-            <span class="ml-auto min-w-0 truncate text-muted">{{ describe(entry.node) }}</span>
-          </SFButton>
-        </li>
+    <ul ref="list-ref" role="menu" class="flex flex-col py-1">
+      <template v-for="row in renderedItems" :key="row.key">
+        <ValueListHeading v-if="row.kind === 'heading'" :title="row.title" :count="row.count" :open="search === '' ? open.has(row.section) : undefined" @toggle="toggle(row.section)" />
+        <ValueListItem v-else :swatch="getSwatch(row.node)" :image="getImage(row.node)" :value="describe(row.node)" :active="search !== '' && row.key === preferred?.key" @pointerdown="startDrag($event, row.node)" @select="emit('select', row.node, $event.detail === 0)">
+          <BlockPiece v-if="isBlock(row.node)" :block="row.node" :workspace="props.workspace" :parameters="props.parameters" compact readonly />
+          <BlockSlot v-else :node="row.node" :address="{ parent: null, index: 0 }" :workspace="props.workspace" shape="value" :names="props.names" :parameters="props.parameters" root readonly />
+        </ValueListItem>
       </template>
     </ul>
   </SFDropdownMenu>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
-import SFButton from '@library/SFButton.vue'
+import { computed, reactive, ref, useTemplateRef } from 'vue'
 import SFDropdownMenu from '@library/SFDropdownMenu.vue'
 import SFInput from '@library/SFInput.vue'
 import { usePagedList } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { type Rectangle } from '@utils/position'
-import { HEADER_FAMILIES, TABLE_EXPRESSION_CONFIG } from '~/script/expression-config'
-import { fitsType, getBlockCategory, getNodeType, isBlock } from '~/xun/configuration/blocks'
-import { CATEGORIES } from '~/xun/configuration/definitions/categories'
-import { copyBlock, createLiteral, isComplete } from '~/xun/configuration/block-expression'
+import { HEADER_FAMILIES, TABLE_EXPRESSION_CONFIG, type HeaderFamily } from '~/script/expression-config'
+import { fitsType, getBlockCategory, getBlockTitle, getNodeType, hasBlockTitle, isBlock } from '~/xun/configuration/blocks'
+import { copyBlock, createLiteral, isComplete, readLiteral } from '~/xun/configuration/block-expression'
 import type { BlockCategory, BlockExpressionScope, BlockOption, BlockValueType, TableBlock, TableNode } from '~/xun/configuration/types'
 import { createAvailableBlocks } from '~/xun/editor/expression/block-list'
 import BlockPiece from '~/xun/editor/expression/BlockPiece.vue'
@@ -52,17 +32,39 @@ import BlockSlot from '~/xun/editor/expression/BlockSlot.vue'
 import { startBlockDrag } from '~/xun/editor/expression/drag'
 import { describeValue, getBlockLabel } from '~/xun/editor/expression/forms'
 import type { BlockExpressionWorkspace } from '~/xun/editor/expression/workspace'
+import ValueListHeading from '~/xun/editor/inputs/ValueListHeading.vue'
+import ValueListItem from '~/xun/editor/inputs/ValueListItem.vue'
 
 type PickerEntry = {
   key: string
   category: BlockCategory
   node: TableNode
   label: string
+  /**
+   * Name of the block the search finds it by too, like divide for ÷
+   */
+  title: string
 }
 
-type ShownEntry = PickerEntry & {
-  heading: string
+type PickerSection = `category:${BlockCategory}` | `topic:${HeaderFamily}`
+
+type PickerGroup = {
+  section: PickerSection
+  title: string
+  entries: PickerEntry[]
 }
+
+type PickerRow =
+  | {
+      kind: 'heading'
+      key: string
+      section: PickerSection
+      title: string
+      count: number
+    }
+  | (PickerEntry & {
+      kind: 'entry'
+    })
 
 defineOptions({
   name: 'BlockPicker'
@@ -147,7 +149,8 @@ const blocks = computed((): PickerEntry[] => {
     key: block.id,
     category,
     node: block,
-    label: getBlockLabel(block, variables, props.parameters ?? null).toLowerCase()
+    label: getBlockLabel(block, variables, props.parameters ?? null).toLowerCase(),
+    title: hasBlockTitle(block.type) ? getBlockTitle(block.type).toLowerCase() : ''
   })
 
   const available = createAvailableBlocks(props.scope, variables, props.workspace.tableType.value, !!props.inList)
@@ -158,71 +161,96 @@ const blocks = computed((): PickerEntry[] => {
 const literals = computed((): PickerEntry[] => {
   if (props.blocksOnly) return []
 
-  const text = query.value.trim()
-  const number = Number(text)
-  const nodes: TableNode[] = []
+  const typed = readLiteral(query.value, props.accepts)
+  const nodes: TableNode[] = typed ? [typed] : []
 
-  if (text !== '' && !isNaN(number) && fitsType('number', props.accepts)) {
-    nodes.push(createLiteral('number', number))
-  }
-
-  if ((fitsType('color', props.accepts) && /^#[0-9a-f]{6}$/i.test(text)) || (text === '' && props.accepts.includes('color'))) {
-    nodes.push(createLiteral('color', text === '' ? '#ffa500' : text.toLowerCase()))
-  }
-
-  if (fitsType('text', props.accepts) && text !== '') {
-    nodes.push(createLiteral('text', text))
+  if (search.value === '' && props.accepts.includes('color')) {
+    nodes.push(createLiteral('color', '#ffa500'))
   }
 
   if (props.names) {
     nodes.push(...props.names.filter((name) => name.label.toLowerCase().includes(search.value)).map((name) => createLiteral('number', Number(name.value))))
   }
 
-  if (fitsType('boolean', props.accepts)) {
-    const answers = [true, false].map((value) => ({ value, label: localize.global(value ? 'general.yes' : 'general.no').toLowerCase() }))
-
-    nodes.push(...answers.filter((answer) => answer.label.startsWith(search.value)).map((answer) => createLiteral('boolean', answer.value)))
+  if (search.value === '' && fitsType('boolean', props.accepts)) {
+    nodes.push(createLiteral('boolean', true), createLiteral('boolean', false))
   }
 
   return nodes.map((node, index) => ({
     key: `literal-${index}`,
     category: 'literal',
     node,
-    label: ''
+    label: '',
+    title: ''
   }))
 })
 
 const entries = computed(() => {
-  const matches = blocks.value.filter((entry) => entry.label.includes(search.value))
+  const matches = blocks.value.filter((entry) => entry.label.includes(search.value) || entry.title.includes(search.value))
 
   if (search.value === '') {
     return [...literals.value, ...matches]
   }
 
-  return [...literals.value, ...matches.filter((entry) => entry.label.startsWith(search.value)), ...matches.filter((entry) => !entry.label.startsWith(search.value))]
+  return [...literals.value, ...matches.filter((entry) => startsWithSearch(entry)), ...matches.filter((entry) => !startsWithSearch(entry))]
 })
 
-const category = ref<PickerEntry['category'] | 'all'>('all')
+const SHORT_LIST = 10
 
-const categories = computed(() => CATEGORIES.map((entry) => entry.id).filter((id) => entries.value.some((entry) => entry.category === id)))
+const open = reactive(new Set<PickerSection>(entries.value.length <= SHORT_LIST ? entries.value.map((entry) => getSection(entry, getFamily(entry))) : ['category:literal']))
 
-const shownEntries = computed((): ShownEntry[] => {
-  const shown = category.value === 'all' ? entries.value : entries.value.filter((entry) => entry.category === category.value)
+const rows = computed((): PickerRow[] => {
+  const shown = entries.value
   const start = shown.findIndex((entry) => getFamily(entry) !== undefined)
+  const topics = search.value === '' && start !== -1
+  const others = shown.filter((entry) => getFamily(entry) === undefined)
+  const afterData = others.findIndex((entry, index) => index >= start && entry.category !== 'data')
+  const dataEnd = afterData === -1 ? others.length : afterData
+  const ordered = topics ? [...others.slice(0, dataEnd), ...HEADER_FAMILIES.flatMap((family) => shown.filter((entry) => getFamily(entry) === family)), ...others.slice(dataEnd)] : shown
+  const groups: PickerGroup[] = []
 
-  if (search.value !== '' || start === -1) {
-    return shown.map((entry) => ({ ...entry, heading: localize(`block_categories.${entry.category}`) }))
+  for (const entry of ordered) {
+    const family = topics ? getFamily(entry) : undefined
+    const section = getSection(entry, family)
+    const last = groups.at(-1)
+
+    if (last?.section === section) {
+      last.entries.push(entry)
+    } else {
+      groups.push({
+        section,
+        title: localize(family ? `value_sections.${family}` : `block_categories.${entry.category}`),
+        entries: [entry]
+      })
+    }
   }
 
-  const others = shown.filter((entry) => getFamily(entry) === undefined)
-  const values = HEADER_FAMILIES.flatMap((family) => shown.filter((entry) => getFamily(entry) === family))
+  return groups.flatMap((group, index): PickerRow[] => {
+    const heading: PickerRow = {
+      kind: 'heading',
+      key: `heading-${index}`,
+      section: group.section,
+      title: group.title,
+      count: group.entries.length
+    }
 
-  return [...others.slice(0, start), ...values, ...others.slice(start)].map((entry) => {
-    const family = getFamily(entry)
+    if (search.value === '' && !open.has(group.section)) return [heading]
 
-    return { ...entry, heading: localize(family ? `value_sections.${family}` : `block_categories.${entry.category}`) }
+    return [
+      heading,
+      ...group.entries.map((entry): PickerRow => ({
+        ...entry,
+        kind: 'entry'
+      }))
+    ]
   })
 })
+
+function toggle(section: PickerSection) {
+  if (!open.delete(section)) {
+    open.add(section)
+  }
+}
 
 function getFamily(entry: PickerEntry) {
   const node = entry.node
@@ -231,27 +259,23 @@ function getFamily(entry: PickerEntry) {
   return TABLE_EXPRESSION_CONFIG.find(node.options.header ?? '', 'header')?.family ?? 'other'
 }
 
+function getSection(entry: PickerEntry, family: HeaderFamily | undefined): PickerSection {
+  return family ? `topic:${family}` : `category:${entry.category}`
+}
+
 const preferred = computed(() => {
   const isText = (entry: PickerEntry) => !isBlock(entry.node) && entry.node?.kind === 'text'
 
-  return literals.value.find((entry) => !isText(entry)) ?? blocks.value.find((entry) => search.value !== '' && entry.label === search.value) ?? entries.value.find((entry) => isBlock(entry.node) && entry.label.startsWith(search.value)) ?? entries.value.at(0)
+  return literals.value.find((entry) => !isText(entry)) ?? blocks.value.find((entry) => search.value !== '' && (entry.label === search.value || entry.title === search.value)) ?? entries.value.find((entry) => isBlock(entry.node) && startsWithSearch(entry)) ?? entries.value.at(0)
 })
 
-const { renderedItems, showPage, loadMore } = usePagedList(shownEntries, 40, listElement)
+function startsWithSearch(entry: PickerEntry) {
+  return entry.label.startsWith(search.value) || entry.title.startsWith(search.value)
+}
+
+const { renderedItems, showPage, loadMore } = usePagedList(rows, 40, listElement)
 
 showPage(0)
-
-function changeQuery() {
-  category.value = 'all'
-
-  showPage(0)
-}
-
-function selectCategory(value: PickerEntry['category'] | 'all') {
-  category.value = value
-
-  showPage(0)
-}
 
 function startDrag(event: PointerEvent, node: TableNode) {
   if (isBlock(node)) {
@@ -259,8 +283,29 @@ function startDrag(event: PointerEvent, node: TableNode) {
   }
 }
 
+const values = new Map<string, string>()
+
 function describe(node: TableNode) {
-  return isBlock(node) && isComplete(node, props.workspace.variables.value) ? describeValue(props.workspace.evaluate(node)) : ''
+  if (!isBlock(node) || !isComplete(node, props.workspace.variables.value)) return ''
+
+  let value = values.get(node.id)
+
+  if (value === undefined) {
+    value = describeValue(props.workspace.evaluate(node)) ?? ''
+    values.set(node.id, value)
+  }
+
+  return value
+}
+
+function getSwatch(node: TableNode) {
+  if (getNodeType(node, props.workspace.variables.value) !== 'color') return undefined
+
+  return (isBlock(node) ? describe(node) : String(node?.value ?? '')) || undefined
+}
+
+function getImage(node: TableNode) {
+  return getNodeType(node, props.workspace.variables.value) === 'image' ? describe(node) || undefined : undefined
 }
 
 function selectText(event: FocusEvent) {

@@ -13,8 +13,12 @@ const HEADER_OPTIONS = sortByLabel(
     .filter(function ([, entry]) {
       return entry.type === 'header' && !entry.isInternal && !entry.isDeprecated
     })
-    .map(function ([name]) {
-      return { value: name, label: name }
+    .map(function ([name, entry]): BlockOption {
+      return {
+        value: name,
+        label: name,
+        family: entry.family ?? 'other'
+      }
     })
 )
 

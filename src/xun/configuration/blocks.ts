@@ -1,4 +1,4 @@
-import { globalLocalize } from '@utils/localization'
+import { globalLocalize, hasTranslation } from '@utils/localization'
 import { CATEGORIES, type CategorizedBlockId } from './definitions/categories'
 import { call } from './definitions/templates'
 import type { BlockContext, BlockDefinition, BlockId, BlockMenuName, BlockOptionMenu, BlockReads, BlockSlotPart, BlockTemplate } from './definitions/types'
@@ -40,6 +40,9 @@ export function getBlockTitle(type: BlockId) {
   return globalLocalize(`tables.blocks.${type}.title`)
 }
 
+export function hasBlockTitle(type: BlockId) {
+  return hasTranslation(`tables.blocks.${type}.title`)
+}
 export function getFamilyMembers(block: TableBlock): BlockId[] {
   const family = BLOCKS[block.type].family
 

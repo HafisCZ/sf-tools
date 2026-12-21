@@ -4,38 +4,21 @@
       <SFInput v-model="query" type="search" :aria-label="localize.global('general.search')" :placeholder="localize.global('general.search')" @keydown.enter.prevent="selectFirst" />
     </div>
     <ul ref="list-ref" role="menu" class="flex flex-col py-1">
-      <li v-for="option in shownOptions" :key="option.value" role="none">
-        <SFButton variant="ghost" block role="menuitem" class="justify-start! gap-2! px-2.5! py-1.5! text-sm! font-normal!" :class="{ 'bg-accent-tint!': option.active }" @click="emit('option', option.value)">
-          <span class="flex w-4 shrink-0 justify-center text-muted">
-            <SFIcon :name="option.icon" />
-          </span>
-          <span class="min-w-0 flex-1 truncate text-left">{{ option.label }}</span>
-          <span class="shrink-0 text-faint">{{ option.description }}</span>
-        </SFButton>
-      </li>
+      <ValueListItem v-for="option in shownOptions" :key="option.value" :label="option.label" :icon="option.icon" :value="option.description" :active="option.active" @select="emit('option', option.value)" />
       <template v-for="group in groups" :key="group.section">
-        <li v-if="search === ''" role="none">
-          <SFButton variant="ghost" block role="menuitem" class="justify-start! gap-2! px-2.5! py-1.5! text-sm! font-normal!" :aria-expanded="open.has(group.section)" @click="toggle(group.section)">
-            <span class="flex w-4 shrink-0 justify-center text-[10px] text-muted">
-              <SFIcon name="chevron-down" class="transition" :class="{ '-rotate-90': !open.has(group.section) }" />
-            </span>
-            <span class="min-w-0 flex-1 truncate text-left text-xs font-bold text-muted uppercase">{{ group.title }}</span>
-            <span class="shrink-0 text-xs text-faint">{{ group.entries.length }}</span>
-          </SFButton>
-        </li>
-        <li v-else role="presentation" class="px-3 pt-2 pb-1 text-xs font-bold text-muted uppercase">{{ group.title }}</li>
+        <ValueListHeading :title="group.title" :count="group.entries.length" :open="search === '' ? open.has(group.section) : undefined" @toggle="toggle(group.section)" />
         <template v-if="search !== '' || open.has(group.section)">
-          <li v-for="entry in group.entries" :key="entry.key" role="none">
-            <SFButton variant="ghost" block role="menuitem" class="justify-start! gap-2! px-2.5! py-1.5! text-sm! font-normal!" :class="{ 'bg-accent-tint!': isCurrent(entry.block) }" :data-selected="isCurrent(entry.block) ? '' : undefined" @click="emit('select', entry.block)">
-              <span class="flex w-4 shrink-0 justify-center">
-                <span class="size-1.5 rounded-xs" :style="{ background: getCategoryColor(entry.category) }" />
-              </span>
-              <span class="min-w-0 flex-1 truncate text-left">{{ entry.label }}</span>
-              <span v-if="entry.section === 'colors'" class="size-3 shrink-0 rounded-xs border border-white/35" :style="{ background: describe(entry.block) }" />
-              <img v-else-if="entry.image" :src="describe(entry.block)" alt="" class="size-5 shrink-0 object-contain" />
-              <span v-else class="max-w-32 shrink-0 truncate text-faint">{{ describe(entry.block) }}</span>
-            </SFButton>
-          </li>
+          <ValueListItem
+            v-for="entry in group.entries"
+            :key="entry.key"
+            :label="entry.label"
+            :dot="getCategoryColor(entry.category)"
+            :swatch="entry.section === 'colors' ? describe(entry.block) : undefined"
+            :image="entry.image ? describe(entry.block) : undefined"
+            :value="entry.section === 'colors' || entry.image ? undefined : describe(entry.block)"
+            :active="isCurrent(entry.block)"
+            @select="emit('select', entry.block)"
+          />
         </template>
       </template>
     </ul>
@@ -65,6 +48,8 @@ import { getCategoryColor } from '~/xun/configuration/definitions/categories'
 import type { BlockCategory, BlockExpressionScope, BlockValueType, TableBlock, TableNode } from '~/xun/configuration/types'
 import type { TableEditorState } from '~/xun/editor/editor'
 import { createAvailableBlocks } from '~/xun/editor/expression/block-list'
+import ValueListHeading from '~/xun/editor/inputs/ValueListHeading.vue'
+import ValueListItem from '~/xun/editor/inputs/ValueListItem.vue'
 import { describeValue } from '~/xun/editor/expression/forms'
 import { getSimpleValue, isSimpleValue } from '~/xun/editor/expression/preview'
 import type { ValuePickerOption } from '~/xun/editor/types'

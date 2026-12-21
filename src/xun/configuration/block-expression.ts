@@ -1,7 +1,7 @@
 import { randomHash } from '@utils/hash'
 import { globalLocalize } from '@utils/localization'
 import { cloneData } from '@utils/utils'
-import { BLOCKS, compileNode, createSlots, fitsType, getBlockParts, getGroupCount, getGroupRange, getMenuOptions, getReferenceOption, isBlock } from './blocks'
+import { BLOCKS, compileNode, createSlots, fitsType, getBlockParts, getGroupCount, getGroupRange, getMenuOptions, getNodeType, getReferenceOption, isBlock } from './blocks'
 import type { BlockId, BlockOptionMenu, BlockOptions } from './definitions/types'
 import type { BlockExpression, BlockValueType, TableBlock, TableLiteral, TableNode, TableVariable } from './types'
 
@@ -42,6 +42,35 @@ export function createLiteral(kind: TableLiteral['kind'], value: TableLiteral['v
     kind,
     value
   }
+}
+
+function getAnswerWord(value: boolean) {
+  return globalLocalize(value ? 'general.yes' : 'general.no').toLowerCase()
+}
+
+export function readLiteral(text: string, accepts: BlockValueType[]) {
+  const typed = text.trim()
+  if (typed === '') return null
+
+  const lower = typed.toLowerCase()
+  const number = Number(typed)
+  const answer = [true, false].find((value) => getAnswerWord(value) === lower || (accepts.includes('boolean') && getAnswerWord(value).startsWith(lower)))
+
+  const readings = [answer === undefined ? null : createLiteral('boolean', answer), isNaN(number) ? null : createLiteral('number', number), /^#[0-9a-f]{6}$/i.test(typed) ? createLiteral('color', lower) : null, createLiteral('text', typed)]
+
+  return readings.find((literal) => literal !== null && fitsType(literal.kind, accepts)) ?? null
+}
+
+export function castLiteral(literal: TableLiteral, accepts: BlockValueType[]) {
+  if (fitsType(literal.kind, accepts)) return literal
+
+  return readLiteral(literal.kind === 'boolean' ? getAnswerWord(literal.value === true) : String(literal.value), accepts)
+}
+
+export function fitNode(node: TableBlock | TableLiteral, accepts: BlockValueType[], variables: TableVariable[]) {
+  if (!isBlock(node)) return castLiteral(node, accepts)
+
+  return fitsType(getNodeType(node, variables), accepts) ? node : null
 }
 
 export function compileBlockExpression(expression: BlockExpression, variables: TableVariable[]) {
@@ -206,6 +235,8 @@ export function changeType(block: TableBlock, type: BlockId, variables: TableVar
   if (!BLOCKS[type].entries) {
     block.slots = createSlots(block, variables).map((_, index) => slots[index] ?? null)
   }
+
+  block.slots = block.slots.map((node, index) => (node === null || isBlock(node) ? node : castLiteral(node, getSlotPart(block, index, variables)?.accepts ?? [])))
 }
 
 export function findFittingSlot(block: TableBlock, type: BlockValueType, variables: TableVariable[]) {

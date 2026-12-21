@@ -1,3 +1,4 @@
+import { getCSSColor } from '@utils/colors'
 import { Constants } from '~/script/constants'
 import { call, callBlock, closed, entries, family, getObjectScript, menu, slot, toObject, word } from './templates'
 import type { BlockDefinition, ColorBlockId } from './types'
@@ -22,7 +23,11 @@ export const COLOR_BLOCKS: Record<ColorBlockId, BlockDefinition> = {
             .map((entry) => {
               const name = entry[0].slice(1)
 
-              return { value: name, label: name }
+              return {
+                value: name,
+                label: name,
+                color: getCSSColor(entry[1])
+              }
             })
         },
         pieces: true

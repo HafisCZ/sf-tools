@@ -1,3 +1,4 @@
+import type { HeaderFamily } from '~/script/expression-config'
 import type { BlockId, BlockMenuName, BlockOptions } from './definitions/types'
 
 export type GridTrackSize = 'fit' | 'fill' | 'fixed'
@@ -63,6 +64,14 @@ export type BlockCategory = 'literal' | 'local' | 'data' | 'cell' | 'variable' |
 export type BlockOption = {
   value: string
   label: string
+  /**
+   * Color shown in front of the label
+   */
+  color?: string
+  /**
+   * Topic of a game value, the list groups the choices under it
+   */
+  family?: HeaderFamily
 }
 
 export type BlockPart =

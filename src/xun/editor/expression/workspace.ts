@@ -3,7 +3,7 @@ import { type Rectangle } from '@utils/position'
 import { cloneData } from '@utils/utils'
 import { fitsType, getBlockReads, getNodeType, getReferenceOption, isBlock } from '~/xun/configuration/blocks'
 import type { BlockId, BlockMenuName, BlockOptionName } from '~/xun/configuration/definitions/types'
-import { addGroup, changeType, copyBlock, createBlock, createBlockExpression, findAddress, findBlock, findFittingSlot, getBlocks, getNode, getSlotPart, moveGroup, nameLoops, removeBlock, removeGroup, replaceBlock, setNode, type SlotAddress } from '~/xun/configuration/block-expression'
+import { addGroup, changeType, copyBlock, createBlock, createBlockExpression, findAddress, findBlock, findFittingSlot, fitNode, getBlocks, getNode, getSlotPart, moveGroup, nameLoops, removeBlock, removeGroup, replaceBlock, setNode, type SlotAddress } from '~/xun/configuration/block-expression'
 import type { BlockExpression, BlockExpressionScope, BlockOption, BlockValueType, TableBlock, TableNode, TableType, TableVariable } from '~/xun/configuration/types'
 
 /**
@@ -320,10 +320,11 @@ export function createBlockExpressionWorkspace(host: BlockExpressionWorkspaceHos
       for (const node of previous.slots) {
         if (node === null) continue
 
-        const index = next.slots.findIndex((entry, position) => entry === null && fitsType(getNodeType(node, variables.value), getSlotPart(next, position, variables.value)?.accepts ?? []))
+        const fitted = next.slots.map((entry, position) => (entry === null ? fitNode(node, getSlotPart(next, position, variables.value)?.accepts ?? [], variables.value) : null))
+        const index = fitted.findIndex((entry) => entry !== null)
 
         if (index !== -1) {
-          next.slots[index] = node
+          next.slots[index] = fitted[index]
         }
       }
 

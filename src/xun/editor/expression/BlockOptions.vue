@@ -1,25 +1,56 @@
 <template>
-  <SFDropdownMenu :anchor="props.anchor" float="right" position="bottom" @close="emit('close')" @scroll="loadMore">
-    <div v-if="props.options.length > SEARCH_LIMIT" class="sticky -top-1 z-10 -mx-1 -mt-1 bg-surface p-1">
+  <SFDropdownMenu :anchor="props.anchor" :width="348" float="right" position="bottom" @close="emit('close')" @scroll="loadMore">
+    <div v-if="props.options.length > SEARCH_LIMIT" class="sticky -top-1 z-10 -mx-1 -mt-1 border-b border-line bg-surface p-1">
       <SFInput v-model="query" type="search" :aria-label="localize('search_blocks')" :placeholder="localize('search_blocks')" @update:model-value="showPage(0)" @keydown.enter.prevent="selectFirst" />
     </div>
-    <ul ref="list-ref" role="menu" class="flex flex-col">
-      <li v-for="option in renderedItems" :key="option.value" role="none">
-        <SFButton variant="ghost" block role="menuitem" class="justify-start! px-3! font-normal!" :class="{ 'bg-accent-tint!': option.value === props.value }" :data-selected="option.value === props.value || undefined" @click="emit('select', option.value)">{{ option.label }}</SFButton>
-      </li>
+    <ul ref="list-ref" role="menu" class="flex flex-col py-1">
+      <template v-for="row in renderedItems" :key="row.key">
+        <ValueListHeading v-if="row.kind === 'topic'" :title="row.title" :count="row.count" :open="search === '' ? open.has(row.family) : undefined" @toggle="toggle(row.family)" />
+        <ValueListItem
+          v-else
+          :label="row.option.label"
+          :dot="props.dot"
+          :swatch="row.option.color"
+          :image="!row.option.color && getValue(row.option.value).image ? getValue(row.option.value).text : undefined"
+          :value="row.option.color ? undefined : getValue(row.option.value).text"
+          :active="row.option.value === props.value"
+          @select="emit('select', row.option.value)"
+        />
+      </template>
     </ul>
   </SFDropdownMenu>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
-import SFButton from '@library/SFButton.vue'
+import { computed, reactive, ref, useTemplateRef } from 'vue'
 import SFDropdownMenu from '@library/SFDropdownMenu.vue'
 import SFInput from '@library/SFInput.vue'
 import { usePagedList } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { type Rectangle } from '@utils/position'
+import { HEADER_FAMILIES, type HeaderFamily } from '~/script/expression-config'
 import type { BlockOption } from '~/xun/configuration/types'
+import ValueListHeading from '~/xun/editor/inputs/ValueListHeading.vue'
+import ValueListItem from '~/xun/editor/inputs/ValueListItem.vue'
+
+type OptionValue = {
+  text: string
+  image: boolean
+}
+
+type OptionRow =
+  | {
+      kind: 'topic'
+      key: string
+      family: HeaderFamily
+      title: string
+      count: number
+    }
+  | {
+      kind: 'option'
+      key: string
+      option: BlockOption
+    }
 
 defineOptions({
   name: 'BlockOptions'
@@ -38,6 +69,14 @@ const props = defineProps<{
    * The current choice
    */
   value: string
+  /**
+   * Value of the first row with a choice swapped in, shown next to it
+   */
+  describe: (value: string) => OptionValue
+  /**
+   * Color of the small square in front of each choice
+   */
+  dot?: string
 }>()
 
 const emit = defineEmits<{
@@ -59,15 +98,65 @@ const query = ref('')
 
 const listElement = useTemplateRef('list-ref')
 
-const matches = computed(() => {
-  const search = query.value.trim().toLowerCase()
+const search = computed(() => query.value.trim().toLowerCase())
 
-  return search ? props.options.filter((option) => option.label.toLowerCase().includes(search)) : props.options
+const matches = computed(() => (search.value ? props.options.filter((option) => option.label.toLowerCase().includes(search.value)) : props.options))
+
+const currentFamily = props.options.find((option) => option.value === props.value)?.family
+
+const SHORT_LIST = 10
+
+const open = reactive(new Set<HeaderFamily>(props.options.length <= SHORT_LIST ? HEADER_FAMILIES : currentFamily ? [currentFamily] : []))
+
+const rows = computed((): OptionRow[] => {
+  const toRow = (option: BlockOption): OptionRow => ({
+    kind: 'option',
+    key: `option-${option.value}`,
+    option
+  })
+
+  if (!props.options.some((option) => option.family !== undefined)) {
+    return matches.value.map(toRow)
+  }
+
+  return HEADER_FAMILIES.flatMap((family): OptionRow[] => {
+    const options = matches.value.filter((option) => (option.family ?? 'other') === family)
+    if (options.length === 0) return []
+
+    const topic: OptionRow = {
+      kind: 'topic',
+      key: `topic-${family}`,
+      family,
+      title: localize(`value_sections.${family}`),
+      count: options.length
+    }
+
+    return search.value !== '' || open.has(family) ? [topic, ...options.map(toRow)] : [topic]
+  })
 })
 
-const { renderedItems, showPage, loadMore } = usePagedList(matches, 50, listElement)
+const { renderedItems, showPage, loadMore } = usePagedList(rows, 50, listElement)
 
-showPage(props.options.findIndex((option) => option.value === props.value))
+showPage(rows.value.findIndex((row) => row.kind === 'option' && row.option.value === props.value))
+
+const values = new Map<string, OptionValue>()
+
+function getValue(value: string) {
+  let described = values.get(value)
+
+  if (!described) {
+    described = props.describe(value)
+    values.set(value, described)
+  }
+
+  return described
+}
+
+function toggle(family: HeaderFamily) {
+  if (!open.delete(family)) {
+    open.add(family)
+  }
+}
 
 function selectFirst() {
   const option = matches.value.at(0)

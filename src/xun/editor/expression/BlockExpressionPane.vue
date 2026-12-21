@@ -49,7 +49,16 @@
         @select="applyPick"
         @close="workspace.openPicker(null)"
       />
-      <BlockOptions v-if="workspace.optionMenu.value && optionBlock" :anchor="workspace.optionMenu.value.anchor" :options="getChoices(optionBlock, workspace.optionMenu.value.name)" :value="getChosen(optionBlock, workspace.optionMenu.value.name)" @select="selectOption" @close="workspace.openOptions(null)" />
+      <BlockOptions
+        v-if="workspace.optionMenu.value && optionBlock"
+        :anchor="workspace.optionMenu.value.anchor"
+        :options="getChoices(optionBlock, workspace.optionMenu.value.name)"
+        :value="getChosen(optionBlock, workspace.optionMenu.value.name)"
+        :describe="describeOption"
+        :dot="getCategoryColor(getBlockCategory(optionBlock.type))"
+        @select="selectOption"
+        @close="workspace.openOptions(null)"
+      />
       <SFDropdownMenu v-if="workspace.menu.value" :anchor="workspace.menu.value.anchor" :items="menuItems" float="right" position="bottom" @close="workspace.openMenu(null)" />
     </Teleport>
   </div>
@@ -62,10 +71,11 @@ import SFDropdownMenu from '@library/SFDropdownMenu.vue'
 import SFIcon from '@library/SFIcon.vue'
 import { type DropdownItem } from '@utils/components'
 import { useLocalize } from '@utils/localization'
-import { clamp } from '@utils/utils'
-import { BLOCKS, getFamilyMembers, getMenuOptions, getNodeType, getReferenceOption, isBlock } from '~/xun/configuration/blocks'
+import { clamp, cloneData } from '@utils/utils'
+import { BLOCKS, getBlockCategory, getFamilyMembers, getMenuOptions, getNodeType, getReferenceOption, isBlock } from '~/xun/configuration/blocks'
+import { getCategoryColor } from '~/xun/configuration/definitions/categories'
 import type { BlockMenuName } from '~/xun/configuration/definitions/types'
-import { copyBlock, findAddress, findBlock, findFittingSlot, findNextEmptySlot, getNode, type SlotAddress } from '~/xun/configuration/block-expression'
+import { changeType, copyBlock, findAddress, findBlock, findFittingSlot, findNextEmptySlot, getNode, isComplete, type SlotAddress } from '~/xun/configuration/block-expression'
 import type { BlockOption, BlockValueType, TableBlock, TableNode } from '~/xun/configuration/types'
 import { createLocalBlocks } from '~/xun/editor/expression/block-list'
 import BlockOptions from '~/xun/editor/expression/BlockOptions.vue'
@@ -74,6 +84,7 @@ import BlockPiece from '~/xun/editor/expression/BlockPiece.vue'
 import BlockResult from '~/xun/editor/expression/BlockResult.vue'
 import BlockSlot from '~/xun/editor/expression/BlockSlot.vue'
 import { followPointer, getSurfacePoint } from '~/xun/editor/expression/drag'
+import { describeValue } from '~/xun/editor/expression/forms'
 import { NO_SCOPE, type BlockExpressionWorkspace } from '~/xun/editor/expression/workspace'
 
 defineOptions({
@@ -342,6 +353,32 @@ function getChoices(block: TableBlock, name: BlockMenuName): BlockOption[] {
   const names = workspace.getLocals(findAddress(workspace.expression.value, block.id)).map((entry) => ({ value: entry.id, label: entry.options.name ?? '' }))
 
   return [...choices.filter((choice) => getReferenceOption(block) !== name || choice.value !== block.options[name]), ...names]
+}
+
+function describeOption(value: string) {
+  const block = optionBlock.value
+  const name = workspace.optionMenu.value?.name
+  if (!block || !name) return { text: '', image: false }
+
+  const variables = workspace.variables.value
+  const swapped = cloneData(block)
+
+  if (name === 'type') {
+    const type = getFamilyMembers(block).find((member) => member === value)
+
+    if (type) {
+      changeType(swapped, type, variables)
+    }
+  } else {
+    swapped.options[name] = value
+  }
+
+  const text = isComplete(swapped, variables) ? describeValue(workspace.evaluate(swapped)) : undefined
+
+  return {
+    text: text ?? '',
+    image: getNodeType(swapped, variables) === 'image'
+  }
 }
 
 function getChosen(block: TableBlock, name: BlockMenuName) {
