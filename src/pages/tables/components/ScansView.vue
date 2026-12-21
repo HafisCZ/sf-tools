@@ -373,10 +373,12 @@ function tagSelected() {
 }
 
 function exportSelected() {
+  const items = countItems(entryType.value ? 'entry' : 'scan', selected.value.size)
+
   if (entryType.value) {
-    exportEntries(getSelectedEntities(), true)
+    exportEntries(getSelectedEntities(), items, entryType.value === 'players')
   } else {
-    exportEntries(scans.value.filter((scan) => selected.value.has(String(scan.timestamp))).flatMap(getScanEntities), false)
+    exportEntries(scans.value.filter((scan) => selected.value.has(String(scan.timestamp))).flatMap(getScanEntities), items, false)
   }
 }
 

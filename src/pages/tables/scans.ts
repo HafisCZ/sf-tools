@@ -4,11 +4,10 @@ import { useLoader } from '@utils/loader'
 import { useLocalize } from '@utils/localization'
 import { toArray, unique } from '@utils/utils'
 import { type PlayerModel } from '~/core/models/player'
-import { Site } from '~/core/site'
 import { DatabaseManager } from '~/data/database-manager'
 import { type RawEntity, type RawGroup, type RawPlayer } from '~/data/types'
-import ExportFileDialog from '~/pages/stats/dialogs/ExportFileDialog.vue'
 import TagDialog from '~/pages/stats/dialogs/TagDialog.vue'
+import ScanExportDialog from '~/pages/tables/dialogs/ScanExportDialog.vue'
 import TableConfirmDialog from '~/pages/tables/dialogs/TableConfirmDialog.vue'
 import { quote, type QueryLanguage, type QueryTarget } from '~/script/query'
 
@@ -176,17 +175,12 @@ export function tagEntries(timestamps: number[], instances: RawEntity[], callbac
   )
 }
 
-export function exportEntries(entities: RawEntity[], related: boolean) {
-  const players = entities.filter((entity): entity is RawPlayer => DatabaseManager.isPlayer(entity.identifier))
-  const groups = entities.filter((entity): entity is RawGroup => !DatabaseManager.isPlayer(entity.identifier))
-
-  useDialog(ExportFileDialog, {
-    files: () => ({
-      players,
-      groups: related ? DatabaseManager.relatedGroupData(players, groups, Site.options.export_bundle_groups) : groups
-    }),
-    filesPrefix: 'files',
-    fileOnly: true
+export function exportEntries(entities: RawEntity[], items: string, guildOption: boolean) {
+  useDialog(ScanExportDialog, {
+    items,
+    players: entities.filter((entity): entity is RawPlayer => DatabaseManager.isPlayer(entity.identifier)),
+    groups: entities.filter((entity): entity is RawGroup => !DatabaseManager.isPlayer(entity.identifier)),
+    guildOption
   })
 }
 
