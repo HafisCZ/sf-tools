@@ -211,6 +211,31 @@ async function setDefaultFor(id: string, identifier: string, enabled: boolean) {
   await write([...changed, { ...table, defaultFor: enabled ? [...others, identifier] : others }])
 }
 
+async function moveDefaultFor(sources: string[], target: string) {
+  let taken = tables.value.some((table) => table.defaultFor.includes(target))
+
+  const changed = tables.value
+    .filter((table) => table.defaultFor.some((identifier) => sources.includes(identifier)))
+    .map((table) => {
+      const defaultFor = table.defaultFor.filter((identifier) => !sources.includes(identifier))
+
+      if (!taken) {
+        defaultFor.push(target)
+
+        taken = true
+      }
+
+      return {
+        ...table,
+        defaultFor
+      }
+    })
+
+  if (changed.length > 0) {
+    await write(changed)
+  }
+}
+
 export function useTableStore() {
   return {
     tables,
@@ -222,6 +247,7 @@ export function useTableStore() {
     remove,
     setPinned,
     setDefault,
-    setDefaultFor
+    setDefaultFor,
+    moveDefaultFor
   }
 }

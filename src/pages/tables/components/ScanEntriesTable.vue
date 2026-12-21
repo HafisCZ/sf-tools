@@ -34,7 +34,10 @@
       </SFTableCell>
       <SFTableCell class="truncate">
         <span class="block truncate font-bold">{{ entry.name }}</span>
-        <span class="block text-xs text-white/50">{{ entry.server }}</span>
+        <span class="block text-xs text-white/50">
+          {{ entry.server }}
+          <SFIcon v-if="entry.linked" name="link" class="ml-1.5 text-[10px] text-white/40" />
+        </span>
       </SFTableCell>
       <template v-if="entry.player">
         <SFTableCell align="right">{{ entry.player.Level }}</SFTableCell>
@@ -63,6 +66,7 @@
 <script setup lang="ts">
 import { ref, toRef, useTemplateRef } from 'vue'
 import SFCheckbox from '@library/SFCheckbox.vue'
+import SFIcon from '@library/SFIcon.vue'
 import SFTable from '@library/SFTable.vue'
 import SFTableCell from '@library/SFTableCell.vue'
 import SFTableHeader from '@library/SFTableHeader.vue'

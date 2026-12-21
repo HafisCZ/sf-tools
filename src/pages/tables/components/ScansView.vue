@@ -15,7 +15,12 @@
                 <SFIcon name="download" />
               </SFButton>
             </SFTooltip>
-            <SFTooltip v-if="tab === 'scans'" :content="localize('merge')">
+            <SFTooltip v-if="entryType" :content="localize('link')">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('link')" :disabled="selectedLinks.length < 2" @click="linkSelected">
+                <SFIcon name="link" />
+              </SFButton>
+            </SFTooltip>
+            <SFTooltip v-else :content="localize('merge')">
               <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('merge')" :disabled="isMerging ? 'loading' : selected.size < 2" @click="mergeSelected">
                 <SFIcon name="object-group" />
               </SFButton>
@@ -54,7 +59,7 @@
         <span class="mt-2 text-2xl font-bold tracking-wide text-white uppercase">{{ localize('drop') }}</span>
       </div>
     </div>
-    <EntityMenu ref="menu-ref" @scans="emit('scans', $event)" />
+    <EntityMenu ref="menu-ref" link @scans="emit('scans', $event)" @unlink="unlinkEntity" />
     <Teleport to="body">
       <SFDropdownMenu v-if="addOpen && addPosition" :items="addItems" :anchor="addPosition" :width="230" float="left" position="bottom" @close="closeAdd" />
     </Teleport>
@@ -74,7 +79,7 @@ import { useDropdown } from '@utils/interactions'
 import { useLoader } from '@utils/loader'
 import { useLocalize } from '@utils/localization'
 import { useErrorToast } from '@utils/toasts'
-import { getErrorMessage, useSubmit } from '@utils/utils'
+import { getErrorMessage, unique, useSubmit } from '@utils/utils'
 import { Logger } from '~/core/logger'
 import { DatabaseManager } from '~/data/database-manager'
 import { type RawEntity } from '~/data/types'
@@ -84,6 +89,7 @@ import EntityMenu from '~/pages/tables/components/EntityMenu.vue'
 import ListHeader from '~/pages/tables/components/ListHeader.vue'
 import ScanEntriesTable from '~/pages/tables/components/ScanEntriesTable.vue'
 import ScansTable from '~/pages/tables/components/ScansTable.vue'
+import ScanLinkDialog from '~/pages/tables/dialogs/ScanLinkDialog.vue'
 import { countItems, createEntryQueryTarget, createScanEntries, createScanQueryLanguage, createScanQueryTarget, createScans, deleteEntries, exportEntries, getScanEntities, runWithLoader, type ScanEntryType, type ScanSelection, tagEntries } from '~/pages/tables/scans'
 import { matchesQuery, parseQuery } from '~/script/query'
 
@@ -178,6 +184,8 @@ const shownScans = computed(() => scans.value.filter((scan) => matchesQuery(pars
 const shownEntries = computed(() => entries.value.filter((entry) => matchesQuery(parsed.value.root, createEntryQueryTarget(entry))))
 
 const shownKeys = computed(() => (entryType.value ? shownEntries.value.map((entry) => entry.key) : shownScans.value.map((scan) => String(scan.timestamp))))
+
+const selectedLinks = computed(() => unique(entries.value.filter((entry) => selected.value.has(entry.key)).map((entry) => entry.link)))
 
 const selection = computed((): ScanSelection => {
   const count = shownKeys.value.filter((key) => selected.value.has(key)).length
@@ -370,6 +378,29 @@ function exportSelected() {
   } else {
     exportEntries(scans.value.filter((scan) => selected.value.has(String(scan.timestamp))).flatMap(getScanEntities), false)
   }
+}
+
+function linkSelected() {
+  openLinkDialog(selectedLinks.value, 'link')
+}
+
+function unlinkEntity(link: string) {
+  openLinkDialog([link], 'unlink')
+}
+
+function openLinkDialog(linkIds: string[], mode: 'link' | 'unlink') {
+  useDialog(
+    ScanLinkDialog,
+    {
+      linkIds,
+      mode
+    },
+    {
+      callback: (changed) => {
+        if (changed) reload()
+      }
+    }
+  )
 }
 
 function openMenu(entity: RawEntity, event: MouseEvent) {

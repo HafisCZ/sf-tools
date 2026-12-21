@@ -2683,6 +2683,13 @@
             "clear_selection": "Clear the selection",
             "delete_title": "Delete #{items}?",
             "delete_message": "They are removed from this browser. This cannot be undone.",
+            "link": "Link",
+            "unlink": "Unlink",
+            "link_title": "Link #{items}?",
+            "link_message": "They show as one from now on, with the name and server of the newest scan.",
+            "unlink_title": "Unlink #{name}?",
+            "unlink_message": "They show separately again.",
+            "last_scan": "Last scan",
             "drop": "Drop to import"
         },
         "path": "Path",
@@ -2706,6 +2713,7 @@
             "message": "Guild has been copied"
         },
         "show_scans": "Show scans",
+        "unlink": "Unlink",
         "search_tables": "Search tables",
         "pinned": "Pinned",
         "other_tables": "Other tables",

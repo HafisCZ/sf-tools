@@ -30,6 +30,8 @@ export type ScanEntry = {
   key: string
   data: RawEntity
   scan: Scan
+  link: string
+  linked: boolean
   name: string
   server: string
   tags: string[]
@@ -116,10 +118,14 @@ export function createScans() {
 }
 
 function createEntry(scan: Scan, entity: RawEntity): ScanEntry {
+  const link = DatabaseManager.getLink(entity.identifier) as string
+
   return {
     key: getEntityKey(entity),
     data: entity,
     scan,
+    link,
+    linked: DatabaseManager.getLinkedIdentifiers(link).length > 1,
     name: entity.name,
     server: formatPrefix(entity.prefix),
     tags: toArray(entity.tag)
@@ -129,18 +135,26 @@ function createEntry(scan: Scan, entity: RawEntity): ScanEntry {
 export function createScanEntries(scans: Scan[], type: ScanEntryType): ScanEntry[] {
   if (type === 'players') {
     return scans.flatMap((scan) =>
-      scan.players.map((player) => ({
-        ...createEntry(scan, player),
-        player: DatabaseManager.Players[DatabaseManager.getLink(player.identifier) as string]?.[player.timestamp]
-      }))
+      scan.players.map((player) => {
+        const entry = createEntry(scan, player)
+
+        return {
+          ...entry,
+          player: DatabaseManager.Players[entry.link]?.[player.timestamp]
+        }
+      })
     )
   }
 
   return scans.flatMap((scan) =>
-    scan.groups.map((group) => ({
-      ...createEntry(scan, group),
-      members: DatabaseManager.Groups[DatabaseManager.getLink(group.identifier) as string]?.[group.timestamp]?.MembersTotal
-    }))
+    scan.groups.map((group) => {
+      const entry = createEntry(scan, group)
+
+      return {
+        ...entry,
+        members: DatabaseManager.Groups[entry.link]?.[group.timestamp]?.MembersTotal
+      }
+    })
   )
 }
 
@@ -283,7 +297,7 @@ export function createEntryQueryTarget(entry: ScanEntry): QueryTarget {
   const guild = entry.player ? entry.player.Group.Name : entry.name
   const players = entry.player ? [entry.name] : []
   const guilds = guild ? [guild] : []
-  const identifiers = unique([entry.data.identifier, DatabaseManager.getLink(entry.data.identifier) as string])
+  const identifiers = unique([entry.data.identifier, entry.link])
 
   return {
     values: () => [...players, ...guilds, entry.server],
