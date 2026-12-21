@@ -6,18 +6,19 @@
           <FilterInput v-model="filter" :placeholder="localize.global(`stats.filters.types.${props.type === 'players' ? 'players' : 'groups'}`)" :language="language" class="max-w-160" @change="load" />
           <div class="flex h-9.5 items-center gap-1">
             <SFTooltip v-for="toggle in toggles" :key="toggle.option" :content="toggle.label">
-              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="toggle.label" :aria-pressed="switches[toggle.option]" :class="{ 'text-accent!': switches[toggle.option] }" @click="switchOption(toggle.option)">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="toggle.label" :aria-pressed="switches[toggle.option]" :class="{ 'text-accent!': switches[toggle.option] }" :disabled="toggle.disabled" @click="switchOption(toggle.option)">
                 <SFIcon :name="toggle.icon" />
               </SFButton>
             </SFTooltip>
             <span v-if="workspace.table.value && !workspace.editing.value" class="mx-1.5 h-5 w-px bg-line" />
-            <TableActions :workspace="workspace" />
+            <TableActions :workspace="workspace" :disabled="grid" />
           </div>
         </div>
-        <TableControls v-model:timestamp="source.timestamp" v-model:reference="source.reference" :workspace="workspace" :options="timestampOptions" class="gap-3" @change="load" />
+        <TableControls v-model:timestamp="source.timestamp" v-model:reference="source.reference" :workspace="workspace" :options="timestampOptions" :table-disabled="grid" class="gap-3" @change="load" />
       </div>
     </ListHeader>
-    <TablePanel :workspace="workspace" :data="data" :query="query" @open="emit('open', $event)" @scans="emit('scans', $event)" />
+    <ListGrid v-if="grid" :type="props.type" :data="data" :query="query" @open="emit('open', $event)" @scans="emit('scans', $event)" />
+    <TablePanel v-else :workspace="workspace" :data="data" :query="query" @open="emit('open', $event)" @scans="emit('scans', $event)" />
   </div>
 </template>
 
@@ -34,6 +35,7 @@ import { type PlayerModel } from '~/core/models/player'
 import { Site } from '~/core/site'
 import FilterInput from '~/pages/stats/components/FilterInput.vue'
 import { createGroupQueryLanguage, createGroupQueryTarget, createPlayerQueryLanguage, createPlayerQueryTarget } from '~/pages/stats/stats'
+import ListGrid from '~/pages/tables/components/ListGrid.vue'
 import ListHeader from '~/pages/tables/components/ListHeader.vue'
 import TableActions from '~/pages/tables/components/TableActions.vue'
 import TableControls from '~/pages/tables/components/TableControls.vue'
@@ -45,12 +47,13 @@ import { matchesQuery, parseQuery, type QueryOptionName } from '~/script/query'
 import { type TableArray, type TableEntry } from '~/script/table'
 import { type TableQuery } from '~/xun/renderer/renderer'
 
-type ListOption = 'players_other' | 'groups_other' | 'groups_empty'
+type ListOption = 'players_other' | 'groups_other' | 'groups_empty' | 'players_grid' | 'groups_grid'
 
 type ListToggle = {
   option: ListOption
   icon: IconName
   label: string
+  disabled?: boolean
 }
 
 defineOptions({
@@ -87,10 +90,36 @@ const language = { ...(props.type === 'players' ? createPlayerQueryLanguage(true
 
 const toggles = computed((): ListToggle[] =>
   props.type === 'players'
-    ? [{ option: 'players_other', icon: 'circle-user', label: localize.global('stats.players.other') }]
+    ? [
+        {
+          option: 'players_other',
+          icon: 'circle-user',
+          label: localize.global('stats.players.other')
+        },
+        {
+          option: 'players_grid',
+          icon: 'table-cells',
+          label: localize('show_grid'),
+          disabled: workspace.editing.value
+        }
+      ]
     : [
-        { option: 'groups_other', icon: 'circle-user', label: localize.global('stats.guilds.other') },
-        { option: 'groups_empty', icon: 'eraser', label: localize.global('stats.guilds.empty') }
+        {
+          option: 'groups_other',
+          icon: 'circle-user',
+          label: localize.global('stats.guilds.other')
+        },
+        {
+          option: 'groups_empty',
+          icon: 'eraser',
+          label: localize.global('stats.guilds.empty')
+        },
+        {
+          option: 'groups_grid',
+          icon: 'table-cells',
+          label: localize('show_grid'),
+          disabled: workspace.editing.value
+        }
       ]
 )
 
@@ -106,8 +135,12 @@ const source = reactive<TableSource>({
 const switches = reactive<Record<ListOption, boolean>>({
   players_other: Site.options.players_other,
   groups_other: Site.options.groups_other,
-  groups_empty: Site.options.groups_empty
+  groups_empty: Site.options.groups_empty,
+  players_grid: Site.options.players_grid,
+  groups_grid: Site.options.groups_grid
 })
+
+const grid = computed(() => switches[props.type === 'players' ? 'players_grid' : 'groups_grid'])
 
 const filter = ref('')
 const data = shallowRef<TableArray>()

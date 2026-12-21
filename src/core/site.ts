@@ -31,6 +31,8 @@ const SITE_OPTIONS = {
   groups_other: false,
   players_other: false,
   players_portraits: false,
+  groups_grid: false,
+  players_grid: false,
   always_prev: false,
   migration_allowed: true,
   migration_accepted: false,

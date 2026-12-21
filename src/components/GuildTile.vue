@@ -6,8 +6,8 @@
     <span class="absolute inset-x-0 bottom-0 h-[42%] bg-linear-to-t from-[rgb(9_26_34/0.69)] to-[rgb(9_26_34/0)]" />
     <span class="absolute inset-[3px] rounded border border-line shadow-[0_0_0_1px_rgb(0_0_0/0.35)] group-hover:border-accent group-focus-visible:border-accent" />
     <span class="absolute inset-x-2.5 top-2.5 truncate leading-none font-bold text-[#7fc8e0] uppercase text-shadow-[0_1px_2px_rgb(0_0_0/0.9)]">{{ props.world }}</span>
-    <span class="absolute inset-x-2.5 bottom-[25px] truncate text-base leading-tight font-bold text-shadow-[0_2px_0_rgb(0_0_0/0.6)]">{{ props.name }}</span>
-    <span class="absolute inset-x-2.5 bottom-[10px] truncate text-xs leading-none font-bold text-[#f0c042] uppercase text-shadow-[0_1px_0_rgb(0_0_0/0.6)]">{{ localize(props.members === 1 ? 'member' : 'members', { count: props.members }) }}</span>
+    <span class="absolute inset-x-2.5 truncate text-base leading-tight font-bold text-shadow-[0_2px_0_rgb(0_0_0/0.6)]" :class="props.members === undefined ? 'bottom-[10px]' : 'bottom-[25px]'">{{ props.name }}</span>
+    <span v-if="props.members !== undefined" class="absolute inset-x-2.5 bottom-[10px] truncate text-xs leading-none font-bold text-[#f0c042] uppercase text-shadow-[0_1px_0_rgb(0_0_0/0.6)]">{{ localize(props.members === 1 ? 'member' : 'members', { count: props.members }) }}</span>
   </button>
 </template>
 
@@ -24,9 +24,9 @@ const props = defineProps<{
    */
   name: string
   /**
-   * Number of members
+   * Number of members, shown under the name; without it the name sits at the bottom
    */
-  members: number
+  members?: number
   /**
    * World label shown at the top
    */

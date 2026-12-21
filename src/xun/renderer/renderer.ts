@@ -149,6 +149,15 @@ function compareKeys(a: unknown, b: unknown, descending: boolean) {
   return descending ? -order : order
 }
 
+export function orderEntries(entries: TableEntry[], order: TableQueryOrder) {
+  const keys = entries.map((entry) => order.value(entry))
+  const indexes = entries.map((_, index) => index)
+
+  indexes.sort((a, b) => compareKeys(keys[a], keys[b], order.descending) || a - b)
+
+  return indexes.map((index) => entries[index])
+}
+
 function compareClicked(a: unknown, b: unknown, order: 1 | 2, flip: boolean) {
   const emptyA = isEmptyKey(a)
   const emptyB = isEmptyKey(b)
@@ -636,7 +645,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     const order = this.#query?.order
 
     if (order) {
-      shown = this.#order(shown, order)
+      shown = orderEntries(shown, order)
 
       this.#environment = new TableEnvironment(variables, source, false, shown)
     } else if (rows.sort.length > 0) {
@@ -646,15 +655,6 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     }
 
     return shown
-  }
-
-  #order(entries: TableEntry[], order: TableQueryOrder) {
-    const keys = entries.map((entry) => order.value(entry))
-    const indexes = entries.map((_, index) => index)
-
-    indexes.sort((a, b) => compareKeys(keys[a], keys[b], order.descending) || a - b)
-
-    return indexes.map((index) => entries[index])
   }
 
   #isTrue(expression: BlockExpression, entry: TableEntry) {

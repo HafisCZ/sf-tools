@@ -2718,6 +2718,7 @@
             "message": "Guild has been copied"
         },
         "show_scans": "Show scans",
+        "show_grid": "Show as grid",
         "unlink": "Unlink",
         "search_tables": "Search tables",
         "pinned": "Pinned",
