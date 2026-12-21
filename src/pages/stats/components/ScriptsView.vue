@@ -122,15 +122,15 @@
       <SFHeading level="5" class="mt-2">{{ localize('sidebar.header.actions') }}</SFHeading>
       <SFButton variant="outline" block @click="copyText(content)">
         <SFIcon name="copy" />
-        {{ localize('sidebar.copy') }}
+        {{ localize.global('general.copy') }}
       </SFButton>
       <SFButton variant="outline" block @click="importScript">
         <SFIcon name="file" />
-        {{ localize('sidebar.import') }}
+        {{ localize.global('general.import') }}
       </SFButton>
       <SFButton variant="outline" block @click="Exporter.txt(content, `script_${Exporter.time}`)">
         <SFIcon name="download" />
-        {{ localize('sidebar.export') }}
+        {{ localize.global('general.export') }}
       </SFButton>
     </div>
   </div>
@@ -629,7 +629,7 @@ function importScript() {
 function copyRemoteKey(key: string) {
   void copyText(key)
 
-  useToast({ title: localize('remote_copy_toast.title'), message: localize('remote_copy_toast.message') })
+  useToast({ title: localize.global('general.copy'), message: localize('remote_copy_toast.message') })
 }
 
 function verifyRemoteRequirements() {

@@ -8,8 +8,8 @@
         <FilterInput v-model="filter" :placeholder="localize('filters.types.groups')" :language="language" @change="applyFilter" />
       </div>
       <div class="col-span-3 flex items-start gap-1">
-        <SFTooltip :content="localize('copy.image')">
-          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('copy.image')" :disabled="isSaving && 'loading'" @click="saveImage">
+        <SFTooltip :content="localize.global('general.save_image')">
+          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.save_image')" :disabled="isSaving && 'loading'" @click="saveImage">
             <SFIcon name="file-image" />
           </SFButton>
         </SFTooltip>
@@ -123,7 +123,7 @@ const menuItems = computed((): ContextMenuItem[] => [
     }
   },
   {
-    label: localize('share.title_short'),
+    label: localize.global('general.export'),
     action: (source) => {
       const identifiers = unique([...getSelectedElements().map((element) => element.dataset.id as string), source.dataset.id as string])
       const members = identifiers.flatMap((identifier) => DatabaseManager.Groups[identifier].List.flatMap((group) => group.Members))

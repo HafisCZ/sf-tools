@@ -208,7 +208,7 @@ export async function deleteEntries(timestamps: number[], instances: RawEntity[]
           items
         }),
         message: localize('delete_message'),
-        confirm: localize('delete'),
+        confirm: localize.global('general.delete'),
         cancel: localize.global('dialog.shared.cancel')
       },
       {

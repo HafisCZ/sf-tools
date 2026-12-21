@@ -11,9 +11,9 @@
       </SFTooltip>
     </div>
     <div class="grid grid-cols-3 gap-3.5">
-      <SFSelect ref="class-ref" v-model="classId" :label="localize('class')" :options="classOptions" readonly />
+      <SFSelect ref="class-ref" v-model="classId" :label="localize.global('general.class')" :options="classOptions" readonly />
       <SFNumber ref="level-ref" v-model="level" :label="localize.global('general.level')" readonly centered />
-      <SFInput ref="health-ref" v-model="health" :label="localize.global('stats.player.health')" readonly class="text-center" />
+      <SFInput ref="health-ref" v-model="health" :label="localize.global('general.health')" readonly class="text-center" />
     </div>
     <div class="grid grid-cols-5 gap-3.5">
       <SFNumber ref="strength-ref" v-model="strength" :label="localize.global('general.attribute1')" readonly centered />

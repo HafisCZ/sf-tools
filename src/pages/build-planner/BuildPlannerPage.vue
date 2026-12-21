@@ -25,13 +25,13 @@
       </template>
       <template #actions>
         <SFButton variant="outline" :disabled="isEmpty" @click="resetPlan">{{ localize('reset') }}</SFButton>
-        <SFTooltip :content="localize('copy_image')">
-          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('copy_image')" :disabled="isCopying ? 'loading' : isEmpty" @click="copy">
+        <SFTooltip :content="localize.global('general.copy_image')">
+          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.copy_image')" :disabled="isCopying ? 'loading' : isEmpty" @click="copy">
             <SFIcon name="file-image" badge="copy-solid" />
           </SFButton>
         </SFTooltip>
-        <SFTooltip :content="localize('save_image')">
-          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('save_image')" :disabled="isSaving ? 'loading' : isEmpty" @click="save">
+        <SFTooltip :content="localize.global('general.save_image')">
+          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.save_image')" :disabled="isSaving ? 'loading' : isEmpty" @click="save">
             <SFIcon name="file-image" badge="arrow-down" />
           </SFButton>
         </SFTooltip>
@@ -161,7 +161,7 @@ const { submit: copy, isSubmitting: isCopying } = useSubmit(async () => {
   // Safari only allows the clipboard write if it starts within the click, so the image goes in as a promise
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': drawPlan() })])
 
-  useSuccessToast(localize('copy_image_toast.title'), localize('copy_image_toast.message'))
+  useSuccessToast(localize.global('general.copy'), localize.global('general.image_copied'))
 })
 
 // A start level is wrong when the building it depends on is too low for it

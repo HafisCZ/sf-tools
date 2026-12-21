@@ -6,12 +6,12 @@
           <th class="cursor-pointer px-2.5 py-2 text-center" :aria-label="localize('selected.text')" @click="emit('mark-all')">
             <SFIcon name="circle-half-stroke" />
           </th>
-          <th class="w-[16%] px-2.5 py-2 text-center">{{ localize('timestamp') }}</th>
+          <th class="w-[16%] px-2.5 py-2 text-center">{{ localize.global('general.timestamp') }}</th>
           <th class="w-[12%] px-2.5 py-2 text-center">{{ localize('prefix') }}</th>
-          <th class="w-[8%] px-2.5 py-2 text-center">{{ localize('type') }}</th>
+          <th class="w-[8%] px-2.5 py-2 text-center">{{ localize.global('general.type') }}</th>
           <th class="w-[17%] px-2.5 py-2">{{ localize('name') }}</th>
           <th class="w-[20%] px-2.5 py-2">{{ localize('group') }}</th>
-          <th class="w-[17%] px-2.5 py-2">{{ localize('tags.multiple') }}</th>
+          <th class="w-[17%] px-2.5 py-2">{{ localize.global('general.tags') }}</th>
         </tr>
       </thead>
       <tbody>

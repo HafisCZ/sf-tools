@@ -67,7 +67,7 @@
           </div>
           <SimulatorSettings ref="settings-ref" storage-key="underworld_sim" :default-threads="4" :default-iterations="10000" class="col-span-7" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : isLogging || !canSimulate" class="col-span-5" @click="simulate">
-            {{ localize.global('simulator.simulate') }}
+            {{ localize.global('general.simulate') }}
           </SFButton>
         </div>
 
@@ -75,7 +75,7 @@
           <template #header>
             <SFTableRow>
               <SFTableHeader align="center" class="w-12">#</SFTableHeader>
-              <SFTableHeader align="center" class="w-20">{{ localize.global('editor.class') }}</SFTableHeader>
+              <SFTableHeader align="center" class="w-20">{{ localize.global('general.class') }}</SFTableHeader>
               <SFTableHeader align="center" class="w-16">{{ localize.global('general.level') }}</SFTableHeader>
               <SFTableHeader>{{ localize.global('editor.name') }}</SFTableHeader>
               <SFTableHeader align="center">{{ localize.global('simulator.win_chance') }}</SFTableHeader>

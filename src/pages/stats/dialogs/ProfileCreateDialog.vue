@@ -118,7 +118,7 @@ const isValid = useComponentValidation(
   useTemplateRef('group-secondary-ref')
 )
 
-const slotOptions = computed<SelectOption[]>(() => [{ value: '', label: localize('default') }, ...[1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: String(value) }))])
+const slotOptions = computed<SelectOption[]>(() => [{ value: '', label: localize.global('general.default') }, ...[1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: String(value) }))])
 
 const MODES = ['equals', 'above', 'below', 'between']
 

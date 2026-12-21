@@ -16,7 +16,7 @@
           <SFTableRow>
             <SFTableHeader>{{ localize('floors.floor') }}</SFTableHeader>
             <SFTableHeader>{{ localize.global('general.level') }}</SFTableHeader>
-            <SFTableHeader>{{ localize('floors.chance') }}</SFTableHeader>
+            <SFTableHeader>{{ localize.global('general.win_chance') }}</SFTableHeader>
             <SFTableHeader align="right">{{ localize('table.remaining') }}</SFTableHeader>
             <SFTableHeader align="right">{{ localize('table.beatable') }}</SFTableHeader>
             <SFTableHeader align="right" class="pr-4">{{ localize('table.mushrooms') }}</SFTableHeader>

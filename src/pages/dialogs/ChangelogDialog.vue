@@ -4,7 +4,7 @@
 
     <template #buttons>
       <SFButton block @click="accept">
-        {{ localize('continue') }}
+        {{ localize.global('dialog.shared.continue') }}
       </SFButton>
     </template>
   </SFDialog>

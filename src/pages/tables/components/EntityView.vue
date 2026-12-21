@@ -14,8 +14,8 @@
       <template #controls>
         <TableControls v-model:timestamp="source.timestamp" v-model:reference="source.reference" :workspace="workspace" :identifier="props.identifier" :options="timestampOptions" class="gap-3" @change="load">
           <template #buttons>
-            <SFTooltip :content="localize('copy_simulator')">
-              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('copy_simulator')" :disabled="isCopying && 'loading'" @click="copyGuild">
+            <SFTooltip :content="localize.global('general.copy_simulator')">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.copy_simulator')" :disabled="isCopying && 'loading'" @click="copyGuild">
                 <SFIcon name="copy-solid" />
               </SFButton>
             </SFTooltip>
@@ -139,7 +139,7 @@ const values = computed((): GuildValue[] => [
 const { submit: copyGuild, isSubmitting: isCopying } = useSubmit(async function () {
   await copyJson(getGuildSimulatorData(props.identifier, source.timestamp))
 
-  useSuccessToast(localize('copy_guild_toast.title'), localize('copy_guild_toast.message'))
+  useSuccessToast(localize.global('general.copy'), localize('copy_guild_toast.message'))
 })
 
 load()

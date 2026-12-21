@@ -10,7 +10,7 @@
         {{ localize.global('dialog.shared.cancel') }}
       </SFButton>
       <SFButton variant="primary" block class="uppercase" @click="exportFile">
-        {{ localize('export') }}
+        {{ localize.global('general.export') }}
       </SFButton>
     </template>
   </SFDialog>

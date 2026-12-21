@@ -8,7 +8,7 @@
         </div>
       </template>
       <template #details>
-        <PlayerDetailValue :value="localize.global('stats.player.level', { level: player.Level })" :read="(scan) => scan.Level" :title="localize.global('general.level')" class="text-sm leading-none font-bold text-[#f0c042] uppercase" />
+        <PlayerDetailValue :value="localize.global('general.level_value', { level: player.Level })" :read="(scan) => scan.Level" :title="localize.global('general.level')" class="text-sm leading-none font-bold text-[#f0c042] uppercase" />
         <span class="text-xs leading-none text-muted">{{ localize.global('stats.player.xp', { xp: formatSpacedNumber(player.XP), next: formatSpacedNumber(player.XPNext) }) }}</span>
       </template>
       <template #controls>

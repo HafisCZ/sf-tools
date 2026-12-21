@@ -29,7 +29,7 @@ export function askDelete(table: SavedTable) {
       {
         title: localize('delete_title', { name: table.configuration.name }),
         message: localize('delete_message'),
-        confirm: localize('delete'),
+        confirm: localize.global('general.delete'),
         cancel: localize.global('dialog.shared.cancel')
       },
       {

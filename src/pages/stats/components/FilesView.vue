@@ -3,12 +3,12 @@
     <section class="col-span-3 self-start rounded-md bg-surface p-3.5" :aria-labelledby="filtersTitleId">
       <SFHeading :id="filtersTitleId" level="3" class="mb-4">{{ localize('titles.filters') }}</SFHeading>
       <div v-if="advanced" class="flex flex-col gap-3 text-xs">
-        <SFSelect v-model="typeFilter" :label="localize('filters.type')" :options="typeOptions" search />
-        <SFMultiSelect v-model="timestampFilter" :label="`${localize('filters.timestamp')} (${timestampOptions.length} ${localize('filters.n_unique')})`" :options="timestampOptions" :placeholder="localize('filters.any')" search />
-        <SFMultiSelect v-model="playerFilter" :label="`${localize('filters.player')} (${playerOptions.length} ${localize('filters.n_unique')})`" :options="playerOptions" :placeholder="localize('filters.any')" search />
-        <SFMultiSelect v-model="groupFilter" :label="`${localize('filters.group')} (${groupOptions.length - 1} ${localize('filters.n_unique')})`" :options="groupOptions" :placeholder="localize('filters.any')" search />
+        <SFSelect v-model="typeFilter" :label="localize.global('general.type')" :options="typeOptions" search />
+        <SFMultiSelect v-model="timestampFilter" :label="`${localize.global('general.timestamp')} (${timestampOptions.length} ${localize('filters.n_unique')})`" :options="timestampOptions" :placeholder="localize('filters.any')" search />
+        <SFMultiSelect v-model="playerFilter" :label="`${localize.global('general.player')} (${playerOptions.length} ${localize('filters.n_unique')})`" :options="playerOptions" :placeholder="localize('filters.any')" search />
+        <SFMultiSelect v-model="groupFilter" :label="`${localize.global('general.guild')} (${groupOptions.length - 1} ${localize('filters.n_unique')})`" :options="groupOptions" :placeholder="localize('filters.any')" search />
         <SFMultiSelect v-model="prefixFilter" :label="`${localize('filters.prefix')} (${prefixOptions.length} ${localize('filters.n_unique')})`" :options="prefixOptions" :placeholder="localize('filters.any')" search />
-        <SFMultiSelect v-model="tagsFilter" :label="`${localize('filters.tags')} (${tagOptions.length - 1} ${localize('filters.n_unique')})`" :options="tagOptions" :placeholder="localize('filters.any')" search />
+        <SFMultiSelect v-model="tagsFilter" :label="`${localize.global('general.tags')} (${tagOptions.length - 1} ${localize('filters.n_unique')})`" :options="tagOptions" :placeholder="localize('filters.any')" search />
         <SFSelect v-model="ownershipFilter" :label="localize('filters.ownership')" :options="ownershipOptions" search />
         <SFMultiSelect v-if="showHidden" v-model="hiddenFilter" :label="localize('filters.hidden')" :options="hiddenOptions" :placeholder="localize('filters.any')" search />
       </div>
@@ -45,7 +45,7 @@
       </SFButton>
       <SFButton variant="outline" block :disabled="!canTag" @click="tagSelected">
         <SFIcon name="tags" />
-        {{ localize('tags.multiple') }}
+        {{ localize.global('general.tags') }}
       </SFButton>
       <div class="flex gap-1">
         <SFTooltip :content="localize('hide.tooltip')">
@@ -185,8 +185,8 @@ const mergeTimestamps = computed(() => (advanced.value ? unique(Array.from(selec
 
 const typeOptions = computed<SelectOption[]>(() => [
   { value: '0', label: localize('filters.any') },
-  { value: '1', label: localize('filters.player') },
-  { value: '2', label: localize('filters.group') }
+  { value: '1', label: localize.global('general.player') },
+  { value: '2', label: localize.global('general.guild') }
 ])
 
 const ownershipOptions = computed<SelectOption[]>(() => [

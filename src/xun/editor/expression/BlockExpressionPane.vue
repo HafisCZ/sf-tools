@@ -20,10 +20,10 @@
       </div>
     </div>
     <div class="absolute right-4 bottom-4 flex overflow-hidden rounded-md border border-line bg-surface">
-      <SFButton variant="ghost" icon class="rounded-none!" :aria-label="localize('zoom_out')" :title="localize('zoom_out')" :disabled="zoom <= ZOOM_MINIMUM" @click="changeZoom(-1)">
+      <SFButton variant="ghost" icon class="rounded-none!" :aria-label="localize.global('general.zoom_out')" :title="localize.global('general.zoom_out')" :disabled="zoom <= ZOOM_MINIMUM" @click="changeZoom(-1)">
         <SFIcon name="minus" />
       </SFButton>
-      <SFButton variant="ghost" icon class="rounded-none!" :aria-label="localize('zoom_in')" :title="localize('zoom_in')" :disabled="zoom >= ZOOM_MAXIMUM" @click="changeZoom(1)">
+      <SFButton variant="ghost" icon class="rounded-none!" :aria-label="localize.global('general.zoom_in')" :title="localize.global('general.zoom_in')" :disabled="zoom >= ZOOM_MAXIMUM" @click="changeZoom(1)">
         <SFIcon name="plus" />
       </SFButton>
     </div>
@@ -191,7 +191,7 @@ const menuItems = computed((): DropdownItem[] => {
     { label: localize('save_as_variable'), disabled: !workspace.canSaveVariable(block), action: () => workspace.saveVariable(id) },
     { label: localize('save_as_function'), disabled: !workspace.canSaveFunction(block), action: () => workspace.saveFunction(id) },
     { type: 'divider' },
-    { label: localize('delete_block'), action: () => workspace.deleteBlock(id) }
+    { label: localize.global('general.delete'), action: () => workspace.deleteBlock(id) }
   ]
 })
 

@@ -17,14 +17,14 @@
       </div>
 
       <div v-show="props.model" class="grid grid-cols-3 gap-3.5 border-t border-line pt-3.5">
-        <SFInput :model-value="stats.class" :label="localize.global('editor.class')" readonly class="text-center" />
-        <SFInput :model-value="stats.health" :label="localize('editor.health')" readonly class="text-center" />
+        <SFInput :model-value="stats.class" :label="localize.global('general.class')" readonly class="text-center" />
+        <SFInput :model-value="stats.health" :label="localize.global('general.health')" readonly class="text-center" />
         <SFInput :model-value="stats.attribute" :label="localize('editor.attribute')" readonly class="text-center" />
         <SFInput :model-value="stats.defense" :label="localize('editor.defense')" readonly class="text-center" />
         <SFInput :model-value="stats.luck" :label="localize.global('general.attribute5')" readonly class="text-center" />
         <SFInput :model-value="stats.skip" :label="localize('editor.skip')" readonly class="text-center" />
         <SFInput :model-value="stats.chance" :label="localize('editor.crit')" readonly class="text-center" />
-        <SFInput :model-value="stats.damage" :label="localize('editor.damage')" readonly class="text-center" />
+        <SFInput :model-value="stats.damage" :label="localize.global('general.damage')" readonly class="text-center" />
         <SFInput :model-value="stats.critical" :label="localize('editor.critical_bonus')" readonly class="text-center" />
       </div>
     </div>

@@ -35,14 +35,14 @@
           </template>
           <SFButton variant="ghost" size="sm" @click="emit('copy', read())">
             <SFIcon name="copy" />
-            {{ localize('copy') }}
+            {{ localize.global('general.copy') }}
           </SFButton>
         </div>
       </div>
 
       <SFInput v-if="!props.nameHidden" ref="name-ref" v-model="name" :label="localize('name')" :readonly="props.nameReadonly" />
       <div class="grid grid-cols-5 gap-3.5">
-        <SFSelect v-if="!props.classHidden" ref="class-ref" v-model="classId" :label="localize('class')" :options="classOptions" search :readonly="props.companion || isCharacterMode || props.classReadonly" class="col-span-3" />
+        <SFSelect v-if="!props.classHidden" ref="class-ref" v-model="classId" :label="localize.global('general.class')" :options="classOptions" search :readonly="props.companion || isCharacterMode || props.classReadonly" class="col-span-3" />
         <div :class="props.classHidden ? 'col-span-5' : 'col-span-2'">
           <SFNumber ref="level-ref" v-model="level" :label="localize.global('general.level')" placeholder="1 - 999" required :min="1" :max="999" :step="1" centered :readonly="props.companion" />
         </div>

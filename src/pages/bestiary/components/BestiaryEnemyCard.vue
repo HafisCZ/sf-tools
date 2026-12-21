@@ -5,8 +5,8 @@
       <img :src="`/res/monsters/${props.monster}.webp`" alt="" loading="lazy" class="absolute top-[4%] left-1/2 h-[92%] -translate-x-1/2 rounded-md border-2 border-line object-contain" />
       <span v-if="props.boss" class="absolute top-2 left-2 min-w-6 rounded bg-dialog/85 px-1.5 py-0.5 text-center text-xs font-bold">{{ props.boss.pos }}</span>
       <div v-if="props.boss" class="absolute top-2 right-2 rounded bg-dialog/85">
-        <SFTooltip :content="localize('copy')">
-          <SFButton variant="ghost" size="sm" icon :aria-label="localize('copy')" @click="copy">
+        <SFTooltip :content="localize.global('general.copy_simulator')">
+          <SFButton variant="ghost" size="sm" icon :aria-label="localize.global('general.copy_simulator')" @click="copy">
             <SFIcon :name="copied ? 'check' : 'copy'" />
           </SFButton>
         </SFTooltip>
@@ -36,7 +36,7 @@
           <img :src="getClassImageUrl(props.boss.class)" alt="" class="size-[22px] object-contain" />
           <span>{{ localize.global(`general.class${props.boss.class}`) }}</span>
         </div>
-        <span>{{ localize('level', { level: props.boss.level }) }}</span>
+        <span>{{ localize.global('general.level_value', { level: props.boss.level }) }}</span>
       </div>
       <div>
         <div v-for="row in rows" :key="row.label" class="flex gap-2 border-t border-line py-1 leading-5">
@@ -148,7 +148,7 @@ const rows = computed(() => {
     { label: localize.global('general.attribute3'), value: formatSpacedNumber(boss.int) },
     { label: localize.global('general.attribute4'), value: formatSpacedNumber(boss.con) },
     { label: localize.global('general.attribute5'), value: formatSpacedNumber(boss.lck) },
-    { label: localize('health'), value: formatSpacedNumber(boss.health) },
+    { label: localize.global('general.health'), value: formatSpacedNumber(boss.health) },
     { label: localize('weapon_range'), value: `${formatSpacedNumber(boss.min)}-${formatSpacedNumber(boss.max)}` }
   ]
 

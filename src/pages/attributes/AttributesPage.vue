@@ -179,7 +179,7 @@
           </SFInput>
 
           <SFNumber v-model="expeditionTower" :min="0" :max="100" :step="1">
-            <template #label><SFPing color="blue" /> {{ localize('expeditions.tower') }}</template>
+            <template #label><SFPing color="blue" /> {{ localize.global('general.tower') }}</template>
           </SFNumber>
           <SFNumber v-model="expeditionGuildGold" :min="0" :max="200" :step="1">
             <template #label><SFPing color="blue" /> {{ localize('expeditions.group_gold') }}</template>
@@ -233,7 +233,7 @@
           </SFInput>
 
           <SFNumber v-model="questTower" :min="0" :max="100" :step="1">
-            <template #label><SFPing color="blue" /> {{ localize('quests.tower') }}</template>
+            <template #label><SFPing color="blue" /> {{ localize.global('general.tower') }}</template>
           </SFNumber>
           <SFNumber v-model="questGuildGold" :min="0" :max="200" :step="1">
             <template #label><SFPing color="blue" /> {{ localize('quests.group_gold') }}</template>

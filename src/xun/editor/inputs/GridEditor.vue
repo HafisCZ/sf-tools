@@ -37,11 +37,11 @@
     </div>
     <div class="flex items-center justify-end gap-2 px-5">
       <div class="mr-auto -ml-2 flex items-center">
-        <SFButton variant="ghost" size="sm" icon :aria-label="localize('zoom_out')" :title="localize('zoom_out')" @click="changeZoom(-ZOOM_STEP)">
+        <SFButton variant="ghost" size="sm" icon :aria-label="localize.global('general.zoom_out')" :title="localize.global('general.zoom_out')" @click="changeZoom(-ZOOM_STEP)">
           <SFIcon name="minus" />
         </SFButton>
         <SFButton variant="ghost" size="sm" class="min-w-13 px-1! font-normal! text-muted!" :aria-label="localize('zoom_reset')" :title="localize('zoom_reset')" @click="resetView">{{ Math.round(zoom * 100) }}%</SFButton>
-        <SFButton variant="ghost" size="sm" icon :aria-label="localize('zoom_in')" :title="localize('zoom_in')" @click="changeZoom(ZOOM_STEP)">
+        <SFButton variant="ghost" size="sm" icon :aria-label="localize.global('general.zoom_in')" :title="localize.global('general.zoom_in')" @click="changeZoom(ZOOM_STEP)">
           <SFIcon name="plus" />
         </SFButton>
       </div>

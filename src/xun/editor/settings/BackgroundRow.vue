@@ -50,6 +50,6 @@ const color = useModelField(background, 'value')
 const fallback = computed(() => {
   const value = getInherited(props.parents)
 
-  return value === EXPRESSION ? 'fx' : typeof value === 'string' ? value : localize('default')
+  return value === EXPRESSION ? 'fx' : typeof value === 'string' ? value : localize.global('general.default')
 })
 </script>

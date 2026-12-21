@@ -18,8 +18,8 @@
     </SettingsGroup>
     <template v-if="slot.content.kind === 'value'">
       <SettingsGroup id="column-change" v-model:enabled="changeShown" :title="localize('change')" :summary="column.change.shown ? localize(`position_${column.change.position}`) : undefined" :editor="props.editor">
-        <SettingsRow :label="localize('position')">
-          <SFSelect v-model="changePosition" size="sm" :options="positionOptions" :aria-label="localize('position')" />
+        <SettingsRow :label="localize.global('general.position')">
+          <SFSelect v-model="changePosition" size="sm" :options="positionOptions" :aria-label="localize.global('general.position')" />
         </SettingsRow>
         <div class="flex justify-between gap-2">
           <SFCheckbox v-model="changeBrackets" :label="localize('change_brackets')" />
@@ -38,7 +38,7 @@
           <SFInput v-model="emptyText" size="sm" :aria-label="localize('text')" />
         </SettingsRow>
         <SettingsRow :label="localize('background')" :changed="column.empty.background !== null" @reset="emptyBackground = null">
-          <SFColor v-model="emptyBackground" size="sm" :fallback="localize('default')" :aria-label="localize('background')" />
+          <SFColor v-model="emptyBackground" size="sm" :fallback="localize.global('general.default')" :aria-label="localize('background')" />
         </SettingsRow>
       </SettingsGroup>
     </template>

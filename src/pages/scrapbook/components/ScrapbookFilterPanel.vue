@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4">
-    <SFInput v-model="search" type="search" :label="localize('filter.search')" />
+    <SFInput v-model="search" type="search" :label="localize.global('general.search')" />
     <SFRadioGroup v-model="status" :label="localize('filter.status')" :options="statusOptions" />
     <SFSelect v-model="wornBy" :label="localize('filter.worn_by')" :options="wornByOptions" />
     <fieldset class="flex flex-col">

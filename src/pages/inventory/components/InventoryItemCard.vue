@@ -58,7 +58,7 @@
             <img :src="`/res/rune${props.item.RuneType}.png`" alt="" class="-mt-1.5 -mr-1 -mb-2 -ml-1 inline-block size-[2em] max-w-none align-baseline" />
           </span>
           <span v-if="props.item.Upgrades">
-            <span class="font-bold">{{ localize('item.upgrades') }}</span>
+            <span class="font-bold">{{ localize.global('general.upgrades') }}</span>
             {{ props.item.Upgrades }}/20
           </span>
         </span>

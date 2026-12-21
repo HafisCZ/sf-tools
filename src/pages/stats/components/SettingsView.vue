@@ -23,11 +23,11 @@
           </SFButton>
           <SFButton variant="outline" block @click="importLinks">
             <SFIcon name="file-import" />
-            {{ localize('links.import') }}
+            {{ localize.global('general.import') }}
           </SFButton>
           <SFButton variant="outline" block @click="exportLinks">
             <SFIcon name="file-export" />
-            {{ localize('links.export') }}
+            {{ localize.global('general.export') }}
           </SFButton>
         </div>
       </div>

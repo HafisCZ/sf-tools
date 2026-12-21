@@ -20,7 +20,7 @@
       <SFHeading level="1" class="col-span-4 col-start-7 text-center">Pet Simulator</SFHeading>
       <div class="col-span-3 col-start-14 flex justify-end gap-2">
         <SFButton variant="outline" :disabled="isSimulating ? 'loading' : isRunning || !canSimulate" @click="simulate">
-          {{ localize('simulate') }}
+          {{ localize.global('general.simulate') }}
         </SFButton>
         <SFDropdown :items="generateItems" :label="localize('generate.one')" variant="outline" float="left" :disabled="isGenerating ? 'loading' : isRunning || !canGenerate">
           <SFIcon name="table-cells" />
@@ -37,7 +37,7 @@
       <PetPicker v-model="picks[0]" @update:model-value="synchronizePick" />
       <div class="flex min-w-[120px] flex-col items-center transition-opacity" :class="{ 'opacity-50': result !== null && isResultOutdated }">
         <span class="text-2xl leading-8 font-bold" :class="result === null ? 'text-faint' : 'text-white'">{{ result === null ? '-' : formatPetChance(result) }}</span>
-        <span class="text-xs font-bold text-muted">{{ localize('win_chance') }}</span>
+        <span class="text-xs font-bold text-muted">{{ localize.global('general.win_chance') }}</span>
       </div>
       <PetPicker v-model="picks[1]" />
     </div>

@@ -67,7 +67,7 @@
           <SFSelect :model-value="String(getGem(slot).type)" :label="localize('gem')" :options="gemOptions" @update:model-value="(value) => changeGem(slot, Number(value), getGem(slot).value)" />
           <SFNumber :model-value="getGem(slot).value" :label="localize('gem_value')" :min="0" :step="1" :readonly="getGem(slot).type === 0" centered @update:model-value="(value) => changeGem(slot, getGem(slot).type, value ?? 0)" />
           <SFSelect :model-value="String(getEnchantment(slot))" :label="localize('enchantment')" :options="yesNoOptions" @update:model-value="(value) => changeEdit(slot, { enchantment: value === 'true' })" />
-          <SFNumber :model-value="getItem(slot).Upgrades" :label="localize('upgrades')" :min="0" :max="MAXIMUM_UPGRADES" :step="1" centered @update:model-value="(value) => changeEdit(slot, { upgrades: Math.min(value ?? 0, MAXIMUM_UPGRADES) })" />
+          <SFNumber :model-value="getItem(slot).Upgrades" :label="localize.global('general.upgrades')" :min="0" :max="MAXIMUM_UPGRADES" :step="1" centered @update:model-value="(value) => changeEdit(slot, { upgrades: Math.min(value ?? 0, MAXIMUM_UPGRADES) })" />
         </div>
       </div>
     </div>

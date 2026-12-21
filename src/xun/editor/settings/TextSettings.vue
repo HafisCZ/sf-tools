@@ -113,7 +113,7 @@ const foregroundFallback = computed(() => {
   return value === EXPRESSION ? 'fx' : (value ?? localize('auto'))
 })
 
-const unsetOption = computed((): SelectOption<typeof INHERIT> => ({ value: INHERIT, label: localize(props.base ? 'default' : 'inherit') }))
+const unsetOption = computed((): SelectOption<typeof INHERIT> => ({ value: INHERIT, label: props.base ? localize.global('general.default') : localize('inherit') }))
 
 const weightOptions = computed((): SelectOption<TableWeight | typeof INHERIT>[] => [unsetOption.value, { value: 'regular', label: localize('regular') }, { value: 'bold', label: localize('bold') }])
 

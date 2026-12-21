@@ -1,7 +1,7 @@
 <template>
   <SFDropdownMenu :anchor="props.anchor" :width="348" :max-height="480" float="left" position="bottom" @close="emit('close')">
     <div class="sticky -top-1 z-10 -mx-1 -mt-1 border-b border-line bg-surface p-1">
-      <SFInput v-model="query" type="search" :aria-label="localize('search_values')" :placeholder="localize('search_values')" @keydown.enter.prevent="selectFirst" />
+      <SFInput v-model="query" type="search" :aria-label="localize.global('general.search')" :placeholder="localize.global('general.search')" @keydown.enter.prevent="selectFirst" />
     </div>
     <ul ref="list-ref" role="menu" class="flex flex-col py-1">
       <li v-for="option in shownOptions" :key="option.value" role="none">

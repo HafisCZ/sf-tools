@@ -77,7 +77,7 @@ const description = computed(() => {
   if (props.guild) {
     const total = (props.entry as GroupModel).MembersTotal
 
-    return localize(total === 1 ? 'member' : 'members', { count: total })
+    return localize.global(total === 1 ? 'general.members_one' : 'general.members_many', { count: total })
   } else {
     return `${localize.global('general.level')} ${player.value.Level}`
   }

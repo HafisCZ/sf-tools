@@ -11,8 +11,8 @@
               <span class="block text-faint">v{{ isNaN(entry.version) ? 1 : entry.version }} - {{ localize('item.description', { change: formatDate(entry.timestamp), expire: formatDate(entry.timestamp + ScriptArchive.DATA_LIFETIME) }) }}</span>
             </span>
           </button>
-          <SFTooltip :content="localize.global('editor.copy')">
-            <button type="button" class="mr-4 cursor-pointer text-lg text-faint outline-none hover:text-white focus-visible:text-white" :aria-label="localize.global('editor.copy')" @click="copyEntry(entry.content)">
+          <SFTooltip :content="localize.global('general.copy')">
+            <button type="button" class="mr-4 cursor-pointer text-lg text-faint outline-none hover:text-white focus-visible:text-white" :aria-label="localize.global('general.copy')" @click="copyEntry(entry.content)">
               <SFIcon name="copy" />
             </button>
           </SFTooltip>

@@ -5,13 +5,13 @@
         <div class="flex min-w-0 flex-1 flex-col gap-3">
           <FilterInput v-model="filter" :placeholder="isPhone ? localize('filter_short') : localize('filter')" :language="language" class="max-w-160" @change="applyFilter" />
           <div class="flex h-9.5 items-center gap-1">
-            <SFTooltip :content="localize('tags')">
-              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('tags')" :disabled="selected.size === 0" @click="tagSelected">
+            <SFTooltip :content="localize.global('general.tags')">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.tags')" :disabled="selected.size === 0" @click="tagSelected">
                 <SFIcon name="tags" />
               </SFButton>
             </SFTooltip>
-            <SFTooltip :content="localize('export')">
-              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('export')" :disabled="selected.size === 0" @click="exportSelected">
+            <SFTooltip :content="localize.global('general.export')">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.export')" :disabled="selected.size === 0" @click="exportSelected">
                 <SFIcon name="download" />
               </SFButton>
             </SFTooltip>
@@ -25,8 +25,8 @@
                 <SFIcon name="object-group" />
               </SFButton>
             </SFTooltip>
-            <SFTooltip :content="localize('delete')">
-              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :class="{ 'text-danger!': selected.size > 0 }" :aria-label="localize('delete')" :disabled="isDeleting ? 'loading' : selected.size === 0" @click="deleteSelected">
+            <SFTooltip :content="localize.global('general.delete')">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :class="{ 'text-danger!': selected.size > 0 }" :aria-label="localize.global('general.delete')" :disabled="isDeleting ? 'loading' : selected.size === 0" @click="deleteSelected">
                 <SFIcon name="trash-can" />
               </SFButton>
             </SFTooltip>
@@ -133,11 +133,11 @@ const tabs: SelectOption<ScansTab>[] = [
   },
   {
     value: 'players',
-    label: localize('players')
+    label: localize.global('general.players')
   },
   {
     value: 'guilds',
-    label: localize('guilds')
+    label: localize.global('general.guilds')
   }
 ]
 

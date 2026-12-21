@@ -20,7 +20,7 @@
         <div class="grid grid-cols-3 gap-3.5">
           <SimulatorSettings ref="settings-ref" storage-key="hellevator_sim" :default-threads="4" :default-iterations="10000" class="col-span-2" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : isLogging || !isValid" @click="simulate">
-            {{ localize.global('simulator.simulate') }}
+            {{ localize.global('general.simulate') }}
           </SFButton>
         </div>
         <div class="mt-3.5 grid grid-cols-3 gap-3.5">
@@ -32,7 +32,7 @@
           <template #header>
             <SFTableRow>
               <SFTableHeader align="center" class="w-[12.5%]">#</SFTableHeader>
-              <SFTableHeader align="center" class="w-[18.75%]">{{ localize.global('editor.class') }}</SFTableHeader>
+              <SFTableHeader align="center" class="w-[18.75%]">{{ localize.global('general.class') }}</SFTableHeader>
               <SFTableHeader align="center" class="w-[18.75%]">{{ localize('element') }}</SFTableHeader>
               <SFTableHeader align="center" class="w-[18.75%]">{{ localize.global('general.level') }}</SFTableHeader>
               <SFTableHeader align="center">{{ localize.global('simulator.win_chance') }}</SFTableHeader>

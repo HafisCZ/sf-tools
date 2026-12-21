@@ -1,13 +1,13 @@
 <template>
   <SFDialog :title="localize('results')" size="md" close-via-button :dismissible="!pinned" @close="emit('close')">
     <template #actions>
-      <SFTooltip :content="localize('copy_image')">
-        <SFButton variant="ghost" icon :aria-label="localize('copy_image')" :disabled="isCopying && 'loading'" @click="copy">
+      <SFTooltip :content="localize.global('general.copy_image')">
+        <SFButton variant="ghost" icon :aria-label="localize.global('general.copy_image')" :disabled="isCopying && 'loading'" @click="copy">
           <SFIcon name="file-image" badge="copy-solid" />
         </SFButton>
       </SFTooltip>
-      <SFTooltip :content="localize.global('stats.copy.image')">
-        <SFButton variant="ghost" icon :aria-label="localize.global('stats.copy.image')" :disabled="isSaving && 'loading'" @click="save">
+      <SFTooltip :content="localize.global('general.save_image')">
+        <SFButton variant="ghost" icon :aria-label="localize.global('general.save_image')" :disabled="isSaving && 'loading'" @click="save">
           <SFIcon name="file-image" badge="arrow-down" />
         </SFButton>
       </SFTooltip>
@@ -26,14 +26,14 @@
       <div class="grid grid-cols-[3rem_minmax(0,1fr)_3rem_minmax(0,1fr)_22%] items-center gap-x-3 pb-1 pl-2 text-xs font-bold text-muted">
         <span class="col-span-2">{{ localize('editor.pet') }}</span>
         <span class="col-span-2">{{ localize('editor.habitat_boss') }}</span>
-        <span class="text-center">{{ localize('win_chance') }}</span>
+        <span class="text-center">{{ localize.global('general.win_chance') }}</span>
       </div>
       <div v-for="(result, index) in props.results" :key="index" class="grid grid-cols-[3rem_minmax(0,1fr)_3rem_minmax(0,1fr)_22%] items-center gap-x-3 py-2.5 pl-2">
         <img :src="getPetImageUrl(result.pet)" alt="" class="size-12 object-contain" />
         <div class="min-w-0">
           <div class="text-xs">
             <span :class="PET_ELEMENTS[result.pet.Type].text">{{ localize(`types.${result.pet.Type}`) }}</span>
-            <span class="text-muted"> · {{ localize('details.level', { level: result.pet.Level }) }}</span>
+            <span class="text-muted"> · {{ localize.global('general.level_value', { level: result.pet.Level }) }}</span>
           </div>
           <div class="truncate text-base">{{ getPetName(result.pet) }}</div>
         </div>
@@ -100,7 +100,7 @@ const { submit: copy, isSubmitting: isCopying } = useSubmit(async () => {
   // Safari only allows the clipboard write if it starts within the click, so the image goes in as a promise
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': drawResults(listElement.value.clientWidth) })])
 
-  useSuccessToast(localize('copy_image_toast.title'), localize('copy_image_toast.message'))
+  useSuccessToast(localize.global('general.copy'), localize.global('general.image_copied'))
 })
 
 async function drawResults(width: number) {
@@ -118,7 +118,7 @@ async function drawResults(width: number) {
     padding: { top: 8, left: 8 },
     rows: [
       {
-        cells: [label(localize('editor.pet')), null, label(localize('editor.habitat_boss')), null, label(localize('win_chance'))],
+        cells: [label(localize('editor.pet')), null, label(localize('editor.habitat_boss')), null, label(localize.global('general.win_chance'))],
         padding: { bottom: 4 }
       },
       ...props.results.map(({ pet, boss, chance }): CanvasGridRow => ({
@@ -131,7 +131,7 @@ async function drawResults(width: number) {
                 height: smallHeight,
                 items: [
                   { text: localize(`types.${pet.Type}`), font: '12px Lato', color: PET_ELEMENTS[pet.Type].color },
-                  { text: ` · ${localize('details.level', { level: pet.Level })}`, font: '12px Lato', color: muted }
+                  { text: ` · ${localize.global('general.level_value', { level: pet.Level })}`, font: '12px Lato', color: muted }
                 ]
               },
               { height: lineHeight, items: [{ text: getPetName(pet), font: '16px Lato', color: text }] }
@@ -187,8 +187,8 @@ function saveCSV() {
     localize('editor.at200.title'),
     localize.global('editor.gladiator'),
     localize('editor.habitat_boss'),
-    localize('csv.position'),
-    localize('csv.win_rate')
+    localize.global('general.position'),
+    localize.global('general.win_rate')
   ]
 
   const rows = props.results.map(({ pet, boss, chance }) => [localize(`types.${pet.Type}`), getPetName(pet), pet.Level, pet.Pack, pet.At100, pet.At150, pet.At200, pet.Gladiator, getPetName(boss), boss.Pet + 1, chance.toFixed(chance < 0.01 ? 5 : 2)])

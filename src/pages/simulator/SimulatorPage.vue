@@ -55,15 +55,15 @@
                 <SFIcon name="copy" />
               </SFButton>
             </SFTooltip>
-            <SFTooltip :content="localize.global('stats.copy.image')">
-              <SFButton variant="outline" icon class="flex-1" :aria-label="localize.global('stats.copy.image')" :disabled="screenshot && 'loading'" @click="saveScreenshot">
+            <SFTooltip :content="localize.global('general.save_image')">
+              <SFButton variant="outline" icon class="flex-1" :aria-label="localize.global('general.save_image')" :disabled="screenshot && 'loading'" @click="saveScreenshot">
                 <SFIcon name="download" />
               </SFButton>
             </SFTooltip>
           </div>
           <SimulatorSettings ref="settings-ref" storage-key="player_sim" :default-threads="4" :default-iterations="5000" class="col-span-7" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : isLogging || !canSimulate" class="col-span-5" @click="simulate">
-            {{ localize('simulate') }}
+            {{ localize.global('general.simulate') }}
           </SFButton>
         </div>
 
@@ -75,9 +75,9 @@
                   <SFTableSort>#</SFTableSort>
                 </SFTableHeader>
                 <SFTableHeader class="w-full">
-                  <SFTableSort column="name">{{ localize('player') }}</SFTableSort>
+                  <SFTableSort column="name">{{ localize.global('general.player') }}</SFTableSort>
                   <div class="mt-1 flex gap-3.5 text-xs font-normal text-muted">
-                    <SFTableSort column="class">{{ localize.global('editor.class') }}</SFTableSort>
+                    <SFTableSort column="class">{{ localize.global('general.class') }}</SFTableSort>
                     <SFTableSort column="level" descending>{{ localize.global('general.level') }}</SFTableSort>
                   </div>
                 </SFTableHeader>
@@ -336,7 +336,7 @@ function formatRange(min: number | undefined, max: number | undefined) {
 }
 
 function formatDetails(player: PlayerModel) {
-  const level = localize('player_level', { level: player.Level })
+  const level = localize.global('general.level_value', { level: player.Level })
 
   return ihofMode.value && player.Prefix ? `${level} · ${player.Prefix}` : level
 }

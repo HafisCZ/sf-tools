@@ -84,7 +84,7 @@ const columns = computed(() => {
       !!getAura(player) && { title: localize('toilet.title'), icon: '/res/player/toilet.webp', rows: getToiletRows() }
     ]),
     compact<DetailPanel | false | 0>([
-      player.hasGuild() && { title: localize('guild'), icon: '/res/player/guild.webp', rows: getGuildRows() },
+      player.hasGuild() && { title: localize.global('general.guild'), icon: '/res/player/guild.webp', rows: getGuildRows() },
       { title: localize('bonuses'), rows: getBonusRows() },
       runeRows.length && { title: localize('runes.title'), rows: runeRows },
       underworldRows.length && { title: localize('underworld'), icon: '/res/player/underworld.webp', rows: underworldRows }
@@ -117,7 +117,7 @@ function getMiscRows() {
     { label: localize('armor'), value: formatSpacedNumber(player.Armor), read: (scan) => scan.Armor },
     { label: localize('damage'), value: `${formatSpacedNumber(player.Damage.Min)} - ${formatSpacedNumber(player.Damage.Max)}` },
     player.Class === ASSASSIN && player.Damage2 && { label: '', value: `${formatSpacedNumber(player.Damage2.Min)} - ${formatSpacedNumber(player.Damage2.Max)}` },
-    { label: localize('health'), value: formatSpacedNumber(player.Health), read: (scan) => scan.Health },
+    { label: localize.global('general.health'), value: formatSpacedNumber(player.Health), read: (scan) => scan.Health },
     averageItemLevel !== null && { label: localize('average_item_level'), value: formatSpacedNumber(averageItemLevel), read: (scan) => getAverageItemLevel(scan) ?? undefined }
   ])
 }
@@ -181,7 +181,7 @@ function getFortressRows() {
   const summaryRows = compact<PlayerDetailRow | false>([
     fortress.Rank !== undefined && { label: localize('fortress.rank'), value: formatSpacedNumber(fortress.Rank) },
     fortress.Honor !== undefined && { label: localize('fortress.honor'), value: formatSpacedNumber(fortress.Honor), read: (scan) => scan.Fortress.Honor },
-    fortress.Upgrades !== undefined && { label: localize('fortress.upgrades'), value: String(fortress.Upgrades), read: (scan) => scan.Fortress.Upgrades }
+    fortress.Upgrades !== undefined && { label: localize.global('general.upgrades'), value: String(fortress.Upgrades), read: (scan) => scan.Fortress.Upgrades }
   ])
 
   return [

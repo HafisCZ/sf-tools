@@ -8,7 +8,7 @@
           </SFHeading>
           <button type="button" class="flex cursor-pointer items-center gap-1.5 text-xs text-white/60 outline-none hover:text-white focus-visible:text-white" @click="copyRelease(release)">
             <SFIcon name="copy" />
-            {{ localize.global('editor.copy') }}
+            {{ localize.global('general.copy') }}
           </button>
         </div>
         <ChangelogSections :release="release" />

@@ -1,6 +1,6 @@
 <template>
   <SFDialog :title="localize('title')" size="sm">
-    <SFInput ref="timestamp-ref" v-model="timestamp" :label="localize('timestamp')" @keydown.enter="submit" />
+    <SFInput ref="timestamp-ref" v-model="timestamp" :label="localize.global('general.timestamp')" @keydown.enter="submit" />
 
     <template #buttons>
       <SFButton block :disabled="isSubmitting" @click="emit('close', false)">

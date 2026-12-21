@@ -8,10 +8,10 @@
           </div>
         </SFTableHeader>
         <SFTableHeader class="w-55">{{ localize('date') }}</SFTableHeader>
-        <SFTableHeader align="right" class="w-28">{{ localize('players') }}</SFTableHeader>
-        <SFTableHeader align="right" class="w-28">{{ localize('guilds') }}</SFTableHeader>
+        <SFTableHeader align="right" class="w-28">{{ localize.global('general.players') }}</SFTableHeader>
+        <SFTableHeader align="right" class="w-28">{{ localize.global('general.guilds') }}</SFTableHeader>
         <SFTableHeader class="pl-10!">{{ localize('servers') }}</SFTableHeader>
-        <SFTableHeader class="w-65">{{ localize('tags') }}</SFTableHeader>
+        <SFTableHeader class="w-65">{{ localize.global('general.tags') }}</SFTableHeader>
       </SFTableRow>
     </template>
     <SFTableRow v-for="scan in visibleItems" :key="scan.timestamp" class="cursor-pointer select-none" :class="props.selected.has(String(scan.timestamp)) ? 'bg-tint-strong' : 'hover:bg-tint'" @click="emit('mark', String(scan.timestamp), $event.shiftKey)">

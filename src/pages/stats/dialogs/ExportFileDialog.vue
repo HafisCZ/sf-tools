@@ -18,7 +18,7 @@
         {{ localize.global('dialog.shared.cancel') }}
       </SFButton>
       <SFButton variant="primary" block :disabled="isSubmitting ? 'loading' : !isValid" @click="submit">
-        {{ code === null ? localize('get') : localize.global('dialog.shared.ok') }}
+        {{ code === null ? localize.global('general.export') : localize.global('dialog.shared.ok') }}
       </SFButton>
     </template>
   </SFDialog>

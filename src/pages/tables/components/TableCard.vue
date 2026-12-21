@@ -103,8 +103,8 @@ const menuItems = computed((): DropdownItem[] => [
   { label: localize('edit'), image: 'pen-to-square', action: () => runAction('edit') },
   { label: localize('duplicate'), image: 'clone', action: () => runAction('duplicate') },
   { type: 'divider' },
-  { label: localize('export'), image: 'file-export', action: () => runAction('export') },
-  { label: localize('delete'), image: 'trash-can', action: () => runAction('delete') }
+  { label: localize.global('general.export'), image: 'file-export', action: () => runAction('export') },
+  { label: localize.global('general.delete'), image: 'trash-can', action: () => runAction('delete') }
 ])
 
 const previewElement = useTemplateRef('preview-ref')

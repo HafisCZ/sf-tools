@@ -121,8 +121,8 @@ const actions = computed((): GridAction[] => {
   return [
     { label: localize('context.unselect'), icon: 'check', action: clearSelection },
     { label: localize('context.hide'), icon: 'eye-slash', action: hideSelected },
-    { label: localize('copy.player'), icon: 'copy-solid', action: copySelected },
-    { label: localize('share.title_short'), icon: 'share-nodes', action: shareSelected },
+    { label: localize.global('general.copy'), icon: 'copy-solid', action: copySelected },
+    { label: localize.global('general.export'), icon: 'share-nodes', action: shareSelected },
     { label: localize('context.link_groups'), icon: 'link', disabled: identifiers.length === 1 && DatabaseManager.getLinkedIdentifiers(identifiers[0]).length <= 1, action: linkSelected },
     { label: localize('context.remove'), icon: 'trash-can', action: () => void removeSelected() }
   ]

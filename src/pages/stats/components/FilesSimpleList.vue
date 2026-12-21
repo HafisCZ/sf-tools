@@ -19,10 +19,10 @@
           <th class="w-[5%] cursor-pointer px-2.5 py-2 text-center" :aria-label="localize('selected.text')" @click="emit('mark-all')">
             <SFIcon name="circle-half-stroke" />
           </th>
-          <th class="w-[20%] px-2.5 py-2 text-center">{{ localize('timestamp') }}</th>
-          <th class="w-[10%] px-2.5 py-2 text-center">{{ localize('players') }}</th>
+          <th class="w-[20%] px-2.5 py-2 text-center">{{ localize.global('general.timestamp') }}</th>
+          <th class="w-[10%] px-2.5 py-2 text-center">{{ localize.global('general.players') }}</th>
           <th class="w-[10%] px-2.5 py-2 text-center">{{ localize('groups') }}</th>
-          <th class="w-[15%] px-2.5 py-2">{{ localize('tags.multiple') }}</th>
+          <th class="w-[15%] px-2.5 py-2">{{ localize.global('general.tags') }}</th>
           <th class="w-[15%] px-2.5 py-2 text-center">{{ localize('version') }}</th>
           <th class="w-[15%]" />
           <th class="w-[5%]" />

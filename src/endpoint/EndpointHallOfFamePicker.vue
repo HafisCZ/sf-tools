@@ -55,7 +55,7 @@
       {{ localize.global('dialog.shared.cancel') }}
     </SFButton>
     <SFButton variant="primary" block @click="confirm">
-      {{ localize.global('endpoint.continue') }}
+      {{ localize.global('dialog.shared.continue') }}
     </SFButton>
   </div>
 </template>
@@ -181,8 +181,8 @@ const visiblePicks = computed(() => {
 })
 
 const tabOptions = computed<SelectOption<Tab>[]>(() => [
-  { value: 'players', label: localize('players') },
-  { value: 'guilds', label: localize('guilds') },
+  { value: 'players', label: localize.global('general.players') },
+  { value: 'guilds', label: localize.global('general.guilds') },
   { value: 'selected', label: localize('selected', { count: picks.value.length }) }
 ])
 

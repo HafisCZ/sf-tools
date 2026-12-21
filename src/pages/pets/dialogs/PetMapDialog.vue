@@ -1,13 +1,13 @@
 <template>
   <SFDialog :title="localize('results')" size="xl" height="80vh" column gap="14px" close-via-button @close="emit('close')">
     <template #actions>
-      <SFTooltip :content="localize('copy_image')">
-        <SFButton variant="ghost" icon :aria-label="localize('copy_image')" :disabled="isCopying && 'loading'" @click="copy">
+      <SFTooltip :content="localize.global('general.copy_image')">
+        <SFButton variant="ghost" icon :aria-label="localize.global('general.copy_image')" :disabled="isCopying && 'loading'" @click="copy">
           <SFIcon name="file-image" badge="copy-solid" />
         </SFButton>
       </SFTooltip>
-      <SFTooltip :content="localize.global('stats.copy.image')">
-        <SFButton variant="ghost" icon :aria-label="localize.global('stats.copy.image')" :disabled="isSaving && 'loading'" @click="save">
+      <SFTooltip :content="localize.global('general.save_image')">
+        <SFButton variant="ghost" icon :aria-label="localize.global('general.save_image')" :disabled="isSaving && 'loading'" @click="save">
           <SFIcon name="file-image" badge="arrow-down" />
         </SFButton>
       </SFTooltip>
@@ -28,7 +28,7 @@
       </SFTable>
     </div>
     <div class="flex shrink-0 flex-wrap items-center gap-4 text-xs text-muted">
-      <span class="font-bold">{{ localize('win_chance') }}</span>
+      <span class="font-bold">{{ localize.global('general.win_chance') }}</span>
       <span v-for="tier in MAP_TIERS" :key="tier.label" class="inline-flex items-center gap-1.5">
         <span class="size-3 rounded" :class="tier.swatch" />
         {{ localize(`map.legend.${tier.label}`) }}
@@ -108,7 +108,7 @@ const { submit: copy, isSubmitting: isCopying } = useSubmit(async () => {
   // Safari only allows the clipboard write if it starts within the click, so the image goes in as a promise
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': drawMap(map.boss, tableElement.value.clientWidth) })])
 
-  useSuccessToast(localize('copy_image_toast.title'), localize('copy_image_toast.message'))
+  useSuccessToast(localize.global('general.copy'), localize.global('general.image_copied'))
 })
 
 const mapOptions = computed(() =>
@@ -152,7 +152,7 @@ async function drawMap(boss: SimulatorPet, width: number) {
                 items: [
                   { image: getPetImageUrl(props.pet), width: 32, height: 32 },
                   { text: getPetName(props.pet), font: 'bold 14px Lato', color: '#ffffff' },
-                  { text: localize('details.level', { level: props.pet.Level }), font: '14px Lato', color: muted },
+                  { text: localize.global('general.level_value', { level: props.pet.Level }), font: '14px Lato', color: muted },
                   { text: localize('map.versus'), font: '14px Lato', color: muted },
                   { image: getPetImageUrl(boss), width: 32, height: 32 },
                   { text: `#${boss.Pet + 1} - ${getPetName(boss)}`, font: 'bold 14px Lato', color: '#ffffff' },

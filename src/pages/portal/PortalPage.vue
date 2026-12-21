@@ -20,7 +20,7 @@
         <div class="grid grid-cols-16 items-center gap-3.5">
           <SimulatorSettings ref="settings-ref" storage-key="portal_sim" :default-threads="4" :default-iterations="10000" class="col-span-16 sm:col-span-6" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : isLogging || !isValid" class="col-span-16 sm:col-span-10" @click="simulate">
-            {{ localize.global('simulator.simulate') }}
+            {{ localize.global('general.simulate') }}
           </SFButton>
         </div>
 

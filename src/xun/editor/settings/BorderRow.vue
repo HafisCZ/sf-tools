@@ -36,7 +36,7 @@ const localize = useLocalize('tables')
 const DEFAULT = ':default'
 
 const widthOptions = computed((): SelectOption[] => [
-  { value: DEFAULT, label: localize('default') },
+  { value: DEFAULT, label: localize.global('general.default') },
   { value: 'none', label: localize.global('general.none') },
   { value: 'thin', label: localize('thin') },
   { value: 'thick', label: localize('thick') }

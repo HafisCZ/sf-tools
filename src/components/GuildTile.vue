@@ -7,7 +7,7 @@
     <span class="absolute inset-[3px] rounded border border-line shadow-[0_0_0_1px_rgb(0_0_0/0.35)] group-hover:border-accent group-focus-visible:border-accent" />
     <span class="absolute inset-x-2.5 top-2.5 truncate leading-none font-bold text-[#7fc8e0] uppercase text-shadow-[0_1px_2px_rgb(0_0_0/0.9)]">{{ props.world }}</span>
     <span class="absolute inset-x-2.5 truncate text-base leading-tight font-bold text-shadow-[0_2px_0_rgb(0_0_0/0.6)]" :class="props.members === undefined ? 'bottom-[10px]' : 'bottom-[25px]'">{{ props.name }}</span>
-    <span v-if="props.members !== undefined" class="absolute inset-x-2.5 bottom-[10px] truncate text-xs leading-none font-bold text-[#f0c042] uppercase text-shadow-[0_1px_0_rgb(0_0_0/0.6)]">{{ localize(props.members === 1 ? 'member' : 'members', { count: props.members }) }}</span>
+    <span v-if="props.members !== undefined" class="absolute inset-x-2.5 bottom-[10px] truncate text-xs leading-none font-bold text-[#f0c042] uppercase text-shadow-[0_1px_0_rgb(0_0_0/0.6)]">{{ localize(props.members === 1 ? 'members_one' : 'members_many', { count: props.members }) }}</span>
   </button>
 </template>
 
@@ -33,5 +33,5 @@ const props = defineProps<{
   world: string
 }>()
 
-const localize = useLocalize('integration')
+const localize = useLocalize('general')
 </script>

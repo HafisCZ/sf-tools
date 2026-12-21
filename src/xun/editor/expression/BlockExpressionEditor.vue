@@ -39,7 +39,7 @@
             v-model="player"
             :options="playerOptions"
             :page-size="50"
-            :placeholder="localize('player')"
+            :placeholder="localize.global('general.player')"
             :aria-label="localize('results_for')"
             search
             class="max-w-40 [&>button]:min-h-7! [&>button]:border-transparent! [&>button]:bg-transparent! [&>button]:px-2! [&>button]:py-0.5! [&>button]:text-[13px]! [&>button]:hover:bg-surface-hover!"

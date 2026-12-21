@@ -35,7 +35,7 @@
           </div>
           <SimulatorSettings ref="settings-ref" storage-key="fortress_sim" :default-threads="4" :default-iterations="10000" class="col-span-7" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : setups.length === 0 || !isSettingsValid" class="col-span-5" @click="simulate">
-            {{ localize.global('simulator.simulate') }}
+            {{ localize.global('general.simulate') }}
           </SFButton>
         </div>
 

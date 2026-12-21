@@ -142,7 +142,7 @@ function getExtraLines(item: ItemModel) {
   }
 
   if (item.Upgrades) {
-    lines.push({ label: localize('items.upgrades'), value: String(item.Upgrades) })
+    lines.push({ label: localize.global('general.upgrades'), value: String(item.Upgrades) })
   }
 
   if (item.HasEnchantment) {

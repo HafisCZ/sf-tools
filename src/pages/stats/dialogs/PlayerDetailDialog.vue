@@ -13,7 +13,7 @@
         <div class="min-w-0 flex-[1_1_340px] self-center text-shadow-[0_2px_6px_rgb(0_0_0/0.7)]">
           <div class="text-sm leading-none font-bold text-[#7fc8e0] uppercase">{{ formatWorldName(player.Data.prefix) }}</div>
           <SFHeading :id="titleId" level="3" class="mt-1 truncate leading-tight">{{ player.Name }}</SFHeading>
-          <PlayerDetailValue :value="localize('level', { level: player.Level })" :read="(scan) => scan.Level" :title="localize.global('general.level')" class="mt-2.5 text-sm leading-none font-bold text-[#f0c042] uppercase" />
+          <PlayerDetailValue :value="localize.global('general.level_value', { level: player.Level })" :read="(scan) => scan.Level" :title="localize.global('general.level')" class="mt-2.5 text-sm leading-none font-bold text-[#f0c042] uppercase" />
           <div class="mt-1.5 max-w-[420px]">
             <SFProgress :percent="player.XPNext ? (player.XP / player.XPNext) * 100 : 100" />
             <div class="mt-1 text-xs leading-none text-muted">{{ localize('xp', { xp: formatSpacedNumber(player.XP), next: formatSpacedNumber(player.XPNext) }) }}</div>

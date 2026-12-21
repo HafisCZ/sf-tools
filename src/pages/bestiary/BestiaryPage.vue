@@ -41,7 +41,7 @@
         <div class="flex min-w-0 flex-auto flex-wrap items-end gap-3.5">
           <SFButton v-if="twin" @click="selected = { type: 'dungeon', dungeon: twin }">{{ localize(groupKey === 'light' ? 'switch_shadow' : 'switch_light') }}</SFButton>
           <div class="w-65 min-w-0 flex-auto">
-            <SFInput v-model="search" type="search" :label="localize('search')" :placeholder="localize('search_placeholder', { name })" />
+            <SFInput v-model="search" type="search" :label="localize.global('general.search')" :placeholder="localize('search_placeholder', { name })" />
           </div>
         </div>
       </div>

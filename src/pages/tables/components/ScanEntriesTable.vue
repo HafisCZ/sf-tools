@@ -9,18 +9,18 @@
         </SFTableHeader>
         <SFTableHeader class="w-15" />
         <template v-if="props.type === 'players'">
-          <SFTableHeader>{{ localize('player') }}</SFTableHeader>
+          <SFTableHeader>{{ localize.global('general.player') }}</SFTableHeader>
           <SFTableHeader align="right" class="w-22.5">{{ localize.global('general.level') }}</SFTableHeader>
-          <SFTableHeader class="w-45 pl-9!">{{ localize('class') }}</SFTableHeader>
-          <SFTableHeader class="w-50">{{ localize('guild') }}</SFTableHeader>
+          <SFTableHeader class="w-45 pl-9!">{{ localize.global('general.class') }}</SFTableHeader>
+          <SFTableHeader class="w-50">{{ localize.global('general.guild') }}</SFTableHeader>
           <SFTableHeader class="w-37.5">{{ localize('scan') }}</SFTableHeader>
         </template>
         <template v-else>
-          <SFTableHeader>{{ localize('guild') }}</SFTableHeader>
+          <SFTableHeader>{{ localize.global('general.guild') }}</SFTableHeader>
           <SFTableHeader align="right" class="w-27.5">{{ localize('members') }}</SFTableHeader>
           <SFTableHeader class="w-47.5 pl-10!">{{ localize('scan') }}</SFTableHeader>
         </template>
-        <SFTableHeader class="w-37.5">{{ localize('tags') }}</SFTableHeader>
+        <SFTableHeader class="w-37.5">{{ localize.global('general.tags') }}</SFTableHeader>
       </SFTableRow>
     </template>
     <SFTableRow v-for="entry in visibleItems" :key="entry.key" class="cursor-pointer select-none" :class="props.selected.has(entry.key) ? 'bg-tint-strong' : 'hover:bg-tint'" @click="emit('mark', entry.key, $event.shiftKey)" @contextmenu.prevent="emit('menu', entry.data, $event)">

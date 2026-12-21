@@ -6,13 +6,13 @@
       <SFTabs v-model="tab" :options="tabOptions" class="max-md:hidden" />
     </template>
     <template v-if="group" #nav-right>
-      <SFButton variant="ghost" :aria-label="localize('copy_image')" :disabled="isCopying ? 'loading' : !table" @click="copy">
+      <SFButton variant="ghost" :aria-label="localize.global('general.copy_image')" :disabled="isCopying ? 'loading' : !table" @click="copy">
         <SFIcon name="copy" />
-        <span class="max-md:hidden">{{ localize('copy_image') }}</span>
+        <span class="max-md:hidden">{{ localize.global('general.copy_image') }}</span>
       </SFButton>
-      <SFButton variant="ghost" :aria-label="localize('save_image')" :disabled="isSaving ? 'loading' : !table" @click="save">
+      <SFButton variant="ghost" :aria-label="localize.global('general.save_image')" :disabled="isSaving ? 'loading' : !table" @click="save">
         <SFIcon name="download" />
-        <span class="max-md:hidden">{{ localize('save_image') }}</span>
+        <span class="max-md:hidden">{{ localize.global('general.save_image') }}</span>
       </SFButton>
     </template>
 
@@ -96,7 +96,7 @@ const { submit: save, isSubmitting: isSaving } = useSubmit(async () => {
 const { submit: copy, isSubmitting: isCopying } = useSubmit(async () => {
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': drawImage() })])
 
-  useSuccessToast(localize('copy_image_toast.title'), localize('copy_image_toast.message'))
+  useSuccessToast(localize.global('general.copy'), localize.global('general.image_copied'))
 })
 
 function drawImage() {

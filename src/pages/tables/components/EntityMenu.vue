@@ -88,7 +88,7 @@ const items = computed((): DropdownItem[] => {
   if (!DatabaseManager.isPlayer(entity.identifier)) {
     return [
       {
-        label: localize('copy_simulator'),
+        label: localize.global('general.copy_simulator'),
         image: 'copy',
         action: () => void copyGuild(entity)
       },
@@ -101,12 +101,12 @@ const items = computed((): DropdownItem[] => {
 
   return [
     {
-      label: localize('copy_simulator'),
+      label: localize.global('general.copy_simulator'),
       image: 'copy',
       action: () => void copyPlayer(entity, false)
     },
     {
-      label: localize('copy_player_companions'),
+      label: localize.global('general.copy_companions'),
       image: 'user-group',
       action: () => void copyPlayer(entity, true)
     },
@@ -129,12 +129,12 @@ async function copyPlayer(entity: RawEntity, companions: boolean) {
 
   await copyJson(ModelUtils.toSimulatorData(player, companions))
 
-  useSuccessToast(localize('copy_player_toast.title'), localize('copy_player_toast.message'))
+  useSuccessToast(localize.global('general.copy'), localize('copy_player_toast.message'))
 }
 
 async function copyGuild(entity: RawEntity) {
   await copyJson(getGuildSimulatorData(DatabaseManager.getLink(entity.identifier) as string, entity.timestamp))
 
-  useSuccessToast(localize('copy_guild_toast.title'), localize('copy_guild_toast.message'))
+  useSuccessToast(localize.global('general.copy'), localize('copy_guild_toast.message'))
 }
 </script>

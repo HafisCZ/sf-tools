@@ -21,8 +21,8 @@
           <tbody>
             <tr class="border-b border-line">
               <td class="w-1/5 p-3" />
-              <td class="w-2/5 p-3">{{ localize('players') }}</td>
-              <td class="w-2/5 p-3">{{ localize('groups') }}</td>
+              <td class="w-2/5 p-3">{{ localize.global('general.players') }}</td>
+              <td class="w-2/5 p-3">{{ localize.global('general.guilds') }}</td>
             </tr>
             <tr class="border-b border-line">
               <td class="p-3">{{ localize('primary') }}</td>

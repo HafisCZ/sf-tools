@@ -21,7 +21,7 @@
             {{ localize.global('dialog.shared.cancel') }}
           </SFButton>
           <SFButton variant="primary" type="submit" block :disabled="isSubmitting ? 'loading' : !isLoginValid">
-            {{ localize('continue') }}
+            {{ localize.global('dialog.shared.continue') }}
           </SFButton>
         </div>
       </form>
@@ -86,7 +86,7 @@
             {{ localize.global('dialog.shared.cancel') }}
           </SFButton>
           <SFButton variant="primary" block :disabled="selectedCharacters.length === 0 || !isCharacterValid" @click="selectCharacters">
-            {{ localize('continue') }}
+            {{ localize.global('dialog.shared.continue') }}
           </SFButton>
         </div>
       </template>
@@ -117,7 +117,7 @@
           <li v-for="(warning, index) in warnings" :key="index">{{ warning }}</li>
         </ul>
         <SFButton block class="mt-6" @click="step = 'login'">
-          {{ localize('continue') }}
+          {{ localize.global('dialog.shared.continue') }}
         </SFButton>
       </template>
 

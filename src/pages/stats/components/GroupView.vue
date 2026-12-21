@@ -9,8 +9,8 @@
         <span class="opacity-50">{{ links }}</span>
       </div>
       <div class="col-span-3 col-start-14 flex items-start gap-1">
-        <SFTooltip :content="localize('copy.image')">
-          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('copy.image')" :disabled="isSaving && 'loading'" @click="saveImage">
+        <SFTooltip :content="localize.global('general.save_image')">
+          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.save_image')" :disabled="isSaving && 'loading'" @click="saveImage">
             <SFIcon name="file-image" />
           </SFButton>
         </SFTooltip>
@@ -19,8 +19,8 @@
             <SFIcon name="file-excel" />
           </SFButton>
         </SFTooltip>
-        <SFTooltip :content="localize('share.title_short')">
-          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('share.title_short')" @click="exportFile">
+        <SFTooltip :content="localize.global('general.export')">
+          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.export')" @click="exportFile">
             <SFIcon name="share-nodes" />
           </SFButton>
         </SFTooltip>
@@ -107,8 +107,8 @@ const timestampOptions = computed((): SelectOption<number>[] =>
 )
 
 const menuItems = computed((): ContextMenuItem[] => [
-  { label: localize('copy.player'), action: (source) => void copyJson(ModelUtils.toSimulatorData(getSourcePlayer(source))) },
-  { label: localize('copy.player_companions'), action: (source) => void copyJson(ModelUtils.toSimulatorData(getSourcePlayer(source), true)) }
+  { label: localize.global('general.copy'), action: (source) => void copyJson(ModelUtils.toSimulatorData(getSourcePlayer(source))) },
+  { label: localize.global('general.copy_companions'), action: (source) => void copyJson(ModelUtils.toSimulatorData(getSourcePlayer(source), true)) }
 ])
 
 const { submit: saveImage, isSubmitting: isSaving } = useSubmit(async () => {

@@ -29,7 +29,7 @@
         <div class="min-w-0 flex-1">
           <div class="truncate font-bold">{{ draggedEntry.player.Name }}</div>
           <div class="grid w-40 max-w-full grid-cols-2 gap-x-2 text-xs text-muted">
-            <span class="truncate">{{ localize.global('simulator.player_level', { level: draggedEntry.player.Level }) }}</span>
+            <span class="truncate">{{ localize.global('general.level_value', { level: draggedEntry.player.Level }) }}</span>
             <span class="truncate">{{ localize('item_level', { level: draggedEntry.itemLevel ?? '-' }) }}</span>
           </div>
         </div>
@@ -94,7 +94,7 @@
         <template #header>
           <SFTableRow>
             <SFTableHeader align="center" class="w-12 min-w-12">#</SFTableHeader>
-            <SFTableHeader v-if="table.key === 'groups'" class="w-full">{{ localize.global('simulator.player') }}</SFTableHeader>
+            <SFTableHeader v-if="table.key === 'groups'" class="w-full">{{ localize.global('general.player') }}</SFTableHeader>
             <SFTableHeader v-else class="w-full">
               {{ localize('unallocated') }}
               <span class="ml-1 font-normal text-muted">{{ formatMembers(unallocated.length) }}</span>
@@ -149,7 +149,7 @@
                     <div class="truncate font-bold">{{ entry.player.Name }}</div>
                   </SFTooltip>
                   <div class="grid w-40 max-w-full grid-cols-2 gap-x-2 text-xs text-muted">
-                    <span class="truncate">{{ localize.global('simulator.player_level', { level: entry.player.Level }) }}</span>
+                    <span class="truncate">{{ localize.global('general.level_value', { level: entry.player.Level }) }}</span>
                     <span class="truncate">{{ localize('item_level', { level: entry.itemLevel ?? '-' }) }}</span>
                   </div>
                 </div>
@@ -601,7 +601,7 @@ function getGroupStatus(raid: number, count: number) {
 }
 
 function formatMembers(count: number) {
-  return localize(count === 1 ? 'members.one' : 'members.many', { count })
+  return localize.global(count === 1 ? 'general.members_one' : 'general.members_many', { count })
 }
 
 function formatChance(chance: number) {

@@ -39,7 +39,7 @@
             </div>
 
             <SFButton variant="primary" block :disabled="isPlanning ? 'loading' : !canPlan || (isPlanned && runInputs === plannedInputs)" @click="plan">
-              {{ localize('simulate') }}
+              {{ localize.global('general.simulate') }}
             </SFButton>
           </DungeonBreakZone>
         </div>
@@ -122,7 +122,7 @@
                       <SFTableHeader class="w-14">{{ localize('order.number') }}</SFTableHeader>
                       <SFTableHeader>{{ localize('table.dungeon') }}</SFTableHeader>
                       <SFTableHeader>{{ localize('order.floor') }}</SFTableHeader>
-                      <SFTableHeader align="right">{{ localize('floors.chance') }}</SFTableHeader>
+                      <SFTableHeader align="right">{{ localize.global('general.win_chance') }}</SFTableHeader>
                       <SFTableHeader align="right">{{ localize('floors.experience') }}</SFTableHeader>
                       <SFTableHeader align="right" class="pr-4">{{ localize('order.spent') }}</SFTableHeader>
                     </SFTableRow>

@@ -5,13 +5,13 @@
         <SFIcon name="pen-to-square" />
       </SFButton>
     </SFTooltip>
-    <SFTooltip :content="localize('copy_image')">
-      <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('copy_image')" :disabled="props.disabled || (isCopying && 'loading')" @click="copy">
+    <SFTooltip :content="localize.global('general.copy_image')">
+      <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.copy_image')" :disabled="props.disabled || (isCopying && 'loading')" @click="copy">
         <SFIcon name="file-image" badge="copy-solid" />
       </SFButton>
     </SFTooltip>
-    <SFTooltip :content="localize('save_image')">
-      <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('save_image')" :disabled="props.disabled || (isSaving && 'loading')" @click="save">
+    <SFTooltip :content="localize.global('general.save_image')">
+      <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.save_image')" :disabled="props.disabled || (isSaving && 'loading')" @click="save">
         <SFIcon name="file-image" badge="arrow-down" />
       </SFButton>
     </SFTooltip>
@@ -63,6 +63,6 @@ const { submit: copy, isSubmitting: isCopying } = useSubmit(async () => {
 
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': view.toImage() })])
 
-  useSuccessToast(localize('copy_image_toast.title'), localize('copy_image_toast.message'))
+  useSuccessToast(localize.global('general.copy'), localize.global('general.image_copied'))
 })
 </script>

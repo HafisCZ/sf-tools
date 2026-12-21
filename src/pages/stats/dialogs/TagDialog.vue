@@ -2,7 +2,7 @@
   <SFDialog :title="localize('title')" size="sm">
     <div class="flex flex-col gap-4">
       <div class="flex flex-col gap-1.5">
-        <span class="font-bold text-white">{{ localize('current') }}</span>
+        <span class="font-bold text-white">{{ localize.global('general.tags') }}</span>
         <div class="h-[30vh] overflow-y-auto p-1">
           <div class="flex flex-wrap gap-2">
             <span v-for="(tag, index) in tags" :key="tag.name" class="flex rounded text-xs leading-none font-bold outline-offset-1 outline-accent" :class="{ 'outline-2': tag.name === currentTag.name }" :style="getTagStyle(tag.name, tag.name === currentTag.name ? currentTag : tag)">

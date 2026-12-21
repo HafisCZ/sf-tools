@@ -38,7 +38,7 @@
           <SimulatorSettings ref="settings-ref" storage-key="dungeon_sim" :default-threads="4" :default-iterations="50000" class="col-span-16 sm:col-span-6" />
           <div class="col-span-16 flex gap-1 sm:col-span-10">
             <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : isRunning || !canSimulateSelected" @click="simulate">
-              {{ localize('simulate_one') }}
+              {{ localize.global('general.simulate') }}
             </SFButton>
             <SFButton variant="outline" block :disabled="isSimulatingRemaining ? 'loading' : isRunning || !canSimulateSelected" @click="simulateRemaining">
               {{ localize('simulate_remaining') }}

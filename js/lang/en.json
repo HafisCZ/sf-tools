@@ -5,6 +5,38 @@
         "none": "None",
         "min": "Min",
         "max": "Max",
+        "player": "Player",
+        "players": "Players",
+        "guild": "Guild",
+        "guilds": "Guilds",
+        "class": "Class",
+        "type": "Type",
+        "health": "Health",
+        "damage": "Damage",
+        "upgrades": "Upgrades",
+        "tags": "Tags",
+        "timestamp": "Timestamp",
+        "position": "Position",
+        "tower": "Tower",
+        "default": "Default",
+        "level_value": "Level #{level}",
+        "members_one": "#{count} member",
+        "members_many": "#{count} members",
+        "win_chance": "Win chance",
+        "win_rate": "Win rate %",
+        "search": "Search",
+        "simulate": "Simulate",
+        "copy": "Copy",
+        "copy_image": "Copy as image",
+        "image_copied": "Image has been copied",
+        "save_image": "Save as image",
+        "copy_simulator": "Copy for simulator",
+        "copy_companions": "Copy with companions",
+        "export": "Export",
+        "import": "Import",
+        "delete": "Delete",
+        "zoom_in": "Zoom in",
+        "zoom_out": "Zoom out",
         "class1": "Warrior",
         "class2": "Mage",
         "class3": "Scout",
@@ -392,13 +424,10 @@
                 "filters": "Filters",
                 "io": "Import / Export"
             },
-            "timestamp": "Timestamp",
             "prefix": "Prefix",
             "name": "Name",
-            "type": "Type",
             "group": "Group",
             "groups": "Groups",
-            "players": "Players",
             "version": "Version",
             "import": {
                 "file": "Import from File",
@@ -436,7 +465,6 @@
                 "export_bundle_groups_title": "Includes groups for every player selected when exporting via advanced file list"
             },
             "tags": {
-                "multiple": "Tags",
                 "all": "All"
             },
             "filters": {
@@ -444,12 +472,7 @@
                 "n_unique": "unique",
                 "expression": "Expression",
                 "expression_placeholder": "Your expression",
-                "timestamp": "Timestamp",
-                "player": "Player",
-                "group": "Guild",
                 "prefix": "Prefix",
-                "tags": "Tags",
-                "type": "Type",
                 "ownership": "Ownership",
                 "ownership_all": "Show all",
                 "ownership_own": "Show only own",
@@ -463,12 +486,9 @@
             }
         },
         "copy": {
-            "image": "Save as image",
             "csv": "Save as CSV",
             "basic": "Copy table",
-            "fight": "Copy table for fight simulator",
-            "player": "Copy",
-            "player_companions": "Copy with companions"
+            "fight": "Copy table for fight simulator"
         },
         "context": {
             "title": "Apply action to selected items",
@@ -480,8 +500,6 @@
             "unselect": "Deselect all"
         },
         "profiles": {
-            "players": "Players",
-            "groups": "Guilds",
             "primary": "Primary filter",
             "secondary": "Secondary filter",
             "create": "Create new profile",
@@ -551,7 +569,6 @@
                 "scripts": "Online scripts",
                 "assign": "Assign selected script to current table",
                 "unassign": "Unassign script from current table",
-                "copy": "Copy",
                 "archive": "Archived scripts",
                 "recover": "Load version v#{version}",
                 "edit": "Edit name or description",
@@ -565,8 +582,6 @@
                 "shortcuts": "Shortcuts",
                 "remove": "Remove",
                 "reset": "Discard changes",
-                "export": "Export",
-                "import": "Import",
                 "header": {
                     "actions": "Actions",
                     "library": "Libraries",
@@ -578,7 +593,6 @@
             },
             "remote_action_error": "Action was not successful",
             "remote_copy_toast": {
-                "title": "Copy",
                 "message": "Code has been copied"
             },
             "remote_author_missing": {
@@ -602,11 +616,9 @@
         },
         "share": {
             "title": "File export",
-            "title_short": "Export",
             "code": "Your code",
             "file": "Selection",
             "format": "Format",
-            "get": "Export",
             "public": "Export only public data (regardless of your current global setting)",
             "expire": "The code will automatically expire after 2 days.",
             "files": {
@@ -627,10 +639,8 @@
             "miscellaneous": "Misc",
             "armor": "Armor",
             "damage": "Damage",
-            "health": "Health",
             "average_item_level": "Average Item Level",
             "potions": "Potions",
-            "guild": "Guild",
             "name": "Name",
             "role": "Role",
             "joined_on": "Joined on",
@@ -645,7 +655,6 @@
             "instructor": "Instructor",
             "pet": "Pet",
             "knights": "Hall of Knights",
-            "level": "Level #{level}",
             "xp": "#{xp} / #{next} XP",
             "potion": "#{name} Potion",
             "rank": "Rank",
@@ -677,7 +686,6 @@
                 "enchanted": "Enchanted",
                 "block_chance": "Block Chance",
                 "all_attributes": "All Attributes",
-                "upgrades": "Upgrades",
                 "gem": "#{name} Gem"
             },
             "pets": {
@@ -756,7 +764,6 @@
             },
             "fortress": {
                 "title": "Fortress",
-                "upgrades": "Upgrades",
                 "rank": "Rank",
                 "honor": "Honor",
                 "building1": "Fortress",
@@ -805,8 +812,6 @@
             },
             "links": {
                 "title": "Player / guild merges",
-                "export": "Export",
-                "import": "Import",
                 "import_title": "Are you sure you want to import all merges?",
                 "reset": "Reset",
                 "reset_title": "Are you sure you want to reset all merges?"
@@ -820,22 +825,10 @@
             "five": "Generate next 5",
             "ten": "Generate next 10"
         },
-        "simulate": "Simulate",
         "simulate_dungeons": "Simulate all remaining dungeons",
         "results": "Results",
-        "win_chance": "Win chance",
-        "copy_image": "Copy as image",
-        "copy_image_toast": {
-            "title": "Copy",
-            "message": "Image has been copied"
-        },
         "details": {
-            "level": "Level #{level}",
             "boss": "Habitat boss #{position}"
-        },
-        "csv": {
-            "position": "Position",
-            "win_rate": "Win rate %"
         },
         "picker": {
             "search": "Search pets",
@@ -878,12 +871,10 @@
             "pet": "Pet",
             "habitat": "Habitat",
             "habitat_boss": "Habitat boss",
-            "health": "Health",
             "attribute": "Attribute",
             "defense": "Defense",
             "skip": "Skip Chance",
             "crit": "Critical Chance",
-            "damage": "Damage",
             "critical_bonus": "Critical",
             "at100": {
                 "title": "At 100 - 149",
@@ -931,7 +922,6 @@
         "footer#": "Based on <a target=\"_blank\" class=\"pointer-events-all\" href=\"https://hellevatorrewards.12hp.de/\">Hellevator Floor Rewards &amp; Monster Stats</a> from ÐonMuErte."
     },
     "dungeons": {
-        "simulate_one": "Simulate",
         "simulate_remaining": "Remaining",
         "simulate_all": "All",
         "simulate_next": "More",
@@ -954,27 +944,18 @@
         },
         "results": "Results",
         "experience": "Total: #{experience} XP",
-        "win_chance": "Win chance",
         "mushrooms": "Mushrooms",
         "mushrooms_info": {
             "average": "Left: mushrooms needed on average.",
             "certain": "Right: mushrooms for a 90% chance to win."
         },
         "show_mushrooms": "Show estimated mushroom cost",
-        "copy_image": "Copy as image",
-        "copy_image_toast": {
-            "title": "Copy",
-            "message": "Image has been copied"
-        },
         "csv": {
             "dungeon": "Dungeon",
-            "position": "Position",
             "enemy": "Enemy",
-            "class": "Class",
             "companions": "With companions",
             "damage_rune": "Damage rune",
             "damage_rune_value": "Damage rune %",
-            "win_rate": "Win rate %",
             "wins": "Wins",
             "tries": "Tries",
             "experience": "Experience",
@@ -1003,7 +984,6 @@
         "mushrooms_all": "All",
         "threshold": "Minimum chance",
         "simulation": "Threads & Iterations",
-        "simulate": "Simulate",
         "modifiers": {
             "enchantments": "Apply enchantments & potions",
             "equipment": "Apply your equipment to companions",
@@ -1083,7 +1063,6 @@
             "pending": "Not simulated yet"
         },
         "unlock": {
-            "level": "Level #{level}",
             "after": "After #{name}",
             "after_range": "After dungeons #{from}-#{to}",
             "floors": "#{count} floors of #{name}",
@@ -1094,7 +1073,6 @@
         "floors": {
             "include": "Include in the plan",
             "floor": "Floor",
-            "chance": "Win chance",
             "experience": "XP"
         },
         "chart": {
@@ -1124,9 +1102,7 @@
     },
     "analyzer": {
         "topbar": {
-            "import": "Import",
             "clear": "Clear",
-            "export": "Export",
             "options": "Options"
         },
         "form": {
@@ -1138,7 +1114,6 @@
             "fight": "1 fight",
             "fights": "#{count} fights"
         },
-        "players": "Players",
         "damages_and_chances": "Damage & chances",
         "preview": "Fight preview",
         "export": "Export fights",
@@ -1154,9 +1129,7 @@
             "rage": "Rage",
             "attacker": "Attacker",
             "target": "Target",
-            "type": "Type",
             "health": "Health left",
-            "damage": "Damage",
             "damage_base": "Base damage",
             "terminated": "Fight terminated"
         },
@@ -1320,8 +1293,6 @@
             "player": "Load player",
             "guild": "Load guild"
         },
-        "member": "#{count} member",
-        "members": "#{count} members",
         "empty": "Nothing imported yet. Log in to the game or import a file to add some.",
         "no_match": "Nothing matches your search.",
         "modify": "Modify",
@@ -1341,7 +1312,6 @@
         "threads": "Simulator threads. Keep this number BELOW your processor core count!",
         "iterations": "Amount of iterations per thread.",
         "add": "Add",
-        "simulate": "Simulate",
         "fight_as_player": "Fight as this player",
         "configure": "Configure simulator",
         "configure_copy": "Copy everyone including current configuration",
@@ -1360,8 +1330,6 @@
         "snack_apply_all_toast_title": "Snack copy",
         "snack_apply_all_toast_message": "Snack and snack strength was applied to all player",
         "win_chance": "Win %",
-        "player": "Player",
-        "player_level": "Level #{level}",
         "toast": {
             "title": "Simulation finished",
             "message": "Simulation took #{duration}"
@@ -1369,11 +1337,9 @@
     },
     "editor": {
         "name": "Name",
-        "class": "Class",
         "mask": "Mask",
         "instrument": "Instrument",
         "armor": "Armor",
-        "health": "Health",
         "snack": "Snack",
         "snack_potency": "Snack Strength",
         "snacks": {
@@ -1415,7 +1381,6 @@
             "raw": "Raw",
             "character": "Character"
         },
-        "copy": "Copy",
         "equipment": {
             "equipment": "Equipment",
             "swap_mannequin": "Swap with Mannequin",
@@ -1438,7 +1403,6 @@
             "rune": "Rune",
             "gem": "Gem",
             "enchantment": "Enchantment",
-            "upgrades": "Upgrades",
             "rune_value": "Rune value",
             "gem_value": "Gem value",
             "potions": "Potions",
@@ -1484,8 +1448,6 @@
         "hall_of_fame": {
             "title": "Select players or guilds",
             "search": "Search by name or rank",
-            "players": "Players",
-            "guilds": "Guilds",
             "selected": "Selected (#{count})",
             "loading": "Loading",
             "empty": "Nothing selected yet",
@@ -1502,7 +1464,6 @@
         "temporary": "Discard capture when page is closed",
         "remember": "Remember me",
         "another_account": "Use another account",
-        "continue": "Continue",
         "selection": {
             "title": "Selection",
             "one": "One",
@@ -1571,6 +1532,7 @@
     "dialog": {
         "shared": {
             "cancel": "Cancel",
+            "continue": "Continue",
             "save": "Save",
             "close": "Close",
             "ok": "Ok",
@@ -1629,9 +1591,7 @@
         "analyzer_autofill": {
             "title": "Available data",
             "enemies": "Enemies",
-            "players": "Players",
             "enemy": "Enemy",
-            "player": "Player",
             "enemy_placeholder": "Select an enemy",
             "player_placeholder": "Select a player"
         },
@@ -1845,16 +1805,13 @@
             "revert": "Revert back to default profile"
         },
         "changelog": {
-            "release": "Release",
-            "continue": "Continue"
+            "release": "Release"
         },
         "file_edit": {
-            "title": "Edit file",
-            "timestamp": "Timestamp"
+            "title": "Edit file"
         },
         "edit_file_tag": {
             "title": "Edit tags",
-            "current": "Tags",
             "clear": "Remove all tags",
             "color": {
                 "background": "Background",
@@ -1879,7 +1836,6 @@
             "between": "Between",
             "value": "Value",
             "secondary": "Secondary filter",
-            "default": "Default",
             "profile": "Profile",
             "ast": {
                 "primary": "Primary AST expression",
@@ -1898,7 +1854,6 @@
             "wait_n_seconds": "Wait %1 seconds ..."
         },
         "data_manage": {
-            "ok": "Delete",
             "title": "Are you sure you want to delete these files, players or guilds?",
             "skip_next": "Do not show next time",
             "label": {
@@ -2089,7 +2044,6 @@
             "album": "Scrapbook %",
             "group_exp": "Guild XP %",
             "group_gold": "Guild Gold %",
-            "tower": "Tower",
             "rune_exp": "Experience Rune",
             "rune_gold": "Gold Rune",
             "min_xp": "Minimum XP",
@@ -2105,7 +2059,6 @@
             "album": "Scrapbook %",
             "group_exp": "Guild XP %",
             "group_gold": "Guild Gold %",
-            "tower": "Tower",
             "rune_exp": "Experience Rune",
             "rune_gold": "Gold Rune",
             "stars": "Stars",
@@ -2177,10 +2130,6 @@
             "beaten": "Floor #{floor}+, #{members}",
             "lost": "Floor #{floor}+"
         },
-        "members": {
-            "one": "#{count} member",
-            "many": "#{count} members"
-        },
         "unallocated": "Unallocated",
         "setup": {
             "save": "Save setup",
@@ -2217,7 +2166,6 @@
         },
         "table": {
             "building": "Building",
-            "upgrades": "Upgrades",
             "level_next": "Next Level",
             "cycle_duration": "Cycle",
             "cycle_money": "Money per Cycle",
@@ -2253,7 +2201,6 @@
     },
     "blacksmith": {
         "item": {
-            "type": "Type",
             "value": "Attribute",
             "double": "Mage or Scout weapon?",
             "types": {
@@ -2316,7 +2263,6 @@
         },
         "item": {
             "damage": "Damage range",
-            "upgrades": "Upgrades",
             "sell": "Sell:",
             "dismantle": "Dismantle:",
             "upgrade": "Upgrade:",
@@ -2376,7 +2322,6 @@
             "viking": "Viking event"
         },
         "filter": {
-            "search": "Search",
             "status": "Status",
             "worn_by": "Worn by",
             "any_class": "Any class",
@@ -2432,12 +2377,6 @@
             "message": "#{count} steps can't be built anymore",
             "message_one": "#{count} step can't be built anymore"
         },
-        "copy_image": "Copy as image",
-        "save_image": "Save as image",
-        "copy_image_toast": {
-            "title": "Copy",
-            "message": "Image has been copied"
-        },
         "link_error": {
             "title": "Plan not loaded",
             "message": "This link doesn't contain a Build Planner plan"
@@ -2445,12 +2384,6 @@
     },
     "guild_activity": {
         "average": "Average",
-        "copy_image": "Copy as image",
-        "save_image": "Save as image",
-        "copy_image_toast": {
-            "title": "Copy",
-            "message": "Image has been copied"
-        },
         "time": {
             "previous": "Earlier",
             "next": "Later",
@@ -2490,12 +2423,8 @@
         "back": "Back",
         "switch_shadow": "Switch to Shadow World",
         "switch_light": "Switch to Light World",
-        "search": "Search",
         "search_placeholder": "Search #{name}",
-        "level": "Level #{level}",
-        "health": "Health",
         "weapon_range": "Weapon Range",
-        "copy": "Copy for simulator",
         "rewards": {
             "gold": "Gold",
             "item": "Item",
@@ -2533,13 +2462,7 @@
             "add_game": "Log in to the game",
             "add_file": "Import a file",
             "date": "Date",
-            "guilds": "Guilds",
-            "players": "Players",
             "servers": "Servers",
-            "tags": "Tags",
-            "player": "Player",
-            "class": "Class",
-            "guild": "Guild",
             "members": "Members",
             "scan": "Scan",
             "select_all": "Select all",
@@ -2552,14 +2475,12 @@
             "entry_one": "1 entry",
             "entry_many": "#{count} entries",
             "selected": "#{items} selected",
-            "export": "Export",
             "export_title": "Export #{items}",
             "export_public": "Only public data",
             "export_public_description": "Your own characters and guilds are saved the way other players see them",
             "export_guilds": "Add their guilds",
             "export_guilds_description": "Adds the guild of every player from the same scan",
             "merge": "Merge",
-            "delete": "Delete",
             "clear_selection": "Clear the selection",
             "delete_title": "Delete #{items}?",
             "delete_message": "They are removed from this browser. This cannot be undone.",
@@ -2576,20 +2497,10 @@
         "new_table": "New table",
         "no_table": "No table",
         "edit_table": "Edit the table",
-        "copy_image": "Copy as image",
-        "save_image": "Save as image",
-        "copy_image_toast": {
-            "title": "Copy",
-            "message": "Image has been copied"
-        },
-        "copy_simulator": "Copy for simulator",
-        "copy_player_companions": "Copy with companions",
         "copy_player_toast": {
-            "title": "Copy",
             "message": "Player has been copied"
         },
         "copy_guild_toast": {
-            "title": "Copy",
             "message": "Guild has been copied"
         },
         "show_scans": "Show scans",
@@ -2601,7 +2512,6 @@
         "pin_to_top": "Pin to the top",
         "use_as_default": "Use as default",
         "use_as_default_here": "Use as default here",
-        "delete": "Delete",
         "discard": "Discard",
         "copy_name": "#{name} copy",
         "duplicate_title": "Duplicate #{name}",
@@ -2675,7 +2585,6 @@
         "row_height": "Row height",
         "sections": "Sections",
         "headings": "Headings",
-        "default": "Default",
         "auto": "Auto",
         "expression": "Use an expression for #{name}",
         "border_color": "#{name} color",
@@ -2732,7 +2641,6 @@
         "kind_function_description": "Takes parameters",
         "rows": "Rows",
         "edit": "Edit",
-        "export": "Export",
         "copied": "Copied",
         "copied_message": "The table is in your clipboard",
         "sort": "Sort",
@@ -2778,7 +2686,6 @@
         "repeat_each": "Each item",
         "repeat_split": "Split",
         "items": "Items",
-        "position": "Position",
         "position_inline": "Inline",
         "position_below": "Below",
         "change_brackets": "In brackets",
@@ -2791,11 +2698,8 @@
         "wrap_grow": "Grow",
         "wrap_wrap": "Wrap",
         "wrap_cut": "Cut off",
-        "player": "Player",
         "add_piece": "Add a piece",
         "results_for": "Results for",
-        "zoom_in": "Zoom in",
-        "zoom_out": "Zoom out",
         "categories": "Categories",
         "all": "All",
         "search_blocks": "Search all blocks",
@@ -2809,7 +2713,6 @@
         "duplicate": "Duplicate",
         "save_as_variable": "Save as variable",
         "save_as_function": "Save as function",
-        "delete_block": "Delete",
         "block_categories": {
             "literal": "Values",
             "local": "Names",
@@ -3728,7 +3631,6 @@
         "text_hint": "Typed text",
         "image_hint": "From a link",
         "pick_value": "Pick a value for #{name}",
-        "search_values": "Search",
         "build_formula": "Build a formula",
         "formula": "Formula",
         "sorting": "Sorting",
@@ -3782,8 +3684,6 @@
         "split_vertically": "Split vertically",
         "split_horizontally": "Split horizontally",
         "delete_slot": "Delete slot",
-        "zoom_in": "Zoom in",
-        "zoom_out": "Zoom out",
         "zoom_reset": "Reset the view",
         "gap": "Gap",
         "gap_columns": "Gap between columns",

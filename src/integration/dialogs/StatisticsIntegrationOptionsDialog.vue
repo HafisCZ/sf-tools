@@ -74,7 +74,7 @@ const isValid = useComponentValidation(useTemplateRef('slot-ref'), useTemplateRe
 
 const SLOTS = [0, 1, 2, 3, 4, 5]
 
-const slotOptions = computed<SelectOption[]>(() => SLOTS.map((value) => ({ value: String(value), label: value === 0 ? localize.global('dialog.profile_create.default') : String(value) })))
+const slotOptions = computed<SelectOption[]>(() => SLOTS.map((value) => ({ value: String(value), label: value === 0 ? localize.global('general.default') : String(value) })))
 
 const DURATIONS = [0, 86400000, 604800000, 2592000000, 7776000000]
 

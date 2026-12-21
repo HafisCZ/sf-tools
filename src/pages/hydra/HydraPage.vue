@@ -31,7 +31,7 @@
         <div class="grid grid-cols-2 gap-3.5">
           <SimulatorSettings ref="settings-ref" storage-key="hydra_sim" :default-threads="4" :default-iterations="10000" />
           <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : !isValid" @click="simulate">
-            {{ localize.global('simulator.simulate') }}
+            {{ localize.global('general.simulate') }}
           </SFButton>
         </div>
         <hr class="my-5 border-y border-line" />

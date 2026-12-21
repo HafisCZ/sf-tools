@@ -1,13 +1,13 @@
 <template>
   <SFDialog :title="localize('results')" size="sm" :width="showMushrooms ? '660px' : undefined" height="80vh" column gap="14px" close-via-button :dismissible="!pinned" buttons-bar @close="emit('close')">
     <template #actions>
-      <SFTooltip :content="localize('copy_image')">
-        <SFButton variant="ghost" icon :aria-label="localize('copy_image')" :disabled="isCopying && 'loading'" @click="copy">
+      <SFTooltip :content="localize.global('general.copy_image')">
+        <SFButton variant="ghost" icon :aria-label="localize.global('general.copy_image')" :disabled="isCopying && 'loading'" @click="copy">
           <SFIcon name="file-image" badge="copy-solid" />
         </SFButton>
       </SFTooltip>
-      <SFTooltip :content="localize.global('stats.copy.image')">
-        <SFButton variant="ghost" icon :aria-label="localize.global('stats.copy.image')" :disabled="isSaving && 'loading'" @click="save">
+      <SFTooltip :content="localize.global('general.save_image')">
+        <SFButton variant="ghost" icon :aria-label="localize.global('general.save_image')" :disabled="isSaving && 'loading'" @click="save">
           <SFIcon name="file-image" badge="arrow-down" />
         </SFButton>
       </SFTooltip>
@@ -27,7 +27,7 @@
     <div ref="list-ref" class="min-h-0 overflow-y-auto">
       <div class="flex items-center gap-3 pb-1 pl-2 text-xs font-bold text-muted">
         <span class="flex-1" />
-        <span class="w-[22%] text-center">{{ localize('win_chance') }}</span>
+        <span class="w-[22%] text-center">{{ localize.global('general.win_chance') }}</span>
         <span v-if="showMushrooms" class="flex w-[26%] items-center justify-center gap-1">
           {{ localize('mushrooms') }}
           <SFTooltip>
@@ -152,7 +152,7 @@ const { submit: copy, isSubmitting: isCopying } = useSubmit(async () => {
   // Safari only allows the clipboard write if it starts within the click, so the image goes in as a promise
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': drawResults(listElement.value.clientWidth) })])
 
-  useSuccessToast(localize('copy_image_toast.title'), localize('copy_image_toast.message'))
+  useSuccessToast(localize.global('general.copy'), localize.global('general.image_copied'))
 })
 
 async function drawResults(width: number) {
@@ -163,7 +163,7 @@ async function drawResults(width: number) {
   const mushroomUrl = '/res/mushroom.png'
   const nameHeight = 11.2 * 1.625
   const lineHeight = 14 * 1.625
-  const labels = [localize('win_chance'), ...(showMushrooms.value ? [localize('mushrooms')] : [])]
+  const labels = [localize.global('general.win_chance'), ...(showMushrooms.value ? [localize('mushrooms')] : [])]
 
   const grid: CanvasGrid = {
     columns: [{ width: 35 }, { width: 'fill' }, { width: '22%', align: 'center' }, ...(showMushrooms.value ? [{ width: '26%', align: 'center' } as const] : [])],
@@ -236,15 +236,15 @@ const RESISTANCE_RUNES = [6, 7, 8]
 function saveCSV() {
   const headers = [
     localize('csv.dungeon'),
-    localize('csv.position'),
+    localize.global('general.position'),
     localize('csv.enemy'),
     localize.global('general.level'),
-    localize('csv.class'),
+    localize.global('general.class'),
     localize('csv.companions'),
     localize('csv.damage_rune'),
     localize('csv.damage_rune_value'),
     ...RESISTANCE_RUNES.map((type) => localize.global(`general.rune${type}`)),
-    localize('csv.win_rate'),
+    localize.global('general.win_rate'),
     localize('csv.wins'),
     localize('csv.tries'),
     localize('csv.experience'),

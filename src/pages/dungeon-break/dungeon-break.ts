@@ -197,7 +197,7 @@ export function getUnlockText(id: number) {
   if (after.length === 1) return level ? globalLocalize('dungeon_break.unlock.level_after', { level, name: getUnlockName(after[0]) }) : globalLocalize('dungeon_break.unlock.after', { name: getUnlockName(after[0]) })
   if (open !== undefined) return level ? globalLocalize('dungeon_break.unlock.level_open', { level, name: getUnlockName(open) }) : globalLocalize('dungeon_break.unlock.open', { name: getUnlockName(open) })
 
-  return level ? globalLocalize('dungeon_break.unlock.level', { level }) : ''
+  return level ? globalLocalize('general.level_value', { level }) : ''
 }
 
 export function createBreakFighters(character: PlayerModel): (PlayerModel | null)[] {

@@ -3,11 +3,11 @@
     <template #nav-left>
       <SFButton variant="ghost" :disabled="isImporting && 'loading'" @click="openImport">
         <SFIcon name="upload" />
-        {{ localize('topbar.import') }}
+        {{ localize.global('general.import') }}
       </SFButton>
       <SFButton variant="ghost" :disabled="!hasFights" @click="exportAll">
         <SFIcon name="download" />
-        {{ localize('topbar.export') }}
+        {{ localize.global('general.export') }}
       </SFButton>
       <SFButton variant="ghost" :disabled="!hasFights" @click="clear">
         <SFIcon name="recycle" />
@@ -67,8 +67,8 @@
         </SFSelect>
       </div>
       <div class="flex flex-col gap-2">
-        <SFTooltip :content="localize.global('editor.copy')">
-          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('editor.copy')" :disabled="!hasFights" @click="copyGroup">
+        <SFTooltip :content="localize.global('general.copy')">
+          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.copy')" :disabled="!hasFights" @click="copyGroup">
             <SFIcon name="copy" />
           </SFButton>
         </SFTooltip>
@@ -81,7 +81,7 @@
     </div>
 
     <div v-show="currentGroup" class="mt-6">
-      <SFHeading level="3" class="text-center">{{ localize('players') }}</SFHeading>
+      <SFHeading level="3" class="text-center">{{ localize.global('general.players') }}</SFHeading>
       <div class="mt-3.5 grid grid-cols-2 gap-7">
         <FighterEditor ref="editor-a-ref" @change="updatePreview" @autofill="openAutofill(0)" />
         <FighterEditor ref="editor-b-ref" @change="updatePreview" @autofill="openAutofill(1)" />
@@ -124,8 +124,8 @@
         <div class="min-w-0 flex-1">
           <SFSelect :model-value="currentFight" :label="localize('form.fight_list')" :options="fightOptions" @update:model-value="selectFight" />
         </div>
-        <SFTooltip :content="localize.global('editor.copy')">
-          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('editor.copy')" :disabled="isCopying && 'loading'" @click="copyFight">
+        <SFTooltip :content="localize.global('general.copy')">
+          <SFButton variant="outline" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.copy')" :disabled="isCopying && 'loading'" @click="copyFight">
             <SFIcon name="copy" />
           </SFButton>
         </SFTooltip>
@@ -146,8 +146,8 @@
               <SFTableHeader align="center" class="w-[5%]" />
               <SFTableHeader align="center" class="w-[15%]">{{ localize('table.target') }}</SFTableHeader>
               <SFTableHeader align="center" class="w-[5%]" />
-              <SFTableHeader align="center" class="w-[15%]">{{ localize('table.type') }}</SFTableHeader>
-              <SFTableHeader align="center" class="w-[10%]">{{ localize('table.damage') }}</SFTableHeader>
+              <SFTableHeader align="center" class="w-[15%]">{{ localize.global('general.type') }}</SFTableHeader>
+              <SFTableHeader align="center" class="w-[10%]">{{ localize.global('general.damage') }}</SFTableHeader>
               <SFTableHeader align="center" class="w-[10%]">{{ localize('table.health') }}</SFTableHeader>
               <SFTableHeader align="center" class="w-[10%]">{{ localize('table.damage_base') }}</SFTableHeader>
             </SFTableRow>
