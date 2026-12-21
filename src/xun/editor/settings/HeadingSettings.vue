@@ -1,4 +1,8 @@
 <template>
+  <div class="flex flex-col gap-2.5 px-5 py-3.5">
+    <BackgroundRow v-model="background" :parents="[props.settings.headers.background, props.settings.table.background]" :scope="scope" :editor="props.editor" />
+    <WrapRow v-model="wrap" />
+  </div>
   <GridEditor v-model="layout" v-model:selected="selected" class="border-t border-line" :preview="preview" :create="createSlotContent" />
   <template v-if="slot">
     <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
@@ -6,11 +10,8 @@
     </div>
     <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
       <SlotSizeRow v-model="layout" :slot-id="slot.id" />
-      <WrapRow v-model="wrap" />
       <div class="border-t border-line" />
-      <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.headers, props.settings.table]" :scope="scope" :editor="props.editor" include-alignment>
-        <BackgroundRow v-model="background" :parents="[props.settings.headers.background, props.settings.table.background]" :scope="scope" :editor="props.editor" />
-      </TextSettings>
+      <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.headers, props.settings.table]" :scope="scope" :editor="props.editor" include-alignment />
     </SettingsGroup>
   </template>
 </template>
@@ -31,7 +32,7 @@ import SlotSettings from '~/xun/editor/settings/SlotSettings.vue'
 import SlotSizeRow from '~/xun/editor/settings/SlotSizeRow.vue'
 import TextSettings from '~/xun/editor/settings/TextSettings.vue'
 import WrapRow from '~/xun/editor/settings/WrapRow.vue'
-import { isChanged, isTextStyleChanged } from '~/xun/editor/styles'
+import { isTextStyleChanged } from '~/xun/editor/styles'
 
 defineOptions({
   name: 'HeadingSettings'
@@ -71,5 +72,5 @@ const scope = computed((): BlockExpressionScope => ({
   repeat: column.value.repeat.mode !== 'off'
 }))
 
-const isAppearanceChanged = computed(() => !!slot.value && (isTextStyleChanged(slot.value.content.style) || isChanged(column.value.heading.background)))
+const isAppearanceChanged = computed(() => !!slot.value && isTextStyleChanged(slot.value.content.style))
 </script>

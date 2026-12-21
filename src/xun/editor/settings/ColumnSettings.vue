@@ -37,6 +37,9 @@
         <SFNumber v-model="repeatCount" size="sm" :aria-label="localize('cells')" :min="1" :max="50" :step="1" />
       </SettingsRow>
     </SettingsGroup>
+    <SettingsGroup id="borders" :title="localize('borders')" :summary="localize(areBordersChanged ? 'changed' : 'table_default')" :editor="props.editor">
+      <BorderSettings v-model="borders" :edges="edges" />
+    </SettingsGroup>
   </div>
 </template>
 
@@ -51,12 +54,13 @@ import { useModelField } from '@utils/vue'
 import { createBlock, createBlockExpression, getBlocks } from '~/xun/configuration/block-expression'
 import { fitsType, getNodeType, isBlock } from '~/xun/configuration/blocks'
 import { createColumn, getDefaultWidth } from '~/xun/configuration/defaults'
-import type { BlockExpression, BlockExpressionScope, TableBlock, TableColumn, TableRepeatMode, TableSettings } from '~/xun/configuration/types'
+import type { BlockExpression, BlockExpressionScope, TableBlock, TableColumn, TableEdge, TableRepeatMode, TableSettings } from '~/xun/configuration/types'
 import type { TableEditorState } from '~/xun/editor/editor'
 import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
 import { describeExpression, getSimpleValue } from '~/xun/editor/expression/preview'
 import { CELL_SCOPE, NO_SCOPE, ROW_SCOPE } from '~/xun/editor/expression/workspace'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
+import BorderSettings from '~/xun/editor/settings/BorderSettings.vue'
 import SettingsGroup from '~/xun/editor/settings/SettingsGroup.vue'
 import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
 
@@ -94,6 +98,7 @@ const condition = useModelField(column, 'condition')
 const repeat = useModelField(column, 'repeat')
 const repeatItems = useModelField(repeat, 'items')
 const repeatHeading = useModelField(repeat, 'heading')
+const borders = useModelField(column, 'borders')
 
 const cellScope = computed((): BlockExpressionScope => ({
   ...CELL_SCOPE,
@@ -148,6 +153,10 @@ const repeatCount = computed({
     }
   }
 })
+
+const areBordersChanged = computed(() => Object.values(column.value.borders).some((line) => line !== null))
+
+const edges = computed((): TableEdge[] => (column.value.repeat.mode === 'off' ? ['left', 'right', 'top', 'bottom', 'rows'] : ['left', 'right', 'top', 'bottom', 'rows', 'columns']))
 
 onMounted(() => {
   if (props.pickValue) {

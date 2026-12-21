@@ -1,8 +1,5 @@
 <template>
-  <template v-if="props.edges.length > 0">
-    <div class="border-t border-line" />
-    <BorderRow v-for="edge in props.edges" :key="edge" v-model="borders" :edge="edge" :label="localize(`edge_${edge}`)" />
-  </template>
+  <BorderRow v-for="edge in props.edges" :key="edge" v-model="borders" :edge="edge" :label="localize(`edge_${edge}`)" />
 </template>
 
 <script setup lang="ts">

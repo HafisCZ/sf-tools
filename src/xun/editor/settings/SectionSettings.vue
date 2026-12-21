@@ -1,15 +1,22 @@
 <template>
   <div>
-    <SettingsGroup id="part" :title="localize('section')" :editor="props.editor">
+    <div class="flex flex-col gap-2.5 px-5 py-3.5">
       <SettingsRow :label="localize('name')">
         <SFInput v-model="name" size="sm" class="min-w-0" :aria-label="localize('name')" />
       </SettingsRow>
-    </SettingsGroup>
+    </div>
     <SettingsGroup id="column-sort" :title="localize('sorting')" :summary="describeExpression(section.sort, props.editor.variables.value, localize('not_sortable'), localize('formula'))" :editor="props.editor">
       <SettingsRow :label="localize('sort_by')">
         <BlockExpressionField v-model="sort" :label="localize('sort_by')" :scope="ROW_SCOPE" :placeholder="localize('not_sortable')" :editor="props.editor" />
       </SettingsRow>
     </SettingsGroup>
+    <SettingsGroup id="borders" :title="localize('borders')" :summary="localize(areBordersChanged ? 'changed' : 'table_default')" :editor="props.editor">
+      <BorderSettings v-model="borders" :edges="['left', 'right', 'top', 'bottom', 'rows', 'columns']" />
+    </SettingsGroup>
+    <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
+      <BackgroundRow v-model="background" :parents="[props.settings.sections.background, props.settings.table.background]" :scope="NO_SCOPE" :editor="props.editor" />
+      <WrapRow v-model="wrap" />
+    </div>
     <GridEditor v-model="layout" v-model:selected="selected" class="border-t border-line" :preview="preview" :create="createSlotContent" />
     <template v-if="slot">
       <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
@@ -17,12 +24,8 @@
       </div>
       <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
         <SlotSizeRow v-model="layout" :slot-id="slot.id" />
-        <WrapRow v-model="wrap" />
         <div class="border-t border-line" />
-        <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.sections, props.settings.table]" :scope="NO_SCOPE" :editor="props.editor" include-alignment>
-          <BackgroundRow v-model="background" :parents="[props.settings.sections.background, props.settings.table.background]" :scope="NO_SCOPE" :editor="props.editor" />
-        </TextSettings>
-        <BorderSettings v-model="borders" :edges="['left', 'right', 'top', 'bottom', 'rows', 'columns']" />
+        <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.sections, props.settings.table]" :scope="NO_SCOPE" :editor="props.editor" include-alignment />
       </SettingsGroup>
     </template>
   </div>
@@ -49,7 +52,7 @@ import SlotSettings from '~/xun/editor/settings/SlotSettings.vue'
 import SlotSizeRow from '~/xun/editor/settings/SlotSizeRow.vue'
 import TextSettings from '~/xun/editor/settings/TextSettings.vue'
 import WrapRow from '~/xun/editor/settings/WrapRow.vue'
-import { isChanged, isTextStyleChanged } from '~/xun/editor/styles'
+import { isTextStyleChanged } from '~/xun/editor/styles'
 
 defineOptions({
   name: 'SectionSettings'
@@ -87,5 +90,7 @@ const part = computed((): TablePartItem => ({
 
 const preview = computed(() => props.editor.previewPart(part.value))
 
-const isAppearanceChanged = computed(() => !!slot.value && (isTextStyleChanged(slot.value.content.style) || isChanged(section.value.heading.background) || Object.values(section.value.borders).some((line) => line !== null)))
+const areBordersChanged = computed(() => Object.values(section.value.borders).some((line) => line !== null))
+
+const isAppearanceChanged = computed(() => !!slot.value && isTextStyleChanged(slot.value.content.style))
 </script>

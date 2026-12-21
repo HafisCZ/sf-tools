@@ -51,6 +51,7 @@
         <TextSettings v-model="table" :parents="[]" :scope="CELL_SCOPE" :editor="props.editor" base include-alignment>
           <BackgroundRow v-model="background" :parents="[]" :scope="CELL_SCOPE" :editor="props.editor" base />
         </TextSettings>
+        <div class="border-t border-line" />
         <BorderSettings v-model="borders" :edges="['left', 'right', 'top', 'bottom', 'rows', 'columns']" />
         <SettingsRow :label="localize('row_height')">
           <ValueOrExpression v-model="rowHeight" :label="localize('row_height')" :accepts="['number']" :scope="CELL_SCOPE" :editor="props.editor">

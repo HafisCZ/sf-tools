@@ -18,7 +18,7 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
   const variableValues = shallowRef<Record<string, unknown>>({})
   const player = ref(0)
   const tableTab = ref<TableTab>('general')
-  const groups = reactive(new Set(['part', 'appearance', 'text', 'row-box', 'table-box']))
+  const groups = reactive(new Set(['appearance', 'text', 'row-box', 'table-box']))
 
   const type = computed(() => configuration.value.type)
   const variables = computed(() => configuration.value.variables)

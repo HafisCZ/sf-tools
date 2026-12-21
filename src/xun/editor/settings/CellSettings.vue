@@ -1,4 +1,8 @@
 <template>
+  <div class="flex flex-col gap-2.5 px-5 py-3.5">
+    <BackgroundRow v-model="background" :parents="[props.settings.cells.background, props.settings.table.background]" :scope="scope" :editor="props.editor" />
+    <WrapRow v-model="wrap" />
+  </div>
   <GridEditor v-model="layout" v-model:selected="selected" class="border-t border-line" :preview="preview" :create="createSlotContent" />
   <template v-if="slot">
     <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
@@ -9,12 +13,8 @@
     </div>
     <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
       <SlotSizeRow v-model="layout" :slot-id="slot.id" />
-      <WrapRow v-model="wrap" />
       <div class="border-t border-line" />
-      <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.cells, props.settings.table]" :scope="scope" :editor="props.editor" include-alignment>
-        <BackgroundRow v-model="background" :parents="[props.settings.cells.background, props.settings.table.background]" :scope="scope" :editor="props.editor" />
-      </TextSettings>
-      <BorderSettings v-model="borders" :edges="edges" />
+      <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.cells, props.settings.table]" :scope="scope" :editor="props.editor" include-alignment />
     </SettingsGroup>
     <template v-if="slot.content.kind === 'value'">
       <SettingsGroup id="column-change" v-model:enabled="changeShown" :title="localize('change')" :summary="column.change.shown ? localize(`position_${column.change.position}`) : undefined" :editor="props.editor">
@@ -55,13 +55,12 @@ import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
 import { createSlotContent, getHeaderMapping } from '~/xun/configuration/defaults'
-import type { BlockExpressionScope, TableChangePosition, TableColumn, TableEdge, TablePartItem, TableSettings } from '~/xun/configuration/types'
+import type { BlockExpressionScope, TableChangePosition, TableColumn, TablePartItem, TableSettings } from '~/xun/configuration/types'
 import type { TableEditorState } from '~/xun/editor/editor'
 import { CELL_SCOPE } from '~/xun/editor/expression/workspace'
 import FormatSelect from '~/xun/editor/inputs/FormatSelect.vue'
 import GridEditor from '~/xun/editor/inputs/GridEditor.vue'
 import BackgroundRow from '~/xun/editor/settings/BackgroundRow.vue'
-import BorderSettings from '~/xun/editor/settings/BorderSettings.vue'
 import { useSelectedGridSlot } from '~/xun/editor/settings/grid'
 import SettingsGroup from '~/xun/editor/settings/SettingsGroup.vue'
 import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
@@ -69,7 +68,7 @@ import SlotSettings from '~/xun/editor/settings/SlotSettings.vue'
 import SlotSizeRow from '~/xun/editor/settings/SlotSizeRow.vue'
 import TextSettings from '~/xun/editor/settings/TextSettings.vue'
 import WrapRow from '~/xun/editor/settings/WrapRow.vue'
-import { isChanged, isTextStyleChanged } from '~/xun/editor/styles'
+import { isTextStyleChanged } from '~/xun/editor/styles'
 
 defineOptions({
   name: 'CellSettings'
@@ -94,7 +93,6 @@ const cells = useModelField(column, 'cells')
 const layout = useModelField(cells, 'layout')
 const background = useModelField(cells, 'background')
 const format = useModelField(column, 'format')
-const borders = useModelField(column, 'borders')
 const wrap = useModelField(cells, 'wrap')
 const change = useModelField(column, 'change')
 const changeShown = useModelField(change, 'shown')
@@ -138,7 +136,5 @@ const changeInverted = computed({
   }
 })
 
-const isAppearanceChanged = computed(() => !!slot.value && (isTextStyleChanged(slot.value.content.style) || isChanged(column.value.cells.background) || Object.values(column.value.borders).some((line) => line !== null)))
-
-const edges = computed((): TableEdge[] => (column.value.repeat.mode === 'off' ? ['left', 'right', 'top', 'bottom', 'rows'] : ['left', 'right', 'top', 'bottom', 'rows', 'columns']))
+const isAppearanceChanged = computed(() => !!slot.value && isTextStyleChanged(slot.value.content.style))
 </script>

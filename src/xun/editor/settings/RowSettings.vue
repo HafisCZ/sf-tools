@@ -3,6 +3,7 @@
     <TextSettings v-model="layer" :parents="[props.base]" :scope="scope" :editor="props.editor" include-alignment>
       <BackgroundRow v-model="background" :parents="[props.base.background]" :scope="scope" :editor="props.editor" />
     </TextSettings>
+    <div class="border-t border-line" />
     <BorderSettings v-model="borders" :edges="props.row === 'cells' ? ['rows', 'columns'] : ['columns', 'bottom']" />
     <SettingsRow :label="localize('row_height')" :changed="isChanged(layer.rowHeight)" @reset="rowHeight = createStyleValue<number | null>(null)">
       <ValueOrExpression v-model="rowHeight" :label="localize('row_height')" :accepts="['number']" :scope="scope" :editor="props.editor">
