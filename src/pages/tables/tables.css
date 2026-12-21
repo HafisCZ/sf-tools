@@ -22,24 +22,8 @@
 }
 
 [data-edit-panel] [role="tablist"] {
-  align-items: stretch;
   height: 42px;
   padding-block: 0;
-}
-
-[data-edit-panel] [role="tab"] {
-  display: flex;
-  align-items: center;
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background-color: transparent;
-  color: rgb(255 255 255 / 0.62);
-}
-
-[data-edit-panel] [role="tab"][aria-selected="true"] {
-  border-bottom-color: var(--color-accent);
-  color: white;
 }
 
 @media (max-width: 1720px) {

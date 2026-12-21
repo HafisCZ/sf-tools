@@ -3,6 +3,7 @@ import { useDialog } from '@utils/dialogs'
 import { useLoader } from '@utils/loader'
 import { useLocalize } from '@utils/localization'
 import { toArray, unique } from '@utils/utils'
+import { type PlayerModel } from '~/core/models/player'
 import { Site } from '~/core/site'
 import { DatabaseManager } from '~/data/database-manager'
 import { type RawEntity, type RawGroup, type RawPlayer } from '~/data/types'
@@ -21,6 +22,21 @@ export type Scan = {
   tags: string[]
 }
 
+export type ScanEntryType = 'players' | 'guilds'
+
+export type ScanSelection = 'none' | 'some' | 'all'
+
+export type ScanEntry = {
+  key: string
+  data: RawEntity
+  scan: Scan
+  name: string
+  server: string
+  tags: string[]
+  player?: PlayerModel
+  members?: number
+}
+
 export function getEntityKey(entity: RawEntity) {
   return `${entity.identifier}:${entity.timestamp}`
 }
@@ -33,7 +49,7 @@ export function getScanSearch(entity: RawEntity) {
   return `id(${quote(DatabaseManager.getLink(entity.identifier) as string)})`
 }
 
-export function countItems(name: 'scan' | 'entry', value: number) {
+export function countItems(name: 'scan' | 'entry' | 'player' | 'guild', value: number) {
   const localize = useLocalize('tables.scans')
 
   return value === 1
@@ -41,33 +57,6 @@ export function countItems(name: 'scan' | 'entry', value: number) {
     : localize(`${name}_many`, {
         count: value
       })
-}
-
-export function getScanSummary(scan: Scan) {
-  const localize = useLocalize('tables.scans')
-  const parts: string[] = []
-
-  if (scan.players.length > 0) {
-    parts.push(
-      scan.players.length === 1
-        ? localize('player_one')
-        : localize('player_many', {
-            count: scan.players.length
-          })
-    )
-  }
-
-  if (scan.groups.length > 0) {
-    parts.push(
-      scan.groups.length === 1
-        ? localize('guild_one')
-        : localize('guild_many', {
-            count: scan.groups.length
-          })
-    )
-  }
-
-  return parts.join(', ')
 }
 
 function parseDay(text: string) {
@@ -124,6 +113,35 @@ export function createScans() {
     .sort((first, second) => second - first)
     .map(createScan)
     .filter((scan) => scan.players.length + scan.groups.length > 0)
+}
+
+function createEntry(scan: Scan, entity: RawEntity): ScanEntry {
+  return {
+    key: getEntityKey(entity),
+    data: entity,
+    scan,
+    name: entity.name,
+    server: formatPrefix(entity.prefix),
+    tags: toArray(entity.tag)
+  }
+}
+
+export function createScanEntries(scans: Scan[], type: ScanEntryType): ScanEntry[] {
+  if (type === 'players') {
+    return scans.flatMap((scan) =>
+      scan.players.map((player) => ({
+        ...createEntry(scan, player),
+        player: DatabaseManager.Players[DatabaseManager.getLink(player.identifier) as string]?.[player.timestamp]
+      }))
+    )
+  }
+
+  return scans.flatMap((scan) =>
+    scan.groups.map((group) => ({
+      ...createEntry(scan, group),
+      members: DatabaseManager.Groups[DatabaseManager.getLink(group.identifier) as string]?.[group.timestamp]?.MembersTotal
+    }))
+  )
 }
 
 export function tagEntries(timestamps: number[], instances: RawEntity[], callback: () => void) {
@@ -257,6 +275,35 @@ export function createScanQueryTarget(scan: Scan): QueryTarget {
     classId: () => 0,
     date: (range) => matchesDate(scan.timestamp, range),
     tags: () => scan.tags,
+    evaluate: () => false
+  }
+}
+
+export function createEntryQueryTarget(entry: ScanEntry): QueryTarget {
+  const guild = entry.player ? entry.player.Group.Name : entry.name
+  const players = entry.player ? [entry.name] : []
+  const guilds = guild ? [guild] : []
+  const identifiers = unique([entry.data.identifier, DatabaseManager.getLink(entry.data.identifier) as string])
+
+  return {
+    values: () => [...players, ...guilds, entry.server],
+    field: (field) => {
+      switch (field) {
+        case 'player':
+          return players
+        case 'guild':
+          return guilds
+        case 'server':
+          return [entry.server]
+        case 'id':
+          return identifiers
+        default:
+          return [...players, ...guilds]
+      }
+    },
+    classId: () => 0,
+    date: (range) => matchesDate(entry.scan.timestamp, range),
+    tags: () => entry.tags,
     evaluate: () => false
   }
 }

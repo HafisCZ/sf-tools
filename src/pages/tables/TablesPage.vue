@@ -16,13 +16,12 @@
     </template>
 
     <div v-if="loaded" class="relative isolate pt-2">
-      <KeepAlive :include="['ListView', 'EntityView', 'PlayerView', 'ScansView', 'ScanView']" :max="6">
+      <KeepAlive :include="['ListView', 'EntityView', 'PlayerView', 'ScansView']" :max="6">
         <ListView v-if="route.view === 'guilds' || route.view === 'players'" :key="viewKey" v-model:table="table" :type="route.view" @open="openEntry" @scans="showScans" />
         <EntityView v-else-if="route.view === 'guild' && route.id" :key="viewKey" v-model:table="table" :identifier="route.id" @open="openEntry" @scans="showScans" />
         <PlayerView v-else-if="route.view === 'player' && route.id" :key="viewKey" v-model:table="table" v-model:tab="tab" :identifier="route.id" @scans="showScans" />
         <TableEditorView v-else-if="route.view === 'edit' && route.id" :id="route.id" :key="route.id" @close="navigate({ view: 'tables', id: null, table: null, tab: null })" />
-        <ScansView v-else-if="route.view === 'scans'" :key="viewKey" :search="scanSearch" @change="refreshLists" @open="(timestamp) => navigate({ view: 'scan', id: String(timestamp), table: null, tab: null })" />
-        <ScanView v-else-if="route.view === 'scan' && route.id" :key="viewKey" :timestamp="Number(route.id)" @change="refreshLists" @close="navigate({ view: 'scans', id: null, table: null, tab: null })" @scans="showScans" />
+        <ScansView v-else-if="route.view === 'scans'" :key="viewKey" v-model:tab="tab" :search="scanSearch" @change="refreshLists" @scans="showScans" />
         <TablesGallery v-else @edit="(id) => navigate({ view: 'edit', id, table: null, tab: null })" />
       </KeepAlive>
     </div>
@@ -41,14 +40,13 @@ import EntityView from '~/pages/tables/components/EntityView.vue'
 import ListView from '~/pages/tables/components/ListView.vue'
 import PlayerView from '~/pages/tables/components/PlayerView.vue'
 import ScansView from '~/pages/tables/components/ScansView.vue'
-import ScanView from '~/pages/tables/components/ScanView.vue'
 import TableEditorView from '~/pages/tables/components/TableEditorView.vue'
 import TablesGallery from '~/pages/tables/components/TablesGallery.vue'
 import { loadExample } from '~/pages/tables/sources'
 import { useTableStore } from '~/pages/tables/table-store'
 import { type TableEntry } from '~/script/table'
 
-type TablesView = 'guilds' | 'players' | 'tables' | 'scans' | 'guild' | 'player' | 'scan' | 'edit'
+type TablesView = 'guilds' | 'players' | 'tables' | 'scans' | 'guild' | 'player' | 'edit'
 
 type TablesNavigation = 'guilds' | 'players' | 'tables' | 'scans'
 
@@ -70,7 +68,7 @@ type TablesRoute = {
   id: string | null
   table: string | null
   /**
-   * Open tab of the player page
+   * Open tab of the player page or the scans
    */
   tab: string | null
 }
@@ -95,7 +93,7 @@ const NAV_ITEMS: NavItem[] = [
   { view: 'scans', icon: 'box-archive' }
 ]
 
-const VIEWS: TablesView[] = ['guilds', 'players', 'tables', 'scans', 'guild', 'player', 'scan', 'edit']
+const VIEWS: TablesView[] = ['guilds', 'players', 'tables', 'scans', 'guild', 'player', 'edit']
 
 const loaded = ref(false)
 const route = ref<TablesRoute>(readRoute())
@@ -132,7 +130,6 @@ const viewKey = computed(() => {
       return `${value.view}:${lists[value.view].reset}`
     case 'guild':
     case 'player':
-    case 'scan':
       return `${value.view}:${value.id}:${entry.value}`
     default:
       return undefined
@@ -145,8 +142,6 @@ const activeNav = computed((): TablesNavigation => {
       return 'guilds'
     case 'player':
       return 'players'
-    case 'scan':
-      return 'scans'
     case 'edit':
       return 'tables'
     default:
@@ -227,8 +222,8 @@ function checkRoute(value: TablesRoute): TablesRoute {
       return value.id && DatabaseManager.getGroup(value.id) ? value : { view: 'guilds', id: null, table: null, tab: null }
     case 'player':
       return value.id && DatabaseManager.getPlayer(value.id) ? value : { view: 'players', id: null, table: null, tab: null }
-    case 'scan':
-      return value.id && !DatabaseManager.Timestamps.empty(Number(value.id)) ? value : { view: 'scans', id: null, table: null, tab: null }
+    case 'scans':
+      return { ...value, id: null }
     case 'edit':
       return value.id && store.getTable(value.id) ? value : { view: 'tables', id: null, table: null, tab: null }
     default:

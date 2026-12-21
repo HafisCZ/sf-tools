@@ -15,7 +15,7 @@
                 <SFIcon name="download" />
               </SFButton>
             </SFTooltip>
-            <SFTooltip :content="localize('merge')">
+            <SFTooltip v-if="tab === 'scans'" :content="localize('merge')">
               <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('merge')" :disabled="isMerging ? 'loading' : selected.size < 2" @click="mergeSelected">
                 <SFIcon name="object-group" />
               </SFButton>
@@ -27,7 +27,7 @@
             </SFTooltip>
             <template v-if="selected.size > 0">
               <span class="mx-1.5 h-5 w-px bg-line-strong" />
-              <span class="font-bold whitespace-nowrap text-white">{{ localize('selected', { items: countItems('scan', selected.size) }) }}</span>
+              <span class="font-bold whitespace-nowrap text-white">{{ localize('selected', { items: countItems(entryType ? 'entry' : 'scan', selected.size) }) }}</span>
               <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5 text-muted!" :aria-label="localize('clear_selection')" @click="clearSelection">
                 <SFIcon name="xmark" />
               </SFButton>
@@ -42,31 +42,19 @@
           <span class="flex h-9.5 items-center whitespace-nowrap text-muted" :class="{ 'max-md:hidden': selected.size > 0 }">{{ countText }}</span>
         </div>
       </div>
-    </ListHeader>
-    <SFTable v-if="scans.length > 0" dense fixed class="mx-auto mt-3 w-300 max-w-full [&>table]:min-w-225">
-      <template #header>
-        <SFTableRow>
-          <SFTableHeader class="w-14">
-            <div class="flex justify-center">
-              <SFCheckbox :model-value="selection === 'all'" :indeterminate="selection === 'some'" :aria-label="localize('select_all')" @update:model-value="selectAll" />
-            </div>
-          </SFTableHeader>
-          <SFTableHeader class="w-55">{{ localize('date') }}</SFTableHeader>
-          <SFTableHeader align="right" class="w-28">{{ localize('players') }}</SFTableHeader>
-          <SFTableHeader align="right" class="w-28">{{ localize('guilds') }}</SFTableHeader>
-          <SFTableHeader class="pl-10!">{{ localize('servers') }}</SFTableHeader>
-          <SFTableHeader class="w-65">{{ localize('tags') }}</SFTableHeader>
-        </SFTableRow>
+      <template #footer>
+        <SFTabs v-model="tab" :options="tabs" class="-ml-3 gap-3!" />
       </template>
-      <ScanRow v-for="scan in visibleItems" :key="scan.timestamp" :scan="scan" :selected="selected.has(scan.timestamp)" @open="emit('open', scan.timestamp)" @mark="markScan(scan, $event)" />
-    </SFTable>
-    <div ref="sentinel-ref" />
+    </ListHeader>
+    <ScanEntriesTable v-if="entryType && entries.length > 0" :key="entryType" :type="entryType" :entries="shownEntries" :selected="selected" :selection="selection" @mark="markItem" @mark-all="selectAll" @menu="openMenu" />
+    <ScansTable v-else-if="!entryType && scans.length > 0" :scans="shownScans" :selected="selected" :selection="selection" @mark="markItem" @mark-all="selectAll" />
     <div v-if="dragging" class="pointer-events-none fixed inset-x-0 top-[50px] bottom-0 z-30 bg-page/70 p-4.5">
       <div class="flex h-full flex-col items-center justify-center rounded-md border-2 border-dashed border-accent">
         <SFIcon name="file-import" class="text-4xl text-accent" />
         <span class="mt-2 text-2xl font-bold tracking-wide text-white uppercase">{{ localize('drop') }}</span>
       </div>
     </div>
+    <EntityMenu ref="menu-ref" @scans="emit('scans', $event)" />
     <Teleport to="body">
       <SFDropdownMenu v-if="addOpen && addPosition" :items="addItems" :anchor="addPosition" :width="230" float="left" position="bottom" @close="closeAdd" />
     </Teleport>
@@ -74,16 +62,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onBeforeUnmount, onDeactivated, onScopeDispose, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import SFButton from '@library/SFButton.vue'
-import SFCheckbox from '@library/SFCheckbox.vue'
 import SFDropdownMenu from '@library/SFDropdownMenu.vue'
 import SFIcon from '@library/SFIcon.vue'
-import SFTable from '@library/SFTable.vue'
-import SFTableHeader from '@library/SFTableHeader.vue'
-import SFTableRow from '@library/SFTableRow.vue'
+import SFTabs from '@library/SFTabs.vue'
 import SFTooltip from '@library/SFTooltip.vue'
-import { type DropdownItem } from '@utils/components'
+import { type DropdownItem, type SelectOption } from '@utils/components'
 import { useDialog, useFilePicker } from '@utils/dialogs'
 import { useDropdown } from '@utils/interactions'
 import { useLoader } from '@utils/loader'
@@ -92,13 +77,17 @@ import { useErrorToast } from '@utils/toasts'
 import { getErrorMessage, useSubmit } from '@utils/utils'
 import { Logger } from '~/core/logger'
 import { DatabaseManager } from '~/data/database-manager'
+import { type RawEntity } from '~/data/types'
 import EndpointDialog from '~/endpoint/EndpointDialog.vue'
 import FilterInput from '~/pages/stats/components/FilterInput.vue'
-import { useIncrementalList } from '~/pages/stats/stats'
+import EntityMenu from '~/pages/tables/components/EntityMenu.vue'
 import ListHeader from '~/pages/tables/components/ListHeader.vue'
-import ScanRow from '~/pages/tables/components/ScanRow.vue'
-import { countItems, createScanQueryLanguage, createScanQueryTarget, createScans, deleteEntries, exportEntries, getScanEntities, runWithLoader, tagEntries, type Scan } from '~/pages/tables/scans'
+import ScanEntriesTable from '~/pages/tables/components/ScanEntriesTable.vue'
+import ScansTable from '~/pages/tables/components/ScansTable.vue'
+import { countItems, createEntryQueryTarget, createScanEntries, createScanQueryLanguage, createScanQueryTarget, createScans, deleteEntries, exportEntries, getScanEntities, runWithLoader, type ScanEntryType, type ScanSelection, tagEntries } from '~/pages/tables/scans'
 import { matchesQuery, parseQuery } from '~/script/query'
+
+type ScansTab = 'scans' | ScanEntryType
 
 defineOptions({
   name: 'ScansView'
@@ -117,29 +106,48 @@ const emit = defineEmits<{
    */
   change: []
   /**
-   * A scan was clicked
+   * Show scans was picked in a row's menu, with the search that finds the guild or player
    */
-  open: [timestamp: number]
+  scans: [search: string]
 }>()
+
+const tabModel = defineModel<string | null>('tab', { required: true })
 
 const localize = useLocalize('tables.scans')
 const loader = useLoader()
 
+const menu = useTemplateRef('menu-ref')
+
 const language = createScanQueryLanguage()
+
+const tabs: SelectOption<ScansTab>[] = [
+  {
+    value: 'scans',
+    label: localize('scans')
+  },
+  {
+    value: 'players',
+    label: localize('players')
+  },
+  {
+    value: 'guilds',
+    label: localize('guilds')
+  }
+]
 
 const scans = shallowRef(createScans())
 
 const filter = ref(props.search ?? '')
 const parsed = shallowRef(parseQuery(filter.value, language))
 
-const selected = shallowRef(new Set<number>())
+const selected = shallowRef(new Set<string>())
 const dragging = ref(false)
 
 const phoneQuery = window.matchMedia('(width < 48rem)')
 
 const isPhone = ref(phoneQuery.matches)
 
-let lastMarked: number | null = null
+let lastMarked: string | null = null
 let dragDepth = 0
 
 const addButton = useTemplateRef('add-ref')
@@ -154,25 +162,47 @@ const {
   () => addButton.value?.$el as HTMLElement | undefined
 )
 
-const shownScans = computed(() => scans.value.filter((scan) => matchesQuery(parsed.value.root, createScanQueryTarget(scan))))
-
-const { visibleItems } = useIncrementalList(shownScans, 25, useTemplateRef('sentinel-ref'))
-
-const selection = computed(() => {
-  const count = shownScans.value.filter((scan) => selected.value.has(scan.timestamp)).length
-  if (count === 0) return 'none'
-
-  return count === shownScans.value.length ? 'all' : 'some'
+const tab = computed({
+  get: (): ScansTab => (tabModel.value === 'players' || tabModel.value === 'guilds' ? tabModel.value : 'scans'),
+  set: (value: ScansTab) => {
+    tabModel.value = value === 'scans' ? null : value
+  }
 })
 
-const countText = computed(() =>
-  parsed.value.root
+const entryType = computed(() => (tab.value === 'scans' ? null : tab.value))
+
+const entries = computed(() => (entryType.value ? createScanEntries(scans.value, entryType.value) : []))
+
+const shownScans = computed(() => scans.value.filter((scan) => matchesQuery(parsed.value.root, createScanQueryTarget(scan))))
+
+const shownEntries = computed(() => entries.value.filter((entry) => matchesQuery(parsed.value.root, createEntryQueryTarget(entry))))
+
+const shownKeys = computed(() => (entryType.value ? shownEntries.value.map((entry) => entry.key) : shownScans.value.map((scan) => String(scan.timestamp))))
+
+const selection = computed((): ScanSelection => {
+  const count = shownKeys.value.filter((key) => selected.value.has(key)).length
+  if (count === 0) return 'none'
+
+  return count === shownKeys.value.length ? 'all' : 'some'
+})
+
+const ITEM_NAMES: Record<ScansTab, 'scan' | 'player' | 'guild'> = {
+  scans: 'scan',
+  players: 'player',
+  guilds: 'guild'
+}
+
+const countText = computed(() => {
+  const name = ITEM_NAMES[tab.value]
+  const total = entryType.value ? entries.value.length : scans.value.length
+
+  return parsed.value.root
     ? localize('found', {
-        shown: shownScans.value.length,
-        total: scans.value.length
+        shown: shownKeys.value.length,
+        items: countItems(name, total)
       })
-    : countItems('scan', scans.value.length)
-)
+    : countItems(name, total)
+})
 
 const addItems = computed((): DropdownItem[] => [
   {
@@ -218,13 +248,15 @@ const { submit: importFiles, isSubmitting: isImporting } = useSubmit(async (file
 })
 
 const { submit: mergeSelected, isSubmitting: isMerging } = useSubmit(async function () {
-  await runWithLoader(() => DatabaseManager.merge(Array.from(selected.value)))
+  await runWithLoader(() => DatabaseManager.merge(getSelectedTimestamps()))
 
   reload()
 })
 
 const { submit: deleteSelected, isSubmitting: isDeleting } = useSubmit(async function () {
-  if (await deleteEntries(Array.from(selected.value), [])) {
+  const deleted = entryType.value ? await deleteEntries([], getSelectedEntities()) : await deleteEntries(getSelectedTimestamps(), [])
+
+  if (deleted) {
     reload()
   }
 })
@@ -233,12 +265,14 @@ phoneQuery.addEventListener('change', updatePhone)
 
 onScopeDispose(() => phoneQuery.removeEventListener('change', updatePhone))
 
+watch(tab, clearSelection)
+
 onActivated(() => {
   scans.value = createScans()
 
-  const timestamps = new Set(scans.value.map((scan) => scan.timestamp))
+  const keys = new Set(entryType.value ? entries.value.map((entry) => entry.key) : scans.value.map((scan) => String(scan.timestamp)))
 
-  selected.value = new Set(Array.from(selected.value).filter((timestamp) => timestamps.has(timestamp)))
+  selected.value = new Set(Array.from(selected.value).filter((key) => keys.has(key)))
 
   window.addEventListener('dragenter', enterDrag)
   window.addEventListener('dragover', holdDrag)
@@ -279,49 +313,72 @@ function clearSelection() {
 }
 
 function selectAll() {
-  const timestamps = new Set(selected.value)
+  const keys = new Set(selected.value)
   const select = selection.value !== 'all'
 
-  for (const scan of shownScans.value) {
+  for (const key of shownKeys.value) {
     if (select) {
-      timestamps.add(scan.timestamp)
+      keys.add(key)
     } else {
-      timestamps.delete(scan.timestamp)
+      keys.delete(key)
     }
   }
 
-  selected.value = timestamps
+  selected.value = keys
 }
 
-function markScan(scan: Scan, range: boolean) {
-  const shown = shownScans.value.map((item) => item.timestamp)
-  const timestamps = new Set(selected.value)
-  const select = !timestamps.has(scan.timestamp)
+function markItem(key: string, range: boolean) {
+  const shown = shownKeys.value
+  const keys = new Set(selected.value)
+  const select = !keys.has(key)
 
   const start = range && lastMarked !== null ? shown.indexOf(lastMarked) : -1
-  const end = shown.indexOf(scan.timestamp)
-  const changed = start < 0 ? [scan.timestamp] : shown.slice(Math.min(start, end), Math.max(start, end) + 1)
+  const end = shown.indexOf(key)
+  const changed = start < 0 ? [key] : shown.slice(Math.min(start, end), Math.max(start, end) + 1)
 
-  for (const timestamp of changed) {
+  for (const item of changed) {
     if (select) {
-      timestamps.add(timestamp)
+      keys.add(item)
     } else {
-      timestamps.delete(timestamp)
+      keys.delete(item)
     }
   }
 
-  lastMarked = scan.timestamp
-  selected.value = timestamps
+  lastMarked = key
+  selected.value = keys
+}
+
+function getSelectedTimestamps() {
+  return Array.from(selected.value, Number)
+}
+
+function getSelectedEntities() {
+  return entries.value.filter((entry) => selected.value.has(entry.key)).map((entry) => entry.data)
 }
 
 function tagSelected() {
-  tagEntries(Array.from(selected.value), [], reload)
+  if (entryType.value) {
+    tagEntries([], getSelectedEntities(), reload)
+  } else {
+    tagEntries(getSelectedTimestamps(), [], reload)
+  }
 }
 
 function exportSelected() {
-  const timestamps = selected.value
+  if (entryType.value) {
+    exportEntries(getSelectedEntities(), true)
+  } else {
+    exportEntries(scans.value.filter((scan) => selected.value.has(String(scan.timestamp))).flatMap(getScanEntities), false)
+  }
+}
 
-  exportEntries(scans.value.filter((scan) => timestamps.has(scan.timestamp)).flatMap(getScanEntities), false)
+function openMenu(entity: RawEntity, event: MouseEvent) {
+  menu.value?.open(entity, {
+    top: event.clientY,
+    bottom: event.clientY,
+    left: event.clientX,
+    right: event.clientX
+  })
 }
 
 function importGame() {

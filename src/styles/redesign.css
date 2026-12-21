@@ -164,3 +164,24 @@ button.group\/sort.text-accent > span > :not(.text-accent) {
 th.text-right button.group\/sort > span {
   order: -1;
 }
+
+[role="tablist"]:not([aria-orientation="vertical"]) {
+  align-self: stretch;
+  align-items: stretch;
+}
+
+[role="tablist"]:not([aria-orientation="vertical"]) > [role="tab"] {
+  border-radius: 0;
+  background-color: transparent;
+  color: rgb(255 255 255 / 0.55);
+}
+
+[role="tablist"]:not([aria-orientation="vertical"]) > [role="tab"]:enabled:hover {
+  background-color: transparent;
+  color: white;
+}
+
+[role="tablist"]:not([aria-orientation="vertical"]) > [role="tab"][aria-selected="true"] {
+  color: white;
+  box-shadow: inset 0 -2px var(--color-accent);
+}
