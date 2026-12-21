@@ -49,13 +49,19 @@ export function createSlotContent(kind: TableSlotKind = 'text'): TableSlotConten
     image: createStyleValue<string | null>(null),
     width: null,
     height: null,
-    style: createTextStyle()
+    style: createTextStyle(),
+    format: createStyleValue<TableFormat | null>(null),
+    change: createChange()
   }
 }
 
-export function createPart(): TablePart {
+export function showsValue(content: TableSlotContent) {
+  return content.kind === 'value' || (content.kind === 'text' && content.text.dynamic)
+}
+
+export function createPart(kind: TableSlotKind = 'value'): TablePart {
   return {
-    layout: createGrid(createSlotContent('value')),
+    layout: createGrid(createSlotContent(kind)),
     background: createStyleValue<string | null>(null),
     wrap: 'grow'
   }
@@ -79,7 +85,6 @@ export function createColumn(id: number, name = '', value = createBlockExpressio
     id,
     value,
     name: createStyleValue(name),
-    format: createStyleValue<TableFormat | null>(null),
     sort: createBlockExpression(),
     condition: createBlockExpression(),
     repeat: {
@@ -88,13 +93,12 @@ export function createColumn(id: number, name = '', value = createBlockExpressio
       heading: createBlockExpression(),
       count: 2
     },
-    change: createChange(),
-    empty: {
-      text: '',
-      background: null
-    },
     width: null,
     cells: createPart(),
+    empty: {
+      ...createPart('text'),
+      shown: false
+    },
     heading: createPart(),
     borders: createBorders()
   }

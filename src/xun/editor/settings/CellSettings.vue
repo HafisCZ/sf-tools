@@ -1,74 +1,27 @@
 <template>
-  <div class="flex flex-col gap-2.5 px-5 py-3.5">
-    <BackgroundRow v-model="background" :parents="[props.settings.cells.background, props.settings.table.background]" :scope="scope" :editor="props.editor" />
-    <WrapRow v-model="wrap" />
-  </div>
-  <GridEditor v-model="layout" v-model:selected="selected" class="border-t border-line" :preview="preview" :create="createSlotContent" />
-  <template v-if="slot">
-    <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
-      <SlotSettings v-model="content" :value-label="localize('column_value')" :value-expression="column.value" :scope="scope" :editor="props.editor" />
-      <SettingsRow v-if="slot.content.kind === 'value'" :label="localize('format')">
-        <FormatSelect v-model="format" :column-id="column.id" :scope="scope" :editor="props.editor" />
-      </SettingsRow>
+  <div class="grid grid-cols-2 bg-page">
+    <SFButton variant="ghost" class="h-11! min-h-0! rounded-none! border-0! border-r! border-line! text-sm!" :class="part === 'cells' ? 'bg-surface! text-white!' : 'border-b! text-muted!'" :aria-current="part === 'cells'" @click="part = 'cells'">
+      {{ localize.global('general.default') }}
+    </SFButton>
+    <div class="relative isolate flex h-11 items-center justify-center gap-2.5" :class="part === 'empty' ? 'bg-surface' : 'border-b border-line'">
+      <SFButton variant="ghost" class="static! min-h-0! rounded-none! border-0! p-0! text-sm! after:absolute after:inset-0 after:-z-10 enabled:hover:bg-transparent!" :class="part === 'empty' ? 'text-white!' : 'text-muted! enabled:hover:after:bg-surface-hover'" :disabled="!emptyShown" :aria-current="part === 'empty'" @click="part = 'empty'">
+        {{ localize('empty') }}
+      </SFButton>
+      <SFSwitch v-model="emptyShown" class="relative" :label="localize('empty_cells_shown')" />
     </div>
-    <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
-      <SlotSizeRow v-model="layout" :slot-id="slot.id" />
-      <div class="border-t border-line" />
-      <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.cells, props.settings.table]" :scope="scope" :editor="props.editor" include-alignment />
-    </SettingsGroup>
-    <template v-if="slot.content.kind === 'value'">
-      <SettingsGroup id="column-change" v-model:enabled="changeShown" :title="localize('change')" :summary="column.change.shown ? localize(`position_${column.change.position}`) : undefined" :editor="props.editor">
-        <SettingsRow :label="localize.global('general.position')">
-          <SFSelect v-model="changePosition" size="sm" :options="positionOptions" :aria-label="localize.global('general.position')" />
-        </SettingsRow>
-        <div class="flex justify-between gap-2">
-          <SFCheckbox v-model="changeBrackets" :label="localize('change_brackets')" />
-          <SFCheckbox v-model="changeShowZero" :label="localize('change_zero')" />
-          <SFCheckbox v-model="changeInverted" :label="localize('change_inverted')" />
-        </div>
-        <SettingsRow :label="localize('format')">
-          <FormatSelect v-model="changeFormat" :column-id="column.id" :scope="scope" :editor="props.editor" change />
-        </SettingsRow>
-        <TextSettings v-model="changeStyle" :parents="[]" :scope="scope" :editor="props.editor">
-          <BackgroundRow v-model="changeBackground" :parents="[]" :scope="scope" :editor="props.editor" />
-        </TextSettings>
-      </SettingsGroup>
-      <SettingsGroup id="column-empty" :title="localize('empty_value')" :summary="column.empty.text || localize('nothing')" :editor="props.editor">
-        <SettingsRow :label="localize('text')">
-          <SFInput v-model="emptyText" size="sm" :aria-label="localize('text')" />
-        </SettingsRow>
-        <SettingsRow :label="localize('background')" :changed="column.empty.background !== null" @reset="emptyBackground = null">
-          <SFColor v-model="emptyBackground" size="sm" :fallback="localize.global('general.default')" :aria-label="localize('background')" />
-        </SettingsRow>
-      </SettingsGroup>
-    </template>
-  </template>
+  </div>
+  <CellPartSettings :key="part" v-model="column" :part="part" :settings="props.settings" :editor="props.editor" />
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import SFCheckbox from '@library/SFCheckbox.vue'
-import SFColor from '@library/SFColor.vue'
-import SFInput from '@library/SFInput.vue'
-import SFSelect from '@library/SFSelect.vue'
-import { type SelectOption } from '@utils/components'
+import { ref, watch } from 'vue'
+import SFButton from '@library/SFButton.vue'
+import SFSwitch from '@library/SFSwitch.vue'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
-import { createSlotContent, getHeaderMapping } from '~/xun/configuration/defaults'
-import type { BlockExpressionScope, TableChangePosition, TableColumn, TablePartItem, TableSettings } from '~/xun/configuration/types'
+import type { TableCellPart, TableColumn, TableSettings } from '~/xun/configuration/types'
 import type { TableEditorState } from '~/xun/editor/editor'
-import { CELL_SCOPE } from '~/xun/editor/expression/workspace'
-import FormatSelect from '~/xun/editor/inputs/FormatSelect.vue'
-import GridEditor from '~/xun/editor/inputs/GridEditor.vue'
-import BackgroundRow from '~/xun/editor/settings/BackgroundRow.vue'
-import { useSelectedGridSlot } from '~/xun/editor/settings/grid'
-import SettingsGroup from '~/xun/editor/settings/SettingsGroup.vue'
-import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
-import SlotSettings from '~/xun/editor/settings/SlotSettings.vue'
-import SlotSizeRow from '~/xun/editor/settings/SlotSizeRow.vue'
-import TextSettings from '~/xun/editor/settings/TextSettings.vue'
-import WrapRow from '~/xun/editor/settings/WrapRow.vue'
-import { isTextStyleChanged } from '~/xun/editor/styles'
+import CellPartSettings from '~/xun/editor/settings/CellPartSettings.vue'
 
 defineOptions({
   name: 'CellSettings'
@@ -89,52 +42,14 @@ const column = defineModel<TableColumn>({ required: true })
 
 const localize = useLocalize('tables')
 
-const cells = useModelField(column, 'cells')
-const layout = useModelField(cells, 'layout')
-const background = useModelField(cells, 'background')
-const format = useModelField(column, 'format')
-const wrap = useModelField(cells, 'wrap')
-const change = useModelField(column, 'change')
-const changeShown = useModelField(change, 'shown')
-const changePosition = useModelField(change, 'position')
-const changeBrackets = useModelField(change, 'brackets')
-const changeShowZero = useModelField(change, 'showZero')
-const changeFormat = useModelField(change, 'format')
-const changeBackground = useModelField(change, 'background')
-const changeStyle = useModelField(change, 'style')
 const empty = useModelField(column, 'empty')
-const emptyText = useModelField(empty, 'text')
-const emptyBackground = useModelField(empty, 'background')
+const emptyShown = useModelField(empty, 'shown')
 
-const { selected, slot, content, style } = useSelectedGridSlot(layout)
+const part = ref<TableCellPart>('cells')
 
-const part = computed((): TablePartItem => ({
-  type: 'column',
-  id: column.value.id
-}))
-
-const preview = computed(() => props.editor.previewPart(part.value))
-
-const scope = computed((): BlockExpressionScope => ({
-  ...CELL_SCOPE,
-  repeat: column.value.repeat.mode !== 'off',
-  change: column.value.change.shown
-}))
-
-const positionOptions = computed((): SelectOption<TableChangePosition>[] => [
-  { value: 'inline', label: localize('position_inline') },
-  { value: 'below', label: localize('position_below') }
-])
-
-const changeInverted = computed({
-  get: () => column.value.change.inverted ?? getHeaderMapping(column.value.value)?.flip ?? false,
-  set: (value: boolean) => {
-    change.value = {
-      ...change.value,
-      inverted: value
-    }
+watch(emptyShown, (shown) => {
+  if (!shown) {
+    part.value = 'cells'
   }
 })
-
-const isAppearanceChanged = computed(() => !!slot.value && isTextStyleChanged(slot.value.content.style))
 </script>

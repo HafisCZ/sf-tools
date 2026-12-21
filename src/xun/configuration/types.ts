@@ -101,6 +101,10 @@ export type BlockExpressionScope = {
   players: boolean
   unfiltered: boolean
   parameters: string[] | null
+  /**
+   * Slot whose own value and change the expression reads, null when it reads the column's value
+   */
+  slot: TableSlotItem | null
 }
 
 export type TableStyleValue<TValue> = {
@@ -161,6 +165,14 @@ export type TableSlotContent = {
   width: number | null
   height: number | null
   style: TableTextStyle
+  /**
+   * Only used while the slot shows a value
+   */
+  format: TableStyleValue<TableFormat | null>
+  /**
+   * Only used while the slot shows a value
+   */
+  change: TableChange
 }
 
 export type TableWrap = 'grow' | 'wrap' | 'cut'
@@ -196,23 +208,21 @@ export type TableChange = {
   style: TableTextStyle
 }
 
-export type TableEmptyValue = {
-  text: string
-  background: string | null
-}
-
 export type TableColumn = {
   id: number
   value: BlockExpression
   name: TableStyleValue<string>
-  format: TableStyleValue<TableFormat | null>
   sort: BlockExpression
   condition: BlockExpression
   repeat: TableRepeat
-  change: TableChange
-  empty: TableEmptyValue
   width: number | null
   cells: TablePart
+  /**
+   * Cells shown in place of the cells while the value of the column is empty
+   */
+  empty: TablePart & {
+    shown: boolean
+  }
   heading: TablePart
   borders: TableBorders
 }
@@ -306,7 +316,14 @@ export type TableItem = {
   id: number
 }
 
+export type TableCellPart = 'cells' | 'empty'
+
 export type TablePartItem = {
-  type: 'column' | 'heading' | 'section'
+  type: TableCellPart | 'heading' | 'section'
+  id: number
+}
+
+export type TableSlotItem = {
+  part: TableCellPart
   id: number
 }

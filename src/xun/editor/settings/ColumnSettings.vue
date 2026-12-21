@@ -2,7 +2,7 @@
   <div>
     <div class="flex flex-col gap-2.5 px-5 py-3.5">
       <SettingsRow :label="localize('shows')">
-        <BlockExpressionField ref="value-ref" v-model="value" :label="localize('shows')" :scope="{ ...cellScope, value: false, change: false }" :editor="props.editor" @pick="reset" />
+        <BlockExpressionField ref="value-ref" v-model="value" :label="localize('shows')" :scope="{ ...cellScope, value: false }" :editor="props.editor" @pick="reset" />
       </SettingsRow>
       <SettingsRow :label="localize('name')">
         <ValueOrExpression v-model="name" :label="localize('name')" :accepts="['text', 'number']" :scope="NO_SCOPE" :editor="props.editor">
@@ -102,8 +102,7 @@ const borders = useModelField(column, 'borders')
 
 const cellScope = computed((): BlockExpressionScope => ({
   ...CELL_SCOPE,
-  repeat: column.value.repeat.mode !== 'off',
-  change: column.value.change.shown
+  repeat: column.value.repeat.mode !== 'off'
 }))
 
 const repeatOptions = computed((): SelectOption<TableRepeatMode>[] => [

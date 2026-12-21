@@ -89,7 +89,8 @@ export const NO_SCOPE: BlockExpressionScope = {
   change: false,
   players: false,
   unfiltered: false,
-  parameters: null
+  parameters: null,
+  slot: null
 }
 
 export const ROW_SCOPE: BlockExpressionScope = {

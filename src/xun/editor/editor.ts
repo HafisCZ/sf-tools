@@ -4,7 +4,7 @@ import { useLocalize } from '@utils/localization'
 import { type TableEntry } from '~/script/table'
 import { createBlockExpression } from '~/xun/configuration/block-expression'
 import { findColumn, findSection, getColumns, removeParameter as removeParameterFrom } from '~/xun/configuration/structure'
-import type { BlockExpressionScope, TableConfiguration, TableFormat, TableNode, TablePartItem, TableVariable } from '~/xun/configuration/types'
+import type { BlockExpressionScope, TableConfiguration, TableFormat, TableNode, TablePartItem, TableSlotItem, TableVariable } from '~/xun/configuration/types'
 import type { TableController } from './controller'
 import { createBlockExpressionWorkspace, getVariableScope, NO_SCOPE } from './expression/workspace'
 import type { TableSelection, TableTab } from './types'
@@ -72,8 +72,8 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
     return controller.value?.renderer.evaluateNode(node, scope, rows.value.at(row), columnId)
   }
 
-  function previewFormat(columnId: number, format: TableFormat | null, isChange: boolean) {
-    return controller.value?.renderer.previewFormat(columnId, format, isChange, rows.value) ?? ''
+  function previewFormat(columnId: number, slot: TableSlotItem, format: TableFormat | null, isChange: boolean) {
+    return controller.value?.renderer.previewFormat(columnId, slot, format, isChange, rows.value) ?? ''
   }
 
   function previewPart(part: TablePartItem) {

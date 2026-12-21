@@ -73,6 +73,9 @@ const format = computed({
 })
 
 function getPreview(value: FormatOption) {
-  return props.editor.previewFormat(props.columnId, toFormat(value), props.change)
+  const slot = props.scope.slot
+  if (!slot) return ''
+
+  return props.editor.previewFormat(props.columnId, slot, toFormat(value), props.change)
 }
 </script>

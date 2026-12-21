@@ -1,4 +1,5 @@
 import { COLOR_MAP, getCSSColor, getCSSFont, parseColor } from '@utils/colors'
+import { cloneData } from '@utils/utils'
 import { ARG_FORMATTERS, ScriptCommands, ScriptType, TableType as LegacyTableType } from '~/script/commands'
 import { Constants } from '~/script/constants'
 import { Expression, type ExpressionNode, type ExpressionNodeObject, type ExpressionVariable } from '~/script/expression'
@@ -550,12 +551,13 @@ function createLegacyColumn(header: LegacyHeader, category: LegacyCategory, scri
     column.name = toStyleValue(column.name.value, convertLegacyExpression(header.nameExpression, context, false))
   }
 
-  const cellStyle = column.cells.layout.slots[0].content.style
+  const cell = column.cells.layout.slots[0].content
+  const cellStyle = cell.style
 
   column.width = own.width ?? (mapping?.width === undefined ? (merged.width ?? null) : null)
   const visible = own.visible ?? mapping?.visible ?? merged.visible ?? true
 
-  column.format = visible ? createFormat(header, context) : toStyleValue<TableFormat | null>(null, createLiteral('text', ''))
+  cell.format = visible ? createFormat(header, context) : toStyleValue<TableFormat | null>(null, createLiteral('text', ''))
   column.sort = createBlockExpression(header.sort === undefined ? null : convertLegacyExpression(header.sort, context, true))
 
   const split = header.split ?? mapping?.grouped
@@ -568,16 +570,11 @@ function createLegacyColumn(header: LegacyHeader, category: LegacyCategory, scri
     }
   }
 
-  column.change.shown = own.difference ?? mapping?.difference ?? merged.difference ?? false
-  column.change.inverted = own.flip ?? (mapping?.flip === undefined ? (merged.flip ?? null) : null)
-  column.change.brackets = merged.brackets ?? false
-  column.change.position = merged.below ? 'below' : 'inline'
-  column.change.format = createChangeFormat(header, column.format, context)
-
-  column.empty = {
-    text: merged.empty ?? '?',
-    background: merged.emptyColor ?? null
-  }
+  cell.change.shown = own.difference ?? mapping?.difference ?? merged.difference ?? false
+  cell.change.inverted = own.flip ?? (mapping?.flip === undefined ? (merged.flip ?? null) : null)
+  cell.change.brackets = merged.brackets ?? false
+  cell.change.position = merged.below ? 'below' : 'inline'
+  cell.change.format = createChangeFormat(header, cell.format, context)
 
   cellStyle.alignment.horizontal = merged.align ?? null
   cellStyle.padding.left = merged.padding ?? null
@@ -589,6 +586,18 @@ function createLegacyColumn(header: LegacyHeader, category: LegacyCategory, scri
 
   column.cells.background = toColorValue(createBackground(header, merged, context))
   column.borders = createLegacyBorders(merged.border, script.globals.borderColor)
+
+  const empty = column.empty.layout.slots[0].content
+
+  empty.text.value = merged.empty ?? '?'
+  empty.style = cloneData(cellStyle)
+  column.empty.shown = true
+
+  if (merged.emptyColor !== undefined) {
+    column.empty.background = createStyleValue<string | null>(merged.emptyColor)
+  } else if (!column.cells.background.dynamic) {
+    column.empty.background = column.cells.background
+  }
 
   return column
 }

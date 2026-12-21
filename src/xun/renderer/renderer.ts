@@ -7,12 +7,34 @@ import { ExpressionCache, ExpressionScope, type Expression, type SegmentedArray 
 import { ScriptContainer, type ScriptEntity } from '~/script/script'
 import { CellGenerator, type TableArray, type TableEntry } from '~/script/table'
 import { getNodeLabel, isBlock } from '~/xun/configuration/blocks'
-import { createStyleValue, getDefaultWidth, getHeaderMapping } from '~/xun/configuration/defaults'
+import { createStyleValue, getDefaultWidth, getHeaderMapping, showsValue } from '~/xun/configuration/defaults'
 import { getVariableKey } from '~/xun/configuration/definitions/variables'
 import { compileBlockExpression, createBlock, createBlockExpression, createLiteral } from '~/xun/configuration/block-expression'
 import { getTemplate } from '~/xun/configuration/grid'
 import { findColumn, findSection, getTableContent, replaceTableContent } from '~/xun/configuration/structure'
-import type { BlockExpression, BlockExpressionScope, Grid, TableColumn, TableConfiguration, TableFormat, TableHorizontal, TableItem, TableLayer, TableLine, TableNode, TablePartItem, TableSection, TableSlotContent, TableSortLevel, TableStyleValue, TableTextStyle, TableVertical, TableWrap } from '~/xun/configuration/types'
+import type {
+  BlockExpression,
+  BlockExpressionScope,
+  Grid,
+  TableChange,
+  TableColumn,
+  TableConfiguration,
+  TableFormat,
+  TableHorizontal,
+  TableItem,
+  TableLayer,
+  TableLine,
+  TableNode,
+  TablePartItem,
+  TableSection,
+  TableSlotContent,
+  TableSlotItem,
+  TableSortLevel,
+  TableStyleValue,
+  TableTextStyle,
+  TableVertical,
+  TableWrap
+} from '~/xun/configuration/types'
 import { TableEnvironment } from './environment'
 
 export type GridPreview = {
@@ -75,11 +97,23 @@ export type ShownColumn = {
   dimmed: boolean
   start: number
   span: number
+  /**
+   * Evaluates the column on the compared scan too, while a slot of it shows its change
+   */
+  compares: boolean
 }
 
 type RenderedCell = {
-  content: string
   empty: boolean
+  scope: CellScope
+  /**
+   * Scope of the compared scan, only made while the column compares
+   */
+  compareScope?: CellScope
+}
+
+type RenderedSlot = {
+  html: string
   scope: CellScope
 }
 
@@ -130,6 +164,10 @@ function getAlignment(styles: TableTextStyle[]) {
 
 function getPadding(styles: TableTextStyle[], side: keyof TableTextStyle['padding']) {
   return first(styles.map((style) => style.padding[side]))
+}
+
+function showsChange(column: TableColumn) {
+  return [column.cells, column.empty].some((part) => part.layout.slots.some((slot) => showsValue(slot.content) && slot.content.change.shown))
 }
 
 function isEmptyKey(value: unknown) {
@@ -198,7 +236,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
   #query: TableQuery | null = null
   #environment: TableEnvironment
   #compiled = new Map<BlockExpression, Expression | null>()
-  #slotContainers = new Map<BlockExpression, ScriptContainer | null>()
+  #slotContainers = new Map<TableSlotContent, Map<BlockExpression, ScriptContainer>>()
   #readsRow = new WeakSet<Expression>()
   #gap: TableItem | null = null
   #drawnRows = 0
@@ -376,28 +414,44 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     const repeat = scope.repeat ? shown?.repeat : undefined
     if (!scope.player) return this.#evaluate(expression, { repeat })
 
-    const cell = scope.value && shown ? this.#getCells(shown, entry.current, entry.compare)[0].scope : undefined
+    if (scope.value && shown) {
+      const cell = this.#getCells(shown, entry.current, entry.compare)[0]
+      const content = scope.slot && this.#findSlot(shown, scope.slot)
 
-    return this.#evaluate(
-      expression,
-      cell ?? {
-        current: entry.current,
-        compare: entry.compare,
-        repeat: repeat && shown && this.#getRepeat(shown, entry.current, entry.compare)
-      }
-    )
+      return this.#evaluate(expression, content ? this.#getSlotScope(content, shown, cell) : cell.scope)
+    }
+
+    return this.#evaluate(expression, {
+      current: entry.current,
+      compare: entry.compare,
+      repeat: repeat && shown && this.#getRepeat(shown, entry.current, entry.compare)
+    })
   }
 
-  previewFormat(columnId: number, format: TableFormat | null, isChange: boolean, entries: TableEntry[]) {
+  previewFormat(columnId: number, slot: TableSlotItem, format: TableFormat | null, isChange: boolean, entries: TableEntry[]) {
     const shown = this.shownColumns.find((candidate) => candidate.column?.id === columnId)
-    const column = shown?.column
-    if (!shown || !column) return ''
+    const content = shown && this.#findSlot(shown, slot)
+    if (!shown || !content) return ''
 
-    const changed = isChange ? { ...column, change: { ...column.change, format: createStyleValue(format) } } : { ...column, format: createStyleValue(format) }
-    const container = this.#createContainer(changed, shown.value)
+    const expression = this.#getSlotValueExpression(content, shown)
+    if (!expression) return ''
+
+    const changed: TableSlotContent = isChange
+      ? {
+          ...content,
+          change: {
+            ...content.change,
+            format: createStyleValue(format)
+          }
+        }
+      : {
+          ...content,
+          format: createStyleValue(format)
+        }
+    const container = this.#createSlotContainer(changed, expression)
 
     for (const entry of entries) {
-      const scope = this.#getCells(shown, entry.current, entry.compare)[0].scope
+      const scope = this.#getValueScope(changed, this.#getCells(shown, entry.current, entry.compare)[0], container)
       const value = isChange ? scope.change : scope.value
       if (value == undefined) continue
 
@@ -423,7 +477,13 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       const layers = [settings.sections, settings.table]
       const width = this.shownColumns.filter((shown) => shown.section === section).reduce((sum, shown) => sum + this.#getWidth(shown) * shown.span, 0)
 
-      const content = this.#wrap(section.heading.wrap, this.#renderLayout(section.heading.layout, {}, layers, escapeHtml(section.name), true), width, 0)
+      const name = escapeHtml(section.name)
+      const content = this.#wrap(
+        section.heading.wrap,
+        this.#renderLayout(section.heading.layout, layers, (slot) => this.#renderPlainSlot(slot, {}, name), true),
+        width,
+        0
+      )
 
       return this.#getPreview(content, this.#getCellStyle([], section.heading.background, layers, {}, false), width)
     }
@@ -437,18 +497,34 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       const scope = { repeat: shown.repeat }
 
       const width = this.#getWidth(shown) * shown.span
-      const content = this.#wrap(column.heading.wrap, this.#renderLayout(column.heading.layout, scope, layers, escapeHtml(shown.name), true), width, 0)
+      const name = escapeHtml(shown.name)
+      const content = this.#wrap(
+        column.heading.wrap,
+        this.#renderLayout(column.heading.layout, layers, (slot) => this.#renderPlainSlot(slot, scope, name), true),
+        width,
+        0
+      )
 
       return this.#getPreview(content, this.#getCellStyle([], column.heading.background, layers, scope, false), width)
     }
 
-    const cell = entry ? this.#getCells(shown, entry.current, entry.compare)[0] : undefined
+    const cell: RenderedCell = entry
+      ? this.#getCells(shown, entry.current, entry.compare)[0]
+      : {
+          empty: true,
+          scope: {}
+        }
+    const cells = column[part.type]
     const layers = [settings.cells, settings.table]
-    const scope = cell?.scope ?? {}
     const width = this.#getWidth(shown)
-    const content = this.#wrap(column.cells.wrap, this.#renderLayout(column.cells.layout, scope, layers, cell && !cell.empty ? cell.content : '', true), width, 0)
+    const content = this.#wrap(
+      cells.wrap,
+      this.#renderLayout(cells.layout, layers, (slot) => this.#renderSlot(slot, shown, cell), true),
+      width,
+      0
+    )
 
-    return this.#getPreview(content, this.#getCellStyle([], column.cells.background, layers, scope, false), width)
+    return this.#getPreview(content, this.#getCellStyle([], cells.background, layers, cell.scope, false), width)
   }
 
   #getPreview(grid: string, style: string, width: number): GridPreview {
@@ -719,7 +795,8 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
           name: '',
           dimmed: false,
           start: 0,
-          span: 1
+          span: 1,
+          compares: false
         }
       ]
     }
@@ -732,12 +809,14 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     const shown = {
       section,
       column,
+      value: column.value,
       container: this.#createContainer(column),
       copy: 0,
       name: this.#getName(column),
       dimmed: condition !== null && !this.#environment.evaluate(condition),
       start: 0,
-      span: column.repeat.mode === 'split' ? clamp(Math.round(column.repeat.count) || 1, 1, 50) : 1
+      span: column.repeat.mode === 'split' ? clamp(Math.round(column.repeat.count) || 1, 1, 50) : 1,
+      compares: showsChange(column)
     }
 
     if (column.repeat.mode !== 'each') {
@@ -848,12 +927,9 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
 
   #createContainer(column: TableColumn, value = column.value) {
     const container = new ScriptContainer(String(column.id))
-    const mapping = getHeaderMapping(value)
 
     container.expr = this.#compile(value) ?? undefined
-    container.format = this.#getFormat(column.format) ?? mapping?.format
-    container.differenceFormat = this.#getFormat(column.change.format) ?? (mapping?.differenceFormat ? true : undefined)
-    container.flip = column.change.inverted ?? mapping?.flip ?? false
+    container.flip = getHeaderMapping(value)?.flip ?? false
 
     return container
   }
@@ -874,57 +950,118 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     }
 
     const value = this.#environment.evaluate(compiled, this.#createScope(scope, compiled))
-
-    let compareValue: unknown
-
-    if (shown.column?.change.shown) {
-      const past = this.#environment.compare
-
-      compareValue = past.evaluate(compiled, this.#createScope({ ...scope, current: compare, repeat: this.#getRepeat(shown, compare, compare, past) }, compiled, past))
-    }
+    const past = this.#environment.compare
+    const compareScope = shown.compares
+      ? {
+          ...scope,
+          current: compare,
+          repeat: this.#getRepeat(shown, compare, compare, past)
+        }
+      : undefined
+    const compareValue = compareScope && past.evaluate(compiled, this.#createScope(compareScope, compiled, past))
 
     if (shown.column?.repeat.mode !== 'split') {
-      return [this.#getCell(shown, value, compareValue, scope)]
+      return [this.#getCell(shown, value, scope, compareValue, compareScope)]
     }
 
     const values: unknown[] = Array.isArray(value) ? value : []
     const compareValues: unknown[] = Array.isArray(compareValue) ? compareValue : []
 
-    return Array.from({ length: shown.span }, (_, index) => this.#getCell(shown, values[index], compareValues[index], { ...scope, repeat: { index } }))
+    return Array.from({ length: shown.span }, (_, index) => {
+      const repeat = {
+        index
+      }
+      const partScope = {
+        ...scope,
+        repeat
+      }
+      const partCompare = compareScope && {
+        ...compareScope,
+        repeat
+      }
+
+      return this.#getCell(shown, values[index], partScope, compareValues[index], partCompare)
+    })
   }
 
-  #getCell(shown: ShownColumn, value: unknown, compareValue: unknown, scope: CellScope): RenderedCell {
-    const column = shown.column
-    const container = shown.container
-
-    if (!column || !container || value == undefined) {
+  #getCell(shown: ShownColumn, value: unknown, scope: CellScope, compareValue: unknown, compareScope: CellScope | undefined): RenderedCell {
+    if (!shown.column || !shown.container || value == undefined) {
       return {
-        content: escapeHtml(column?.empty.text ?? ''),
         empty: true,
-        scope
+        scope,
+        compareScope
       }
     }
 
-    const difference = column.change.shown && compareValue != undefined ? (container.flip ? -1 : 1) * (Number(value) - Number(compareValue)) : NaN
-    const inner = {
-      ...scope,
-      value,
-      change: isNaN(difference) ? undefined : difference
-    }
-
     return {
-      content: this.#getContent(column, container, value, inner),
       empty: false,
-      scope: inner
+      scope: {
+        ...scope,
+        value
+      },
+      compareScope: compareScope && {
+        ...compareScope,
+        value: compareValue
+      }
     }
   }
 
-  #getContent(column: TableColumn, container: ScriptContainer, value: unknown, scope: CellScope) {
+  #getSlotScope(content: TableSlotContent, shown: ShownColumn, cell: RenderedCell) {
+    const expression = this.#getSlotValueExpression(content, shown)
+
+    return expression ? this.#getValueScope(content, cell, this.#getSlotContainer(content, expression)) : cell.scope
+  }
+
+  #renderSlot(content: TableSlotContent, shown: ShownColumn, cell: RenderedCell): RenderedSlot {
+    const expression = this.#getSlotValueExpression(content, shown)
+    if (!expression) return this.#renderPlainSlot(content, cell.scope, '')
+
+    const container = this.#getSlotContainer(content, expression)
+    const scope = this.#getValueScope(content, cell, container)
+
+    return {
+      html: scope.value == undefined ? '' : this.#formatValue(container, content.change, scope),
+      scope
+    }
+  }
+
+  #renderPlainSlot(content: TableSlotContent, scope: CellScope, own: string): RenderedSlot {
+    return {
+      html: this.#getSlotContent(content, scope, own),
+      scope
+    }
+  }
+
+  #findSlot(shown: ShownColumn, item: TableSlotItem) {
+    return shown.column?.[item.part].layout.slots.find((slot) => slot.id === item.id)?.content
+  }
+
+  #getSlotValueExpression(content: TableSlotContent, shown: ShownColumn) {
+    if (!showsValue(content)) return undefined
+
+    return content.kind === 'text' ? content.text.expression : shown.value
+  }
+
+  #getValueScope(content: TableSlotContent, cell: RenderedCell, container: ScriptContainer): CellScope {
+    const picked = content.kind === 'text'
+    const value = picked ? this.#evaluate(content.text.expression, cell.scope) : cell.scope.value
+    const compareScope = content.change.shown && value != undefined ? cell.compareScope : undefined
+    const compareValue = compareScope && (picked ? this.#evaluate(content.text.expression, compareScope, this.#environment.compare) : compareScope.value)
+    const difference = compareValue == undefined ? NaN : (container.flip ? -1 : 1) * (Number(value) - Number(compareValue))
+
+    return {
+      ...cell.scope,
+      value,
+      change: isNaN(difference) ? undefined : difference,
+      container
+    }
+  }
+
+  #formatValue(container: ScriptContainer, change: TableChange, scope: CellScope) {
     try {
-      const formatted: unknown = container.getValue(scope.current, scope.compare, this.#environment, value, this.#getExtra(scope), container)
+      const formatted: unknown = container.getValue(scope.current, scope.compare, this.#environment, scope.value, this.#getExtra(scope), container)
       const content = String(formatted) === '[object Object]' ? '{ }' : String(formatted)
       const difference = scope.change
-      const change = column.change
 
       if (difference === undefined || (difference === 0 && !change.showZero)) {
         return content
@@ -933,15 +1070,15 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       const text = Math.abs(difference) === 0 ? '±0' : container.getDifferenceValue(scope.current, scope.compare, this.#environment, difference, this.#getExtra(scope))
       const html = CellGenerator.Difference(difference, change.brackets ? '()' : false, change.position === 'below' ? 'below' : undefined, text)
 
-      return content + html.replace('<span', `<span style="${this.#getChangeStyle(column, scope)}"`)
+      return content + html.replace('<span', `<span style="${this.#getChangeStyle(change, scope)}"`)
     } catch {
-      return escapeHtml(String(value))
+      return escapeHtml(String(scope.value))
     }
   }
 
-  #getChangeStyle(column: TableColumn, scope: CellScope) {
-    const style = column.change.style
-    const background = this.#pick([column.change.background], scope, toBackground)
+  #getChangeStyle(change: TableChange, scope: CellScope) {
+    const style = change.style
+    const background = this.#pick([change.background], scope, toBackground)
     const foreground = this.#pick([style.foreground], scope, toColor) ?? (background ? invertColor(parseColor(background), true) : undefined)
     const padding = [style.padding.top, style.padding.right, style.padding.bottom, style.padding.left]
 
@@ -958,21 +1095,31 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     return parts.filter(Boolean).join('; ')
   }
 
-  #getSlotContainer(expression: BlockExpression) {
-    let container = this.#slotContainers.get(expression)
+  #getSlotContainer(content: TableSlotContent, value: BlockExpression) {
+    let containers = this.#slotContainers.get(content)
+
+    if (containers === undefined) {
+      containers = new Map()
+      this.#slotContainers.set(content, containers)
+    }
+
+    let container = containers.get(value)
 
     if (container === undefined) {
-      const format = getHeaderMapping(expression)?.format
-
-      container = null
-
-      if (format) {
-        container = new ScriptContainer('')
-        container.format = format
-      }
-
-      this.#slotContainers.set(expression, container)
+      container = this.#createSlotContainer(content, value)
+      containers.set(value, container)
     }
+
+    return container
+  }
+
+  #createSlotContainer(content: TableSlotContent, value: BlockExpression) {
+    const container = new ScriptContainer('')
+    const mapping = getHeaderMapping(value)
+
+    container.format = this.#getFormat(content.format) ?? mapping?.format
+    container.differenceFormat = this.#getFormat(content.change.format) ?? (mapping?.differenceFormat ? true : undefined)
+    container.flip = content.change.inverted ?? mapping?.flip ?? false
 
     return container
   }
@@ -983,13 +1130,15 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     } else if (content.kind === 'text') {
       if (!content.text.dynamic) return escapeHtml(content.text.value)
 
-      const result = this.#evaluate(content.text.expression, scope)
-      if (result == undefined) return ''
+      const value = this.#evaluate(content.text.expression, scope)
+      if (value == undefined) return ''
 
-      const container = this.#getSlotContainer(content.text.expression)
-      const shown: unknown = container ? container.getValue(scope.current, scope.compare, this.#environment, result, this.#getExtra(scope), container) : result
+      const valueScope = {
+        ...scope,
+        value
+      }
 
-      return String(shown) === '[object Object]' ? '{ }' : String(shown)
+      return this.#formatValue(this.#getSlotContainer(content, content.text.expression), content.change, valueScope)
     }
 
     const link = this.#pick([content.image], scope, toLink)
@@ -1000,16 +1149,17 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     return link ? `<img src="${escapeHtml(link)}" ${size} alt="" style="object-fit: contain; vertical-align: middle">` : ''
   }
 
-  #renderLayout(layout: Grid<TableSlotContent>, scope: CellScope, layers: TableLayer[], own: string, preview = false) {
+  #renderLayout(layout: Grid<TableSlotContent>, layers: TableLayer[], render: (content: TableSlotContent) => RenderedSlot, preview = false) {
     const display = layout.columns.some((track) => track.size === 'fill') ? 'grid' : 'inline-grid'
 
     const slots = layout.slots.map((slot) => {
+      const rendered = render(slot.content)
       const style = slot.content.style
       const styles = [style, ...layers]
       const alignment = getAlignment(styles)
       const padding = (['top', 'right', 'bottom', 'left'] as const).map((side) => `${getPadding(styles, side) ?? 0}px`)
       const vertical = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }[alignment.vertical]
-      const text = this.#getSlotTextStyle(style, scope)
+      const text = this.#getSlotTextStyle(style, rendered.scope)
       const parts = [`grid-area: ${slot.row + 1} / ${slot.column + 1} / span ${slot.rows} / span ${slot.columns}`, 'display: flex', 'flex-direction: column', `justify-content: ${vertical}`, 'min-width: 0', `padding: ${padding.join(' ')}`, `text-align: ${alignment.horizontal}`]
 
       if (text) {
@@ -1022,7 +1172,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
 
       const inner = slot.content.kind === 'image' ? '<div style="line-height: 0">' : '<div>'
 
-      return `<div${preview ? ` data-slot="${slot.id}"` : ''} style="${parts.join('; ')}">${inner}${this.#getSlotContent(slot.content, scope, own)}</div></div>`
+      return `<div${preview ? ` data-slot="${slot.id}"` : ''} style="${parts.join('; ')}">${inner}${rendered.html}</div></div>`
     })
 
     return `<div style="display: ${display}; grid-template-columns: ${getTemplate(layout.columns)}; grid-template-rows: ${getTemplate(layout.rows)}; gap: ${layout.rowGap}px ${layout.columnGap}px; vertical-align: middle${preview ? '; min-width: max-content' : ''}">${slots.join('')}</div>`
@@ -1056,7 +1206,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       const style = this.#getCellStyle(dragged ? [] : this.#getOwnStyle(layout), dragged ? null : section.heading.background, layers, {}, !grid)
       const name = escapeHtml(section.name)
       const width = columns.reduce((sum, shown) => sum + this.#getWidth(shown) * shown.span, 0)
-      const inner = grid ? this.#renderLayout(layout, {}, layers, name) : this.#getSlotContent(layout.slots[0].content, {}, name)
+      const inner = grid ? this.#renderLayout(layout, layers, (slot) => this.#renderPlainSlot(slot, {}, name)) : this.#getSlotContent(layout.slots[0].content, {}, name)
       const content = dragged ? '' : this.#wrap(section.heading.wrap, inner, width, grid ? 0 : this.#getSidePadding([...this.#getOwnStyle(layout), ...layers]))
       const top = this.#getLine([section.borders.top, settings.table.borders.top])
       const borders = [`border-top: ${top}`, `border-right: ${this.#getVerticalLine(end, 'band')}`]
@@ -1104,7 +1254,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       }
 
       const name = escapeHtml(shown.name)
-      const inner = blank || !layout ? '' : grid ? this.#renderLayout(layout, scope, layers, name) : this.#getSlotContent(layout.slots[0].content, scope, name)
+      const inner = blank || !layout ? '' : grid ? this.#renderLayout(layout, layers, (slot) => this.#renderPlainSlot(slot, scope, name)) : this.#getSlotContent(layout.slots[0].content, scope, name)
       const content = blank ? '' : this.#wrap(column.heading.wrap, inner, width, grid ? 0 : this.#getSidePadding([...own, ...layers]))
 
       html += `<td colspan="${shown.span}"${this.#getSortAttributes(this.#getColumnKey(shown))} style="width: ${width}px; cursor: ${column && this.#editing ? 'grab' : 'pointer'}; ${shown.dimmed ? 'opacity: 0.35; ' : ''}${style} ${borders.join('; ')}">${content}</td>`
@@ -1125,12 +1275,12 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       const blank = !column || this.belongsTo(shown, this.#gap)
 
       cells[index].forEach((cell, part) => {
-        const scope = cell.scope
-        const layout = column?.cells.layout
-        const grid = !blank && !cell.empty && !!layout && layout.slots.length > 1
-        const own = blank || !layout ? [] : this.#getOwnStyle(layout)
-        const background = blank ? null : cell.empty ? this.#getEmptyBackground(column) : column.cells.background
-        const style = this.#getCellStyle(own, background, layers, scope, !grid)
+        const shownPart = blank ? undefined : cell.empty && column.empty.shown ? column.empty : column.cells
+        const layout = shownPart?.layout
+        const single = layout?.slots.length === 1 ? this.#renderSlot(layout.slots[0].content, shown, cell) : undefined
+        const grid = !!layout && !single
+        const own = layout ? this.#getOwnStyle(layout) : []
+        const style = this.#getCellStyle(own, blank ? null : this.#getCellBackground(column, cell), layers, cell.scope, !grid, single?.scope)
         const below = last ? [shown.section.borders.bottom, settings.table.borders.bottom] : [shown.section.borders.rows, settings.cells.borders.rows, settings.table.borders.rows]
         const bottom = this.#getLine(column ? [column.borders[edge], ...below] : below)
         const right = column && part < shown.span - 1 ? this.#getLine([column.borders.columns, shown.section.borders.columns, settings.cells.borders.columns, settings.table.borders.columns]) : this.#getVerticalLine(index, 'cells')
@@ -1145,8 +1295,8 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
         }
 
         const width = this.#getWidth(shown)
-        const inner = blank || cell.empty || !layout ? cell.content : grid ? this.#renderLayout(layout, scope, layers, cell.content) : this.#getSlotContent(layout.slots[0].content, scope, cell.content)
-        const content = blank ? '' : this.#wrap(column.cells.wrap, inner, width, grid ? 0 : this.#getSidePadding([...own, ...layers]))
+        const inner = single ? single.html : layout ? this.#renderLayout(layout, layers, (slot) => this.#renderSlot(slot, shown, cell)) : ''
+        const content = shownPart ? this.#wrap(shownPart.wrap, inner, width, grid ? 0 : this.#getSidePadding([...own, ...layers])) : ''
 
         html += `<td style="${shown.span > 1 ? `width: ${width}px; ` : ''}cursor: pointer; ${shown.dimmed ? 'opacity: 0.35; ' : ''}${style} ${borders.join('; ')}">${content}</td>`
       })
@@ -1178,12 +1328,11 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     return `<div style="display: inline-block; ${fixed ? 'width' : 'max-width'}: ${inner}px; white-space: normal; overflow-wrap: anywhere; vertical-align: bottom">${content}</div>`
   }
 
-  #getEmptyBackground(column: TableColumn): TableStyleValue<string | null> {
-    if (column.empty.background !== null) {
-      return createStyleValue<string | null>(column.empty.background)
-    }
+  #getCellBackground(column: TableColumn, cell: RenderedCell) {
+    if (!cell.empty) return column.cells.background
+    if (column.empty.shown) return column.empty.background
 
-    return column.cells.background.dynamic ? createStyleValue<string | null>(null) : column.cells.background
+    return column.cells.background.dynamic ? null : column.cells.background
   }
 
   #getExtra(scope: CellScope) {
@@ -1221,10 +1370,10 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     return compiled
   }
 
-  #evaluate(expression: BlockExpression, scope: CellScope) {
+  #evaluate(expression: BlockExpression, scope: CellScope, environment = this.#environment) {
     const compiled = this.#compile(expression)
 
-    return this.#environment.evaluate(compiled, this.#createScope(scope, compiled))
+    return environment.evaluate(compiled, this.#createScope(scope, compiled, environment))
   }
 
   #pick<TValue>(values: TableStyleValue<TValue | null>[], scope: CellScope, convert: (result: unknown) => TValue | undefined) {
@@ -1248,18 +1397,24 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     return (getPadding(styles, 'left') ?? 0) + (getPadding(styles, 'right') ?? 0)
   }
 
-  #getCellStyle(own: TableTextStyle[], background: TableStyleValue<string | null> | null, layers: TableLayer[], scope: CellScope, padded: boolean) {
+  #getCellStyle(own: TableTextStyle[], background: TableStyleValue<string | null> | null, layers: TableLayer[], scope: CellScope, padded: boolean, slotScope = scope) {
     const table = layers[layers.length - 1]
     const above = layers.slice(0, -1)
     const styles = [...own, ...layers]
 
     const ownBackground = this.#pick([...(background ? [background] : []), ...above.map((layer) => layer.background)], scope, toBackground)
     const shownBackground = ownBackground ?? this.#pick([table.background], scope, toBackground) ?? ''
-    const ownForeground = this.#pick(
-      [...own, ...above].map((style) => style.foreground),
-      scope,
-      toColor
-    )
+    const ownForeground =
+      this.#pick(
+        own.map((style) => style.foreground),
+        slotScope,
+        toColor
+      ) ??
+      this.#pick(
+        above.map((style) => style.foreground),
+        scope,
+        toColor
+      )
 
     const foreground = ownForeground ?? (ownBackground ? invertColor(parseColor(shownBackground), true) : undefined) ?? this.#pick([table.foreground], scope, toColor) ?? ''
 

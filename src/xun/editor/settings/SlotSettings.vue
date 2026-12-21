@@ -55,9 +55,9 @@ defineOptions({
 
 const props = defineProps<{
   /**
-   * Name of what the part shows by itself, like Value for cells and Name for headings
+   * Name of what the part shows by itself, like Value for cells and Name for headings, left out when it shows nothing by itself
    */
-  valueLabel: string
+  valueLabel?: string
   /**
    * What the part shows by itself, its name stands in for the label when it is one value
    */
@@ -133,13 +133,20 @@ const KIND_ICONS: Record<TableSlotKind, IconName> = {
 const KINDS: TableSlotKind[] = ['value', 'text', 'image']
 
 const kindOptions = computed((): ValuePickerOption[] =>
-  KINDS.map((kind) => ({
-    value: kind,
-    label: kind === 'value' ? props.valueLabel : localize(kind),
-    icon: KIND_ICONS[kind],
-    description: kind === 'value' ? (ownValue.value?.label ?? '') : localize(`${kind}_hint`),
-    active: !isPicked.value && content.value.kind === kind
-  }))
+  KINDS.flatMap((kind) => {
+    const label = kind === 'value' ? props.valueLabel : localize(kind)
+    if (label === undefined) return []
+
+    return [
+      {
+        value: kind,
+        label,
+        icon: KIND_ICONS[kind],
+        description: kind === 'value' ? (ownValue.value?.label ?? '') : localize(`${kind}_hint`),
+        active: !isPicked.value && content.value.kind === kind
+      }
+    ]
+  })
 )
 
 function setKind(value: string) {
