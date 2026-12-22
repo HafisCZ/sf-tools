@@ -1,7 +1,7 @@
 <template>
   <SettingsRow :label="localize('padding')" :changed="!props.base && Object.values(padding).some((side) => side !== null)" @reset="padding = createSides()">
     <div class="grid grid-cols-4 gap-1.5">
-      <NumberInput v-for="side in sides" :key="side.key" v-model="side.model.value" :icon="side.icon" :label="localize(side.name)" :placeholder="String(getFirst(props.parents.map((parent) => parent[side.key])) ?? localize('auto'))" suffix="" />
+      <NumberInput v-for="side in sides" :key="side.key" v-model="side.model.value" :icon="side.icon" :label="localize(side.name)" :placeholder="String(getFirstSet(props.parents.map((parent) => parent[side.key])) ?? localize('auto'))" suffix="" />
     </div>
   </SettingsRow>
 </template>
@@ -13,7 +13,7 @@ import { createSides } from '~/xun/configuration/defaults'
 import type { TableSides } from '~/xun/configuration/types'
 import NumberInput from '~/xun/editor/inputs/NumberInput.vue'
 import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
-import { getFirst } from '~/xun/editor/styles'
+import { getFirstSet } from '~/xun/editor/styles'
 
 defineOptions({
   name: 'PaddingRow'

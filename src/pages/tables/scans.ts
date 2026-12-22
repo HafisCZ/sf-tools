@@ -8,7 +8,7 @@ import { DatabaseManager } from '~/data/database-manager'
 import { type RawEntity, type RawGroup, type RawPlayer } from '~/data/types'
 import TagDialog from '~/pages/stats/dialogs/TagDialog.vue'
 import ScanExportDialog from '~/pages/tables/dialogs/ScanExportDialog.vue'
-import TableConfirmDialog from '~/pages/tables/dialogs/TableConfirmDialog.vue'
+import ConfirmDialog from '~/pages/tables/dialogs/ConfirmDialog.vue'
 import { quote, type QueryLanguage, type QueryTarget } from '~/script/query'
 
 export type Scan = {
@@ -29,7 +29,7 @@ export type ScanEntry = {
   key: string
   data: RawEntity
   scan: Scan
-  link: string
+  linkId: string
   linked: boolean
   name: string
   server: string
@@ -117,14 +117,14 @@ export function createScans() {
 }
 
 function createEntry(scan: Scan, entity: RawEntity): ScanEntry {
-  const link = DatabaseManager.getLink(entity.identifier) as string
+  const linkId = DatabaseManager.getLink(entity.identifier) as string
 
   return {
     key: getEntityKey(entity),
     data: entity,
     scan,
-    link,
-    linked: DatabaseManager.getLinkedIdentifiers(link).length > 1,
+    linkId,
+    linked: DatabaseManager.getLinkedIdentifiers(linkId).length > 1,
     name: entity.name,
     server: formatPrefix(entity.prefix),
     tags: toArray(entity.tag)
@@ -139,7 +139,7 @@ export function createScanEntries(scans: Scan[], type: ScanEntryType): ScanEntry
 
         return {
           ...entry,
-          player: DatabaseManager.Players[entry.link]?.[player.timestamp]
+          player: DatabaseManager.Players[entry.linkId]?.[player.timestamp]
         }
       })
     )
@@ -151,13 +151,13 @@ export function createScanEntries(scans: Scan[], type: ScanEntryType): ScanEntry
 
       return {
         ...entry,
-        members: DatabaseManager.Groups[entry.link]?.[group.timestamp]?.MembersTotal
+        members: DatabaseManager.Groups[entry.linkId]?.[group.timestamp]?.MembersTotal
       }
     })
   )
 }
 
-export function tagEntries(timestamps: number[], instances: RawEntity[], callback: () => void) {
+export function openTagDialog(timestamps: number[], instances: RawEntity[], callback: () => void) {
   useDialog(
     TagDialog,
     instances.length > 0
@@ -175,7 +175,7 @@ export function tagEntries(timestamps: number[], instances: RawEntity[], callbac
   )
 }
 
-export function exportEntries(entities: RawEntity[], items: string, guildOption: boolean) {
+export function openExportDialog(entities: RawEntity[], items: string, guildOption: boolean) {
   useDialog(ScanExportDialog, {
     items,
     players: entities.filter((entity): entity is RawPlayer => DatabaseManager.isPlayer(entity.identifier)),
@@ -202,7 +202,7 @@ export async function deleteEntries(timestamps: number[], instances: RawEntity[]
 
   const confirmed = await new Promise<boolean>((resolve) => {
     useDialog(
-      TableConfirmDialog,
+      ConfirmDialog,
       {
         title: localize('delete_title', {
           items
@@ -291,7 +291,7 @@ export function createEntryQueryTarget(entry: ScanEntry): QueryTarget {
   const guild = entry.player ? entry.player.Group.Name : entry.name
   const players = entry.player ? [entry.name] : []
   const guilds = guild ? [guild] : []
-  const identifiers = unique([entry.data.identifier, entry.link])
+  const identifiers = unique([entry.data.identifier, entry.linkId])
 
   return {
     values: () => [...players, ...guilds, entry.server],

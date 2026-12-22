@@ -20,11 +20,11 @@
               </SFButton>
             </SFTooltip>
             <SFTooltip :content="localize('show_scans')">
-              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('show_scans')" @click="emit('scans', getScanSearch(group.Data))">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('show_scans')" @click="emit('show-scans', getScanSearch(group.Data))">
                 <SFIcon name="box-archive" />
               </SFButton>
             </SFTooltip>
-            <TableActions :workspace="workspace" />
+            <TableButtons :workspace="workspace" />
           </template>
         </TableControls>
       </template>
@@ -39,7 +39,7 @@
         </div>
       </template>
     </EntityHeader>
-    <TablePanel :workspace="workspace" :data="data" @open="emit('open', $event)" @scans="emit('scans', $event)" />
+    <TablePanel :workspace="workspace" :data="data" @open="emit('open', $event)" @show-scans="emit('show-scans', $event)" />
   </div>
 </template>
 
@@ -55,7 +55,7 @@ import { useSuccessToast } from '@utils/toasts'
 import { copyJson, sum, useSubmit } from '@utils/utils'
 import { DatabaseManager, type GroupHistory } from '~/data/database-manager'
 import EntityHeader from '~/pages/tables/components/EntityHeader.vue'
-import TableActions from '~/pages/tables/components/TableActions.vue'
+import TableButtons from '~/pages/tables/components/TableButtons.vue'
 import TableControls from '~/pages/tables/components/TableControls.vue'
 import TablePanel from '~/pages/tables/components/TablePanel.vue'
 import { getScanSearch } from '~/pages/tables/scans'
@@ -70,7 +70,7 @@ type GuildValue = {
 }
 
 defineOptions({
-  name: 'EntityView'
+  name: 'GuildView'
 })
 
 const props = defineProps<{
@@ -88,10 +88,10 @@ const emit = defineEmits<{
   /**
    * Show scans was picked, with the search that finds the guild or player
    */
-  scans: [search: string]
+  'show-scans': [search: string]
 }>()
 
-const table = defineModel<string | null>('table', { required: true })
+const tableId = defineModel<string | null>('tableId', { required: true })
 
 const localize = useLocalize('tables')
 
@@ -106,17 +106,17 @@ const history = DatabaseManager.getGroup(props.identifier) as GroupHistory
 
 const timestampOptions = computed(() => getTimestampOptions('guild', props.identifier))
 
-const scan = timestampOptions.value.find(isSelectable)?.value ?? 0
+const latestTimestamp = timestampOptions.value.find(isSelectable)?.value ?? 0
 
 const source = reactive<TableSource>({
   identifier: props.identifier,
-  timestamp: scan,
-  reference: scan
+  timestamp: latestTimestamp,
+  reference: latestTimestamp
 })
 
 const data = shallowRef<TableArray>()
 
-const workspace = useTableWorkspace('guild', () => props.identifier, table)
+const workspace = useTableWorkspace('guild', () => props.identifier, tableId)
 
 const group = computed(() => DatabaseManager.getGroup(props.identifier, source.timestamp) ?? history.Latest)
 

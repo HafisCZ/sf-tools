@@ -13,13 +13,13 @@
       </button>
       <TypeLabel v-if="!props.compact" :type="configuration.type" class="text-white/75" />
       <div class="flex">
-        <SFButton variant="ghost" icon class="w-8.5" :class="props.table.default ? 'text-accent!' : INACTIVE_CLASSES" :aria-label="localize('use_as_default')" :title="localize('use_as_default')" :aria-pressed="props.table.default" @click="runAction('default')">
+        <SFButton variant="ghost" icon class="w-8.5" :class="props.table.default ? 'text-accent!' : INACTIVE_CLASSES" :aria-label="localize('use_as_default')" :title="localize('use_as_default')" :aria-pressed="props.table.default" @click="pickAction('default')">
           <SFIcon name="star-solid" class="overflow-visible text-base" />
         </SFButton>
-        <SFButton v-if="props.identifier" variant="ghost" icon class="w-8.5" :class="isDefaultHere ? 'text-accent!' : INACTIVE_CLASSES" :aria-label="localize('use_as_default_here')" :title="localize('use_as_default_here')" :aria-pressed="isDefaultHere" @click="runAction('default-here')">
+        <SFButton v-if="props.identifier" variant="ghost" icon class="w-8.5" :class="isDefaultHere ? 'text-accent!' : INACTIVE_CLASSES" :aria-label="localize('use_as_default_here')" :title="localize('use_as_default_here')" :aria-pressed="isDefaultHere" @click="pickAction('default-here')">
           <SFIcon name="bookmark" class="overflow-visible text-base" />
         </SFButton>
-        <SFButton variant="ghost" icon class="w-8.5" :class="props.table.pinned ? 'text-white!' : INACTIVE_CLASSES" :aria-label="localize('pin_to_top')" :title="localize('pin_to_top')" :aria-pressed="props.table.pinned" @click="runAction('pin')">
+        <SFButton variant="ghost" icon class="w-8.5" :class="props.table.pinned ? 'text-white!' : INACTIVE_CLASSES" :aria-label="localize('pin_to_top')" :title="localize('pin_to_top')" :aria-pressed="props.table.pinned" @click="pickAction('pin')">
           <SFIcon name="thumbtack" class="overflow-visible text-base" />
         </SFButton>
         <SFButton ref="more-ref" variant="ghost" icon class="w-8.5" :class="open ? 'text-white!' : INACTIVE_CLASSES" :aria-label="localize('table_actions')" :title="localize('table_actions')" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
@@ -100,11 +100,11 @@ const configuration = computed(() => props.table.configuration)
 const isDefaultHere = computed(() => props.identifier !== undefined && props.table.defaultFor.includes(props.identifier))
 
 const menuItems = computed((): DropdownItem[] => [
-  { label: localize('edit'), image: 'pen-to-square', action: () => runAction('edit') },
-  { label: localize('duplicate'), image: 'clone', action: () => runAction('duplicate') },
+  { label: localize('edit'), image: 'pen-to-square', action: () => pickAction('edit') },
+  { label: localize('duplicate'), image: 'clone', action: () => pickAction('duplicate') },
   { type: 'divider' },
-  { label: localize.global('general.export'), image: 'file-export', action: () => runAction('export') },
-  { label: localize.global('general.delete'), image: 'trash-can', action: () => runAction('delete') }
+  { label: localize.global('general.export'), image: 'file-export', action: () => pickAction('export') },
+  { label: localize.global('general.delete'), image: 'trash-can', action: () => pickAction('delete') }
 ])
 
 const previewElement = useTemplateRef('preview-ref')
@@ -157,7 +157,7 @@ function readImageWidth(event: Event) {
   imageWidth.value = (event.target as HTMLImageElement).naturalWidth
 }
 
-function runAction(action: TableAction) {
+function pickAction(action: TableAction) {
   close()
   emit('action', action)
 }

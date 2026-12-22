@@ -68,7 +68,7 @@ const localize = useLocalize('tables.scans')
 const store = useTableStore()
 
 const histories = sortDescending(
-  props.linkIds.map((link) => DatabaseManager.getAny(link) as PlayerHistory | GroupHistory),
+  props.linkIds.map((linkId) => DatabaseManager.getAny(linkId) as PlayerHistory | GroupHistory),
   (history) => history.LatestTimestamp
 )
 
@@ -87,18 +87,18 @@ const rows = histories.flatMap((history) =>
     name: link.Name,
     server: link.Prefix,
     image: 'Class' in history.Latest ? getClassImageUrl(history.Latest.Class) : '/res/group.png',
-    date: formatDate(getLastScan(history, link.Identifier), true, false)
+    date: formatDate(getLastTimestamp(history, link.Identifier), true, false)
   }))
 )
 
 const { submit, isSubmitting } = useSubmit(async function () {
   if (props.mode === 'link') {
     const target = histories[0].Latest.LinkId
-    const links = histories.map((history) => history.Latest.LinkId)
+    const linkIds = histories.map((history) => history.Latest.LinkId)
 
-    await DatabaseManager.link(links, target)
+    await DatabaseManager.link(linkIds, target)
     await store.moveDefaultFor(
-      links.filter((link) => link !== target),
+      linkIds.filter((linkId) => linkId !== target),
       target
     )
   } else {
@@ -108,7 +108,7 @@ const { submit, isSubmitting } = useSubmit(async function () {
   emit('close', true)
 })
 
-function getLastScan(history: PlayerHistory | GroupHistory, identifier: string) {
+function getLastTimestamp(history: PlayerHistory | GroupHistory, identifier: string) {
   let last = 0
 
   for (const entry of history.List) {

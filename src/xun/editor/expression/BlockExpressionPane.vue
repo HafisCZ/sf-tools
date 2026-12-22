@@ -36,30 +36,30 @@
         :key="`${workspace.picker.value.mode}-${workspace.picker.value.anchor.left}-${workspace.picker.value.anchor.top}`"
         :anchor="workspace.picker.value.anchor"
         :workspace="workspace"
-        :targets="props.targets"
+        :drop-workspaces="props.dropWorkspaces"
         :accepts="pickerAccepts"
         :scope="scope"
-        :start="pickerStart"
-        :blocks-only="workspace.picker.value.mode === 'around' || workspace.picker.value.mode === 'add'"
+        :initial-search="pickerSearch"
+        :blocks-only="workspace.picker.value.mode === 'wrap' || workspace.picker.value.mode === 'add'"
         :filter="pickerFilter"
-        :names="workspace.picker.value.names"
+        :value-names="workspace.picker.value.valueNames"
         :in-list="pickerInList"
         :parameters="scope.parameters"
         :locals="pickerLocals"
         @select="applyPick"
         @close="workspace.openPicker(null)"
       />
-      <BlockOptions
+      <BlockOptionPicker
         v-if="workspace.optionMenu.value && optionBlock"
         :anchor="workspace.optionMenu.value.anchor"
-        :options="getChoices(optionBlock, workspace.optionMenu.value.name)"
-        :value="getChosen(optionBlock, workspace.optionMenu.value.name)"
+        :options="getAvailableOptions(optionBlock, workspace.optionMenu.value.name)"
+        :value="getCurrentOption(optionBlock, workspace.optionMenu.value.name)"
         :describe="describeOption"
         :dot="getCategoryColor(getBlockCategory(optionBlock.type))"
         @select="selectOption"
-        @close="workspace.openOptions(null)"
+        @close="workspace.openOptionMenu(null)"
       />
-      <SFDropdownMenu v-if="workspace.menu.value" :anchor="workspace.menu.value.anchor" :items="menuItems" float="right" position="bottom" @close="workspace.openMenu(null)" />
+      <SFDropdownMenu v-if="workspace.contextMenu.value" :anchor="workspace.contextMenu.value.anchor" :items="contextMenuItems" float="right" position="bottom" @close="workspace.openContextMenu(null)" />
     </Teleport>
   </div>
 </template>
@@ -72,13 +72,13 @@ import SFIcon from '@library/SFIcon.vue'
 import { type DropdownItem } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { clamp, cloneData } from '@utils/utils'
-import { BLOCKS, getBlockCategory, getFamilyMembers, getMenuOptions, getNodeType, getReferenceOption, isBlock } from '~/xun/configuration/blocks'
+import { BLOCKS, getBlockCategory, getFamilyMembers, getLocalOption, getMenuOptions, getNodeType, isBlock } from '~/xun/configuration/blocks'
 import { getCategoryColor } from '~/xun/configuration/definitions/categories'
 import type { BlockMenuName } from '~/xun/configuration/definitions/types'
-import { changeType, copyBlock, findAddress, findBlock, findFittingSlot, findNextEmptySlot, getNode, isComplete, type SlotAddress } from '~/xun/configuration/block-expression'
-import type { BlockOption, BlockValueType, TableBlock, TableNode } from '~/xun/configuration/types'
-import { createLocalBlocks } from '~/xun/editor/expression/block-list'
-import BlockOptions from '~/xun/editor/expression/BlockOptions.vue'
+import { changeBlockType, copyBlock, findAddress, findBlock, findFittingSlot, findNextEmptySlot, getNode, isComplete, type SlotAddress } from '~/xun/configuration/block-expression'
+import type { BlockMenuOption, BlockValueType, TableBlock, TableNode } from '~/xun/configuration/types'
+import { createLocalBlocks } from '~/xun/editor/expression/available-blocks'
+import BlockOptionPicker from '~/xun/editor/expression/BlockOptionPicker.vue'
 import BlockPicker from '~/xun/editor/expression/BlockPicker.vue'
 import BlockPiece from '~/xun/editor/expression/BlockPiece.vue'
 import BlockResult from '~/xun/editor/expression/BlockResult.vue'
@@ -99,7 +99,7 @@ const props = defineProps<{
   /**
    * Workspaces a picked piece can be dragged into, this one first
    */
-  targets: BlockExpressionWorkspace[]
+  dropWorkspaces: BlockExpressionWorkspace[]
   /**
    * The pane takes the keys
    */
@@ -141,7 +141,7 @@ const scope = computed(() => workspace.target.value?.scope ?? NO_SCOPE)
 const ghost = computed(() => workspace.drag.value && copyBlock(workspace.drag.value.block))
 
 const optionBlock = computed(() => (workspace.optionMenu.value ? findBlock(workspace.expression.value, workspace.optionMenu.value.blockId) : undefined))
-const pickedBlock = computed(() => (workspace.picker.value?.blockId ? findBlock(workspace.expression.value, workspace.picker.value.blockId) : undefined))
+const pickerBlock = computed(() => (workspace.picker.value?.blockId ? findBlock(workspace.expression.value, workspace.picker.value.blockId) : undefined))
 
 const pickerAddress = computed(() => {
   const picker = workspace.picker.value
@@ -151,13 +151,13 @@ const pickerAddress = computed(() => {
 
 const pickerAccepts = computed((): BlockValueType[] => (pickerAddress.value ? workspace.getAccepts(pickerAddress.value) : ['any']))
 
-const pickerLocals = computed(() => createLocalBlocks(workspace.getLocals(pickerAddress.value), workspace.tableType.value))
+const pickerLocals = computed(() => createLocalBlocks(workspace.getLocalDefiners(pickerAddress.value), workspace.tableType.value))
 
-const pickerStart = computed(() => {
+const pickerSearch = computed(() => {
   const address = workspace.picker.value?.address
   const node = address ? getNode(workspace.expression.value, address) : null
 
-  return node === null || isBlock(node) || typeof node.value === 'boolean' || workspace.picker.value?.names ? '' : String(node.value)
+  return node === null || isBlock(node) || typeof node.value === 'boolean' || workspace.picker.value?.valueNames ? '' : String(node.value)
 })
 
 const pickerInList = computed(() => {
@@ -172,16 +172,16 @@ const pickerInList = computed(() => {
 })
 
 const pickerFilter = computed(() => {
-  const block = pickedBlock.value
-  if (workspace.picker.value?.mode !== 'around' || !block) return undefined
+  const block = pickerBlock.value
+  if (workspace.picker.value?.mode !== 'wrap' || !block) return undefined
 
   const type = getNodeType(block, workspace.variables.value)
 
   return (candidate: TableBlock) => findFittingSlot(candidate, type, workspace.variables.value) !== undefined
 })
 
-const menuItems = computed((): DropdownItem[] => {
-  const request = workspace.menu.value
+const contextMenuItems = computed((): DropdownItem[] => {
+  const request = workspace.contextMenu.value
   const block = request ? findBlock(workspace.expression.value, request.blockId) : undefined
   if (!request || !block) return []
 
@@ -195,12 +195,12 @@ const menuItems = computed((): DropdownItem[] => {
 
   return [
     ...edit,
-    { label: localize('put_around'), action: () => openBlockPicker('around', id) },
+    { label: localize('put_around'), action: () => openBlockPicker('wrap', id) },
     { label: localize('replace_with'), action: () => openBlockPicker('replace', id) },
-    { label: localize('take_out'), disabled: !findAddress(workspace.expression.value, id), action: () => workspace.placeBlock(block, false, point) },
+    { label: localize('take_out'), disabled: !findAddress(workspace.expression.value, id), action: () => workspace.placeLooseBlock(block, false, point) },
     { label: localize('duplicate'), action: () => workspace.duplicateBlock(id, point) },
-    { label: localize('save_as_variable'), disabled: !workspace.canSaveVariable(block), action: () => workspace.saveVariable(id) },
-    { label: localize('save_as_function'), disabled: !workspace.canSaveFunction(block), action: () => workspace.saveFunction(id) },
+    { label: localize('save_as_variable'), disabled: !workspace.canSaveAsVariable(block), action: () => workspace.saveAsVariable(id) },
+    { label: localize('save_as_function'), disabled: !workspace.canSaveAsFunction(block), action: () => workspace.saveAsFunction(id) },
     { type: 'divider' },
     { label: localize.global('general.delete'), action: () => workspace.deleteBlock(id) }
   ]
@@ -264,8 +264,8 @@ function startPan(event: PointerEvent) {
   })
 }
 
-function openBlockPicker(mode: 'around' | 'replace', blockId: string) {
-  const anchor = workspace.menu.value?.anchor
+function openBlockPicker(mode: 'wrap' | 'replace', blockId: string) {
+  const anchor = workspace.contextMenu.value?.anchor
 
   if (anchor) {
     workspace.openPicker({ mode, blockId, anchor })
@@ -284,7 +284,7 @@ function applyPick(node: TableNode, keyboard: boolean) {
 
   if (picker.mode === 'add') {
     if (isBlock(value)) {
-      workspace.placeBlock(value, true, getFreePoint())
+      workspace.placeLooseBlock(value, true, getFreePoint())
 
       void showLoose(value.id)
     }
@@ -294,10 +294,10 @@ function applyPick(node: TableNode, keyboard: boolean) {
 
   if (picker.address) {
     workspace.fillSlot(picker.address, value)
-  } else if (picker.blockId && picker.mode === 'around' && isBlock(value)) {
+  } else if (picker.blockId && picker.mode === 'wrap' && isBlock(value)) {
     workspace.wrapBlock(picker.blockId, value)
   } else if (picker.blockId && isBlock(value)) {
-    workspace.exchangeBlock(picker.blockId, value)
+    workspace.replaceKeepingSlots(picker.blockId, value)
   } else if (address) {
     workspace.fillSlot(address, value)
   }
@@ -346,18 +346,18 @@ async function openNextSlot(placed: SlotAddress | string | undefined) {
   button?.click()
 }
 
-function getChoices(block: TableBlock, name: BlockMenuName): BlockOption[] {
-  const choices = getMenuOptions(block, name, {
+function getAvailableOptions(block: TableBlock, name: BlockMenuName): BlockMenuOption[] {
+  const options = getMenuOptions(block, name, {
     variables: workspace.variables.value,
     parameters: scope.value.parameters,
     tableType: workspace.tableType.value,
-    whole: scope.value.players
+    table: scope.value.table
   })
-  if (name === 'type' || !BLOCKS[block.type].menus?.[name]?.names) return choices
+  if (name === 'type' || !BLOCKS[block.type].menus?.[name]?.locals) return options
 
-  const names = workspace.getLocals(findAddress(workspace.expression.value, block.id)).map((entry) => ({ value: entry.id, label: entry.options.name ?? '' }))
+  const locals = workspace.getLocalDefiners(findAddress(workspace.expression.value, block.id)).map((entry) => ({ value: entry.id, label: entry.options.name ?? '' }))
 
-  return [...choices.filter((choice) => getReferenceOption(block) !== name || choice.value !== block.options[name]), ...names]
+  return [...options.filter((option) => getLocalOption(block) !== name || option.value !== block.options[name]), ...locals]
 }
 
 function describeOption(value: string) {
@@ -372,7 +372,7 @@ function describeOption(value: string) {
     const type = getFamilyMembers(block).find((member) => member === value)
 
     if (type) {
-      changeType(swapped, type, variables)
+      changeBlockType(swapped, type, variables)
     }
   } else {
     swapped.options[name] = value
@@ -386,14 +386,14 @@ function describeOption(value: string) {
   }
 }
 
-function getChosen(block: TableBlock, name: BlockMenuName) {
+function getCurrentOption(block: TableBlock, name: BlockMenuName) {
   return name === 'type' ? block.type : (block.options[name] ?? '')
 }
 
 function selectOption(value: string) {
   const request = workspace.optionMenu.value
 
-  workspace.openOptions(null)
+  workspace.openOptionMenu(null)
 
   if (!request) return
 

@@ -6,19 +6,19 @@
           <FilterInput v-model="filter" :placeholder="localize.global(`stats.filters.types.${props.type === 'players' ? 'players' : 'groups'}`)" :language="language" class="max-w-160" @change="load" />
           <div class="flex h-9.5 items-center gap-1">
             <SFTooltip v-for="toggle in toggles" :key="toggle.option" :content="toggle.label">
-              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="toggle.label" :aria-pressed="switches[toggle.option]" :class="{ 'text-accent!': switches[toggle.option] }" :disabled="toggle.disabled" @click="switchOption(toggle.option)">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="toggle.label" :aria-pressed="optionValues[toggle.option]" :class="{ 'text-accent!': optionValues[toggle.option] }" :disabled="toggle.disabled" @click="toggleOption(toggle.option)">
                 <SFIcon :name="toggle.icon" />
               </SFButton>
             </SFTooltip>
             <span v-if="workspace.table.value && !workspace.editing.value" class="mx-1.5 h-5 w-px bg-line" />
-            <TableActions :workspace="workspace" :disabled="grid" />
+            <TableButtons :workspace="workspace" :disabled="grid" />
           </div>
         </div>
         <TableControls v-model:timestamp="source.timestamp" v-model:reference="source.reference" :workspace="workspace" :options="timestampOptions" :table-disabled="grid" class="gap-3" @change="load" />
       </div>
     </ListHeader>
-    <ListGrid v-if="grid" :type="props.type" :data="data" :query="query" @open="emit('open', $event)" @scans="emit('scans', $event)" />
-    <TablePanel v-else :workspace="workspace" :data="data" :query="query" @open="emit('open', $event)" @scans="emit('scans', $event)" />
+    <ListGrid v-if="grid" :type="props.type" :data="data" :query="query" @open="emit('open', $event)" @show-scans="emit('show-scans', $event)" />
+    <TablePanel v-else :workspace="workspace" :data="data" :query="query" @open="emit('open', $event)" @show-scans="emit('show-scans', $event)" />
   </div>
 </template>
 
@@ -37,7 +37,7 @@ import FilterInput from '~/pages/stats/components/FilterInput.vue'
 import { createGroupQueryLanguage, createGroupQueryTarget, createPlayerQueryLanguage, createPlayerQueryTarget } from '~/pages/stats/stats'
 import ListGrid from '~/pages/tables/components/ListGrid.vue'
 import ListHeader from '~/pages/tables/components/ListHeader.vue'
-import TableActions from '~/pages/tables/components/TableActions.vue'
+import TableButtons from '~/pages/tables/components/TableButtons.vue'
 import TableControls from '~/pages/tables/components/TableControls.vue'
 import TablePanel from '~/pages/tables/components/TablePanel.vue'
 import { createEntries, getTimestampOptions, type TableSource } from '~/pages/tables/sources'
@@ -75,14 +75,14 @@ const emit = defineEmits<{
   /**
    * Show scans was picked, with the search that finds the guild or player
    */
-  scans: [search: string]
+  'show-scans': [search: string]
 }>()
 
-const table = defineModel<string | null>('table', { required: true })
+const tableId = defineModel<string | null>('tableId', { required: true })
 
 const localize = useLocalize('tables')
 
-const workspace = useTableWorkspace(() => props.type, undefined, table)
+const workspace = useTableWorkspace(() => props.type, undefined, tableId)
 
 const QUERY_OPTIONS: QueryOptionName[] = ['sort', 'first', 'latest', 'own', 'others', 'all']
 
@@ -124,15 +124,15 @@ const toggles = computed((): ListToggle[] =>
 )
 
 const timestampOptions = getTimestampOptions(props.type, '')
-const latest = timestampOptions.find(isSelectable)?.value ?? 0
+const latestTimestamp = timestampOptions.find(isSelectable)?.value ?? 0
 
 const source = reactive<TableSource>({
   identifier: '',
-  timestamp: latest,
-  reference: latest
+  timestamp: latestTimestamp,
+  reference: latestTimestamp
 })
 
-const switches = reactive<Record<ListOption, boolean>>({
+const optionValues = reactive<Record<ListOption, boolean>>({
   players_other: Site.options.players_other,
   groups_other: Site.options.groups_other,
   groups_empty: Site.options.groups_empty,
@@ -140,7 +140,7 @@ const switches = reactive<Record<ListOption, boolean>>({
   groups_grid: Site.options.groups_grid
 })
 
-const grid = computed(() => switches[props.type === 'players' ? 'players_grid' : 'groups_grid'])
+const grid = computed(() => optionValues[props.type === 'players' ? 'players_grid' : 'groups_grid'])
 
 const filter = ref('')
 const data = shallowRef<TableArray>()
@@ -155,7 +155,7 @@ function load() {
   const sort = options.sort
 
   data.value = createEntries(props.type, source, {
-    others: (props.type === 'players' ? switches.players_other : switches.groups_other) || !!options.others,
+    others: (props.type === 'players' ? optionValues.players_other : optionValues.groups_other) || !!options.others,
     own: !!options.own,
     latest: !!options.latest,
     matches: (current, compare) => {
@@ -174,9 +174,9 @@ function load() {
       : null
 }
 
-function switchOption(option: ListOption) {
-  switches[option] = !switches[option]
-  Site.options[option] = switches[option]
+function toggleOption(option: ListOption) {
+  optionValues[option] = !optionValues[option]
+  Site.options[option] = optionValues[option]
 
   load()
 }

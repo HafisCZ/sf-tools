@@ -2,7 +2,7 @@
   <div>
     <div class="flex flex-col gap-2.5 px-5 py-3.5">
       <SettingsRow :label="localize('shows')">
-        <BlockExpressionField ref="value-ref" v-model="value" :label="localize('shows')" :scope="{ ...cellScope, value: false }" :editor="props.editor" @pick="reset" />
+        <BlockExpressionField ref="value-ref" v-model="value" :label="localize('shows')" :scope="{ ...cellScope, value: false }" :editor="props.editor" @pick="replaceValue" />
       </SettingsRow>
       <SettingsRow :label="localize('name')">
         <ValueOrExpression v-model="name" :label="localize('name')" :accepts="['text', 'number']" :scope="NO_SCOPE" :editor="props.editor">
@@ -55,9 +55,9 @@ import { createBlock, createBlockExpression, getBlocks } from '~/xun/configurati
 import { fitsType, getNodeType, isBlock } from '~/xun/configuration/blocks'
 import { createColumn, getDefaultWidth } from '~/xun/configuration/defaults'
 import type { BlockExpression, BlockExpressionScope, TableBlock, TableColumn, TableEdge, TableRepeatMode, TableSettings } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
-import { describeExpression, getSimpleValue } from '~/xun/editor/expression/preview'
+import { describeExpression, getSimpleValue } from '~/xun/editor/expression/expression-text'
 import { CELL_SCOPE, NO_SCOPE, ROW_SCOPE } from '~/xun/editor/expression/workspace'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
 import BorderSettings from '~/xun/editor/settings/BorderSettings.vue'
@@ -163,8 +163,8 @@ onMounted(() => {
   }
 })
 
-function reset(block: TableBlock) {
-  const name = getSimpleValue(block, props.editor.variables.value)?.name ?? ''
+function replaceValue(block: TableBlock) {
+  const name = getSimpleValue(block, props.editor.variables.value)?.columnName ?? ''
 
   column.value = createColumn(column.value.id, name, createBlockExpression(block))
 }

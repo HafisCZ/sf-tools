@@ -15,11 +15,11 @@
         <TableControls v-model:timestamp="timestamp" v-model:reference="reference" :workspace="workspace" :identifier="props.identifier" :options="timestampOptions" :scan-disabled="tab === 'table'" :table-disabled="tab !== 'table'" class="gap-3">
           <template #buttons>
             <SFTooltip :content="localize('show_scans')">
-              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('show_scans')" @click="emit('scans', getScanSearch(player.Data))">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('show_scans')" @click="emit('show-scans', getScanSearch(player.Data))">
                 <SFIcon name="box-archive" />
               </SFButton>
             </SFTooltip>
-            <TableActions :workspace="workspace" :disabled="tab !== 'table'" />
+            <TableButtons :workspace="workspace" :disabled="tab !== 'table'" />
           </template>
         </TableControls>
       </template>
@@ -27,7 +27,7 @@
         <SFTabs v-model="tab" :options="tabs" class="gap-3!" />
       </template>
     </EntityHeader>
-    <TablePanel v-if="tab === 'table'" :workspace="workspace" :data="data" @open="showScan" @scans="emit('scans', $event)" />
+    <TablePanel v-if="tab === 'table'" :workspace="workspace" :data="data" @open="showScan" @show-scans="emit('show-scans', $event)" />
     <div v-else role="tabpanel" class="mx-auto max-w-[1280px] px-4 pt-7 pb-14">
       <PlayerDetailOverview v-if="tab === 'overview'" :player="player" :compare="compare" />
       <PlayerDetailAttributes v-else-if="tab === 'attributes'" :player="player" :compare="compare" />
@@ -57,7 +57,7 @@ import PlayerDetailOverview from '~/pages/stats/components/PlayerDetailOverview.
 import PlayerDetailValue from '~/pages/stats/components/PlayerDetailValue.vue'
 import { getPlayerDetailHistory, PLAYER_DETAIL_KEY } from '~/pages/stats/stats'
 import EntityHeader from '~/pages/tables/components/EntityHeader.vue'
-import TableActions from '~/pages/tables/components/TableActions.vue'
+import TableButtons from '~/pages/tables/components/TableButtons.vue'
 import TableControls from '~/pages/tables/components/TableControls.vue'
 import TablePanel from '~/pages/tables/components/TablePanel.vue'
 import { getScanSearch } from '~/pages/tables/scans'
@@ -82,10 +82,10 @@ const emit = defineEmits<{
   /**
    * Show scans was picked, with the search that finds the player
    */
-  scans: [search: string]
+  'show-scans': [search: string]
 }>()
 
-const tableModel = defineModel<string | null>('table', { required: true })
+const tableId = defineModel<string | null>('tableId', { required: true })
 const tabModel = defineModel<string | null>('tab', { required: true })
 
 const localize = useLocalize('tables')
@@ -99,7 +99,7 @@ const data = createEntries('player', { identifier: props.identifier, timestamp: 
 const timestamp = ref(history.LatestTimestamp)
 const reference = ref(history.LatestTimestamp)
 
-const workspace = useTableWorkspace('player', () => props.identifier, tableModel)
+const workspace = useTableWorkspace('player', () => props.identifier, tableId)
 
 const player = computed(() => DatabaseManager.getPlayer(props.identifier, timestamp.value) as PlayerModel)
 const compare = computed(() => DatabaseManager.getPlayer(props.identifier, reference.value) as PlayerModel)

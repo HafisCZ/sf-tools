@@ -1,4 +1,4 @@
-import type { BlockCategory, BlockExpressionScope, BlockOption, BlockValueType, TableBlock, TableNode, TableType, TableVariable } from '~/xun/configuration/types'
+import type { BlockCategory, BlockExpressionScope, BlockMenuOption, BlockValueType, TableBlock, TableNode, TableType, TableVariable } from '~/xun/configuration/types'
 import type { PRECEDENCE } from './templates'
 
 export type DataBlockId = 'header' | 'header_of' | 'accessor' | 'variable' | 'enumeration'
@@ -7,7 +7,7 @@ export type CellBlockId = 'this' | 'change' | 'item' | 'index' | 'row_index'
 
 export type VariableBlockId = 'table_variable' | 'table_function' | 'parameter' | 'let'
 
-export type NameBlockId = 'local'
+export type LocalBlockId = 'local'
 
 export type ArithmeticBlockId = 'add' | 'subtract' | 'multiply' | 'divide' | 'divide_integer' | 'modulo' | 'power'
 
@@ -51,64 +51,76 @@ export type ArrayBlockId = ArrayChangeBlockId | 'array_of' | 'map' | 'filter' | 
 
 export type OtherBlockId = 'now' | 'property' | 'object' | 'tracker' | 'log'
 
-export type BlockId = NameBlockId | DataBlockId | CellBlockId | VariableBlockId | MathBlockId | ConditionBlockId | BranchBlockId | TextBlockId | ColorBlockId | ArrayBlockId | OtherBlockId
+export type BlockId = LocalBlockId | DataBlockId | CellBlockId | VariableBlockId | MathBlockId | ConditionBlockId | BranchBlockId | TextBlockId | ColorBlockId | ArrayBlockId | OtherBlockId
 
 export type BlockFamily = 'arithmetic' | 'conversion' | 'aggregate' | 'cost' | 'time_unit' | 'comparison' | 'logic' | 'inclusion' | 'quantifier' | 'formatter' | 'decimal_formatter' | 'image' | 'color_model' | 'array_change'
 
-export type BlockOptionMenu = 'header' | 'entity' | 'accessor' | 'variable' | 'enumeration' | 'constant' | 'function' | 'parameter' | 'local' | 'order'
+export type BlockOptionMenuName = 'header' | 'entity' | 'accessor' | 'variable' | 'enumeration' | 'constant' | 'function' | 'parameter' | 'local' | 'order'
 
 /**
  * The type menu swaps the block for another of its family instead of setting an option
  */
-export type BlockMenuName = BlockOptionMenu | 'type'
+export type BlockMenuName = BlockOptionMenuName | 'type'
 
-export type BlockOptionName = BlockOptionMenu | 'name'
+export type BlockOptionName = BlockOptionMenuName | 'name'
 
 export type BlockOptions = Partial<Record<BlockOptionName, string>>
 
 export type BlockReads = 'cell' | 'loop' | 'row'
 
-export type BlockWordPart = {
+export type BlockWordTemplate = {
   kind: 'word'
   word: string
-  next: string | null
+  /**
+   * Word used from the second group on
+   */
+  laterWord: string | null
 }
 
-export type BlockMenuPart = {
+export type BlockMenuTemplate = {
   kind: 'menu'
   name: BlockMenuName
 }
 
-export type BlockSlotPart = {
+export type BlockSlotTemplate = {
   kind: 'slot'
   accepts: BlockValueType[]
   label: string
-  next: string | null
-  text: string | null
+  /**
+   * Label used from the second group on
+   */
+  laterLabel: string | null
+  /**
+   * Ready label that is not translated
+   */
+  labelText: string | null
   loop: boolean
-  named: boolean
+  /**
+   * The block's local name can be used inside this slot
+   */
+  hasLocal: boolean
   optional: boolean
 }
 
-export type BlockNamePart = {
+export type BlockNameTemplate = {
   kind: 'name'
   label: string
 }
 
-export type BlockEntriesPart = {
-  kind: 'entries'
+export type BlockGroupsTemplate = {
+  kind: 'groups'
 }
 
-export type BlockTemplate = BlockWordPart | BlockMenuPart | BlockSlotPart | BlockNamePart | BlockEntriesPart
+export type BlockTemplate = BlockWordTemplate | BlockMenuTemplate | BlockSlotTemplate | BlockNameTemplate | BlockGroupsTemplate
 
-export type BlockContext = {
+export type BlockMenuContext = {
   variables: TableVariable[]
   parameters: string[] | null
   tableType: TableType | null
   /**
-   * The formula reads the whole table, so plain values read the guild or player the table is about
+   * The formula runs once for the whole table, so plain values read the guild or player the table is about
    */
-  whole: boolean
+  table: boolean
 }
 
 export type BlockTypeContext = {
@@ -126,7 +138,7 @@ export type BlockScriptContext = {
   parameters: string[] | null
   depth: number
   groups: number
-  entriesStart: number
+  groupStart: number
 }
 
 export type BlockPlace = {
@@ -152,7 +164,7 @@ export type ScriptTemplate = {
 }
 
 export type BlockMenu = {
-  options: (block: TableBlock, context: BlockContext) => BlockOption[]
+  options: (block: TableBlock, context: BlockMenuContext) => BlockMenuOption[]
   /**
    * Every option is its own piece in the pick list, like Level and Album
    */
@@ -160,14 +172,14 @@ export type BlockMenu = {
   /**
    * Can also pick a name given further up, like a loop's item
    */
-  names?: boolean
+  locals?: boolean
   /**
    * Option the pick list piece starts with
    */
   initial?: (tableType: TableType) => string
 }
 
-export type BlockEntries = {
+export type BlockGroup = {
   parts: BlockTemplate[]
   between?: BlockTemplate[]
   initial: number
@@ -207,13 +219,13 @@ export type BlockDefinition = {
    */
   parts: BlockTemplate[] | ((block: TableBlock, variables: TableVariable[]) => BlockTemplate[])
   /**
-   * Parts added with the plus button, they go where parts has entries()
+   * Parts added with the plus button, they go where parts has groups()
    */
-  entries?: BlockEntries
+  group?: BlockGroup
   /**
    * Dropdowns the parts use, by name
    */
-  menus?: Partial<Record<BlockOptionMenu, BlockMenu>>
+  menus?: Partial<Record<BlockOptionMenuName, BlockMenu>>
   /**
    * Look when the piece breaks into lines
    */

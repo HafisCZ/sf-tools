@@ -108,7 +108,7 @@ function toImage() {
 function getCell(event: MouseEvent) {
   const cell = (event.target as HTMLElement).closest('td')
 
-  return cell && cell.closest('table') === renderer.value?.tableRenderer.table ? cell : undefined
+  return cell && cell.closest('table') === renderer.value?.tableRenderer.tableElement ? cell : undefined
 }
 
 function getEntry(cell: HTMLTableCellElement) {
@@ -120,7 +120,7 @@ function getEntry(cell: HTMLTableCellElement) {
 function isSelectingText() {
   const selection = window.getSelection()
 
-  return !!selection && !selection.isCollapsed && !!renderer.value?.tableRenderer.table.contains(selection.anchorNode)
+  return !!selection && !selection.isCollapsed && !!renderer.value?.tableRenderer.tableElement.contains(selection.anchorNode)
 }
 
 function keepSelection(event: PointerEvent) {

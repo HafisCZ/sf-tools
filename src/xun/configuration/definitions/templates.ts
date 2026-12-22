@@ -1,23 +1,23 @@
 import { globalLocalize } from '@utils/localization'
-import type { BlockOption, BlockValueType, TableBlock } from '~/xun/configuration/types'
-import type { BlockEntriesPart, BlockId, BlockMenuName, BlockMenuPart, BlockNamePart, BlockSlotPart, BlockWordPart, ScriptPrecedence, ScriptTemplate } from './types'
+import type { BlockMenuOption, BlockValueType, TableBlock } from '~/xun/configuration/types'
+import type { BlockGroupsTemplate, BlockId, BlockMenuName, BlockMenuTemplate, BlockNameTemplate, BlockSlotTemplate, BlockWordTemplate, ScriptPrecedence, ScriptTemplate } from './types'
 
-export function word(key: string, next: string | null = null): BlockWordPart {
+export function word(key: string, laterWord: string | null = null): BlockWordTemplate {
   return {
     kind: 'word',
     word: key,
-    next
+    laterWord
   }
 }
 
-export function menu(name: BlockMenuName): BlockMenuPart {
+export function menu(name: BlockMenuName): BlockMenuTemplate {
   return {
     kind: 'menu',
     name
   }
 }
 
-export function family(): BlockMenuPart {
+export function family(): BlockMenuTemplate {
   return menu('type')
 }
 
@@ -32,57 +32,57 @@ const SLOT_LABELS: Record<BlockValueType, string> = {
   any: 'value'
 }
 
-export function slot(accepts: BlockValueType | BlockValueType[] = 'any', label?: string, next: string | null = null): BlockSlotPart {
+export function slot(accepts: BlockValueType | BlockValueType[] = 'any', label?: string, laterLabel: string | null = null): BlockSlotTemplate {
   const types = Array.isArray(accepts) ? accepts : [accepts]
 
   return {
     kind: 'slot',
     accepts: types,
     label: label ?? (types.length === 1 ? SLOT_LABELS[types[0]] : 'value'),
-    next,
-    text: null,
+    laterLabel,
+    labelText: null,
     loop: false,
-    named: false,
+    hasLocal: false,
     optional: false
   }
 }
 
-export function loop(accepts: BlockValueType | BlockValueType[] = 'any', label?: string): BlockSlotPart {
+export function loop(accepts: BlockValueType | BlockValueType[] = 'any', label?: string): BlockSlotTemplate {
   return {
     ...slot(accepts, label),
     loop: true,
-    named: true
+    hasLocal: true
   }
 }
 
-export function named(accepts: BlockValueType | BlockValueType[] = 'any', label?: string): BlockSlotPart {
+export function localSlot(accepts: BlockValueType | BlockValueType[] = 'any', label?: string): BlockSlotTemplate {
   return {
     ...slot(accepts, label),
-    named: true
+    hasLocal: true
   }
 }
 
-export function optional(accepts: BlockValueType | BlockValueType[] = 'any', label?: string): BlockSlotPart {
+export function optional(accepts: BlockValueType | BlockValueType[] = 'any', label?: string): BlockSlotTemplate {
   return {
     ...slot(accepts, label),
     optional: true
   }
 }
 
-export function nameField(label: string): BlockNamePart {
+export function nameField(label: string): BlockNameTemplate {
   return {
     kind: 'name',
     label
   }
 }
 
-export function entries(): BlockEntriesPart {
+export function groups(): BlockGroupsTemplate {
   return {
-    kind: 'entries'
+    kind: 'groups'
   }
 }
 
-export function labelled(type: BlockId, values: string[]): BlockOption[] {
+export function labelled(type: BlockId, values: string[]): BlockMenuOption[] {
   return values.map(function (value) {
     return {
       value,

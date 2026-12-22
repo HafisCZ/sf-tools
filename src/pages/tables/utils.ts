@@ -2,9 +2,9 @@ import { type IconName } from '@utils/icons'
 import { cloneData, isEqual, isPlainObject } from '@utils/utils'
 import type { SavedTable } from '~/pages/tables/table-store'
 import { createBox, createColumn, createConfiguration, createSection, createSummary, createSummaryCell } from '~/xun/configuration/defaults'
-import { getTableContent } from '~/xun/configuration/structure'
+import { getFirstTable } from '~/xun/configuration/structure'
 import type { TableConfiguration, TableType } from '~/xun/configuration/types'
-import STARTING_TABLE_DATA from './presets.json'
+import STARTING_TABLE_DATA from './starting-tables.json'
 
 export type TableAction = 'edit' | 'duplicate' | 'pin' | 'default' | 'default-here' | 'export' | 'delete'
 
@@ -33,7 +33,7 @@ function getBaseItem(base: unknown[], item: unknown, index: number) {
   return typed ?? base[index] ?? base[0]
 }
 
-function strip(value: unknown, base: unknown): unknown {
+function stripDefaults(value: unknown, base: unknown): unknown {
   if (isPlainObject(value) && isPlainObject(base)) {
     const result: Record<string, unknown> = {}
 
@@ -42,7 +42,7 @@ function strip(value: unknown, base: unknown): unknown {
 
       // A field without a value is left out, like the fields that match the defaults
       if (entry !== undefined && !isEqual(entry, base[key])) {
-        result[key] = strip(entry, base[key])
+        result[key] = stripDefaults(entry, base[key])
       }
     }
 
@@ -51,7 +51,7 @@ function strip(value: unknown, base: unknown): unknown {
     return value.map(function (item: unknown, index) {
       if (!Array.isArray(base) || base.length === 0) return cloneData(item)
 
-      const stripped = strip(item, getBaseItem(base, item, index))
+      const stripped = stripDefaults(item, getBaseItem(base, item, index))
       const type = getType(item)
 
       return type === undefined || !isPlainObject(stripped)
@@ -66,18 +66,18 @@ function strip(value: unknown, base: unknown): unknown {
   return cloneData(value)
 }
 
-function fill(value: unknown, base: unknown): unknown {
+function fillDefaults(value: unknown, base: unknown): unknown {
   if (isPlainObject(value) && isPlainObject(base)) {
     const result = cloneData(base)
 
     for (const key of Object.keys(value)) {
-      result[key] = fill(value[key], base[key])
+      result[key] = fillDefaults(value[key], base[key])
     }
 
     return result
   } else if (Array.isArray(value) && Array.isArray(base) && base.length > 0) {
     return value.map(function (item, index) {
-      return fill(item, getBaseItem(base, item, index))
+      return fillDefaults(item, getBaseItem(base, item, index))
     })
   }
 
@@ -87,7 +87,7 @@ function fill(value: unknown, base: unknown): unknown {
 // Every item of a list is compared with the item of the same type in here, or else with the first one
 function createDefaults() {
   const defaults = createConfiguration('guild')
-  const table = getTableContent(defaults)
+  const table = getFirstTable(defaults)
 
   table.sections = [
     {
@@ -110,7 +110,7 @@ function createDefaults() {
 
 export function writeTableData(configuration: TableConfiguration): TableData {
   return {
-    ...(strip(configuration, createDefaults()) as TableData),
+    ...(stripDefaults(configuration, createDefaults()) as TableData),
     type: configuration.type,
     name: configuration.name,
     description: configuration.description
@@ -118,7 +118,7 @@ export function writeTableData(configuration: TableConfiguration): TableData {
 }
 
 export function readTableData(data: TableData) {
-  return fill(data, createDefaults()) as TableConfiguration
+  return fillDefaults(data, createDefaults()) as TableConfiguration
 }
 
 export function writeTableText(configuration: TableConfiguration) {

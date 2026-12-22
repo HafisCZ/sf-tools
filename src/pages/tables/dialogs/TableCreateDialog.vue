@@ -9,7 +9,7 @@
         </template>
       </SFSelect>
       <SFSelect ref="start-ref" v-model="start" :label="localize('start_from')" :options="startOptions" required />
-      <SFSelect v-if="start === 'original'" ref="starting-ref" v-model="startingKey" :label="localize('table')" :options="startingOptions" required />
+      <SFSelect v-if="start === 'starting'" ref="starting-ref" v-model="startingKey" :label="localize('table')" :options="startingOptions" required />
       <SFSelect v-else-if="start === 'existing'" ref="table-ref" v-model="tableId" :label="localize('table')" :options="tableOptions" search required />
       <SFTextarea v-else-if="start === 'paste'" ref="code-ref" v-model="code" class="font-mono text-[13px]" rows="7" spellcheck="false" :aria-label="localize('starts.paste')" :placeholder="localize('paste_placeholder')" :validator="validateType" validation-trigger="immediate" required />
     </form>
@@ -43,7 +43,7 @@ import { readTableText, STARTING_TABLES, TABLE_TYPES } from '~/pages/tables/util
 import { createConfiguration } from '~/xun/configuration/defaults'
 import type { TableConfiguration, TableType } from '~/xun/configuration/types'
 
-type TableStart = 'original' | 'existing' | 'blank' | 'paste'
+type TableStart = 'starting' | 'existing' | 'blank' | 'paste'
 
 defineOptions({
   name: 'TableCreateDialog'
@@ -71,9 +71,9 @@ const formId = useId()
 const name = ref(localize('new_table'))
 const description = ref('')
 const type = ref<TableType>(props.type ?? 'guild')
-const start = ref<TableStart>('original')
+const start = ref<TableStart>('starting')
 const startingKey = ref(getFirstStartingKey())
-const tableId = ref<string | null>(getFirstTable())
+const tableId = ref<string | null>(getFirstTableId())
 const code = ref('')
 
 const isValid = useComponentValidation(useTemplateRef('name-ref'), useTemplateRef('type-ref'), useTemplateRef('start-ref'), useTemplateRef('starting-ref'), useTemplateRef('table-ref'), useTemplateRef('code-ref'))
@@ -81,7 +81,7 @@ const isValid = useComponentValidation(useTemplateRef('name-ref'), useTemplateRe
 const typeOptions = computed((): SelectOption<TableType>[] => TABLE_TYPES.map((entry) => ({ value: entry, label: localize(`types.${entry}`) })))
 
 const startOptions = computed((): SelectOption<TableStart>[] => [
-  { value: 'original', label: localize('starts.original') },
+  { value: 'starting', label: localize('starts.starting') },
   { value: 'existing', label: localize('starts.existing'), disabled: tableOptions.value.length === 0 },
   { value: 'blank', label: localize('starts.blank') },
   { value: 'paste', label: localize('starts.paste') }
@@ -105,7 +105,7 @@ const pasted = computed(() => {
 const { submit, isSubmitting } = useSubmit(
   async function () {
     emit('close', {
-      ...getStart(),
+      ...getStartConfiguration(),
       name: name.value.trim(),
       description: description.value.trim()
     })
@@ -117,10 +117,10 @@ const { submit, isSubmitting } = useSubmit(
 
 watch(type, () => {
   startingKey.value = getFirstStartingKey()
-  tableId.value = getFirstTable()
+  tableId.value = getFirstTableId()
 
   if (start.value === 'existing' && tableId.value === null) {
-    start.value = 'original'
+    start.value = 'starting'
   }
 })
 
@@ -134,7 +134,7 @@ function getFirstStartingKey() {
   return Object.keys(STARTING_TABLES[type.value])[0]
 }
 
-function getFirstTable() {
+function getFirstTableId() {
   return store.getTables(type.value).at(0)?.id ?? null
 }
 
@@ -144,9 +144,9 @@ function validateType() {
   return pastedType && pastedType !== type.value ? validationError(localize('paste_wrong_type', { type: localize(`types.${pastedType}`) })) : null
 }
 
-function getStart(): TableConfiguration {
+function getStartConfiguration(): TableConfiguration {
   switch (start.value) {
-    case 'original':
+    case 'starting':
       return STARTING_TABLES[type.value][startingKey.value]
     case 'existing':
       return store.getTable(tableId.value ?? '')?.configuration ?? createConfiguration(type.value)

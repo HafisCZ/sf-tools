@@ -16,7 +16,7 @@
               </SFButton>
             </SFTooltip>
             <SFTooltip v-if="entryType" :content="localize('link')">
-              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('link')" :disabled="selectedLinks.length < 2" @click="linkSelected">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('link')" :disabled="selectedLinkIds.length < 2" @click="linkSelected">
                 <SFIcon name="link" />
               </SFButton>
             </SFTooltip>
@@ -51,15 +51,15 @@
         <SFTabs v-model="tab" :options="tabs" class="-ml-3 gap-3!" />
       </template>
     </ListHeader>
-    <ScanEntriesTable v-if="entryType && entries.length > 0" :key="entryType" :type="entryType" :entries="shownEntries" :selected="selected" :selection="selection" @mark="markItem" @mark-all="selectAll" @menu="openMenu" />
-    <ScansTable v-else-if="!entryType && scans.length > 0" :scans="shownScans" :selected="selected" :selection="selection" @mark="markItem" @mark-all="selectAll" />
+    <ScanEntriesTable v-if="entryType && entries.length > 0" :key="entryType" :type="entryType" :entries="shownEntries" :selected="selected" :selection="selection" @select="selectItem" @toggle-all="toggleAll" @menu="openMenu" />
+    <ScansTable v-else-if="!entryType && scans.length > 0" :scans="shownScans" :selected="selected" :selection="selection" @select="selectItem" @toggle-all="toggleAll" />
     <div v-if="dragging" class="pointer-events-none fixed inset-x-0 top-[50px] bottom-0 z-30 bg-page/70 p-4.5">
       <div class="flex h-full flex-col items-center justify-center rounded-md border-2 border-dashed border-accent">
         <SFIcon name="file-import" class="text-4xl text-accent" />
         <span class="mt-2 text-2xl font-bold tracking-wide text-white uppercase">{{ localize('drop') }}</span>
       </div>
     </div>
-    <EntityMenu ref="menu-ref" link @scans="emit('scans', $event)" @unlink="unlinkEntity" />
+    <EntityMenu ref="menu-ref" show-unlink @show-scans="emit('show-scans', $event)" @unlink="unlinkEntity" />
     <Teleport to="body">
       <SFDropdownMenu v-if="addOpen && addPosition" :items="addItems" :anchor="addPosition" :width="230" float="left" position="bottom" @close="closeAdd" />
     </Teleport>
@@ -90,7 +90,7 @@ import ListHeader from '~/pages/tables/components/ListHeader.vue'
 import ScanEntriesTable from '~/pages/tables/components/ScanEntriesTable.vue'
 import ScansTable from '~/pages/tables/components/ScansTable.vue'
 import ScanLinkDialog from '~/pages/tables/dialogs/ScanLinkDialog.vue'
-import { countItems, createEntryQueryTarget, createScanEntries, createScanQueryLanguage, createScanQueryTarget, createScans, deleteEntries, exportEntries, getScanEntities, runWithLoader, type ScanEntryType, type ScanSelection, tagEntries } from '~/pages/tables/scans'
+import { countItems, createEntryQueryTarget, createScanEntries, createScanQueryLanguage, createScanQueryTarget, createScans, deleteEntries, getScanEntities, openExportDialog, openTagDialog, runWithLoader, type ScanEntryType, type ScanSelection } from '~/pages/tables/scans'
 import { matchesQuery, parseQuery } from '~/script/query'
 
 type ScansTab = 'scans' | ScanEntryType
@@ -114,7 +114,7 @@ const emit = defineEmits<{
   /**
    * Show scans was picked in a row's menu, with the search that finds the guild or player
    */
-  scans: [search: string]
+  'show-scans': [search: string]
 }>()
 
 const tabModel = defineModel<string | null>('tab', { required: true })
@@ -153,7 +153,7 @@ const phoneQuery = window.matchMedia('(width < 48rem)')
 
 const isPhone = ref(phoneQuery.matches)
 
-let lastMarked: string | null = null
+let lastSelected: string | null = null
 let dragDepth = 0
 
 const addButton = useTemplateRef('add-ref')
@@ -185,7 +185,7 @@ const shownEntries = computed(() => entries.value.filter((entry) => matchesQuery
 
 const shownKeys = computed(() => (entryType.value ? shownEntries.value.map((entry) => entry.key) : shownScans.value.map((scan) => String(scan.timestamp))))
 
-const selectedLinks = computed(() => unique(entries.value.filter((entry) => selected.value.has(entry.key)).map((entry) => entry.link)))
+const selectedLinkIds = computed(() => unique(entries.value.filter((entry) => selected.value.has(entry.key)).map((entry) => entry.linkId)))
 
 const selection = computed((): ScanSelection => {
   const count = shownKeys.value.filter((key) => selected.value.has(key)).length
@@ -288,14 +288,14 @@ onActivated(() => {
   window.addEventListener('drop', dropFiles)
 })
 
-onDeactivated(stopDropping)
-onBeforeUnmount(stopDropping)
+onDeactivated(removeDropListeners)
+onBeforeUnmount(removeDropListeners)
 
 function updatePhone(event: MediaQueryListEvent) {
   isPhone.value = event.matches
 }
 
-function stopDropping() {
+function removeDropListeners() {
   window.removeEventListener('dragenter', enterDrag)
   window.removeEventListener('dragover', holdDrag)
   window.removeEventListener('dragleave', leaveDrag)
@@ -317,10 +317,10 @@ function applyFilter() {
 function clearSelection() {
   selected.value = new Set()
 
-  lastMarked = null
+  lastSelected = null
 }
 
-function selectAll() {
+function toggleAll() {
   const keys = new Set(selected.value)
   const select = selection.value !== 'all'
 
@@ -335,12 +335,12 @@ function selectAll() {
   selected.value = keys
 }
 
-function markItem(key: string, range: boolean) {
+function selectItem(key: string, range: boolean) {
   const shown = shownKeys.value
   const keys = new Set(selected.value)
   const select = !keys.has(key)
 
-  const start = range && lastMarked !== null ? shown.indexOf(lastMarked) : -1
+  const start = range && lastSelected !== null ? shown.indexOf(lastSelected) : -1
   const end = shown.indexOf(key)
   const changed = start < 0 ? [key] : shown.slice(Math.min(start, end), Math.max(start, end) + 1)
 
@@ -352,7 +352,7 @@ function markItem(key: string, range: boolean) {
     }
   }
 
-  lastMarked = key
+  lastSelected = key
   selected.value = keys
 }
 
@@ -366,9 +366,9 @@ function getSelectedEntities() {
 
 function tagSelected() {
   if (entryType.value) {
-    tagEntries([], getSelectedEntities(), reload)
+    openTagDialog([], getSelectedEntities(), reload)
   } else {
-    tagEntries(getSelectedTimestamps(), [], reload)
+    openTagDialog(getSelectedTimestamps(), [], reload)
   }
 }
 
@@ -376,18 +376,18 @@ function exportSelected() {
   const items = countItems(entryType.value ? 'entry' : 'scan', selected.value.size)
 
   if (entryType.value) {
-    exportEntries(getSelectedEntities(), items, entryType.value === 'players')
+    openExportDialog(getSelectedEntities(), items, entryType.value === 'players')
   } else {
-    exportEntries(scans.value.filter((scan) => selected.value.has(String(scan.timestamp))).flatMap(getScanEntities), items, false)
+    openExportDialog(scans.value.filter((scan) => selected.value.has(String(scan.timestamp))).flatMap(getScanEntities), items, false)
   }
 }
 
 function linkSelected() {
-  openLinkDialog(selectedLinks.value, 'link')
+  openLinkDialog(selectedLinkIds.value, 'link')
 }
 
-function unlinkEntity(link: string) {
-  openLinkDialog([link], 'unlink')
+function unlinkEntity(linkId: string) {
+  openLinkDialog([linkId], 'unlink')
 }
 
 function openLinkDialog(linkIds: string[], mode: 'link' | 'unlink') {

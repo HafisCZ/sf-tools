@@ -2,8 +2,6 @@ import type { IconName } from '@utils/icons'
 import type { Rectangle } from '@utils/position'
 import type { GridArea, TableItem, TableSummaryPlace } from '~/xun/configuration/types'
 
-export type TableRowKind = 'cells' | 'headers' | 'sections'
-
 export type TableSelection =
   | TableItem
   | {
@@ -34,14 +32,14 @@ export type TableSummaryInsert = {
   place: TableSummaryPlace
 }
 
-export type TableSummaryPoint = {
+export type TableSummaryInsertPoint = {
   /**
    * Center of the button from the top left corner of the page
    */
   x: number
   y: number
   side: 'top' | 'bottom'
-  summary: TableSummaryInsert
+  insert: TableSummaryInsert
 }
 
 export type TableStripItem = {
@@ -86,7 +84,7 @@ export type TableInsertPoint = {
   /**
    * Place among the columns of the section, or among the sections
    */
-  position: number
+  index: number
 }
 
 export type TableInsertLine = {

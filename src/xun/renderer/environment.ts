@@ -39,17 +39,17 @@ export class TableEnvironment implements ExpressionEnvironment {
 
   #compare?: TableEnvironment
   #unfiltered?: TableEnvironment
-  #source: [TableVariable[], TableArray | undefined, boolean]
+  #unfilteredArguments: [TableVariable[], TableArray | undefined, boolean]
 
   constructor(variables: TableVariable[], entries?: TableArray, comparing = false, shown?: TableEntry[]) {
     this.constants = new Constants(new Map(Constants.DEFAULT_CONSTANTS_VALUES))
-    this.#source = [variables, entries, comparing]
+    this.#unfilteredArguments = [variables, entries, comparing]
 
     this.timestamp = comparing ? entries?.reference : entries?.timestamp
     this.reference = entries?.reference
 
     const all = [...(entries ?? [])]
-    const players = shown ?? all
+    const shownEntries = shown ?? all
 
     const toArray = (rows: TableEntry[]) => {
       const array = rows.map((entry): SegmentedArray => Object.assign([comparing ? entry.compare : entry.current, entry.compare], { segmented: true }))
@@ -57,7 +57,7 @@ export class TableEnvironment implements ExpressionEnvironment {
       return Object.assign(array, { segmented: true })
     }
 
-    this.tableArrayCurrent = toArray(players)
+    this.tableArrayCurrent = toArray(shownEntries)
     this.globalArrayCurrent = shown ? toArray(all) : this.tableArrayCurrent
 
     this.listJoined = entries?.joined
@@ -65,7 +65,7 @@ export class TableEnvironment implements ExpressionEnvironment {
     this.listKicked = entries?.kicked
     this.subject = (comparing ? entries?.subject?.compare : entries?.subject?.current) as ScriptEntity | undefined
     this.subjectCompare = entries?.subject?.compare as ScriptEntity | undefined
-    this.listClasses = players.reduce(
+    this.listClasses = shownEntries.reduce(
       (counts, entry) => {
         if (entry.current.Class in counts) {
           counts[entry.current.Class]++
@@ -76,7 +76,7 @@ export class TableEnvironment implements ExpressionEnvironment {
       toRecord(CONFIG.ids(), (id) => [id, 0])
     )
 
-    players.forEach((entry, index) => {
+    shownEntries.forEach((entry, index) => {
       const player = comparing ? entry.compare : entry.current
 
       this.rowIndexes[`${player.LinkId}_${player.Timestamp}`] = index
@@ -136,7 +136,7 @@ export class TableEnvironment implements ExpressionEnvironment {
           args: definition.parameters
         }
       } else if (definition.variable.kind === 'table' || (definition.variable.kind === 'all' && !filtered)) {
-        this.#defineOnce(definition.name, definition.compiled)
+        this.#defineTableVariable(definition.name, definition.compiled)
       } else if (definition.variable.kind === 'all') {
         this.#defineUnfiltered(definition.name, definition.compiled)
       } else {
@@ -154,7 +154,7 @@ export class TableEnvironment implements ExpressionEnvironment {
     }
   }
 
-  #defineOnce(name: string, ast: Expression) {
+  #defineTableVariable(name: string, ast: Expression) {
     const compute = () => this.evaluate(ast, new ExpressionScope(this).with(this.subject, this.subjectCompare).addSelf(this.tableArrayCurrent)) ?? null
 
     let value: unknown
@@ -170,7 +170,7 @@ export class TableEnvironment implements ExpressionEnvironment {
 
   #defineUnfiltered(name: string, ast: Expression) {
     const compute = () => {
-      this.#unfiltered ??= new TableEnvironment(...this.#source)
+      this.#unfiltered ??= new TableEnvironment(...this.#unfilteredArguments)
 
       return this.#unfiltered.variables[name]?.value ?? null
     }

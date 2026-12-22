@@ -21,7 +21,7 @@
           <div v-for="group in groups" :key="group.title" class="flex flex-col gap-2">
             <SFParagraph v-if="pinnedTables.length > 0" type="muted" size="sm" class="font-bold">{{ group.title }}</SFParagraph>
             <div class="grid grid-cols-3 gap-4">
-              <TableCard v-for="table in group.tables" :key="table.id" :table="table" :identifier="props.identifier" :active="table.id === props.active?.id" compact @open="select(table.id)" @menu="menuOpen = $event" @action="runAction(table, $event)" />
+              <TableCard v-for="table in group.tables" :key="table.id" :table="table" :identifier="props.identifier" :active="table.id === props.active?.id" compact @open="select(table.id)" @menu="menuOpen = $event" @action="pickAction(table, $event)" />
             </div>
           </div>
         </div>
@@ -128,7 +128,7 @@ function create() {
   emit('create')
 }
 
-async function runAction(table: SavedTable, action: TableAction) {
+async function pickAction(table: SavedTable, action: TableAction) {
   if (action === 'edit' || action === 'duplicate' || action === 'delete') {
     await nextTick()
 

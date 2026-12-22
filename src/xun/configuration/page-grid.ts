@@ -1,6 +1,6 @@
 import type { GridArea, GridAxis, PageGridRow, TableBox, TablePage } from './types'
 
-export function getGridRows(page: TablePage, editing: boolean) {
+export function getPageGridRows(page: TablePage, editing: boolean) {
   const tables = new Set(page.tables.map((table) => table.row))
   const rows: PageGridRow[] = []
 
@@ -39,7 +39,7 @@ export function getGridRows(page: TablePage, editing: boolean) {
   return rows
 }
 
-export function getRegion(rows: PageGridRow[], index: number) {
+export function getRowsBetweenTables(rows: PageGridRow[], index: number) {
   let first = index
   let last = index
 
@@ -57,12 +57,12 @@ export function getRegion(rows: PageGridRow[], index: number) {
   }
 }
 
-export function takeRows(page: TablePage, rows: PageGridRow[], first: number, last: number) {
+export function addSpareRows(page: TablePage, rows: PageGridRow[], first: number, last: number) {
   let next = page
 
   for (let index = last; index >= first; index--) {
     if (rows[index].spare) {
-      next = insertRow(next, rows[index].row)
+      next = insertPageRow(next, rows[index].row)
     }
   }
 
@@ -72,7 +72,7 @@ export function takeRows(page: TablePage, rows: PageGridRow[], first: number, la
   }
 }
 
-function insertLine(boxes: TableBox[], axis: GridAxis, index: number) {
+function shiftBoxesForInsert(boxes: TableBox[], axis: GridAxis, index: number) {
   const span = `${axis}s` as const
 
   return boxes.map(function (box): TableBox {
@@ -92,7 +92,7 @@ function insertLine(boxes: TableBox[], axis: GridAxis, index: number) {
   })
 }
 
-function removeLine(boxes: TableBox[], axis: GridAxis, index: number) {
+function shiftBoxesForRemove(boxes: TableBox[], axis: GridAxis, index: number) {
   const span = `${axis}s` as const
 
   return boxes.flatMap(function (box): TableBox[] {
@@ -118,11 +118,11 @@ function removeLine(boxes: TableBox[], axis: GridAxis, index: number) {
   })
 }
 
-export function insertRow(page: TablePage, index: number): TablePage {
+export function insertPageRow(page: TablePage, index: number): TablePage {
   return {
     ...page,
-    rows: [...page.rows.slice(0, index), page.rowHeight, ...page.rows.slice(index)],
-    boxes: insertLine(page.boxes, 'row', index),
+    rows: [...page.rows.slice(0, index), page.newRowHeight, ...page.rows.slice(index)],
+    boxes: shiftBoxesForInsert(page.boxes, 'row', index),
     tables: page.tables.map((table) =>
       table.row >= index
         ? {
@@ -134,13 +134,13 @@ export function insertRow(page: TablePage, index: number): TablePage {
   }
 }
 
-export function removeRow(page: TablePage, index: number): TablePage {
+export function removePageRow(page: TablePage, index: number): TablePage {
   if (page.tables.some((table) => table.row === index)) return page
 
   return {
     ...page,
     rows: page.rows.filter((height, row) => row !== index),
-    boxes: removeLine(page.boxes, 'row', index),
+    boxes: shiftBoxesForRemove(page.boxes, 'row', index),
     tables: page.tables.map((table) =>
       table.row > index
         ? {
@@ -152,7 +152,7 @@ export function removeRow(page: TablePage, index: number): TablePage {
   }
 }
 
-export function setRowHeight(page: TablePage, index: number, height: number): TablePage {
+export function setPageRowHeight(page: TablePage, index: number, height: number): TablePage {
   return {
     ...page,
     rows: page.rows.map((entry, row) => (row === index ? height : entry))
@@ -163,33 +163,33 @@ function getAverageShare(page: TablePage) {
   return page.columns.reduce((sum, share) => sum + share, 0) / page.columns.length
 }
 
-export function insertColumn(page: TablePage, index: number): TablePage {
+export function insertPageColumn(page: TablePage, index: number): TablePage {
   return {
     ...page,
     columns: [...page.columns.slice(0, index), getAverageShare(page), ...page.columns.slice(index)],
-    boxes: insertLine(page.boxes, 'column', index)
+    boxes: shiftBoxesForInsert(page.boxes, 'column', index)
   }
 }
 
-export function removeColumn(page: TablePage, index: number): TablePage {
+export function removePageColumn(page: TablePage, index: number): TablePage {
   if (page.columns.length <= 1) return page
 
   return {
     ...page,
     columns: page.columns.filter((share, column) => column !== index),
-    boxes: removeLine(page.boxes, 'column', index)
+    boxes: shiftBoxesForRemove(page.boxes, 'column', index)
   }
 }
 
-export function setColumnCount(page: TablePage, count: number): TablePage {
+export function setPageColumnCount(page: TablePage, count: number): TablePage {
   let next = page
 
   while (next.columns.length < count) {
-    next = insertColumn(next, next.columns.length)
+    next = insertPageColumn(next, next.columns.length)
   }
 
   while (next.columns.length > Math.max(1, count)) {
-    next = removeColumn(next, next.columns.length - 1)
+    next = removePageColumn(next, next.columns.length - 1)
   }
 
   return next

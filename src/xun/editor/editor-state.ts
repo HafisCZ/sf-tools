@@ -3,7 +3,7 @@ import { formatDate } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { type TableEntry } from '~/script/table'
 import { createBlockExpression } from '~/xun/configuration/block-expression'
-import { findBox, findColumn, findSection, findSummary, getColumns, removeParameter as removeParameterFrom } from '~/xun/configuration/structure'
+import { findBox, findColumn, findSection, findSummary, getFirstTableColumns, removeParameter as removeParameterFrom } from '~/xun/configuration/structure'
 import type { BlockExpressionScope, TableConfiguration, TableFormat, TableNode, TablePartItem, TableSlotItem, TableVariable } from '~/xun/configuration/types'
 import type { TableController } from './controller'
 import { createBlockExpressionWorkspace, getVariableScope, NO_SCOPE } from './expression/workspace'
@@ -16,9 +16,9 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
 
   const rows = shallowRef<TableEntry[]>([])
   const variableValues = shallowRef<Record<string, unknown>>({})
-  const player = ref(0)
+  const previewRow = ref(0)
   const tableTab = ref<TableTab>('general')
-  const groups = reactive(new Set(['appearance', 'text', 'row-box', 'table-box', 'page', 'box-appearance', 'summary-appearance']))
+  const openGroups = reactive(new Set(['appearance', 'page', 'box-appearance', 'summary-appearance']))
 
   const type = computed(() => configuration.value.type)
   const variables = computed(() => configuration.value.variables)
@@ -53,7 +53,7 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
     return item?.type === 'summary-cell' ? findColumn(configuration.value, item.column) : undefined
   })
 
-  const partName = computed(() => {
+  const selectionName = computed(() => {
     if (selectedBox.value) {
       return localize('box')
     } else if (selectedSummary.value) {
@@ -68,24 +68,24 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
   const host = {
     type,
     variables,
-    player,
+    previewRow,
     evaluate,
     addVariable,
     openVariable
   }
 
   const workspace = createBlockExpressionWorkspace(host)
-  const side = createBlockExpressionWorkspace(host)
+  const variableWorkspace = createBlockExpressionWorkspace(host)
 
-  const sideVariableId = ref<number | null>(null)
-  const sideBlockId = ref<string | null>(null)
+  const openedVariableId = ref<number | null>(null)
+  const openedFromBlockId = ref<string | null>(null)
 
-  const sideVariable = computed(() => variables.value.find((variable) => variable.id === sideVariableId.value))
+  const openedVariable = computed(() => variables.value.find((variable) => variable.id === openedVariableId.value))
 
   watch(
-    sideVariable,
+    openedVariable,
     (value) => {
-      if (!value && sideVariableId.value !== null) {
+      if (!value && openedVariableId.value !== null) {
         closeVariable()
       }
     },
@@ -93,17 +93,17 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
   )
 
   function evaluate(node: TableNode, scope: BlockExpressionScope, row: number) {
-    const columnId = selectedColumn.value?.id ?? (selectedSection.value?.columns ?? getColumns(configuration.value)).at(0)?.id
+    const columnId = selectedColumn.value?.id ?? (selectedSection.value?.columns ?? getFirstTableColumns(configuration.value)).at(0)?.id
 
-    return controller.value?.renderer.evaluateNode(node, scope, rows.value.at(row), columnId)
+    return controller.value?.tableRenderer.evaluateNode(node, scope, rows.value.at(row), columnId)
   }
 
   function previewFormat(columnId: number, slot: TableSlotItem, format: TableFormat | null, isChange: boolean) {
-    return controller.value?.renderer.previewFormat(columnId, slot, format, isChange, rows.value) ?? ''
+    return controller.value?.tableRenderer.previewFormat(columnId, slot, format, isChange, rows.value) ?? ''
   }
 
   function previewPart(part: TablePartItem) {
-    return controller.value?.renderer.previewPart(part, rows.value.at(0))
+    return controller.value?.tableRenderer.previewPart(part, rows.value.at(0))
   }
 
   function addVariable(variable: TableVariable) {
@@ -125,35 +125,35 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
   }
 
   function openVariable(id: number, blockId: string) {
-    sideBlockId.value = blockId
+    openedFromBlockId.value = blockId
 
-    if (sideVariableId.value === id) return
+    if (openedVariableId.value === id) return
 
-    sideVariableId.value = id
+    openedVariableId.value = id
 
-    side.open({
+    variableWorkspace.open({
       key: Symbol('Variable'),
       get title() {
-        return sideVariable.value?.name ?? ''
+        return openedVariable.value?.name ?? ''
       },
       label: localize('result'),
       accepts: ['any'],
       get scope() {
-        return sideVariable.value ? getVariableScope(sideVariable.value) : NO_SCOPE
+        return openedVariable.value ? getVariableScope(openedVariable.value) : NO_SCOPE
       },
-      read: () => sideVariable.value?.expression ?? createBlockExpression(),
+      read: () => openedVariable.value?.expression ?? createBlockExpression(),
       write: (expression) => updateVariable(id, { expression })
     })
   }
 
   function closeVariable() {
-    side.close()
-    sideVariableId.value = null
-    sideBlockId.value = null
+    variableWorkspace.close()
+    openedVariableId.value = null
+    openedFromBlockId.value = null
   }
 
-  function setPlayer(value: number) {
-    player.value = value
+  function setPreviewRow(value: number) {
+    previewRow.value = value
   }
 
   function setTableTab(value: TableTab) {
@@ -161,19 +161,19 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
   }
 
   function isGroupOpen(id: string) {
-    return groups.has(id)
+    return openGroups.has(id)
   }
 
   function toggleGroup(id: string) {
-    if (!groups.delete(id)) {
-      groups.add(id)
+    if (!openGroups.delete(id)) {
+      openGroups.add(id)
     }
   }
 
   function reset() {
     workspace.close()
     closeVariable()
-    player.value = 0
+    previewRow.value = 0
   }
 
   return {
@@ -182,18 +182,18 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
     rows,
     variableValues,
     rowNames,
-    player,
+    previewRow,
     tableTab,
     selectedColumn,
     selectedSection,
     selectedBox,
     selectedSummary,
     selectedSummaryColumn,
-    partName,
+    selectionName,
     workspace,
-    side,
-    sideVariable,
-    sideBlockId,
+    variableWorkspace,
+    openedVariable,
+    openedFromBlockId,
     evaluate,
     previewFormat,
     previewPart,
@@ -202,7 +202,7 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
     removeParameter,
     openVariable,
     closeVariable,
-    setPlayer,
+    setPreviewRow,
     setTableTab,
     isGroupOpen,
     toggleGroup,

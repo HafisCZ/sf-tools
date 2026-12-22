@@ -47,8 +47,8 @@ import { type Rectangle } from '@utils/position'
 import { createBlockExpression } from '~/xun/configuration/block-expression'
 import { getCategoryColor } from '~/xun/configuration/definitions/categories'
 import type { BlockExpression, BlockExpressionScope, BlockValueType, TableBlock } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
-import { getSimpleValue } from '~/xun/editor/expression/preview'
+import type { TableEditorState } from '~/xun/editor/editor-state'
+import { getSimpleValue } from '~/xun/editor/expression/expression-text'
 import ScriptText from '~/xun/editor/expression/ScriptText.vue'
 import ValuePicker from '~/xun/editor/inputs/ValuePicker.vue'
 import type { ValuePickerOption } from '~/xun/editor/types'
@@ -148,7 +148,7 @@ function openEditor() {
   workspace.open({
     key,
     get title() {
-      return props.title ?? [props.editor.partName.value, props.label].filter(Boolean).join(' - ')
+      return props.title ?? [props.editor.selectionName.value, props.label].filter(Boolean).join(' - ')
     },
     label: props.label,
     accepts: props.accepts ?? ['any'],

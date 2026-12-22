@@ -2,18 +2,18 @@ import { computed, ref, shallowRef, toValue, type MaybeRefOrGetter, type Ref } f
 import { useDialog } from '@utils/dialogs'
 import { isEqual, useSubmit } from '@utils/utils'
 import TableCreateDialog from '~/pages/tables/dialogs/TableCreateDialog.vue'
-import { askDelete, askDuplicate, exportTable } from '~/pages/tables/table-actions'
+import { askDelete, askDuplicate, copyTableText } from '~/pages/tables/table-actions'
 import { useTableStore, type SavedTable } from '~/pages/tables/table-store'
 import type { TableAction } from '~/pages/tables/utils'
 import type { TableConfiguration, TableType } from '~/xun/configuration/types'
 import type TableView from '~/xun/renderer/TableView.vue'
 
-export type TableWorkspaceState = ReturnType<typeof useTableWorkspace>
+export type TableWorkspace = ReturnType<typeof useTableWorkspace>
 
 /**
  * The tables of one page: which one is open, and the draft while it is edited
  */
-export function useTableWorkspace(type: MaybeRefOrGetter<TableType>, identifier: MaybeRefOrGetter<string | undefined>, tableModel: Ref<string | null>) {
+export function useTableWorkspace(type: MaybeRefOrGetter<TableType>, identifier: MaybeRefOrGetter<string | undefined>, tableId: Ref<string | null>) {
   const store = useTableStore()
 
   const draft = shallowRef<TableConfiguration | null>(null)
@@ -25,9 +25,9 @@ export function useTableWorkspace(type: MaybeRefOrGetter<TableType>, identifier:
   const tables = computed(() => store.getTables(toValue(type)))
 
   const table = computed(() => {
-    const own = toValue(identifier)
+    const pageIdentifier = toValue(identifier)
 
-    return tables.value.find((entry) => entry.id === tableModel.value) ?? tables.value.find((entry) => own !== undefined && entry.defaultFor.includes(own)) ?? tables.value.find((entry) => entry.default) ?? tables.value.at(0)
+    return tables.value.find((entry) => entry.id === tableId.value) ?? tables.value.find((entry) => pageIdentifier !== undefined && entry.defaultFor.includes(pageIdentifier)) ?? tables.value.find((entry) => entry.default) ?? tables.value.at(0)
   })
 
   const editing = computed(() => editedId.value !== null && editedId.value === table.value?.id)
@@ -49,7 +49,7 @@ export function useTableWorkspace(type: MaybeRefOrGetter<TableType>, identifier:
 
     const id = await store.create(configuration)
 
-    tableModel.value = id
+    tableId.value = id
 
     const created = store.getTable(id)
     if (created && editNew) {
@@ -58,9 +58,9 @@ export function useTableWorkspace(type: MaybeRefOrGetter<TableType>, identifier:
   })
 
   const { submit: runAction } = useSubmit(async function (entry: SavedTable, action: TableAction) {
-    const own = toValue(identifier)
+    const pageIdentifier = toValue(identifier)
 
-    tableModel.value = table.value?.id ?? null
+    tableId.value = table.value?.id ?? null
 
     switch (action) {
       case 'edit':
@@ -82,13 +82,13 @@ export function useTableWorkspace(type: MaybeRefOrGetter<TableType>, identifier:
         await store.setDefault(entry.id)
         break
       case 'default-here':
-        if (own !== undefined) {
-          await store.setDefaultFor(entry.id, own, !entry.defaultFor.includes(own))
+        if (pageIdentifier !== undefined) {
+          await store.setDefaultFor(entry.id, pageIdentifier, !entry.defaultFor.includes(pageIdentifier))
         }
 
         break
       case 'export':
-        await exportTable(entry)
+        await copyTableText(entry)
         break
       case 'delete':
         if (await askDelete(entry)) {
@@ -117,13 +117,13 @@ export function useTableWorkspace(type: MaybeRefOrGetter<TableType>, identifier:
 
     stopEditing()
 
-    tableModel.value = id
+    tableId.value = id
   }
 
   function edit(entry: SavedTable) {
     if (editedId.value === entry.id) return
 
-    tableModel.value = entry.id
+    tableId.value = entry.id
 
     startEditing(entry)
   }

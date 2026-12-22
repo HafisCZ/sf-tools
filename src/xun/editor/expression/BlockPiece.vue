@@ -5,49 +5,49 @@
     class="inline-grid shrink-0 items-start justify-items-start gap-y-1.5 border px-2 align-top text-[13px] leading-4.5 font-normal whitespace-nowrap text-white select-none"
     :class="[
       type === 'boolean' ? 'rounded-xl' : type === 'array' ? 'rounded-xs border-x-3' : 'rounded-md',
-      form.removable ? 'grid-cols-[auto_auto_auto_auto_auto_minmax(0,1fr)_auto]' : 'grid-cols-[auto_auto_auto_auto_auto_minmax(0,1fr)]',
+      form.canRemoveGroups ? 'grid-cols-[auto_auto_auto_auto_auto_minmax(0,1fr)_auto]' : 'grid-cols-[auto_auto_auto_auto_auto_minmax(0,1fr)]',
       { 'gap-x-2 pb-2': !props.compact, 'cursor-grab': !props.readonly, 'opacity-35': dragged, 'ring-2 ring-blue-500': selected }
     ]"
     :style="style"
     @pointerdown="startDrag"
-    @contextmenu="openMenu"
+    @contextmenu="openContextMenu"
   >
     <span class="col-span-full -mx-2 flex items-center justify-between gap-4 justify-self-stretch pr-1 pl-2.5 font-bold" :class="[titleShape, props.compact ? 'min-h-6.5 pr-2.5' : 'min-h-7 border-b']" :style="titleStyle">
-      <SFButton v-if="form.titleMenu && !props.readonly" variant="ghost" class="min-h-0! rounded-xs! border-0! p-0! leading-4.5! text-white!" aria-haspopup="menu" @click="openOptions($event, form.titleMenu)">{{ form.title }}</SFButton>
+      <SFButton v-if="form.titleMenu && !props.readonly" variant="ghost" class="min-h-0! rounded-xs! border-0! p-0! leading-4.5! text-white!" aria-haspopup="menu" @click="openOptionMenu($event, form.titleMenu)">{{ form.title }}</SFButton>
       <span v-else :class="{ 'text-white': form.titleMenu }">{{ form.title }}</span>
       <SFButton
-        v-if="form.add && !props.compact"
+        v-if="form.addLabel && !props.compact"
         variant="ghost"
         class="size-5! min-h-0! rounded! border-0! p-0! text-[10px]! text-white! hover:brightness-125"
         :class="{ 'pointer-events-none': props.readonly }"
         :style="{ background: tint(32) }"
-        :aria-label="form.add"
-        :title="form.add"
+        :aria-label="form.addLabel"
+        :title="form.addLabel"
         @click="props.workspace.addBlockGroup(props.block.id)"
       >
         <SFIcon name="plus" />
       </SFButton>
     </span>
-    <template v-for="line in lines" :key="line.row">
-      <span v-if="line.starts && line.group !== undefined && lineMove?.group === line.group" class="col-span-full -mx-1.5 self-stretch justify-self-stretch rounded-md shadow-xl" :style="{ ...getLineStyle(line), gridRow: `${line.row} / span ${getGroupHeight(line.group)}`, background: tint(34) }" />
+    <template v-for="line in lines" :key="line.gridRow">
+      <span v-if="line.startsRow && line.group !== undefined && groupMove?.group === line.group" class="col-span-full -mx-1.5 self-stretch justify-self-stretch rounded-md shadow-xl" :style="{ ...getLineStyle(line), gridRow: `${line.gridRow} / span ${getGroupHeight(line.group)}`, background: tint(34) }" />
       <span
-        v-if="line.starts && canMove && line.group !== undefined"
+        v-if="line.startsRow && canMoveGroups && line.group !== undefined"
         class="col-start-1 -mx-1 flex h-7 cursor-grab touch-none items-center px-1 text-[11px]"
         :class="{ 'pointer-events-none': props.readonly }"
         :style="{ ...getLineStyle(line), color: tint(65) }"
-        :data-line-group="line.group"
+        :data-group="line.group"
         :title="localize('move_line')"
-        @pointerdown="lineDrag.start($event, line.group)"
+        @pointerdown="groupDrag.start($event, line.group)"
       >
         <SFIcon name="grip-vertical" />
       </span>
       <template v-for="(field, fieldIndex) in line.fields" :key="fieldIndex">
-        <span class="flex h-7 items-center" :class="fieldIndex > 0 ? 'col-start-4' : canMove && line.group !== undefined ? 'col-start-2' : 'col-span-2 col-start-1'" :style="{ ...getLineStyle(line), ...labelStyle }" :data-line-group="line.group">{{ field.label }}</span>
-        <span class="flex justify-self-stretch" :class="getFieldClass(line, fieldIndex)" :style="getLineStyle(line)" :data-line-group="line.group">
+        <span class="flex h-7 items-center" :class="fieldIndex > 0 ? 'col-start-4' : canMoveGroups && line.group !== undefined ? 'col-start-2' : 'col-span-2 col-start-1'" :style="{ ...getLineStyle(line), ...labelStyle }" :data-group="line.group">{{ field.label }}</span>
+        <span class="flex justify-self-stretch" :class="getFieldClass(line, fieldIndex)" :style="getLineStyle(line)" :data-group="line.group">
           <BlockSlot v-if="field.index !== undefined" v-bind="getSlotProps(field.index)" :workspace="props.workspace" wide />
           <template v-else-if="field.menu">
             <span v-if="props.readonly" class="flex h-7 items-center font-bold">{{ getLabel(field.menu) }}</span>
-            <SFButton v-else variant="ghost" class="min-h-7! justify-start! rounded! border-0! p-0! leading-4.5! text-white!" aria-haspopup="menu" @click="openOptions($event, field.menu)">{{ getLabel(field.menu) }}</SFButton>
+            <SFButton v-else variant="ghost" class="min-h-7! justify-start! rounded! border-0! p-0! leading-4.5! text-white!" aria-haspopup="menu" @click="openOptionMenu($event, field.menu)">{{ getLabel(field.menu) }}</SFButton>
           </template>
           <template v-else-if="field.name">
             <span v-if="props.readonly" class="flex h-7 items-center">{{ props.block.options.name }}</span>
@@ -56,12 +56,12 @@
         </span>
       </template>
       <SFButton
-        v-if="line.starts && form.removable && line.group !== undefined"
+        v-if="line.startsRow && form.canRemoveGroups && line.group !== undefined"
         variant="ghost"
         class="col-start-7 my-1 -mr-1 size-5! min-h-0! rounded! border-0! p-0! text-[10px]! hover:bg-tint-strong!"
         :class="{ 'pointer-events-none': props.readonly }"
         :style="{ ...getLineStyle(line), ...labelStyle }"
-        :data-line-group="line.group"
+        :data-group="line.group"
         :aria-label="localize('remove_group')"
         :title="localize('remove_group')"
         @click="props.workspace.removeBlockGroup(props.block.id, line.group)"
@@ -76,14 +76,14 @@
     :class="[shapeClass, props.nested ? 'min-h-6' : 'min-h-7 py-px', { 'cursor-grab': !props.readonly, 'opacity-35': dragged, 'ring-2 ring-blue-500': selected }]"
     :style="style"
     @pointerdown="startDrag"
-    @contextmenu="openMenu"
+    @contextmenu="openContextMenu"
   >
     <span v-if="props.block.type === 'constant'" class="size-3 rounded-xs border border-white/35" :style="{ background: namedColor }" />
     <template v-for="(part, partIndex) in parts" :key="partIndex">
       <span v-if="part.kind === 'word'" :style="wordStyle">{{ part.text }}</span>
       <template v-else-if="part.kind === 'menu'">
         <span v-if="props.readonly" class="font-bold">{{ getLabel(part.name) }}</span>
-        <SFButton v-else variant="ghost" class="min-h-0! rounded-xs! border-0! p-0! leading-4.5! text-white!" aria-haspopup="menu" @click="openOptions($event, part.name)">{{ getLabel(part.name) }}</SFButton>
+        <SFButton v-else variant="ghost" class="min-h-0! rounded-xs! border-0! p-0! leading-4.5! text-white!" aria-haspopup="menu" @click="openOptionMenu($event, part.name)">{{ getLabel(part.name) }}</SFButton>
       </template>
       <BlockSlot v-else-if="part.kind === 'slot'" v-bind="getSlotProps(part.index)" :workspace="props.workspace" />
       <SFButton v-else-if="!props.readonly && part.kind === 'add'" variant="ghost" class="size-4.5! min-h-0! rounded-full! border-0! p-0! text-[9px]! text-white!" :style="{ background: tint(32) }" :aria-label="localize('add_group')" :title="localize('add_group')" @click="props.workspace.addBlockGroup(props.block.id)">
@@ -106,8 +106,8 @@ import { getWordColor, mixCategoryColor } from '~/xun/configuration/definitions/
 import type { BlockMenuName } from '~/xun/configuration/definitions/types'
 import type { TableBlock } from '~/xun/configuration/types'
 import BlockSlot from '~/xun/editor/expression/BlockSlot.vue'
-import { startBlockDrag, useLineDrag } from '~/xun/editor/expression/drag'
-import { getBlockForm, getFormLines, getOptionLabel, getSlotNames, getSlotShape, isForm, type BlockLine } from '~/xun/editor/expression/forms'
+import { startBlockDrag, useGroupDrag } from '~/xun/editor/expression/drag'
+import { getBlockForm, getFormLines, getOptionLabel, getSlotShape, getSlotValueNames, isForm, type BlockLine } from '~/xun/editor/expression/forms'
 import type { BlockExpressionWorkspace } from '~/xun/editor/expression/workspace'
 
 defineOptions({
@@ -143,15 +143,15 @@ const props = defineProps<{
 
 const localize = useLocalize('tables')
 
-const lineDrag = useLineDrag((from, to) => props.workspace.moveBlockGroup(props.block.id, from, to))
-const lineMove = lineDrag.move
+const groupDrag = useGroupDrag((from, to) => props.workspace.moveBlockGroup(props.block.id, from, to))
+const groupMove = groupDrag.move
 
 const typed = ref<string | null>(null)
 
 const variables = computed(() => props.workspace.variables.value)
 const form = computed(() => (isForm(props.block, variables.value) ? getBlockForm(props.block, variables.value) : undefined))
 const lines = computed(() => (props.compact ? [] : getFormLines(props.block, variables.value)))
-const canMove = computed(() => getGroupCount(props.block, variables.value) > 1)
+const canMoveGroups = computed(() => getGroupCount(props.block, variables.value) > 1)
 const parts = computed(() => getBlockParts(props.block, variables.value))
 const dragged = computed(() => props.workspace.draggedIds.value.has(props.block.id))
 const selected = computed(() => !props.readonly && props.workspace.selected.value === props.block.id)
@@ -209,8 +209,8 @@ const labelStyle = computed(() => ({
 
 function getLineStyle(line: BlockLine) {
   return {
-    gridRow: line.row,
-    ...lineDrag.getStyle(line.group)
+    gridRow: line.gridRow,
+    ...groupDrag.getStyle(line.group)
   }
 }
 
@@ -237,7 +237,7 @@ function getSlotProps(index: number) {
       index
     },
     shape: getSlotShape(props.block, index, variables.value),
-    names: getSlotNames(props.block, index),
+    valueNames: getSlotValueNames(props.block, index),
     readonly: props.readonly,
     parameters: props.parameters
   } as const
@@ -257,13 +257,13 @@ function startDrag(event: PointerEvent) {
   startBlockDrag([props.workspace], event, props.block, false)
 }
 
-function openMenu(event: MouseEvent) {
+function openContextMenu(event: MouseEvent) {
   if (props.readonly) return
 
   event.preventDefault()
   event.stopPropagation()
 
-  props.workspace.openMenu({
+  props.workspace.openContextMenu({
     blockId: props.block.id,
     anchor: {
       top: event.clientY,
@@ -283,8 +283,8 @@ function saveName() {
   props.workspace.setOption(props.block.id, 'name', value.trim())
 }
 
-function openOptions(event: MouseEvent, menu: BlockMenuName) {
-  props.workspace.openOptions({
+function openOptionMenu(event: MouseEvent, menu: BlockMenuName) {
+  props.workspace.openOptionMenu({
     blockId: props.block.id,
     name: menu,
     anchor: (event.currentTarget as HTMLElement).getBoundingClientRect()

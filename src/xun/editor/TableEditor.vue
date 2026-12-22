@@ -6,17 +6,17 @@
     <div class="relative bg-page bg-[radial-gradient(rgba(255,255,255,0.1)_1px,transparent_1px)] bg-size-[18px_18px]" :class="{ hidden: blank }">
       <div ref="page-ref" class="relative py-6" />
       <div class="pointer-events-none absolute inset-0 z-21">
-        <template v-for="point in blank ? [] : insertPoints" :key="`${point.label}-${point.sectionId}-${point.position}`">
+        <template v-for="point in blank ? [] : insertPoints" :key="`${point.label}-${point.sectionId}-${point.index}`">
           <div v-if="point.line" class="absolute w-px bg-blue-500" :style="{ left: `${point.x}px`, top: `${point.line.top}px`, height: `${point.line.height}px` }" />
           <InsertButton class="pointer-events-auto absolute -translate-1/2" :style="{ left: `${point.x}px`, top: `${point.y}px` }" :label="localize(point.label)" @click.stop="insert(point)" />
         </template>
         <InsertButton
-          v-for="point in blank ? [] : summaryPoints"
+          v-for="point in blank ? [] : summaryInsertPoints"
           :key="`summary-${point.side}`"
           class="pointer-events-auto absolute -translate-1/2"
           :style="{ left: `${point.x}px`, top: `${point.y}px` }"
           :label="localize(point.side === 'top' ? 'insert_summary_above' : 'insert_summary_below')"
-          @click.stop="addSummary(point.summary)"
+          @click.stop="addSummary(point.insert)"
         />
       </div>
     </div>
@@ -60,15 +60,15 @@ import { useAnimationFramePosition } from '@utils/position'
 import { useModelField } from '@utils/vue'
 import { type TableArray } from '~/script/table'
 import { createColumn, createSection, createSummary } from '~/xun/configuration/defaults'
-import { bringToFront, insertColumn as insertPageColumn, insertRow, removeBox, removeColumn as removePageColumn, removeRow, sendToBack } from '~/xun/configuration/page-grid'
+import { bringToFront, insertPageColumn, insertPageRow, removeBox, removePageColumn, removePageRow, sendToBack } from '~/xun/configuration/page-grid'
 import {
   findSection,
-  findSectionOf,
+  findSectionOfColumn,
   findSummary,
-  getColumns,
-  getNextId,
-  getSections,
-  getTableContent,
+  getFirstTable,
+  getFirstTableColumns,
+  getFirstTableSections,
+  getNextTableItemId,
   insertColumn,
   insertSection,
   insertSummary,
@@ -88,7 +88,7 @@ import BoxSettings from '~/xun/editor/settings/BoxSettings.vue'
 import CellSettings from '~/xun/editor/settings/CellSettings.vue'
 import ColumnSettings from '~/xun/editor/settings/ColumnSettings.vue'
 import { TableController } from '~/xun/editor/controller'
-import { createTableEditorState } from '~/xun/editor/editor'
+import { createTableEditorState } from '~/xun/editor/editor-state'
 import EditorSidebar from '~/xun/editor/settings/EditorSidebar.vue'
 import BlockExpressionEditor from '~/xun/editor/expression/BlockExpressionEditor.vue'
 import HeadingSettings from '~/xun/editor/settings/HeadingSettings.vue'
@@ -98,7 +98,7 @@ import SummaryCellSettings from '~/xun/editor/settings/SummaryCellSettings.vue'
 import SummarySettings from '~/xun/editor/settings/SummarySettings.vue'
 import TableSettings from '~/xun/editor/settings/TableSettings.vue'
 import InsertButton from '~/xun/editor/InsertButton.vue'
-import type { SelectionStep, TableInsertPoint, TableMenu, TableSelection, TableSummaryInsert, TableSummaryPoint } from '~/xun/editor/types'
+import type { SelectionStep, TableInsertPoint, TableMenu, TableSelection, TableSummaryInsert, TableSummaryInsertPoint } from '~/xun/editor/types'
 
 type ColumnTab = 'column' | 'heading' | 'cells'
 
@@ -146,16 +146,16 @@ const controller = shallowRef<TableController>()
 const selection = shallowRef<TableSelection | null>(null)
 const menu = shallowRef<TableMenu | null>(null)
 const insertPoints = shallowRef<TableInsertPoint[]>([])
-const summaryPoints = shallowRef<TableSummaryPoint[]>([])
+const summaryInsertPoints = shallowRef<TableSummaryInsertPoint[]>([])
 const addedColumnId = ref<number | null>(null)
 
 const name = useModelField(configuration, 'name')
 const description = useModelField(configuration, 'description')
 const variables = useModelField(configuration, 'variables')
 
-const sections = computed(() => getSections(configuration.value))
+const sections = computed(() => getFirstTableSections(configuration.value))
 
-const columns = computed(() => getColumns(configuration.value))
+const columns = computed(() => getFirstTableColumns(configuration.value))
 
 const blank = computed(() => sections.value.length === 1 && sections.value[0].columns.length === 0)
 
@@ -202,10 +202,10 @@ const selectedSummary = computed({
 const selectedSummaryColumn = computed(() => editor.selectedSummaryColumn.value)
 
 const settings = computed({
-  get: () => getTableContent(configuration.value).settings,
+  get: () => getFirstTable(configuration.value).settings,
   set: (value: TableSettingsData) => {
     configuration.value = replaceTableContent(configuration.value, {
-      ...getTableContent(configuration.value),
+      ...getFirstTable(configuration.value),
       settings: value
     })
   }
@@ -231,7 +231,7 @@ const title = computed(() => {
     return selectedSummaryColumn.value?.name.value || localize('column')
   }
 
-  return editor.partName.value
+  return editor.selectionName.value
 })
 
 const pathSteps = computed((): SelectionStep[] => {
@@ -273,7 +273,7 @@ const pathSteps = computed((): SelectionStep[] => {
     return steps
   }
 
-  const section = item.type === 'section' ? findSection(configuration.value, item.id) : findSectionOf(configuration.value, item.id)
+  const section = item.type === 'section' ? findSection(configuration.value, item.id) : findSectionOfColumn(configuration.value, item.id)
 
   if (section) {
     steps.push({ label: section.name || localize('section'), selection: { type: 'section', id: section.id } })
@@ -325,7 +325,7 @@ const menuItems = computed((): DropdownItem[] => {
       }
     ]
   } else if (item.type === 'cells') {
-    const rows = controller.value?.page.rows ?? []
+    const rows = controller.value?.pageRenderer.gridRows ?? []
     const last = rows[item.row + item.rows - 1]
     const pageRows = rows.slice(item.row, item.row + item.rows).flatMap((row) => (row.spare || row.table ? [] : [row.row]))
 
@@ -340,11 +340,11 @@ const menuItems = computed((): DropdownItem[] => {
       },
       {
         label: localize('insert_row_above'),
-        action: () => (page.value = insertRow(page.value, rows[item.row].row))
+        action: () => (page.value = insertPageRow(page.value, rows[item.row].row))
       },
       {
         label: localize('insert_row_below'),
-        action: () => (page.value = insertRow(page.value, last.spare ? last.row : last.row + 1))
+        action: () => (page.value = insertPageRow(page.value, last.spare ? last.row : last.row + 1))
       },
       {
         label: localize('insert_column_left'),
@@ -374,11 +374,11 @@ const menuItems = computed((): DropdownItem[] => {
     return [
       {
         label: localize('insert_row_above'),
-        action: () => (page.value = insertRow(page.value, item.index))
+        action: () => (page.value = insertPageRow(page.value, item.index))
       },
       {
         label: localize('insert_row_below'),
-        action: () => (page.value = insertRow(page.value, item.index + 1))
+        action: () => (page.value = insertPageRow(page.value, item.index + 1))
       },
       {
         type: 'divider'
@@ -387,7 +387,7 @@ const menuItems = computed((): DropdownItem[] => {
         label: localize('delete_row'),
         image: 'trash',
         disabled: page.value.tables.some((table) => table.row === item.index),
-        action: () => (page.value = removeRow(page.value, item.index))
+        action: () => (page.value = removePageRow(page.value, item.index))
       }
     ]
   } else if (item.type === 'page-column') {
@@ -412,7 +412,7 @@ const menuItems = computed((): DropdownItem[] => {
     ]
   } else if (item.type === 'summary' || item.type === 'summary-cell') {
     const summary = findSummary(configuration.value, item.id)
-    const table = getTableContent(configuration.value)
+    const table = getFirstTable(configuration.value)
     if (!summary) return []
 
     const index = table.summaries.indexOf(summary)
@@ -445,14 +445,14 @@ const menuItems = computed((): DropdownItem[] => {
       }
     ]
   } else if (item.type === 'column') {
-    const section = findSectionOf(configuration.value, item.id)
+    const section = findSectionOfColumn(configuration.value, item.id)
     if (!section) return []
 
-    const position = section.columns.findIndex((column) => column.id === item.id)
+    const index = section.columns.findIndex((column) => column.id === item.id)
 
     return [
-      { label: localize('insert_column_left'), action: () => addColumn(section.id, position) },
-      { label: localize('insert_column_right'), action: () => addColumn(section.id, position + 1) },
+      { label: localize('insert_column_left'), action: () => addColumn(section.id, index) },
+      { label: localize('insert_column_right'), action: () => addColumn(section.id, index + 1) },
       { label: localize('split'), disabled: section.columns.length === 1, action: () => split(item.id) },
       {
         label: localize('add_summary_row'),
@@ -520,16 +520,16 @@ onMounted(() => {
     configuration.value = value
   })
 
-  instance.renderer.subscribe('render', () => {
-    editor.rows.value = instance.renderer.rows
-    editor.variableValues.value = instance.renderer.getVariableValues()
+  instance.tableRenderer.subscribe('render', () => {
+    editor.rows.value = instance.tableRenderer.rows
+    editor.variableValues.value = instance.tableRenderer.getVariableValues()
   })
 
   instance.render()
 
   controller.value = instance
 
-  followTable()
+  updateInsertPoints()
 })
 
 onBeforeUnmount(() => {
@@ -568,31 +568,31 @@ function deselect(event: MouseEvent) {
   const target = event.target
   if (!(target instanceof Element) || !target.isConnected || target.closest('[data-edit-panel], [data-content-container]')) return
 
-  if (target === pageElement.value || target === controller.value?.page.root || !pageElement.value?.contains(target)) {
+  if (target === pageElement.value || target === controller.value?.pageRenderer.root || !pageElement.value?.contains(target)) {
     controller.value?.select(null)
   }
 }
 
-function followTable() {
+function updateInsertPoints() {
   const points = controller.value?.getInsertPoints() ?? []
-  const nextSummaryPoints = controller.value?.getSummaryPoints() ?? []
+  const summaryPoints = controller.value?.getSummaryInsertPoints() ?? []
 
   if (JSON.stringify(points) !== JSON.stringify(insertPoints.value)) {
     insertPoints.value = points
   }
 
-  if (JSON.stringify(nextSummaryPoints) !== JSON.stringify(summaryPoints.value)) {
-    summaryPoints.value = nextSummaryPoints
+  if (JSON.stringify(summaryPoints) !== JSON.stringify(summaryInsertPoints.value)) {
+    summaryInsertPoints.value = summaryPoints
   }
 
-  frame = requestAnimationFrame(followTable)
+  frame = requestAnimationFrame(updateInsertPoints)
 }
 
 function insert(point: TableInsertPoint) {
   if (point.sectionId === null) {
-    addSection(point.position)
+    addSection(point.index)
   } else {
-    void addColumn(point.sectionId, point.position)
+    void addColumn(point.sectionId, point.index)
   }
 }
 
@@ -601,10 +601,10 @@ function selectAdded(item: TableSelection) {
   controller.value?.reveal(item)
 }
 
-async function addColumn(sectionId: number, position: number) {
-  const column = createColumn(getNextId(configuration.value))
+async function addColumn(sectionId: number, index: number) {
+  const column = createColumn(getNextTableItemId(configuration.value))
 
-  configuration.value = insertColumn(configuration.value, column, sectionId, position)
+  configuration.value = insertColumn(configuration.value, column, sectionId, index)
   addedColumnId.value = column.id
 
   selectAdded({ type: 'column', id: column.id })
@@ -615,7 +615,7 @@ async function addColumn(sectionId: number, position: number) {
 }
 
 function addSection(index: number) {
-  const section = createSection(getNextId(configuration.value))
+  const section = createSection(getNextTableItemId(configuration.value))
 
   configuration.value = insertSection(configuration.value, section, index)
 
@@ -626,7 +626,7 @@ function removePageRows(rows: number[]) {
   let next = page.value
 
   for (const row of [...rows].reverse()) {
-    next = removeRow(next, row)
+    next = removePageRow(next, row)
   }
 
   page.value = next
@@ -643,7 +643,7 @@ function removePageColumns(first: number, count: number) {
 }
 
 function addSummaryRow() {
-  const table = getTableContent(configuration.value)
+  const table = getFirstTable(configuration.value)
 
   addSummary({
     table: table.id,
@@ -653,7 +653,7 @@ function addSummaryRow() {
 }
 
 function addSummary(insert: TableSummaryInsert) {
-  const summary = createSummary(getNextId(configuration.value))
+  const summary = createSummary(getNextTableItemId(configuration.value))
 
   configuration.value = insertSummary(
     configuration.value,
@@ -674,7 +674,7 @@ function addSummary(insert: TableSummaryInsert) {
 function split(columnId: number) {
   configuration.value = splitSection(configuration.value, columnId)
 
-  const section = findSectionOf(configuration.value, columnId)
+  const section = findSectionOfColumn(configuration.value, columnId)
 
   if (section) {
     controller.value?.select({ type: 'section', id: section.id })

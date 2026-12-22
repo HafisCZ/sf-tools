@@ -3,14 +3,14 @@ import { type SlotAddress } from '~/xun/configuration/block-expression'
 import type { TableBlock } from '~/xun/configuration/types'
 import { type BlockExpressionWorkspace } from './workspace'
 
-type LineMove = {
+type GroupMove = {
   group: number
   target: number
   offset: number
   size: number
 }
 
-type LineBox = {
+type GroupBox = {
   top: number
   bottom: number
 }
@@ -85,7 +85,7 @@ export function startBlockDrag(workspaces: BlockExpressionWorkspace[], event: Po
 
     if (over && over !== workspace) {
       workspace.drag.value = null
-      workspace.hovered.value = null
+      workspace.dropAddress.value = null
       workspace = over
     }
 
@@ -102,7 +102,7 @@ export function startBlockDrag(workspaces: BlockExpressionWorkspace[], event: Po
       y: moveEvent.clientY - offsetY
     }
 
-    workspace.hovered.value = findSlot(workspace, moveEvent.clientX, moveEvent.clientY)
+    workspace.dropAddress.value = findSlot(workspace, moveEvent.clientX, moveEvent.clientY)
   }
 
   const finish = () => {
@@ -112,7 +112,7 @@ export function startBlockDrag(workspaces: BlockExpressionWorkspace[], event: Po
     document.removeEventListener('keydown', cancel, true)
 
     workspace.drag.value = null
-    workspace.hovered.value = null
+    workspace.dropAddress.value = null
   }
 
   const cancel = (keyEvent: KeyboardEvent) => {
@@ -123,7 +123,7 @@ export function startBlockDrag(workspaces: BlockExpressionWorkspace[], event: Po
 
   const drop = (upEvent: PointerEvent) => {
     const dragged = workspace.drag.value
-    const address = workspace.hovered.value
+    const address = workspace.dropAddress.value
 
     finish()
 
@@ -140,7 +140,7 @@ export function startBlockDrag(workspaces: BlockExpressionWorkspace[], event: Po
     if (address) {
       workspace.dropBlock(address, block, isNew, point)
     } else if (workspace.area.value?.contains(element)) {
-      workspace.placeBlock(block, isNew, point)
+      workspace.placeLooseBlock(block, isNew, point)
     }
   }
 
@@ -150,14 +150,14 @@ export function startBlockDrag(workspaces: BlockExpressionWorkspace[], event: Po
   document.addEventListener('keydown', cancel, true)
 }
 
-export function useLineDrag(drop: (from: number, to: number) => void) {
-  const move = shallowRef<LineMove | null>(null)
+export function useGroupDrag(drop: (from: number, to: number) => void) {
+  const move = shallowRef<GroupMove | null>(null)
 
   function getBoxes(piece: HTMLElement, area: Element | null) {
-    const boxes: LineBox[] = []
+    const boxes: GroupBox[] = []
 
-    for (const cell of piece.querySelectorAll<HTMLElement>(':scope > [data-line-group]')) {
-      const group = Number(cell.dataset.lineGroup)
+    for (const cell of piece.querySelectorAll<HTMLElement>(':scope > [data-group]')) {
+      const group = Number(cell.dataset.group)
       const box = cell.getBoundingClientRect()
       const top = getSurfacePoint(area, 0, box.top).y
       const bottom = getSurfacePoint(area, 0, box.bottom).y

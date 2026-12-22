@@ -18,14 +18,14 @@ import type {
   TableSides,
   TableSlotContent,
   TableSlotKind,
-  TableStyleValue,
+  TableDynamicValue,
   TableSummary,
   TableSummaryCell,
   TableTextStyle,
   TableType
 } from './types'
 
-export function createStyleValue<TValue>(value: TValue): TableStyleValue<TValue> {
+export function createDynamicValue<TValue>(value: TValue): TableDynamicValue<TValue> {
   return {
     value,
     expression: createBlockExpression(),
@@ -35,7 +35,7 @@ export function createStyleValue<TValue>(value: TValue): TableStyleValue<TValue>
 
 export function createTextStyle(): TableTextStyle {
   return {
-    foreground: createStyleValue<string | null>(null),
+    foreground: createDynamicValue<string | null>(null),
     font: null,
     fontSize: null,
     weight: null,
@@ -67,13 +67,13 @@ export function createBorders(): TableBorders {
 export function createSlotContent(kind: TableSlotKind = 'text'): TableSlotContent {
   return {
     kind,
-    text: createStyleValue(''),
-    image: createStyleValue<string | null>(null),
+    text: createDynamicValue(''),
+    image: createDynamicValue<string | null>(null),
     fit: 'size',
     width: null,
     height: null,
     style: createTextStyle(),
-    format: createStyleValue<TableFormat | null>(null),
+    format: createDynamicValue<TableFormat | null>(null),
     change: createChange()
   }
 }
@@ -85,7 +85,7 @@ export function showsValue(content: TableSlotContent) {
 export function createPart(kind: TableSlotKind = 'value'): TablePart {
   return {
     layout: createGrid(createSlotContent(kind)),
-    background: createStyleValue<string | null>(null),
+    background: createDynamicValue<string | null>(null),
     wrap: 'grow'
   }
 }
@@ -93,12 +93,12 @@ export function createPart(kind: TableSlotKind = 'value'): TablePart {
 export function createChange(): TableChange {
   return {
     shown: false,
-    format: createStyleValue<TableFormat | null>(null),
+    format: createDynamicValue<TableFormat | null>(null),
     position: 'inline',
     brackets: false,
     inverted: null,
     showZero: false,
-    background: createStyleValue<string | null>(null),
+    background: createDynamicValue<string | null>(null),
     style: createTextStyle()
   }
 }
@@ -107,7 +107,7 @@ export function createColumn(id: number, name = '', value = createBlockExpressio
   return {
     id,
     value,
-    name: createStyleValue(name),
+    name: createDynamicValue(name),
     sort: createBlockExpression(),
     condition: createBlockExpression(),
     repeat: {
@@ -141,15 +141,15 @@ export function createSection(id: number, name = ''): TableSection {
 export function createLayer(): TableLayer {
   return {
     ...createTextStyle(),
-    background: createStyleValue<string | null>(null),
-    rowHeight: createStyleValue<number | null>(null),
+    background: createDynamicValue<string | null>(null),
+    rowHeight: createDynamicValue<number | null>(null),
     borders: createBorders()
   }
 }
 
 export function createSettings(): TableSettings {
   const table = createLayer()
-  const headers = createLayer()
+  const headings = createLayer()
 
   table.background.value = '#141414'
   table.foreground.value = '#ffffff'
@@ -165,7 +165,7 @@ export function createSettings(): TableSettings {
     vertical: 'middle'
   }
 
-  headers.borders.bottom = {
+  headings.borders.bottom = {
     width: 'thick',
     color: '#ffffff'
   }
@@ -177,12 +177,12 @@ export function createSettings(): TableSettings {
       limit: null,
       entityReferenceFilter: createBlockExpression()
     },
-    widths: 'grow',
-    stickyHeaders: false,
+    widthPolicy: 'grow',
+    stickyHeadings: false,
     table,
     cells: createLayer(),
     sections: createLayer(),
-    headers
+    headings
   }
 }
 
@@ -224,18 +224,18 @@ export function createBox(id: number): TableBox {
     row: 0,
     columns: 1,
     rows: 1,
-    background: createStyleValue<string | null>(null),
+    background: createDynamicValue<string | null>(null),
     borders: createBorders(),
     condition: createBlockExpression()
   }
 }
 
-const ROW_HEIGHT = 32
+const NEW_ROW_HEIGHT = 32
 
 export function createPage(content: TableContent): TablePage {
   return {
     columns: Array.from({ length: 12 }, () => 1),
-    rows: [ROW_HEIGHT],
+    rows: [NEW_ROW_HEIGHT],
     boxes: [],
     tables: [
       {
@@ -243,23 +243,23 @@ export function createPage(content: TableContent): TablePage {
         row: 0
       }
     ],
-    background: createStyleValue<string | null>(null),
+    background: createDynamicValue<string | null>(null),
     padding: createSides(),
     columnGap: 8,
     rowGap: 8,
-    rowHeight: ROW_HEIGHT
+    newRowHeight: NEW_ROW_HEIGHT
   }
 }
 
-export function createSummaryCell(column: number): TableSummaryCell {
+export function createSummaryCell(columnId: number): TableSummaryCell {
   return {
-    column,
+    columnId,
     shows: 'row',
     text: '',
     formula: createBlockExpression(),
-    format: createStyleValue<TableFormat | null>(null),
+    format: createDynamicValue<TableFormat | null>(null),
     style: createTextStyle(),
-    background: createStyleValue<string | null>(null)
+    background: createDynamicValue<string | null>(null)
   }
 }
 
@@ -270,8 +270,8 @@ export function createSummary(id: number): TableSummary {
 
   return {
     id,
-    name: createStyleValue(''),
-    nameColumn: null,
+    name: createDynamicValue(''),
+    nameColumnId: null,
     calculation: 'nothing',
     place: 'below',
     cells: [],

@@ -1,8 +1,8 @@
 import { randomHash } from '@utils/hash'
 import { globalLocalize } from '@utils/localization'
 import { cloneData } from '@utils/utils'
-import { BLOCKS, compileNode, createSlots, fitsType, getBlockParts, getGroupCount, getGroupRange, getMenuOptions, getNodeType, getReferenceOption, isBlock } from './blocks'
-import type { BlockId, BlockOptionMenu, BlockOptions } from './definitions/types'
+import { BLOCKS, compileNode, createSlots, fitsType, getBlockParts, getGroupCount, getGroupRange, getLocalOption, getMenuOptions, getNodeType, isBlock } from './blocks'
+import type { BlockId, BlockOptionMenuName, BlockOptions } from './definitions/types'
 import type { BlockExpression, BlockValueType, TableBlock, TableLiteral, TableNode, TableVariable } from './types'
 
 export type SlotAddress = {
@@ -28,13 +28,13 @@ export function createBlock(type: BlockId, options: BlockOptions = {}, slots?: T
     slots: []
   }
 
-  for (const name of Object.keys(BLOCKS[type].menus ?? {}) as BlockOptionMenu[]) {
+  for (const name of Object.keys(BLOCKS[type].menus ?? {}) as BlockOptionMenuName[]) {
     block.options[name] ??=
       getMenuOptions(block, name, {
         variables,
         parameters: null,
         tableType: null,
-        whole: false
+        table: false
       })[0]?.value ?? ''
   }
 
@@ -203,7 +203,7 @@ export function copyBlock(block: TableBlock): TableBlock {
   for (const entry of blocks) {
     entry.id = ids.get(entry.id) ?? randomHash()
 
-    const option = getReferenceOption(entry)
+    const option = getLocalOption(entry)
     const reference = option ? entry.options[option] : undefined
 
     if (option && reference !== undefined && ids.has(reference)) {
@@ -233,12 +233,12 @@ export function moveGroup(block: TableBlock, from: number, to: number, variables
   block.slots.splice(getGroupRange(block, to, variables).start, 0, ...slots)
 }
 
-export function changeType(block: TableBlock, type: BlockId, variables: TableVariable[]) {
+export function changeBlockType(block: TableBlock, type: BlockId, variables: TableVariable[]) {
   const slots = block.slots
 
   block.type = type
 
-  if (!BLOCKS[type].entries) {
+  if (!BLOCKS[type].group) {
     block.slots = createSlots(block, variables).map((_, index) => slots[index] ?? null)
   }
 
@@ -312,7 +312,7 @@ export function isComplete(node: TableNode, variables: TableVariable[]): boolean
   })
 }
 
-export function getFreeName(taken: string[]) {
+export function getFreeLocalName(taken: string[]) {
   const base = globalLocalize('tables.default_item_name')
 
   let number = 1
@@ -331,13 +331,13 @@ export function nameLoops(expression: BlockExpression, variables: TableVariable[
     const slots = getBlockParts(node, variables).filter((part) => part.kind === 'slot')
 
     if (slots.some((part) => part.loop) && !node.options.name) {
-      node.options.name = getFreeName(names)
+      node.options.name = getFreeLocalName(names)
     }
 
     for (const part of slots) {
       const name = node.options.name
 
-      visit(node.slots[part.index] ?? null, part.named && name ? [...names, name] : names)
+      visit(node.slots[part.index] ?? null, part.hasLocal && name ? [...names, name] : names)
     }
   }
 

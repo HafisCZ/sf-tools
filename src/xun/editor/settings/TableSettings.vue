@@ -43,9 +43,9 @@
     <template v-else-if="tab === 'look'">
       <div class="flex flex-col gap-2.5 px-5 py-3.5">
         <SettingsRow :label="localize('column_widths')">
-          <SFSelect v-model="widths" size="sm" :options="widthOptions" :aria-label="localize('column_widths')" />
+          <SFSelect v-model="widthPolicy" size="sm" :options="widthOptions" :aria-label="localize('column_widths')" />
         </SettingsRow>
-        <SFCheckbox v-model="stickyHeaders" :label="localize('sticky_headers')" />
+        <SFCheckbox v-model="stickyHeadings" :label="localize('sticky_headers')" />
       </div>
       <SettingsGroup id="page" :title="localize('page')" :editor="props.editor">
         <BackgroundRow v-model="pageBackground" :parents="[]" :scope="TABLE_SCOPE" :editor="props.editor" />
@@ -55,7 +55,7 @@
           <NumberInput v-model="pageColumns" icon="grip-lines-vertical" :min="1" :label="localize('columns')" suffix="" />
         </SettingsRow>
         <SettingsRow :label="localize('new_row_height')">
-          <NumberInput v-model="pageRowHeight" icon="arrows-up-down" :min="1" :label="localize('new_row_height')" />
+          <NumberInput v-model="pageNewRowHeight" icon="arrows-up-down" :min="1" :label="localize('new_row_height')" />
         </SettingsRow>
         <SettingsRow :label="localize.global('grid_editor.gap')">
           <div class="flex gap-2">
@@ -77,7 +77,7 @@
         </SettingsRow>
       </SettingsGroup>
     </template>
-    <RowSettings v-else :key="rowKind" v-model="rowLayer" :row="rowKind" :base="settings.table" :editor="props.editor" />
+    <RowSettings v-else :key="rowKind" v-model="rowLayer" :kind="rowKind" :base="settings.table" :editor="props.editor" />
   </div>
 </template>
 
@@ -96,9 +96,9 @@ import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
 import { createBlockExpression } from '~/xun/configuration/block-expression'
-import { setColumnCount } from '~/xun/configuration/page-grid'
-import type { TableLayer, TablePage, TableSection, TableSettings, TableVariable, TableWidthPolicy } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import { setPageColumnCount } from '~/xun/configuration/page-grid'
+import type { TableLayer, TablePage, TableRowKind, TableSection, TableSettings, TableVariable, TableWidthPolicy } from '~/xun/configuration/types'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
 import { CELL_SCOPE, ROW_SCOPE, TABLE_SCOPE } from '~/xun/editor/expression/workspace'
 import NumberInput from '~/xun/editor/inputs/NumberInput.vue'
@@ -113,7 +113,7 @@ import SortLevels from '~/xun/editor/settings/SortLevels.vue'
 import TextSettings from '~/xun/editor/settings/TextSettings.vue'
 import VariableList from '~/xun/editor/settings/VariableList.vue'
 import { ZERO_SIDES } from '~/xun/editor/styles'
-import type { TableRowKind, TableTab } from '~/xun/editor/types'
+import type { TableTab } from '~/xun/editor/types'
 
 defineOptions({
   name: 'TableSettings'
@@ -152,22 +152,22 @@ const background = useModelField(table, 'background')
 const borders = useModelField(table, 'borders')
 const rowHeight = useModelField(table, 'rowHeight')
 const rowHeightValue = useModelField(rowHeight, 'value')
-const widths = useModelField(settings, 'widths')
-const stickyHeaders = useModelField(settings, 'stickyHeaders')
+const widthPolicy = useModelField(settings, 'widthPolicy')
+const stickyHeadings = useModelField(settings, 'stickyHeadings')
 const pageBackground = useModelField(page, 'background')
 const pagePadding = useModelField(page, 'padding')
 const pageColumnGap = useNumberField('columnGap')
 const pageRowGap = useNumberField('rowGap')
-const pageRowHeight = useNumberField('rowHeight')
+const pageNewRowHeight = useNumberField('newRowHeight')
 
 const pageColumns = computed({
   get: () => page.value.columns.length,
   set: (value: number | null) => {
-    page.value = setColumnCount(page.value, Math.max(1, value ?? 1))
+    page.value = setPageColumnCount(page.value, Math.max(1, value ?? 1))
   }
 })
 
-function useNumberField(key: 'columnGap' | 'rowGap' | 'rowHeight') {
+function useNumberField(key: 'columnGap' | 'rowGap' | 'newRowHeight') {
   return computed({
     get: () => page.value[key],
     set: (value: number | null) => {
@@ -194,7 +194,7 @@ const tabs = computed((): SelectOption<TableTab>[] => [
   { value: 'cells', label: localize('cells') }
 ])
 
-const rowKind = computed((): TableRowKind => (tab.value === 'headings' ? 'headers' : tab.value === 'sections' ? 'sections' : 'cells'))
+const rowKind = computed((): TableRowKind => (tab.value === 'headings' || tab.value === 'sections' ? tab.value : 'cells'))
 
 const rowLayer = computed({
   get: () => settings.value[rowKind.value],

@@ -5,7 +5,7 @@
     </div>
     <ul ref="list-ref" role="menu" class="flex flex-col py-1">
       <template v-for="row in renderedItems" :key="row.key">
-        <ValueListHeading v-if="row.kind === 'topic'" :title="row.title" :count="row.count" :open="search === '' ? open.has(row.family) : undefined" @toggle="toggle(row.family)" />
+        <ValueListHeading v-if="row.kind === 'heading'" :title="row.title" :count="row.count" :open="search === '' ? open.has(row.family) : undefined" @toggle="toggle(row.family)" />
         <ValueListItem
           v-else
           :label="row.option.label"
@@ -29,7 +29,7 @@ import { usePagedList } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { type Rectangle } from '@utils/position'
 import { HEADER_FAMILIES, type HeaderFamily } from '~/script/expression-config'
-import type { BlockOption } from '~/xun/configuration/types'
+import type { BlockMenuOption } from '~/xun/configuration/types'
 import ValueListHeading from '~/xun/editor/inputs/ValueListHeading.vue'
 import ValueListItem from '~/xun/editor/inputs/ValueListItem.vue'
 
@@ -40,7 +40,7 @@ type OptionValue = {
 
 type OptionRow =
   | {
-      kind: 'topic'
+      kind: 'heading'
       key: string
       family: HeaderFamily
       title: string
@@ -49,11 +49,11 @@ type OptionRow =
   | {
       kind: 'option'
       key: string
-      option: BlockOption
+      option: BlockMenuOption
     }
 
 defineOptions({
-  name: 'BlockOptions'
+  name: 'BlockOptionPicker'
 })
 
 const props = defineProps<{
@@ -64,7 +64,7 @@ const props = defineProps<{
   /**
    * Choices of the menu
    */
-  options: BlockOption[]
+  options: BlockMenuOption[]
   /**
    * The current choice
    */
@@ -109,7 +109,7 @@ const SHORT_LIST = 10
 const open = reactive(new Set<HeaderFamily>(props.options.length <= SHORT_LIST ? HEADER_FAMILIES : currentFamily ? [currentFamily] : []))
 
 const rows = computed((): OptionRow[] => {
-  const toRow = (option: BlockOption): OptionRow => ({
+  const toRow = (option: BlockMenuOption): OptionRow => ({
     kind: 'option',
     key: `option-${option.value}`,
     option
@@ -123,15 +123,15 @@ const rows = computed((): OptionRow[] => {
     const options = matches.value.filter((option) => (option.family ?? 'other') === family)
     if (options.length === 0) return []
 
-    const topic: OptionRow = {
-      kind: 'topic',
-      key: `topic-${family}`,
+    const heading: OptionRow = {
+      kind: 'heading',
+      key: `family-${family}`,
       family,
       title: localize(`value_sections.${family}`),
       count: options.length
     }
 
-    return search.value !== '' || open.has(family) ? [topic, ...options.map(toRow)] : [topic]
+    return search.value !== '' || open.has(family) ? [heading, ...options.map(toRow)] : [heading]
   })
 })
 

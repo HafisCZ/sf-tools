@@ -1,5 +1,5 @@
 <template>
-  <SettingsRow :label="localize('text_color')" :changed="!props.base && isChanged(style.foreground)" @reset="update({ foreground: createStyleValue<string | null>(null) })">
+  <SettingsRow :label="localize('text_color')" :changed="!props.base && isChanged(style.foreground)" @reset="update({ foreground: createDynamicValue<string | null>(null) })">
     <ValueOrExpression v-model="foreground" :label="localize('text_color')" :accepts="['color']" :scope="props.scope" :editor="props.editor">
       <SFColor v-model="foregroundColor" size="sm" :fallback="foregroundFallback" :aria-label="localize('text_color')" />
     </ValueOrExpression>
@@ -36,15 +36,15 @@ import SFSelect from '@library/SFSelect.vue'
 import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
-import { createStyleValue } from '~/xun/configuration/defaults'
+import { createDynamicValue } from '~/xun/configuration/defaults'
 import type { BlockExpressionScope, TableAlignment, TableSlant, TableTextStyle, TableWeight } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import AlignSelect from '~/xun/editor/inputs/AlignSelect.vue'
 import NumberInput from '~/xun/editor/inputs/NumberInput.vue'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
 import PaddingRow from '~/xun/editor/settings/PaddingRow.vue'
 import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
-import { EXPRESSION, getFirst, getInherited, isChanged } from '~/xun/editor/styles'
+import { EXPRESSION, getFirstSet, getInherited, isChanged } from '~/xun/editor/styles'
 
 defineOptions({
   name: 'TextSettings'
@@ -147,12 +147,12 @@ const slant = computed({
 })
 
 const inheritedAlignment = computed((): TableAlignment => ({
-  horizontal: getFirst(props.parents.map((parent) => parent.alignment.horizontal)),
-  vertical: getFirst(props.parents.map((parent) => parent.alignment.vertical))
+  horizontal: getFirstSet(props.parents.map((parent) => parent.alignment.horizontal)),
+  vertical: getFirstSet(props.parents.map((parent) => parent.alignment.vertical))
 }))
 
 function getFallback(values: (number | null)[]) {
-  return String(getFirst(values) ?? localize('auto'))
+  return String(getFirstSet(values) ?? localize('auto'))
 }
 
 function resetFont() {

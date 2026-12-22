@@ -1,4 +1,4 @@
-import type { TableSides, TableStyleValue, TableTextStyle } from '~/xun/configuration/types'
+import type { TableSides, TableDynamicValue, TableTextStyle } from '~/xun/configuration/types'
 
 export const EXPRESSION = Symbol('Expression')
 
@@ -9,7 +9,7 @@ export const ZERO_SIDES: TableSides = {
   left: 0
 }
 
-export function isChanged(setting: TableStyleValue<unknown>) {
+export function isChanged(setting: TableDynamicValue<unknown>) {
   return setting.dynamic || setting.value !== null
 }
 
@@ -19,7 +19,7 @@ export function isTextStyleChanged(style: TableTextStyle) {
   return isChanged(style.foreground) || values.some((value) => value !== null)
 }
 
-export function getInherited<TValue>(settings: TableStyleValue<TValue | null>[]): TValue | typeof EXPRESSION | null {
+export function getInherited<TValue>(settings: TableDynamicValue<TValue | null>[]): TValue | typeof EXPRESSION | null {
   for (const setting of settings) {
     if (setting.dynamic) {
       return EXPRESSION
@@ -31,6 +31,6 @@ export function getInherited<TValue>(settings: TableStyleValue<TValue | null>[])
   return null
 }
 
-export function getFirst<TValue>(values: (TValue | null)[]) {
+export function getFirstSet<TValue>(values: (TValue | null)[]) {
   return values.find((value) => value !== null) ?? null
 }

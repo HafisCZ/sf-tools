@@ -11,7 +11,7 @@
       </li>
     </ul>
     <div ref="sentinel-ref" />
-    <EntityMenu ref="menu-ref" copy @scans="emit('scans', $event)" />
+    <EntityMenu ref="menu-ref" show-copy @show-scans="emit('show-scans', $event)" />
   </div>
 </template>
 
@@ -54,7 +54,7 @@ const emit = defineEmits<{
   /**
    * Show scans was picked in a tile's menu, with the search that finds the guild or player
    */
-  scans: [search: string]
+  'show-scans': [search: string]
 }>()
 
 const localize = useLocalize('tables')

@@ -1,8 +1,8 @@
 import { globalLocalize } from '@utils/localization'
 import { createBox } from '~/xun/configuration/defaults'
-import { addBox, getRegion, placeBox, setColumnShare, setRowHeight, takeRows } from '~/xun/configuration/page-grid'
-import { findBox, getNextPageId, replacePage } from '~/xun/configuration/structure'
-import type { GridArea, GridAxis, TableBox, TableConfiguration, TablePage } from '~/xun/configuration/types'
+import { addBox, addSpareRows, getRowsBetweenTables, placeBox, setColumnShare, setPageRowHeight } from '~/xun/configuration/page-grid'
+import { findBox, getNextPageItemId, replacePage } from '~/xun/configuration/structure'
+import type { GridArea, GridAxis, GridSide, TableBox, TableConfiguration, TablePage } from '~/xun/configuration/types'
 import { type PageRenderer } from '~/xun/renderer/page'
 import type { TableSelection } from './types'
 
@@ -14,7 +14,7 @@ type PageCell = {
   column: number
 }
 
-type PageEdge = {
+type PageSpan = {
   start: number
   end: number
 }
@@ -22,8 +22,6 @@ type PageEdge = {
 type PageChange = (configuration: TableConfiguration, selection: TableSelection | null) => void
 
 type PageSelect = (selection: TableSelection | null) => void
-
-type HandleSide = 'top' | 'right' | 'bottom' | 'left'
 
 type PageLine = {
   axis: GridAxis
@@ -33,7 +31,7 @@ type PageLine = {
   index: number
 }
 
-function getHandleCursor(sides: HandleSide[]) {
+function getHandleCursor(sides: GridSide[]) {
   if (sides.length === 1) {
     return sides[0] === 'top' || sides[0] === 'bottom' ? 'ns-resize' : 'ew-resize'
   }
@@ -41,9 +39,9 @@ function getHandleCursor(sides: HandleSide[]) {
   return (sides[0] === 'top') === (sides[1] === 'left') ? 'nwse-resize' : 'nesw-resize'
 }
 
-const HANDLES: HandleSide[][] = [['top', 'left'], ['top'], ['top', 'right'], ['right'], ['bottom', 'right'], ['bottom'], ['bottom', 'left'], ['left']]
+const HANDLES: GridSide[][] = [['top', 'left'], ['top'], ['top', 'right'], ['right'], ['bottom', 'right'], ['bottom'], ['bottom', 'left'], ['left']]
 
-const EDGES: HandleSide[] = ['top', 'right', 'bottom', 'left']
+const EDGES: GridSide[] = ['top', 'right', 'bottom', 'left']
 
 const LINE_REACH = 6
 const EDGE_REACH = 3
@@ -94,7 +92,7 @@ export class PageController {
       handle.className = 'absolute z-13 size-2.5 -translate-1/2 rounded-[2px] border-2 border-blue-500 bg-white'
       handle.style.cursor = getHandleCursor(sides)
       handle.hidden = true
-      handle.addEventListener('pointerdown', (event) => this.#startResize(event, sides))
+      handle.addEventListener('pointerdown', (event) => this.#startBoxResize(event, sides))
 
       return handle
     })
@@ -105,7 +103,7 @@ export class PageController {
       edge.className = 'absolute z-12'
       edge.style.cursor = side === 'top' || side === 'bottom' ? 'row-resize' : 'col-resize'
       edge.hidden = true
-      edge.addEventListener('pointerdown', (event) => this.#startEdge(event, side))
+      edge.addEventListener('pointerdown', (event) => this.#startEdgeResize(event, side))
 
       return edge
     })
@@ -125,9 +123,9 @@ export class PageController {
 
     if (line) {
       if (line.axis === 'column') {
-        this.#startColumnLine(event, line.index)
+        this.#startColumnResize(event, line.index)
       } else {
-        this.#startRowLine(event, line.index)
+        this.#startRowResize(event, line.index)
       }
     } else if (box) {
       this.#startMove(event, box)
@@ -167,16 +165,16 @@ export class PageController {
    */
   addBox(area: GridArea) {
     const configuration = this.#getConfiguration()
-    const taken = takeRows(configuration.page, this.#page.rows, area.row, area.row + area.rows - 1)
-    const box = createBox(getNextPageId(configuration))
+    const added = addSpareRows(configuration.page, this.#page.gridRows, area.row, area.row + area.rows - 1)
+    const box = createBox(getNextPageItemId(configuration))
 
     this.#change(
       replacePage(
         configuration,
-        addBox(taken.page, {
+        addBox(added.page, {
           ...box,
           column: area.column,
-          row: taken.row,
+          row: added.row,
           columns: area.columns,
           rows: area.rows
         })
@@ -191,7 +189,7 @@ export class PageController {
   /**
    * Draws the handles of the selected box or the tint of the selected cells, and lights their columns and rows in the size strips
    */
-  show(selection: TableSelection | null) {
+  drawSelection(selection: TableSelection | null) {
     const box = selection?.type === 'box' ? findBox(this.#getConfiguration(), selection.id) : undefined
     const element = box && this.#page.getBoxElement(box.id)
 
@@ -217,7 +215,7 @@ export class PageController {
 
     this.#lightStrips({
       column: box.column,
-      row: this.#page.getRowIndex(box.row),
+      row: this.#page.getGridRowIndex(box.row),
       columns: box.columns,
       rows: box.rows
     })
@@ -255,9 +253,9 @@ export class PageController {
     })
   }
 
-  #getEdgeLine(box: TableBox, side: HandleSide): PageLine | undefined {
-    const top = this.#page.getRowIndex(box.row)
-    const above = this.#page.rows[top - 1]
+  #getEdgeLine(box: TableBox, side: GridSide): PageLine | undefined {
+    const top = this.#page.getGridRowIndex(box.row)
+    const above = this.#page.gridRows[top - 1]
 
     if (side === 'left') {
       return box.column > 0
@@ -288,14 +286,14 @@ export class PageController {
       : undefined
   }
 
-  #startEdge(event: PointerEvent, side: HandleSide) {
+  #startEdgeResize(event: PointerEvent, side: GridSide) {
     const line = this.#box && event.button === 0 ? this.#getEdgeLine(this.#box, side) : undefined
     if (!line) return
 
     if (line.axis === 'column') {
-      this.#startColumnLine(event, line.index)
+      this.#startColumnResize(event, line.index)
     } else {
-      this.#startRowLine(event, line.index)
+      this.#startRowResize(event, line.index)
     }
   }
 
@@ -328,15 +326,15 @@ export class PageController {
   }
 
   #getCellsRect(area: GridArea) {
-    const columns = this.#columnEdges()
-    const rows = this.#rowEdges()
+    const columns = this.#getColumnSpans()
+    const rows = this.#getRowSpans()
     const left = columns[area.column].start
     const top = rows[area.row].start
 
     return new DOMRect(left, top, columns[area.column + area.columns - 1].end - left, rows[area.row + area.rows - 1].end - top)
   }
 
-  #columnEdges(): PageEdge[] {
+  #getColumnSpans(): PageSpan[] {
     return this.#getConfiguration().page.columns.map((share, column) => {
       const area = this.#page.getStripElement('column', column)?.getBoundingClientRect()
 
@@ -347,8 +345,8 @@ export class PageController {
     })
   }
 
-  #rowEdges(): PageEdge[] {
-    return this.#page.rows.map((row, index) => {
+  #getRowSpans(): PageSpan[] {
+    return this.#page.gridRows.map((row, index) => {
       const area = this.#page.getStripElement('row', index)?.getBoundingClientRect()
 
       return {
@@ -358,16 +356,16 @@ export class PageController {
     })
   }
 
-  #nearest(edges: PageEdge[], position: number) {
-    const found = edges.findIndex((edge) => position < edge.end)
+  #findSpanIndex(spans: PageSpan[], position: number) {
+    const found = spans.findIndex((span) => position < span.end)
 
-    return found === -1 ? edges.length - 1 : found
+    return found === -1 ? spans.length - 1 : found
   }
 
   #cellAt(x: number, y: number): PageCell {
     return {
-      row: this.#nearest(this.#rowEdges(), y),
-      column: this.#nearest(this.#columnEdges(), x)
+      row: this.#findSpanIndex(this.#getRowSpans(), y),
+      column: this.#findSpanIndex(this.#getColumnSpans(), x)
     }
   }
 
@@ -377,8 +375,8 @@ export class PageController {
     if (!top || !left) return undefined
 
     if (y >= top.top && y <= top.bottom) {
-      const edges = this.#columnEdges()
-      const index = edges.slice(0, -1).findIndex((edge) => Math.abs(x - edge.end) <= LINE_REACH)
+      const spans = this.#getColumnSpans()
+      const index = spans.slice(0, -1).findIndex((span) => Math.abs(x - span.end) <= LINE_REACH)
 
       return index === -1
         ? undefined
@@ -387,8 +385,8 @@ export class PageController {
             index
           }
     } else if (x >= left.left && x <= left.right) {
-      const rows = this.#page.rows
-      const index = this.#rowEdges().findIndex((edge, row) => !rows[row].spare && !rows[row].table && Math.abs(y - edge.end) <= LINE_REACH)
+      const rows = this.#page.gridRows
+      const index = this.#getRowSpans().findIndex((span, row) => !rows[row].spare && !rows[row].table && Math.abs(y - span.end) <= LINE_REACH)
 
       return index === -1
         ? undefined
@@ -452,14 +450,14 @@ export class PageController {
     )
   }
 
-  #hide() {
+  #endDrag() {
     this.#ghost.hidden = true
     this.#badge.hidden = true
     this.#line.hidden = true
     this.#dragging = false
   }
 
-  #track(event: PointerEvent, move: (x: number, y: number) => void, drop: (moved: boolean) => void) {
+  #trackDrag(event: PointerEvent, move: (x: number, y: number) => void, drop: (moved: boolean) => void) {
     event.preventDefault()
     event.stopPropagation()
 
@@ -491,7 +489,7 @@ export class PageController {
         setTimeout(() => window.removeEventListener('click', swallow, { capture: true }))
       }
 
-      this.#hide()
+      this.#endDrag()
       drop(moved)
     }
 
@@ -499,12 +497,12 @@ export class PageController {
     document.addEventListener('pointerup', stop, { once: true })
   }
 
-  #clampRow(region: PageEdge, row: number) {
+  #clampRow(region: PageSpan, row: number) {
     return Math.min(region.end, Math.max(region.start, row))
   }
 
-  #getRegion(row: number): PageEdge {
-    const region = getRegion(this.#page.rows, row)
+  #getRowsBetweenTables(row: number): PageSpan {
+    const region = getRowsBetweenTables(this.#page.gridRows, row)
 
     return {
       start: region.first,
@@ -514,20 +512,20 @@ export class PageController {
 
   #commit(first: PageCell, last: PageCell, change: (page: TablePage, row: number) => TablePage, selection: TableSelection) {
     const configuration = this.#getConfiguration()
-    const taken = takeRows(configuration.page, this.#page.rows, first.row, last.row)
+    const added = addSpareRows(configuration.page, this.#page.gridRows, first.row, last.row)
 
-    this.#change(replacePage(configuration, change(taken.page, taken.row)), selection)
+    this.#change(replacePage(configuration, change(added.page, added.row)), selection)
   }
 
   #startSelect(event: PointerEvent, start: PageCell) {
-    const region = this.#getRegion(start.row)
+    const region = this.#getRowsBetweenTables(start.row)
 
     this.#select({
       type: 'cells',
       ...this.#toArea(start, start)
     })
 
-    this.#track(
+    this.#trackDrag(
       event,
       (x, y) => {
         const cell = this.#cellAt(x, y)
@@ -547,7 +545,7 @@ export class PageController {
   #startMove(event: PointerEvent, box: TableBox) {
     const element = this.#page.getBoxElement(box.id)
     const start = this.#cellAt(event.clientX, event.clientY)
-    const top = this.#page.getRowIndex(box.row)
+    const top = this.#page.getGridRowIndex(box.row)
     const columns = this.#getConfiguration().page.columns.length
 
     let first: PageCell = {
@@ -555,13 +553,13 @@ export class PageController {
       column: box.column
     }
 
-    this.#track(
+    this.#trackDrag(
       event,
       (x, y) => {
         const cell = this.#cellAt(x, y)
-        if (this.#page.rows[cell.row].table) return
+        if (this.#page.gridRows[cell.row].table) return
 
-        const region = this.#getRegion(cell.row)
+        const region = this.#getRowsBetweenTables(cell.row)
         const rows = Math.min(box.rows, region.end - region.start + 1)
 
         first = {
@@ -579,7 +577,7 @@ export class PageController {
         element?.style.removeProperty('opacity')
         if (!moved) return
 
-        const region = this.#getRegion(first.row)
+        const region = this.#getRowsBetweenTables(first.row)
         const rows = Math.min(box.rows, region.end - region.start + 1)
 
         this.#commit(
@@ -604,12 +602,12 @@ export class PageController {
     )
   }
 
-  #startResize(event: PointerEvent, sides: HandleSide[]) {
+  #startBoxResize(event: PointerEvent, sides: GridSide[]) {
     const box = this.#box
     if (event.button !== 0 || !box) return
 
-    const top = this.#page.getRowIndex(box.row)
-    const region = this.#getRegion(top)
+    const top = this.#page.getGridRowIndex(box.row)
+    const region = this.#getRowsBetweenTables(top)
     const columns = this.#getConfiguration().page.columns.length
 
     let first: PageCell = {
@@ -621,7 +619,7 @@ export class PageController {
       column: box.column + box.columns - 1
     }
 
-    this.#track(
+    this.#trackDrag(
       event,
       (x, y) => {
         const cell = this.#cellAt(x, y)
@@ -660,24 +658,24 @@ export class PageController {
     )
   }
 
-  #startColumnLine(event: PointerEvent, index: number) {
-    const edges = this.#columnEdges()
-    const left = edges[index]
-    const right = edges[index + 1]
+  #startColumnResize(event: PointerEvent, index: number) {
+    const spans = this.#getColumnSpans()
+    const left = spans[index]
+    const right = spans[index + 1]
     const total = left.end - left.start + right.end - right.start
-    const page = this.#page.root.getBoundingClientRect()
+    const pageArea = this.#page.root.getBoundingClientRect()
 
     let width = left.end - left.start
 
-    this.#track(
+    this.#trackDrag(
       event,
       (x) => {
         width = Math.min(total - MIN_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, x - left.start))
 
         const line = left.start + width + (right.start - left.end) / 2
 
-        this.#place(this.#line, new DOMRect(line - 1, page.top, 2, page.height))
-        this.#showBadge(globalLocalize('tables.pixels', { value: Math.round(width) }), line + 8, page.top - 2)
+        this.#place(this.#line, new DOMRect(line - 1, pageArea.top, 2, pageArea.height))
+        this.#showBadge(globalLocalize('tables.pixels', { value: Math.round(width) }), line + 8, pageArea.top - 2)
       },
       (moved) => {
         if (!moved) return
@@ -690,27 +688,27 @@ export class PageController {
     )
   }
 
-  #startRowLine(event: PointerEvent, index: number) {
-    const edge = this.#rowEdges()[index]
-    const page = this.#page.root.getBoundingClientRect()
-    const row = this.#page.rows[index].row
+  #startRowResize(event: PointerEvent, index: number) {
+    const span = this.#getRowSpans()[index]
+    const pageArea = this.#page.root.getBoundingClientRect()
+    const row = this.#page.gridRows[index].row
 
-    let height = edge.end - edge.start
+    let height = span.end - span.start
 
-    this.#track(
+    this.#trackDrag(
       event,
       (x, y) => {
-        height = Math.max(MIN_ROW_HEIGHT, Math.round(y - edge.start))
+        height = Math.max(MIN_ROW_HEIGHT, Math.round(y - span.start))
 
-        this.#place(this.#line, new DOMRect(page.left, edge.start + height - 1, page.width, 2))
-        this.#showBadge(globalLocalize('tables.pixels', { value: height }), this.#getStripRight() + 8, edge.start + height - 26)
+        this.#place(this.#line, new DOMRect(pageArea.left, span.start + height - 1, pageArea.width, 2))
+        this.#showBadge(globalLocalize('tables.pixels', { value: height }), this.#getStripRight() + 8, span.start + height - 26)
       },
       (moved) => {
         if (!moved) return
 
         const configuration = this.#getConfiguration()
 
-        this.#change(replacePage(configuration, setRowHeight(configuration.page, row, height)), this.#getKeptSelection())
+        this.#change(replacePage(configuration, setPageRowHeight(configuration.page, row, height)), this.#getKeptSelection())
       }
     )
   }

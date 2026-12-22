@@ -12,7 +12,7 @@
       <div class="w-80">
         <SFInput v-model="search" :placeholder="localize('search_tables')" :aria-label="localize('search_tables')" />
       </div>
-      <SFButton variant="primary" class="ml-auto uppercase" @click="createNew">
+      <SFButton variant="primary" class="ml-auto uppercase" @click="askCreate">
         <SFIcon name="plus" />
         {{ localize('new_table') }}
       </SFButton>
@@ -35,7 +35,7 @@ import { useLocalize } from '@utils/localization'
 import { useSubmit } from '@utils/utils'
 import TableCard from '~/pages/tables/components/TableCard.vue'
 import TableCreateDialog from '~/pages/tables/dialogs/TableCreateDialog.vue'
-import { askDelete, askDuplicate, exportTable } from '~/pages/tables/table-actions'
+import { askDelete, askDuplicate, copyTableText } from '~/pages/tables/table-actions'
 import { useTableStore, type SavedTable } from '~/pages/tables/table-store'
 import { searchTables, sortTables, TABLE_TYPES, TYPE_ICONS, type TableAction } from '~/pages/tables/utils'
 import type { TableConfiguration, TableType } from '~/xun/configuration/types'
@@ -90,7 +90,7 @@ const { submit: runAction } = useSubmit(async function (table: SavedTable, actio
       await store.setDefault(table.id)
       break
     case 'export':
-      await exportTable(table)
+      await copyTableText(table)
       break
     case 'delete':
       if (await askDelete(table)) {
@@ -101,7 +101,7 @@ const { submit: runAction } = useSubmit(async function (table: SavedTable, actio
   }
 })
 
-function createNew() {
+function askCreate() {
   useDialog(
     TableCreateDialog,
     {},

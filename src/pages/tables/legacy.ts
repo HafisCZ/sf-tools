@@ -6,13 +6,13 @@ import { Expression, type ExpressionNode, type ExpressionNodeObject, type Expres
 import { TABLE_EXPRESSION_CONFIG, type HeaderMapping } from '~/script/expression-config'
 import { ScriptParser } from '~/script/parser'
 import type { RuleCondition } from '~/script/script'
-import { createBlock, createBlockExpression, createLiteral, getFreeName } from '~/xun/configuration/block-expression'
+import { createBlock, createBlockExpression, createLiteral, getFreeLocalName } from '~/xun/configuration/block-expression'
 import { BLOCKS, getBlockParts, getMenuOptions, isBlock } from '~/xun/configuration/blocks'
-import { createBorders, createColumn, createPage, createSection, createSettings, createStyleValue, createTableContent } from '~/xun/configuration/defaults'
+import { createBorders, createColumn, createPage, createSection, createSettings, createDynamicValue, createTableContent } from '~/xun/configuration/defaults'
 import { ENTITIES } from '~/xun/configuration/definitions/data'
 import { callBlock } from '~/xun/configuration/definitions/templates'
 import type { BlockId } from '~/xun/configuration/definitions/types'
-import type { TableBlock, TableBorders, TableColumn, TableConfiguration, TableFormat, TableHorizontal, TableLine, TableNode, TableSection, TableSettings, TableSortLevel, TableStyleValue, TableType, TableVariable, TableVariableKind } from '~/xun/configuration/types'
+import type { TableBlock, TableBorders, TableColumn, TableConfiguration, TableFormat, TableHorizontal, TableLine, TableNode, TableSection, TableSettings, TableSortLevel, TableDynamicValue, TableType, TableVariable, TableVariableKind } from '~/xun/configuration/types'
 
 type LegacyRule = {
   condition: RuleCondition
@@ -478,7 +478,7 @@ function readScript(text: string, type: TableType): LegacyScript {
         script.globals.discardReference.push(params[0])
         break
       case 'VARIABLE_LOCAL':
-        addVariable(params[0], 'player', params[1])
+        addVariable(params[0], 'row', params[1])
         break
       case 'VARIABLE_TABLE':
       case 'VARIABLE_TABLE_SHORT':
@@ -547,7 +547,7 @@ function createLegacyColumn(header: LegacyHeader, category: LegacyCategory, scri
   }
 
   if (header.nameExpression !== undefined) {
-    column.name = toStyleValue(column.name.value, convertLegacyExpression(header.nameExpression, context, false))
+    column.name = toDynamicValue(column.name.value, convertLegacyExpression(header.nameExpression, context, false))
   }
 
   const cell = column.cells.layout.slots[0].content
@@ -556,7 +556,7 @@ function createLegacyColumn(header: LegacyHeader, category: LegacyCategory, scri
   column.width = own.width ?? (mapping?.width === undefined ? (merged.width ?? null) : null)
   const visible = own.visible ?? mapping?.visible ?? merged.visible ?? true
 
-  cell.format = visible ? createFormat(header, context) : toStyleValue<TableFormat | null>(null, createLiteral('text', ''))
+  cell.format = visible ? createFormat(header, context) : toDynamicValue<TableFormat | null>(null, createLiteral('text', ''))
   column.sort = createBlockExpression(header.sort === undefined ? null : convertLegacyExpression(header.sort, context, true))
 
   const split = header.split ?? mapping?.grouped
@@ -593,7 +593,7 @@ function createLegacyColumn(header: LegacyHeader, category: LegacyCategory, scri
   column.empty.shown = true
 
   if (merged.emptyColor !== undefined) {
-    column.empty.background = createStyleValue<string | null>(merged.emptyColor)
+    column.empty.background = createDynamicValue<string | null>(merged.emptyColor)
   } else if (!column.cells.background.dynamic) {
     column.empty.background = column.cells.background
   }
@@ -601,9 +601,9 @@ function createLegacyColumn(header: LegacyHeader, category: LegacyCategory, scri
   return column
 }
 
-function toStyleValue<TValue>(value: TValue, node: TableNode): TableStyleValue<TValue> {
+function toDynamicValue<TValue>(value: TValue, node: TableNode): TableDynamicValue<TValue> {
   if (node === null) {
-    return createStyleValue(value)
+    return createDynamicValue(value)
   }
 
   return {
@@ -613,12 +613,12 @@ function toStyleValue<TValue>(value: TValue, node: TableNode): TableStyleValue<T
   }
 }
 
-function toColorValue(node: TableNode): TableStyleValue<string | null> {
+function toColorValue(node: TableNode): TableDynamicValue<string | null> {
   if (node !== null && !isBlock(node) && node.kind === 'color') {
-    return createStyleValue<string | null>(String(node.value))
+    return createDynamicValue<string | null>(String(node.value))
   }
 
-  return toStyleValue<string | null>(null, node)
+  return toDynamicValue<string | null>(null, node)
 }
 
 const FORMATS: Record<LegacyFormat, TableFormat | null> = {
@@ -642,25 +642,25 @@ function isNamedFormat(text: string): text is LegacyFormat {
   return Object.prototype.hasOwnProperty.call(ARG_FORMATTERS, text) && text in FORMATS
 }
 
-function createFormat(header: LegacyHeader, context: LegacyContext): TableStyleValue<TableFormat | null> {
+function createFormat(header: LegacyHeader, context: LegacyContext): TableDynamicValue<TableFormat | null> {
   const format = header.format
 
   if (header.valueRules.length === 0) {
     if (format === undefined) {
-      return createStyleValue<TableFormat | null>(null)
+      return createDynamicValue<TableFormat | null>(null)
     } else if (isNamedFormat(format)) {
-      return createStyleValue(FORMATS[format])
+      return createDynamicValue(FORMATS[format])
     }
 
-    return toStyleValue<TableFormat | null>(null, convertLegacyExpression(format, context, true))
+    return toDynamicValue<TableFormat | null>(null, convertLegacyExpression(format, context, true))
   }
 
-  const formatted = format === undefined ? createNamedValue(header.name) : isNamedFormat(format) ? createFormatterBlock(FORMATS[format]) : convertLegacyExpression(format, context, true)
+  const formatted = format === undefined ? createEnumerationName(header.name) : isNamedFormat(format) ? createFormatterBlock(FORMATS[format]) : convertLegacyExpression(format, context, true)
 
-  return toStyleValue<TableFormat | null>(null, createRuleChain(header.valueRules, convertLegacyValue, formatted))
+  return toDynamicValue<TableFormat | null>(null, createRuleChain(header.valueRules, convertLegacyValue, formatted))
 }
 
-function createNamedValue(name: string): TableNode {
+function createEnumerationName(name: string): TableNode {
   const enumeration = TABLE_EXPRESSION_CONFIG.get(name)?.nameEnumeration
   if (!enumeration) return createBlock('this')
 
@@ -675,18 +675,18 @@ function createFormatterBlock(format: TableFormat | null): TableNode {
   return createBlock('this')
 }
 
-function createChangeFormat(header: LegacyHeader, format: TableStyleValue<TableFormat | null>, context: LegacyContext): TableStyleValue<TableFormat | null> {
+function createChangeFormat(header: LegacyHeader, format: TableDynamicValue<TableFormat | null>, context: LegacyContext): TableDynamicValue<TableFormat | null> {
   const text = header.changeFormat
 
   if (text === undefined || text === 'off') {
-    return createStyleValue<TableFormat | null>(null)
+    return createDynamicValue<TableFormat | null>(null)
   } else if (text === 'on') {
     return format
   } else if (isNamedFormat(text)) {
-    return createStyleValue(FORMATS[text])
+    return createDynamicValue(FORMATS[text])
   }
 
-  return toStyleValue<TableFormat | null>(null, convertLegacyExpression(text, context, true))
+  return toDynamicValue<TableFormat | null>(null, convertLegacyExpression(text, context, true))
 }
 
 function createBackground(header: LegacyHeader, merged: LegacyShared, context: LegacyContext): TableNode {
@@ -755,7 +755,7 @@ function createLine(width: TableLine['width'], color: string | undefined): Table
 
 function styleLeftColumn(column: TableColumn, shared: LegacyShared, context: LegacyContext) {
   if (shared.background !== undefined) {
-    column.cells.background = createStyleValue<string | null>(shared.background)
+    column.cells.background = createDynamicValue<string | null>(shared.background)
   }
 
   if (shared.text !== undefined) {
@@ -794,9 +794,9 @@ function createLeftSection(type: TableType, script: LegacyScript, context: Legac
 }
 
 function applyGlobals(settings: TableSettings, globals: LegacyGlobals, context: LegacyContext, orders: LegacyColumnOrder[]) {
-  settings.widths = globals.widthPolicy === 'strict' ? 'fixed' : 'grow'
+  settings.widthPolicy = globals.widthPolicy === 'strict' ? 'fixed' : 'grow'
   settings.rows.limit = globals.limit ?? null
-  settings.stickyHeaders = globals.stickyHeaders ?? false
+  settings.stickyHeadings = globals.stickyHeaders ?? false
 
   if (globals.font) {
     const style = new Option().style
@@ -806,7 +806,7 @@ function applyGlobals(settings: TableSettings, globals: LegacyGlobals, context: 
   }
 
   if (globals.rowHeight) {
-    settings.table.rowHeight = createStyleValue<number | null>(globals.rowHeight)
+    settings.table.rowHeight = createDynamicValue<number | null>(globals.rowHeight)
   }
 
   if (globals.lined) {
@@ -947,7 +947,7 @@ function convertLegacyValue(value: unknown): TableNode {
 const EMBEDDED_KINDS: Record<LegacyVariableType, TableVariableKind> = {
   table: 'table',
   global: 'all',
-  local: 'player'
+  local: 'row'
 }
 
 function addEmbeddedVariable(name: string, variable: ExpressionVariable, context: LegacyContext) {
@@ -1149,7 +1149,7 @@ function convertCallBlock(type: BlockId, args: ExpressionNode[], scope: LegacySc
   })
 
   if (loops.length > 0) {
-    block.options.name = getFreeName(
+    block.options.name = getFreeLocalName(
       scope.loops.map(function (loop) {
         return loop.options.name ?? ''
       })
@@ -1290,7 +1290,7 @@ function convertVariable(name: string): TableNode {
     variables: [],
     parameters: null,
     tableType: null,
-    whole: false
+    table: false
   }).some(function (option) {
     return option.value === name
   })

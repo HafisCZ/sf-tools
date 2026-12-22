@@ -19,7 +19,7 @@ import SFDialog from '@library/SFDialog.vue'
 import SFParagraph from '@library/SFParagraph.vue'
 
 defineOptions({
-  name: 'TableConfirmDialog'
+  name: 'ConfirmDialog'
 })
 
 const props = defineProps<{

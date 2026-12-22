@@ -1,9 +1,9 @@
 import { globalLocalize, hasTranslation } from '@utils/localization'
 import { CATEGORIES, type CategorizedBlockId } from './definitions/categories'
 import { call } from './definitions/templates'
-import type { BlockContext, BlockDefinition, BlockId, BlockMenuName, BlockOptionMenu, BlockReads, BlockSlotPart, BlockTemplate } from './definitions/types'
+import type { BlockDefinition, BlockId, BlockMenuContext, BlockMenuName, BlockOptionMenuName, BlockReads, BlockSlotTemplate, BlockTemplate } from './definitions/types'
 import { getLocalKey } from './definitions/variables'
-import type { BlockCategory, BlockOption, BlockPart, BlockValueType, TableBlock, TableNode, TableVariable } from './types'
+import type { BlockCategory, BlockMenuOption, BlockPart, BlockValueType, TableBlock, TableNode, TableVariable } from './types'
 
 const blocks: Partial<Record<BlockId, BlockDefinition>> = {}
 const categories: Partial<Record<BlockId, BlockCategory>> = {}
@@ -63,20 +63,20 @@ export function fitsType(type: BlockValueType, accepts: BlockValueType[]) {
   return type === 'any' || accepts.includes('any') || accepts.includes('boolean') || accepts.includes(type) || (type === 'object' && accepts.includes('array')) || (type === 'text' && accepts.includes('image')) || (type === 'image' && accepts.includes('text'))
 }
 
-const NO_CONTEXT: BlockContext = {
+const NO_MENU_CONTEXT: BlockMenuContext = {
   variables: [],
   parameters: null,
   tableType: null,
-  whole: false
+  table: false
 }
 
-export function getReferenceOption(block: TableBlock): BlockOptionMenu | undefined {
+export function getLocalOption(block: TableBlock): BlockOptionMenuName | undefined {
   const menus = BLOCKS[block.type].menus ?? {}
 
-  for (const name of Object.keys(menus) as BlockOptionMenu[]) {
+  for (const name of Object.keys(menus) as BlockOptionMenuName[]) {
     const menu = menus[name]
 
-    if (menu?.names && !menu.options(block, NO_CONTEXT).some((option) => option.value === block.options[name])) {
+    if (menu?.locals && !menu.options(block, NO_MENU_CONTEXT).some((option) => option.value === block.options[name])) {
       return name
     }
   }
@@ -84,17 +84,17 @@ export function getReferenceOption(block: TableBlock): BlockOptionMenu | undefin
   return undefined
 }
 
-export function getMenuOptions(block: TableBlock, name: BlockMenuName, context: BlockContext): BlockOption[] {
+export function getMenuOptions(block: TableBlock, name: BlockMenuName, context: BlockMenuContext): BlockMenuOption[] {
   if (name === 'type') {
     return getFamilyMembers(block).map((type) => ({ value: type, label: globalLocalize(`tables.blocks.${type}.short`) }))
   }
 
   const options = BLOCKS[block.type].menus?.[name]?.options(block, context) ?? []
 
-  return getReferenceOption(block) === name ? [...options, { value: block.options[name] ?? '', label: block.options.name || '?' }] : options
+  return getLocalOption(block) === name ? [...options, { value: block.options[name] ?? '', label: block.options.name || '?' }] : options
 }
 
-export function getMenuLabel(block: TableBlock, name: BlockMenuName, context: BlockContext) {
+export function getMenuLabel(block: TableBlock, name: BlockMenuName, context: BlockMenuContext) {
   const value = name === 'type' ? block.type : block.options[name]
 
   return getMenuOptions(block, name, context).find((option) => option.value === value)?.label ?? '?'
@@ -103,7 +103,7 @@ export function getMenuLabel(block: TableBlock, name: BlockMenuName, context: Bl
 function getTemplates(block: TableBlock, variables: TableVariable[]) {
   const parts = BLOCKS[block.type].parts
   const templates = typeof parts === 'function' ? parts(block, variables) : parts
-  const index = templates.findIndex((part) => part.kind === 'entries')
+  const index = templates.findIndex((part) => part.kind === 'groups')
 
   return {
     lead: index === -1 ? templates : templates.slice(0, index),
@@ -116,16 +116,16 @@ function countSlots(parts: BlockTemplate[] = []) {
 }
 
 export function getGroupCount(block: TableBlock, variables: TableVariable[]) {
-  const entries = BLOCKS[block.type].entries
-  if (!entries) return 0
+  const definition = BLOCKS[block.type].group
+  if (!definition) return 0
 
   const templates = getTemplates(block, variables)
 
-  return (block.slots.length - countSlots(templates.lead) - countSlots(templates.tail)) / countSlots(entries.parts)
+  return (block.slots.length - countSlots(templates.lead) - countSlots(templates.tail)) / countSlots(definition.parts)
 }
 
 export function getGroupRange(block: TableBlock, group: number, variables: TableVariable[]) {
-  const size = countSlots(BLOCKS[block.type].entries?.parts)
+  const size = countSlots(BLOCKS[block.type].group?.parts)
 
   return {
     start: countSlots(getTemplates(block, variables).lead) + group * size,
@@ -134,24 +134,24 @@ export function getGroupRange(block: TableBlock, group: number, variables: Table
 }
 
 export function createSlots(block: TableBlock, variables: TableVariable[]): TableNode[] {
-  const entries = BLOCKS[block.type].entries
+  const definition = BLOCKS[block.type].group
   const templates = getTemplates(block, variables)
-  const count = countSlots(templates.lead) + (entries?.initial ?? 0) * countSlots(entries?.parts) + countSlots(templates.tail)
+  const count = countSlots(templates.lead) + (definition?.initial ?? 0) * countSlots(definition?.parts) + countSlots(templates.tail)
 
   return Array.from({ length: count }, () => null)
 }
 
-function getSlotLabel(block: TableBlock, part: BlockSlotPart, group: number | null) {
-  if (part.text !== null) return part.text
+function getSlotLabel(block: TableBlock, part: BlockSlotTemplate, group: number | null) {
+  if (part.labelText !== null) return part.labelText
 
   const number = (group ?? 0) + 1
-  const key = (group !== null && group > 0 && part.next) || part.label
+  const key = (group !== null && group > 0 && part.laterLabel) || part.label
 
   return key === '#' ? String(number) : globalLocalize(`tables.blocks.${block.type}.labels.${key}`, { number })
 }
 
 export function getBlockParts(block: TableBlock, variables: TableVariable[]): BlockPart[] {
-  const entries = BLOCKS[block.type].entries
+  const definition = BLOCKS[block.type].group
   const templates = getTemplates(block, variables)
   const groups = getGroupCount(block, variables)
   const parts: BlockPart[] = []
@@ -161,9 +161,18 @@ export function getBlockParts(block: TableBlock, variables: TableVariable[]): Bl
   const push = (templateParts: BlockTemplate[], group: number | null) => {
     for (const part of templateParts) {
       if (part.kind === 'slot') {
-        parts.push({ kind: 'slot', index: index++, group, accepts: part.accepts, label: getSlotLabel(block, part, group), loop: part.loop, named: part.named, optional: part.optional })
+        parts.push({
+          kind: 'slot',
+          index: index++,
+          group,
+          accepts: part.accepts,
+          label: getSlotLabel(block, part, group),
+          loop: part.loop,
+          hasLocal: part.hasLocal,
+          optional: part.optional
+        })
       } else if (part.kind === 'word') {
-        parts.push({ kind: 'word', text: globalLocalize(`tables.blocks.${block.type}.words.${(group !== null && group > 0 && part.next) || part.word}`) })
+        parts.push({ kind: 'word', text: globalLocalize(`tables.blocks.${block.type}.words.${(group !== null && group > 0 && part.laterWord) || part.word}`) })
       } else if (part.kind === 'menu') {
         parts.push({ kind: 'menu', name: part.name, group })
       } else if (part.kind === 'name') {
@@ -176,15 +185,15 @@ export function getBlockParts(block: TableBlock, variables: TableVariable[]): Bl
 
   for (let group = 0; group < groups; group++) {
     if (group > 0) {
-      push(entries?.between ?? [], group)
+      push(definition?.between ?? [], group)
     }
 
-    push(entries?.parts ?? [], group)
+    push(definition?.parts ?? [], group)
   }
 
   push(templates.tail, null)
 
-  if (entries) {
+  if (definition) {
     parts.push({ kind: 'add' })
   }
 
@@ -199,7 +208,7 @@ export function getNodeLabel(node: TableNode, variables: TableVariable[]) {
   const first = getBlockParts(node, variables)[0]
   if (first?.kind !== 'menu' || first.name === 'type') return undefined
 
-  return getMenuLabel(node, first.name, { ...NO_CONTEXT, variables })
+  return getMenuLabel(node, first.name, { ...NO_MENU_CONTEXT, variables })
 }
 
 function getLiteralText(value: number | string | boolean) {

@@ -2527,7 +2527,7 @@
         "table_for": "Table for",
         "start_from": "Start from",
         "starts": {
-            "original": "Starting table",
+            "starting": "Starting table",
             "existing": "Existing table",
             "blank": "Blank",
             "paste": "Paste code"
@@ -2629,12 +2629,12 @@
         "sticky_headers": "Headers stay on top while scrolling",
         "variables": "Variables",
         "kind": "Kind",
-        "kind_player": "Per player",
+        "kind_row": "Per row",
         "kind_table": "Whole table",
         "kind_all": "All rows",
         "kind_constant": "Constant",
         "kind_function": "Function",
-        "kind_player_description": "Worked out for every row",
+        "kind_row_description": "Worked out for every row",
         "kind_table_description": "Over the rows left after the filter",
         "kind_all_description": "Over every row, also the filtered ones",
         "kind_constant_description": "A fixed value",

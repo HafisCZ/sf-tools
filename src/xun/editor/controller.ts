@@ -1,12 +1,12 @@
 import { type Rectangle } from '@utils/position'
 import { SignalSource } from '@utils/signals'
 import { type TableArray } from '~/script/table'
-import { findBox, findColumn, findSection, findSectionOf, findSummary, getSections, getTableContent, moveColumn, moveSection, moveSummary } from '~/xun/configuration/structure'
+import { findBox, findColumn, findSection, findSectionOfColumn, findSummary, getFirstTable, getFirstTableSections, moveColumn, moveSection, moveSummary } from '~/xun/configuration/structure'
 import type { GridArea, TableConfiguration, TableItem, TableSection, TableSummaryPlace } from '~/xun/configuration/types'
 import { PageRenderer } from '~/xun/renderer/page'
 import { type ShownColumn } from '~/xun/renderer/renderer'
 import { PageController } from './page-controller'
-import type { TableInsertPoint, TableMenu, TableSelection, TableStripItem, TableSummaryPoint } from './types'
+import type { TableInsertPoint, TableMenu, TableSelection, TableStripItem, TableSummaryInsertPoint } from './types'
 
 type TableControllerSignals = {
   select: [selection: TableSelection | null]
@@ -25,16 +25,16 @@ type DragHandlers = {
 }
 
 export class TableController extends SignalSource<TableControllerSignals> {
-  page: PageRenderer
+  pageRenderer: PageRenderer
 
   #host: HTMLElement
-  #outline: HTMLDivElement
-  #pageOutline: HTMLDivElement
+  #tableOutline: HTMLDivElement
+  #boxOutline: HTMLDivElement
   #pageController: PageController
   #configuration: TableConfiguration
   #selection: TableSelection | null = null
-  #dragItem: TableItem | null = null
-  #draggedSummary: number | null = null
+  #draggedItem: TableItem | null = null
+  #draggedSummaryId: number | null = null
 
   constructor(host: HTMLElement, configuration: TableConfiguration, data: TableArray | undefined) {
     super()
@@ -42,35 +42,35 @@ export class TableController extends SignalSource<TableControllerSignals> {
     this.#host = host
     this.#configuration = configuration
 
-    this.page = new PageRenderer(host, configuration, true)
-    this.page.setData(data)
-    this.page.subscribe('render', () => this.#drawOutline())
+    this.pageRenderer = new PageRenderer(host, configuration, true)
+    this.pageRenderer.setData(data)
+    this.pageRenderer.subscribe('render', () => this.#drawOutline())
 
-    this.#outline = document.createElement('div')
-    this.#outline.className = 'pointer-events-none absolute z-2 border-2 border-blue-500'
-    this.#outline.hidden = true
+    this.#tableOutline = document.createElement('div')
+    this.#tableOutline.className = 'pointer-events-none absolute z-2 border-2 border-blue-500'
+    this.#tableOutline.hidden = true
 
-    this.#pageOutline = document.createElement('div')
-    this.#pageOutline.className = 'pointer-events-none absolute z-10 border-2 border-blue-500'
-    this.#pageOutline.hidden = true
+    this.#boxOutline = document.createElement('div')
+    this.#boxOutline.className = 'pointer-events-none absolute z-10 border-2 border-blue-500'
+    this.#boxOutline.hidden = true
 
     this.#pageController = new PageController(
-      this.page,
+      this.pageRenderer,
       host,
       () => this.#configuration,
       (next, selection) => this.#commit(next, selection),
       (selection) => this.select(selection)
     )
 
-    this.renderer.host.append(this.#outline)
-    host.append(this.#pageOutline)
-    host.addEventListener('click', (event) => this.#select(event))
+    this.tableRenderer.host.append(this.#tableOutline)
+    host.append(this.#boxOutline)
+    host.addEventListener('click', (event) => this.#handleClick(event))
     host.addEventListener('contextmenu', (event) => this.#openMenu(event))
     host.addEventListener('pointerdown', (event) => this.#startDrag(event))
   }
 
-  get renderer() {
-    return this.page.tableRenderer
+  get tableRenderer() {
+    return this.pageRenderer.tableRenderer
   }
 
   setConfiguration(configuration: TableConfiguration) {
@@ -86,25 +86,25 @@ export class TableController extends SignalSource<TableControllerSignals> {
       this.emit('select', null)
     }
 
-    this.page.setConfiguration(configuration)
+    this.pageRenderer.setConfiguration(configuration)
     this.render()
   }
 
   update(configuration: TableConfiguration, data: TableArray | undefined) {
     this.#configuration = configuration
-    this.page.setConfiguration(configuration)
-    this.page.setData(data)
+    this.pageRenderer.setConfiguration(configuration)
+    this.pageRenderer.setData(data)
     this.render()
   }
 
   destroy() {
-    this.page.destroy()
+    this.pageRenderer.destroy()
   }
 
   render() {
-    this.page.render(this.#dragItem)
+    this.pageRenderer.render(this.#draggedItem)
 
-    const dragged = this.#draggedSummary === null ? undefined : this.#getSummaryRow(this.#draggedSummary)
+    const dragged = this.#draggedSummaryId === null ? undefined : this.#getSummaryRow(this.#draggedSummaryId)
 
     for (const cell of dragged?.cells ?? []) {
       cell.replaceChildren()
@@ -131,19 +131,15 @@ export class TableController extends SignalSource<TableControllerSignals> {
 
   #commit(configuration: TableConfiguration, selection: TableSelection | null) {
     this.#configuration = configuration
-    this.page.setConfiguration(configuration)
+    this.pageRenderer.setConfiguration(configuration)
     this.render()
     this.select(selection)
     this.emit('change', configuration)
   }
 
-  getSelectionArea() {
-    return this.#selection ? this.#getSelectionArea(this.#selection) : undefined
-  }
-
   reveal(selection: TableSelection) {
     const area = this.#getSelectionArea(selection)
-    const scroller = this.renderer.host
+    const scroller = this.tableRenderer.host
     const host = scroller.getBoundingClientRect()
 
     if (area && area.right > host.right) {
@@ -154,16 +150,16 @@ export class TableController extends SignalSource<TableControllerSignals> {
   }
 
   getInsertPoints() {
-    if (this.#dragItem || this.#draggedSummary !== null) return []
+    if (this.#draggedItem || this.#draggedSummaryId !== null) return []
 
-    const rows = this.renderer.table.rows
+    const rows = this.tableRenderer.tableElement.rows
     const heading = rows[1].getBoundingClientRect()
     const bottom = rows[rows.length - 1].getBoundingClientRect().bottom
-    const sections = getSections(this.#configuration)
+    const sections = getFirstTableSections(this.#configuration)
     const points = this.#getSelectionPoints()
 
     for (const section of sections.filter((entry) => entry.columns.length === 0)) {
-      const slot = rows[1].cells[this.#getShownIndexes({ type: 'section', id: section.id })[0]].getBoundingClientRect()
+      const slot = rows[1].cells[this.#getShownColumnIndexes({ type: 'section', id: section.id })[0]].getBoundingClientRect()
 
       points.push({
         label: 'add_column',
@@ -174,26 +170,26 @@ export class TableController extends SignalSource<TableControllerSignals> {
           height: bottom - heading.top
         },
         sectionId: section.id,
-        position: 0
+        index: 0
       })
     }
 
     return this.#placePoints(points)
   }
 
-  getSummaryPoints(): TableSummaryPoint[] {
+  getSummaryInsertPoints(): TableSummaryInsertPoint[] {
     const selection = this.#selection
-    if (this.#dragItem || this.#draggedSummary !== null || selection?.type !== 'summary') return []
+    if (this.#draggedItem || this.#draggedSummaryId !== null || selection?.type !== 'summary') return []
 
     const configuration = this.#configuration
     const row = this.#getSummaryRow(selection.id)
-    const table = getTableContent(configuration)
+    const table = getFirstTable(configuration)
     const summary = findSummary(configuration, selection.id)
     if (!row || !summary) return []
 
     const origin = this.#host.getBoundingClientRect()
     const area = row.getBoundingClientRect()
-    const clip = this.renderer.host.getBoundingClientRect()
+    const clip = this.tableRenderer.host.getBoundingClientRect()
     const x = (Math.max(area.left, clip.left) + Math.min(area.right, clip.right)) / 2 - origin.left
     const index = table.summaries.indexOf(summary)
 
@@ -201,7 +197,7 @@ export class TableController extends SignalSource<TableControllerSignals> {
       x,
       y: y - origin.top,
       side: offset === 0 ? 'top' : 'bottom',
-      summary: {
+      insert: {
         table: table.id,
         index: index + offset,
         place: summary.place
@@ -216,30 +212,30 @@ export class TableController extends SignalSource<TableControllerSignals> {
     const area = this.#getSelectionArea(selection)
     if (!area) return []
 
-    const row = this.renderer.table.rows[selection.type === 'section' ? 0 : 1].getBoundingClientRect()
+    const row = this.tableRenderer.tableElement.rows[selection.type === 'section' ? 0 : 1].getBoundingClientRect()
     const y = (row.top + row.bottom) / 2
 
     if (selection.type === 'section') {
       const index = this.#getSectionIndex(selection.id)
 
       return [
-        { label: 'insert_section_left', x: area.left, y, line: null, sectionId: null, position: index },
-        { label: 'insert_section_right', x: area.right, y, line: null, sectionId: null, position: index + 1 }
+        { label: 'insert_section_left', x: area.left, y, line: null, sectionId: null, index },
+        { label: 'insert_section_right', x: area.right, y, line: null, sectionId: null, index: index + 1 }
       ]
     }
 
-    const section = findSectionOf(this.#configuration, selection.id) as TableSection
+    const section = findSectionOfColumn(this.#configuration, selection.id) as TableSection
     const index = section.columns.findIndex((column) => column.id === selection.id)
 
     return [
-      { label: 'insert_column_left', x: area.left, y, line: null, sectionId: section.id, position: index },
-      { label: 'insert_column_right', x: area.right, y, line: null, sectionId: section.id, position: index + 1 }
+      { label: 'insert_column_left', x: area.left, y, line: null, sectionId: section.id, index },
+      { label: 'insert_column_right', x: area.right, y, line: null, sectionId: section.id, index: index + 1 }
     ]
   }
 
   #placePoints(points: TableInsertPoint[]): TableInsertPoint[] {
     const host = this.#host.getBoundingClientRect()
-    const clip = this.renderer.host.getBoundingClientRect()
+    const clip = this.tableRenderer.host.getBoundingClientRect()
 
     return points
       .filter((point) => point.x >= clip.left - 1 && point.x <= clip.right + 1 && point.y >= 61)
@@ -262,7 +258,7 @@ export class TableController extends SignalSource<TableControllerSignals> {
       case 'box':
         return findBox(configuration, selection.id) !== undefined
       case 'cells':
-        return selection.row + selection.rows <= this.page.rows.length && selection.column + selection.columns <= configuration.page.columns.length
+        return selection.row + selection.rows <= this.pageRenderer.gridRows.length && selection.column + selection.columns <= configuration.page.columns.length
       case 'summary':
         return findSummary(configuration, selection.id) !== undefined
       case 'summary-cell':
@@ -270,33 +266,33 @@ export class TableController extends SignalSource<TableControllerSignals> {
     }
   }
 
-  #getShownIndexes(item: TableItem) {
-    return this.renderer.shownColumns.flatMap((shown, index) => (this.renderer.belongsTo(shown, item) ? [index] : []))
+  #getShownColumnIndexes(item: TableItem) {
+    return this.tableRenderer.shownColumns.flatMap((shown, index) => (this.tableRenderer.belongsTo(shown, item) ? [index] : []))
   }
 
-  #findShown(cellIndex: number, rowIndex: number) {
-    const columns = this.renderer.shownColumns
+  #findShownColumn(cellIndex: number, rowIndex: number) {
+    const columns = this.tableRenderer.shownColumns
 
     return rowIndex === 1 ? columns[cellIndex] : (columns.find((shown) => cellIndex >= shown.start && cellIndex < shown.start + shown.span) as ShownColumn)
   }
 
   #getShownCells(row: HTMLTableRowElement, index: number) {
-    const shown = this.renderer.shownColumns[index]
+    const shown = this.tableRenderer.shownColumns[index]
 
     return row.rowIndex === 1 ? [row.cells[index]] : Array.from(row.cells).slice(shown.start, shown.start + shown.span)
   }
 
   #getSectionIndex(id: number) {
-    return this.renderer.shownSections.findIndex((section) => section.id === id)
+    return this.tableRenderer.shownSections.findIndex((section) => section.id === id)
   }
 
   #getSummaryRow(id: number) {
-    return this.renderer.table.querySelector<HTMLTableRowElement>(`tr[data-summary="${id}"]`) ?? undefined
+    return this.tableRenderer.tableElement.querySelector<HTMLTableRowElement>(`tr[data-summary="${id}"]`) ?? undefined
   }
 
   #getItemArea(item: TableItem) {
-    const rows = this.renderer.table.rows
-    const indexes = this.#getShownIndexes(item)
+    const rows = this.tableRenderer.tableElement.rows
+    const indexes = this.#getShownColumnIndexes(item)
     if (indexes.length === 0) return undefined
 
     const first = rows[1].cells[indexes[0]].getBoundingClientRect()
@@ -316,15 +312,15 @@ export class TableController extends SignalSource<TableControllerSignals> {
   }
 
   #getSelectionArea(selection: TableSelection) {
-    const rows = this.renderer.table.rows
+    const rows = this.tableRenderer.tableElement.rows
 
     if (selection.type === 'box') {
-      return this.page.getBoxElement(selection.id)?.getBoundingClientRect()
+      return this.pageRenderer.getBoxElement(selection.id)?.getBoundingClientRect()
     } else if (selection.type === 'summary') {
       return this.#getSummaryRow(selection.id)?.getBoundingClientRect()
     } else if (selection.type === 'summary-cell') {
       const row = this.#getSummaryRow(selection.id)
-      const indexes = this.#getShownIndexes({
+      const indexes = this.#getShownColumnIndexes({
         type: 'column',
         id: selection.column
       })
@@ -341,7 +337,7 @@ export class TableController extends SignalSource<TableControllerSignals> {
       return undefined
     }
 
-    const indexes = this.#getShownIndexes({ type: 'column', id: selection.id })
+    const indexes = this.#getShownColumnIndexes({ type: 'column', id: selection.id })
     if (indexes.length === 0) return undefined
 
     const first = rows[1].cells[indexes[0]].getBoundingClientRect()
@@ -354,29 +350,29 @@ export class TableController extends SignalSource<TableControllerSignals> {
   #drawOutline() {
     const selection = this.#selection && this.#exists(this.#selection) ? this.#selection : null
     const area = selection ? this.#getSelectionArea(selection) : undefined
-    const inPage = selection?.type === 'box'
+    const isBox = selection?.type === 'box'
 
-    this.#outline.hidden = !area || inPage || this.#dragItem !== null || this.#draggedSummary !== null
-    this.#pageOutline.hidden = !area || !inPage
+    this.#tableOutline.hidden = !area || isBox || this.#draggedItem !== null || this.#draggedSummaryId !== null
+    this.#boxOutline.hidden = !area || !isBox
 
     if (area) {
-      this.#place(inPage ? this.#pageOutline : this.#outline, area, inPage ? this.#host : this.renderer.host)
+      this.#place(isBox ? this.#boxOutline : this.#tableOutline, area, isBox ? this.#host : this.tableRenderer.host)
     }
 
-    this.#pageController.show(selection)
+    this.#pageController.drawSelection(selection)
   }
 
   #getCell(event: MouseEvent) {
     const cell = (event.target as HTMLElement).closest('td')
 
-    return cell && cell.closest('table') === this.renderer.table ? cell : undefined
+    return cell && cell.closest('table') === this.tableRenderer.tableElement ? cell : undefined
   }
 
   #getSummaryItem(cell: HTMLTableCellElement): TableSelection | undefined {
     const id = (cell.parentElement as HTMLTableRowElement).dataset.summary
     if (id === undefined) return undefined
 
-    const shown = this.#findShown(cell.cellIndex, 2)
+    const shown = this.#findShownColumn(cell.cellIndex, 2)
 
     if (!shown?.column) {
       return {
@@ -397,16 +393,16 @@ export class TableController extends SignalSource<TableControllerSignals> {
     const boxes = this.#pageController.getBoxesAt(event.clientX, event.clientY)
     const selection = this.#selection
     const strip = target.closest<HTMLElement>('[data-strip-column], [data-strip-row]')
-    const row = strip?.dataset.stripRow === undefined ? undefined : this.page.rows[Number(strip.dataset.stripRow)]
+    const row = strip?.dataset.stripRow === undefined ? undefined : this.pageRenderer.gridRows[Number(strip.dataset.stripRow)]
 
     if (boxes.length > 0) {
       return {
         type: 'box',
         id: selection?.type === 'box' && boxes.includes(selection.id) ? selection.id : boxes[0]
       }
-    } else if (target.dataset.cell !== undefined && target.parentElement === this.page.root) {
+    } else if (target.dataset.cell !== undefined && target.parentElement === this.pageRenderer.root) {
       return this.#pageController.getCellsAt(event.clientX, event.clientY, selection)
-    } else if (strip?.parentElement !== this.page.root) {
+    } else if (strip?.parentElement !== this.pageRenderer.root) {
       return undefined
     } else if (strip.dataset.stripColumn !== undefined) {
       return {
@@ -427,10 +423,10 @@ export class TableController extends SignalSource<TableControllerSignals> {
     const rowIndex = (cell.parentElement as HTMLTableRowElement).rowIndex
 
     if (rowIndex === 0) {
-      return { type: 'section', id: this.renderer.shownSections[cell.cellIndex].id }
+      return { type: 'section', id: this.tableRenderer.shownSections[cell.cellIndex].id }
     }
 
-    const shown = this.#findShown(cell.cellIndex, rowIndex)
+    const shown = this.#findShownColumn(cell.cellIndex, rowIndex)
 
     if (!shown.column) {
       return { type: 'section', id: shown.section.id }
@@ -439,7 +435,7 @@ export class TableController extends SignalSource<TableControllerSignals> {
     return { type: 'column', id: shown.column.id }
   }
 
-  #select(event: MouseEvent) {
+  #handleClick(event: MouseEvent) {
     const cell = this.#getCell(event)
 
     if (cell) {
@@ -512,13 +508,13 @@ export class TableController extends SignalSource<TableControllerSignals> {
     const rowIndex = row.rowIndex
     const item = this.#getItem(cell)
 
-    if (item.type === 'section' ? rowIndex !== 0 || getSections(this.#configuration).length < 2 : rowIndex !== 1) return
+    if (item.type === 'section' ? rowIndex !== 0 || getFirstTableSections(this.#configuration).length < 2 : rowIndex !== 1) return
 
-    this.#drag(event, {
+    this.#trackDrag(event, {
       start: () => {
         const ghost = this.#cloneItem(item)
 
-        this.#dragItem = item
+        this.#draggedItem = item
         this.render()
 
         return ghost
@@ -529,19 +525,19 @@ export class TableController extends SignalSource<TableControllerSignals> {
   }
 
   #startSummaryDrag(event: PointerEvent, id: number) {
-    this.#drag(event, {
+    this.#trackDrag(event, {
       vertical: true,
       start: () => {
         const ghost = this.#cloneSummary(id)
 
-        this.#draggedSummary = id
+        this.#draggedSummaryId = id
         this.render()
 
         return ghost
       },
       move: (x, y) => this.#moveSummary(id, y),
       drop: () => {
-        this.#draggedSummary = null
+        this.#draggedSummaryId = null
         this.render()
         this.select({
           type: 'summary',
@@ -552,10 +548,10 @@ export class TableController extends SignalSource<TableControllerSignals> {
     })
   }
 
-  #drag(event: PointerEvent, handlers: DragHandlers) {
+  #trackDrag(event: PointerEvent, handlers: DragHandlers) {
     event.preventDefault()
 
-    const scroller = this.renderer.host
+    const scroller = this.tableRenderer.host
     const startX = event.clientX
     const startY = event.clientY
 
@@ -632,7 +628,7 @@ export class TableController extends SignalSource<TableControllerSignals> {
   }
 
   #finishDrag(item: TableItem) {
-    this.#dragItem = null
+    this.#draggedItem = null
     this.render()
     this.select(item)
     this.emit('change', this.#configuration)
@@ -640,22 +636,22 @@ export class TableController extends SignalSource<TableControllerSignals> {
 
   #moveItem(item: TableItem, x: number) {
     if (item.type === 'section') {
-      this.#shuffle(moveSection(this.#configuration, item.id, this.#findSectionTarget(x)))
+      this.#applyColumnOrder(moveSection(this.#configuration, item.id, this.#findSectionTarget(x)))
     } else {
       const target = this.#findColumnTarget(x)
 
-      this.#shuffle(moveColumn(this.#configuration, item.id, target.sectionId, target.position))
+      this.#applyColumnOrder(moveColumn(this.#configuration, item.id, target.sectionId, target.position))
     }
   }
 
   #moveSummary(id: number, y: number) {
     const target = this.#findSummaryTarget(id, y)
 
-    this.#shuffleSummaries(moveSummary(this.#configuration, id, target.place, target.position))
+    this.#applySummaryOrder(moveSummary(this.#configuration, id, target.place, target.position))
   }
 
   #findSummaryTarget(id: number, y: number) {
-    const table = this.renderer.table
+    const table = this.tableRenderer.tableElement
     const rows = table.querySelectorAll<HTMLTableRowElement>('tr[data-row]')
     const top = rows.length > 0 ? rows[0].getBoundingClientRect().top : table.rows[1].getBoundingClientRect().bottom
     const bottom = rows.length > 0 ? rows[rows.length - 1].getBoundingClientRect().bottom : top
@@ -663,7 +659,7 @@ export class TableController extends SignalSource<TableControllerSignals> {
 
     return {
       place,
-      position: getTableContent(this.#configuration).summaries.filter((summary) => {
+      position: getFirstTable(this.#configuration).summaries.filter((summary) => {
         const row = summary.place === place && summary.id !== id ? this.#getSummaryRow(summary.id) : undefined
         if (!row) return false
 
@@ -675,19 +671,19 @@ export class TableController extends SignalSource<TableControllerSignals> {
   }
 
   #getSummaryOrder(configuration: TableConfiguration) {
-    return getTableContent(configuration)
+    return getFirstTable(configuration)
       .summaries.map((summary) => `${summary.place}:${summary.id}`)
       .join(',')
   }
 
-  #shuffleSummaries(next: TableConfiguration) {
+  #applySummaryOrder(next: TableConfiguration) {
     if (this.#getSummaryOrder(next) === this.#getSummaryOrder(this.#configuration)) return
 
-    const summaries = getTableContent(next).summaries
+    const summaries = getFirstTable(next).summaries
     const tops = new Map(summaries.map((summary) => [summary.id, this.#getSummaryRow(summary.id)?.getBoundingClientRect().top]))
 
     this.#configuration = next
-    this.page.setConfiguration(next)
+    this.pageRenderer.setConfiguration(next)
     this.render()
 
     for (const summary of summaries) {
@@ -708,38 +704,38 @@ export class TableController extends SignalSource<TableControllerSignals> {
   }
 
   #findSectionTarget(x: number) {
-    return Array.from(this.renderer.table.rows[0].cells).filter((cell) => this.#getCenter(cell, cell) < x).length
+    return Array.from(this.tableRenderer.tableElement.rows[0].cells).filter((cell) => this.#getCenter(cell, cell) < x).length
   }
 
   #findColumnTarget(x: number) {
-    const columns = this.renderer.shownColumns
-    const cells = Array.from(this.renderer.table.rows[1].cells)
+    const columns = this.tableRenderer.shownColumns
+    const cells = Array.from(this.tableRenderer.tableElement.rows[1].cells)
     const found = cells.findIndex((cell) => this.#getLeft(cell) + cell.offsetWidth >= x)
     const section = columns[found === -1 ? cells.length - 1 : found].section
 
     return {
       sectionId: section.id,
       position: section.columns.filter((column) => {
-        const indexes = this.#getShownIndexes({ type: 'column', id: column.id })
+        const indexes = this.#getShownColumnIndexes({ type: 'column', id: column.id })
 
         return this.#getCenter(cells[indexes[0]], cells[indexes[indexes.length - 1]]) < x
       }).length
     }
   }
 
-  #shuffle(next: TableConfiguration) {
-    if (this.#getOrder(next) === this.#getOrder(this.#configuration)) return
+  #applyColumnOrder(next: TableConfiguration) {
+    if (this.#getColumnOrder(next) === this.#getColumnOrder(this.#configuration)) return
 
-    const lefts = this.#measure()
+    const lefts = this.#getColumnLefts()
 
     this.#configuration = next
-    this.page.setConfiguration(next)
+    this.pageRenderer.setConfiguration(next)
     this.render()
 
-    const rows = Array.from(this.renderer.table.rows)
+    const rows = Array.from(this.tableRenderer.tableElement.rows)
 
-    getSections(next).forEach((section, index) => this.#slide([rows[0].cells[index]], lefts.get(`section-${section.id}`)))
-    this.renderer.shownColumns.forEach((shown, index) =>
+    getFirstTableSections(next).forEach((section, index) => this.#slide([rows[0].cells[index]], lefts.get(`section-${section.id}`)))
+    this.tableRenderer.shownColumns.forEach((shown, index) =>
       this.#slide(
         rows.slice(1).flatMap((row) => this.#getShownCells(row, index)),
         lefts.get(this.#getShownKey(shown))
@@ -747,8 +743,8 @@ export class TableController extends SignalSource<TableControllerSignals> {
     )
   }
 
-  #getOrder(configuration: TableConfiguration) {
-    return getSections(configuration)
+  #getColumnOrder(configuration: TableConfiguration) {
+    return getFirstTableSections(configuration)
       .map((section) => `${section.id}:${section.columns.map((column) => column.id).join(',')}`)
       .join('|')
   }
@@ -757,12 +753,12 @@ export class TableController extends SignalSource<TableControllerSignals> {
     return shown.column ? `column-${shown.column.id}-${shown.copy}` : `empty-${shown.section.id}`
   }
 
-  #measure() {
-    const rows = this.renderer.table.rows
+  #getColumnLefts() {
+    const rows = this.tableRenderer.tableElement.rows
     const lefts = new Map<string, number>()
 
-    getSections(this.#configuration).forEach((section, index) => lefts.set(`section-${section.id}`, rows[0].cells[index].getBoundingClientRect().left))
-    this.renderer.shownColumns.forEach((shown, index) => lefts.set(this.#getShownKey(shown), rows[1].cells[index].getBoundingClientRect().left))
+    getFirstTableSections(this.#configuration).forEach((section, index) => lefts.set(`section-${section.id}`, rows[0].cells[index].getBoundingClientRect().left))
+    this.tableRenderer.shownColumns.forEach((shown, index) => lefts.set(this.#getShownKey(shown), rows[1].cells[index].getBoundingClientRect().left))
 
     return lefts
   }
@@ -782,7 +778,7 @@ export class TableController extends SignalSource<TableControllerSignals> {
   }
 
   #getLeft(cell: HTMLTableCellElement) {
-    return this.renderer.table.getBoundingClientRect().left + cell.offsetLeft
+    return this.tableRenderer.tableElement.getBoundingClientRect().left + cell.offsetLeft
   }
 
   #getCenter(first: HTMLTableCellElement, last: HTMLTableCellElement) {
@@ -791,8 +787,8 @@ export class TableController extends SignalSource<TableControllerSignals> {
 
   #cloneItem(item: TableItem) {
     const area = this.#getItemArea(item) as DOMRect
-    const indexes = this.#getShownIndexes(item)
-    const table = this.renderer.table
+    const indexes = this.#getShownColumnIndexes(item)
+    const table = this.tableRenderer.tableElement
 
     const ghost = document.createElement('table')
     ghost.className = 'sftools-table pointer-events-none z-50 border-2 border-blue-500 shadow-2xl'
@@ -804,7 +800,7 @@ export class TableController extends SignalSource<TableControllerSignals> {
     ghost.style.whiteSpace = 'nowrap'
     ghost.style.borderCollapse = 'separate'
     ghost.style.borderSpacing = '0'
-    ghost.style.fontFamily = getTableContent(this.#configuration).settings.table.font ?? ''
+    ghost.style.fontFamily = getFirstTable(this.#configuration).settings.table.font ?? ''
 
     const body = document.createElement('tbody')
 
@@ -826,7 +822,7 @@ export class TableController extends SignalSource<TableControllerSignals> {
   #cloneSummary(id: number) {
     const row = this.#getSummaryRow(id) as HTMLTableRowElement
     const area = row.getBoundingClientRect()
-    const clip = this.renderer.host.getBoundingClientRect()
+    const clip = this.tableRenderer.host.getBoundingClientRect()
     const left = Math.max(area.left, clip.left)
 
     const ghost = document.createElement('div')
@@ -845,7 +841,7 @@ export class TableController extends SignalSource<TableControllerSignals> {
     table.style.whiteSpace = 'nowrap'
     table.style.borderCollapse = 'separate'
     table.style.borderSpacing = '0'
-    table.style.fontFamily = getTableContent(this.#configuration).settings.table.font ?? ''
+    table.style.fontFamily = getFirstTable(this.#configuration).settings.table.font ?? ''
 
     const copy = document.createElement('tr')
 

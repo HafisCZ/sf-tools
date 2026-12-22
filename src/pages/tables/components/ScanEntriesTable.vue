@@ -4,7 +4,7 @@
       <SFTableRow>
         <SFTableHeader class="w-14">
           <div class="flex justify-center">
-            <SFCheckbox :model-value="props.selection === 'all'" :indeterminate="props.selection === 'some'" :aria-label="localize('select_all')" @update:model-value="emit('mark-all')" />
+            <SFCheckbox :model-value="props.selection === 'all'" :indeterminate="props.selection === 'some'" :aria-label="localize('select_all')" @update:model-value="emit('toggle-all')" />
           </div>
         </SFTableHeader>
         <SFTableHeader class="w-15" />
@@ -23,10 +23,10 @@
         <SFTableHeader class="w-37.5">{{ localize.global('general.tags') }}</SFTableHeader>
       </SFTableRow>
     </template>
-    <SFTableRow v-for="entry in visibleItems" :key="entry.key" class="cursor-pointer select-none" :class="props.selected.has(entry.key) ? 'bg-tint-strong' : 'hover:bg-tint'" @click="emit('mark', entry.key, $event.shiftKey)" @contextmenu.prevent="emit('menu', entry.data, $event)">
-      <SFTableCell @click.stop="range = $event.shiftKey">
+    <SFTableRow v-for="entry in visibleItems" :key="entry.key" class="cursor-pointer select-none" :class="props.selected.has(entry.key) ? 'bg-tint-strong' : 'hover:bg-tint'" @click="emit('select', entry.key, $event.shiftKey)" @contextmenu.prevent="emit('menu', entry.data, $event)">
+      <SFTableCell @click.stop="shiftHeld = $event.shiftKey">
         <div class="flex justify-center">
-          <SFCheckbox :model-value="props.selected.has(entry.key)" :aria-label="entry.name" @update:model-value="emit('mark', entry.key, range)" />
+          <SFCheckbox :model-value="props.selected.has(entry.key)" :aria-label="entry.name" @update:model-value="emit('select', entry.key, shiftHeld)" />
         </div>
       </SFTableCell>
       <SFTableCell>
@@ -104,11 +104,11 @@ const emit = defineEmits<{
   /**
    * An entry's row or checkbox was clicked, range is true with Shift held
    */
-  mark: [key: string, range: boolean]
+  select: [key: string, range: boolean]
   /**
    * The header checkbox was clicked
    */
-  'mark-all': []
+  'toggle-all': []
   /**
    * An entry was right-clicked
    */
@@ -117,7 +117,7 @@ const emit = defineEmits<{
 
 const localize = useLocalize('tables.scans')
 
-const range = ref(false)
+const shiftHeld = ref(false)
 
 const { visibleItems } = useIncrementalList(toRef(props, 'entries'), 25, useTemplateRef('sentinel-ref'))
 </script>

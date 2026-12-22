@@ -8,7 +8,7 @@ import { MATH_BLOCKS } from './math'
 import { OTHER_BLOCKS } from './other'
 import { TEXT_BLOCKS } from './text'
 import type { BlockCategoryDefinition } from './types'
-import { NAME_BLOCKS, VARIABLE_BLOCKS } from './variables'
+import { LOCAL_BLOCKS, VARIABLE_BLOCKS } from './variables'
 
 export const CATEGORIES = [
   {
@@ -19,7 +19,7 @@ export const CATEGORIES = [
   {
     id: 'local',
     color: '#f0a54a',
-    blocks: NAME_BLOCKS
+    blocks: LOCAL_BLOCKS
   },
   {
     id: 'data',

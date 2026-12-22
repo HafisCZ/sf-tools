@@ -1,10 +1,10 @@
 import { TABLE_EXPRESSION_CONFIG, type ExpressionElementType, type ExpressionValueType } from '~/script/expression-config'
-import type { BlockOption, BlockValueType, TableBlock, TableType } from '~/xun/configuration/types'
+import type { BlockMenuOption, BlockValueType, TableBlock, TableType } from '~/xun/configuration/types'
 import { call, closed, labelled, menu, slot, word } from './templates'
-import type { BlockContext, BlockDefinition, DataBlockId } from './types'
+import type { BlockDefinition, BlockMenuContext, DataBlockId } from './types'
 import { getLocalKey } from './variables'
 
-function sortByLabel(options: BlockOption[]) {
+function sortByLabel(options: BlockMenuOption[]) {
   return options.sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))
 }
 
@@ -13,7 +13,7 @@ const HEADER_OPTIONS = sortByLabel(
     .filter(function ([, entry]) {
       return entry.type === 'header' && !entry.isInternal && !entry.isDeprecated
     })
-    .map(function ([name, entry]): BlockOption {
+    .map(function ([name, entry]): BlockMenuOption {
       return {
         value: name,
         label: name,
@@ -57,7 +57,7 @@ export function getConfigValueType(name: string): BlockValueType {
   return value === 'entity' ? 'object' : value
 }
 
-export function getValueNames(name: string): BlockOption[] | null {
+export function getValueNames(name: string): BlockMenuOption[] | null {
   const enumeration = TABLE_EXPRESSION_CONFIG.get(name)?.nameEnumeration
   if (!enumeration) return null
 
@@ -66,21 +66,21 @@ export function getValueNames(name: string): BlockOption[] | null {
   return names.flatMap((label, index) => (label === '' || label === undefined ? [] : { value: String(index), label: String(label) }))
 }
 
-const SUBJECTS: Record<TableType, string[]> = {
+const SUBJECT_VARIABLES: Record<TableType, string[]> = {
   guild: ['table_guild', 'table_guild_compare'],
   player: ['table_player', 'table_player_compare'],
   players: [],
   guilds: []
 }
 
-const SUBJECT_NAMES = Object.values(SUBJECTS).flat()
+const ALL_SUBJECT_VARIABLES = Object.values(SUBJECT_VARIABLES).flat()
 
-function getSubjects(tableType: TableType | null) {
-  return tableType ? SUBJECTS[tableType] : SUBJECT_NAMES
+function getSubjectVariables(tableType: TableType | null) {
+  return tableType ? SUBJECT_VARIABLES[tableType] : ALL_SUBJECT_VARIABLES
 }
 
-function getHeaderKind(context: BlockContext): 'player' | 'group' | null {
-  if (!context.whole) {
+function getCurrentKind(context: BlockMenuContext): 'player' | 'group' | null {
+  if (!context.table) {
     return context.tableType === 'guilds' ? 'group' : 'player'
   } else if (context.tableType === 'guild') {
     return 'group'
@@ -89,7 +89,7 @@ function getHeaderKind(context: BlockContext): 'player' | 'group' | null {
   return context.tableType === 'player' ? 'player' : null
 }
 
-function hasHeader(kind: 'player' | 'group', name: string) {
+function isHeaderFor(kind: 'player' | 'group', name: string) {
   const entry = TABLE_EXPRESSION_CONFIG.find(name, 'header')
   if (!entry) return false
 
@@ -101,7 +101,7 @@ function hasHeader(kind: 'player' | 'group', name: string) {
 function getEntityText(block: TableBlock, local: (entity: string) => string) {
   const entity = block.options.entity ?? ''
 
-  return ENTITIES.includes(entity) || SUBJECT_NAMES.includes(entity) ? entity : local(entity)
+  return ENTITIES.includes(entity) || ALL_SUBJECT_VARIABLES.includes(entity) ? entity : local(entity)
 }
 
 export const DATA_BLOCKS: Record<DataBlockId, BlockDefinition> = {
@@ -115,10 +115,10 @@ export const DATA_BLOCKS: Record<DataBlockId, BlockDefinition> = {
         options: function (_, context) {
           if (!context.tableType) return HEADER_OPTIONS
 
-          const kind = getHeaderKind(context)
+          const kind = getCurrentKind(context)
           if (!kind) return []
 
-          return HEADER_OPTIONS.filter((option) => hasHeader(kind, option.value))
+          return HEADER_OPTIONS.filter((option) => isHeaderFor(kind, option.value))
         },
         pieces: true
       }
@@ -143,10 +143,10 @@ export const DATA_BLOCKS: Record<DataBlockId, BlockDefinition> = {
       },
       entity: {
         options: function (_, context) {
-          return labelled('header_of', [...ENTITIES, ...getSubjects(context.tableType)])
+          return labelled('header_of', [...ENTITIES, ...getSubjectVariables(context.tableType)])
         },
         pieces: true,
-        names: true
+        locals: true
       }
     },
     reads: function (block) {
@@ -186,7 +186,7 @@ export const DATA_BLOCKS: Record<DataBlockId, BlockDefinition> = {
     menus: {
       variable: {
         options: function (_, context) {
-          return labelled('variable', [...VARIABLES, ...getSubjects(context.tableType)])
+          return labelled('variable', [...VARIABLES, ...getSubjectVariables(context.tableType)])
         },
         pieces: true
       }

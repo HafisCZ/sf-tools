@@ -38,7 +38,7 @@ import { isSelectable, type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { isEqual, useSubmit } from '@utils/utils'
 import ScanSelects from '~/pages/tables/components/ScanSelects.vue'
-import { createEntries, EXAMPLE, getIdentifierOptions, getTimestampOptions, type TableSource } from '~/pages/tables/sources'
+import { createEntries, EXAMPLE_IDENTIFIER, getIdentifierOptions, getTimestampOptions, type TableSource } from '~/pages/tables/sources'
 import { useTableStore, type SavedTable } from '~/pages/tables/table-store'
 import { type TableArray } from '~/script/table'
 import type { TableConfiguration } from '~/xun/configuration/types'
@@ -75,12 +75,12 @@ const data = shallowRef<TableArray>()
 const previewing = ref(false)
 
 const source = reactive<TableSource>({
-  identifier: EXAMPLE,
+  identifier: EXAMPLE_IDENTIFIER,
   timestamp: 0,
   reference: 0
 })
 
-const sourceOptions = computed((): SelectOption[] => [{ value: EXAMPLE, label: localize('example_data') }, ...((type === 'players' || type === 'guilds') && getTimestampOptions(type, '').length > 0 ? [{ value: '', label: localize('imported_scans') }] : []), ...getIdentifierOptions(type)])
+const sourceOptions = computed((): SelectOption[] => [{ value: EXAMPLE_IDENTIFIER, label: localize('example_data') }, ...((type === 'players' || type === 'guilds') && getTimestampOptions(type, '').length > 0 ? [{ value: '', label: localize('imported_scans') }] : []), ...getIdentifierOptions(type)])
 
 const timestampOptions = computed(() => getTimestampOptions(type, source.identifier))
 

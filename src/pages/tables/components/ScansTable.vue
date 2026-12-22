@@ -4,7 +4,7 @@
       <SFTableRow>
         <SFTableHeader class="w-14">
           <div class="flex justify-center">
-            <SFCheckbox :model-value="props.selection === 'all'" :indeterminate="props.selection === 'some'" :aria-label="localize('select_all')" @update:model-value="emit('mark-all')" />
+            <SFCheckbox :model-value="props.selection === 'all'" :indeterminate="props.selection === 'some'" :aria-label="localize('select_all')" @update:model-value="emit('toggle-all')" />
           </div>
         </SFTableHeader>
         <SFTableHeader class="w-55">{{ localize('date') }}</SFTableHeader>
@@ -14,10 +14,10 @@
         <SFTableHeader class="w-65">{{ localize.global('general.tags') }}</SFTableHeader>
       </SFTableRow>
     </template>
-    <SFTableRow v-for="scan in visibleItems" :key="scan.timestamp" class="cursor-pointer select-none" :class="props.selected.has(String(scan.timestamp)) ? 'bg-tint-strong' : 'hover:bg-tint'" @click="emit('mark', String(scan.timestamp), $event.shiftKey)">
-      <SFTableCell @click.stop="range = $event.shiftKey">
+    <SFTableRow v-for="scan in visibleItems" :key="scan.timestamp" class="cursor-pointer select-none" :class="props.selected.has(String(scan.timestamp)) ? 'bg-tint-strong' : 'hover:bg-tint'" @click="emit('select', String(scan.timestamp), $event.shiftKey)">
+      <SFTableCell @click.stop="shiftHeld = $event.shiftKey">
         <div class="flex justify-center">
-          <SFCheckbox :model-value="props.selected.has(String(scan.timestamp))" :aria-label="`${scan.date} ${scan.time}`" @update:model-value="emit('mark', String(scan.timestamp), range)" />
+          <SFCheckbox :model-value="props.selected.has(String(scan.timestamp))" :aria-label="`${scan.date} ${scan.time}`" @update:model-value="emit('select', String(scan.timestamp), shiftHeld)" />
         </div>
       </SFTableCell>
       <SFTableCell>
@@ -72,16 +72,16 @@ const emit = defineEmits<{
   /**
    * A scan's row or checkbox was clicked, range is true with Shift held
    */
-  mark: [key: string, range: boolean]
+  select: [key: string, range: boolean]
   /**
    * The header checkbox was clicked
    */
-  'mark-all': []
+  'toggle-all': []
 }>()
 
 const localize = useLocalize('tables.scans')
 
-const range = ref(false)
+const shiftHeld = ref(false)
 
 const { visibleItems } = useIncrementalList(toRef(props, 'scans'), 25, useTemplateRef('sentinel-ref'))
 </script>

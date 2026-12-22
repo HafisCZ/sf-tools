@@ -1,4 +1,4 @@
-import { call, callBlock, closed, entries, family, infix, joinSlots, labelled, loop, menu, nameField, PRECEDENCE, range, slot, word } from './templates'
+import { call, callBlock, closed, family, groups, infix, joinSlots, labelled, loop, menu, nameField, PRECEDENCE, range, slot, word } from './templates'
 import type { ArrayBlockId, BlockDefinition } from './types'
 
 const ARRAY_CHANGE: Omit<BlockDefinition, 'compile'> = {
@@ -10,8 +10,8 @@ const ARRAY_CHANGE: Omit<BlockDefinition, 'compile'> = {
 export const ARRAY_BLOCKS: Record<ArrayBlockId, BlockDefinition> = {
   array_of: {
     output: 'array',
-    parts: [word('array'), entries()],
-    entries: {
+    parts: [word('array'), groups()],
+    group: {
       parts: [slot('any', '#')],
       initial: 2,
       minimum: 1

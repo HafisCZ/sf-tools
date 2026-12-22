@@ -1,5 +1,5 @@
 <template>
-  <SettingsRow :label="localize('background')" :changed="!props.base && isChanged(background)" @reset="background = createStyleValue<string | null>(null)">
+  <SettingsRow :label="localize('background')" :changed="!props.base && isChanged(background)" @reset="background = createDynamicValue<string | null>(null)">
     <ValueOrExpression v-model="background" :label="localize('background')" :accepts="['color']" :scope="props.scope" :editor="props.editor">
       <SFColor v-model="color" size="sm" :fallback="fallback" :aria-label="localize('background')" />
     </ValueOrExpression>
@@ -11,9 +11,9 @@ import { computed } from 'vue'
 import SFColor from '@library/SFColor.vue'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
-import { createStyleValue } from '~/xun/configuration/defaults'
-import type { BlockExpressionScope, TableStyleValue } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import { createDynamicValue } from '~/xun/configuration/defaults'
+import type { BlockExpressionScope, TableDynamicValue } from '~/xun/configuration/types'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
 import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
 import { EXPRESSION, getInherited, isChanged } from '~/xun/editor/styles'
@@ -26,7 +26,7 @@ const props = defineProps<{
   /**
    * Backgrounds used where nothing is set here, from the closest one to the table
    */
-  parents: TableStyleValue<string | null>[]
+  parents: TableDynamicValue<string | null>[]
   /**
    * The table's base style, which has nothing to go back to
    */
@@ -41,7 +41,7 @@ const props = defineProps<{
   editor: TableEditorState
 }>()
 
-const background = defineModel<TableStyleValue<string | null>>({ required: true })
+const background = defineModel<TableDynamicValue<string | null>>({ required: true })
 
 const localize = useLocalize('tables')
 

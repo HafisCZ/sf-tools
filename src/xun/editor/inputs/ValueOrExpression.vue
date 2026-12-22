@@ -8,8 +8,8 @@
 
 <script setup lang="ts" generic="TValue">
 import { computed } from 'vue'
-import type { BlockExpression, BlockExpressionScope, BlockValueType, TableStyleValue } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { BlockExpression, BlockExpressionScope, BlockValueType, TableDynamicValue } from '~/xun/configuration/types'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
 
 defineOptions({
@@ -39,7 +39,7 @@ const props = defineProps<{
   editor: TableEditorState
 }>()
 
-const setting = defineModel<TableStyleValue<TValue>>({ required: true })
+const setting = defineModel<TableDynamicValue<TValue>>({ required: true })
 
 defineSlots<{
   /**

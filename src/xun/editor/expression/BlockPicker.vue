@@ -8,7 +8,7 @@
         <ValueListHeading v-if="row.kind === 'heading'" :title="row.title" :count="row.count" :open="search === '' ? open.has(row.section) : undefined" @toggle="toggle(row.section)" />
         <ValueListItem v-else :swatch="getSwatch(row.node)" :image="getImage(row.node)" :value="describe(row.node)" :active="search !== '' && row.key === preferred?.key" @pointerdown="startDrag($event, row.node)" @select="emit('select', row.node, $event.detail === 0)">
           <BlockPiece v-if="isBlock(row.node)" :block="row.node" :workspace="props.workspace" :parameters="props.parameters" compact readonly />
-          <BlockSlot v-else :node="row.node" :address="{ parent: null, index: 0 }" :workspace="props.workspace" shape="value" :names="props.names" :parameters="props.parameters" root readonly />
+          <BlockSlot v-else :node="row.node" :address="{ parent: null, index: 0 }" :workspace="props.workspace" shape="value" :value-names="props.valueNames" :parameters="props.parameters" root readonly />
         </ValueListItem>
       </template>
     </ul>
@@ -25,8 +25,8 @@ import { type Rectangle } from '@utils/position'
 import { HEADER_FAMILIES, TABLE_EXPRESSION_CONFIG, type HeaderFamily } from '~/script/expression-config'
 import { fitsType, getBlockCategory, getBlockTitle, getNodeType, hasBlockTitle, isBlock } from '~/xun/configuration/blocks'
 import { copyBlock, createLiteral, isComplete, readLiteral } from '~/xun/configuration/block-expression'
-import type { BlockCategory, BlockExpressionScope, BlockOption, BlockValueType, TableBlock, TableNode } from '~/xun/configuration/types'
-import { createAvailableBlocks } from '~/xun/editor/expression/block-list'
+import type { BlockCategory, BlockExpressionScope, BlockMenuOption, BlockValueType, TableBlock, TableNode } from '~/xun/configuration/types'
+import { createAvailableBlocks } from '~/xun/editor/expression/available-blocks'
 import BlockPiece from '~/xun/editor/expression/BlockPiece.vue'
 import BlockSlot from '~/xun/editor/expression/BlockSlot.vue'
 import { startBlockDrag } from '~/xun/editor/expression/drag'
@@ -46,7 +46,7 @@ type PickerEntry = {
   title: string
 }
 
-type PickerSection = `category:${BlockCategory}` | `topic:${HeaderFamily}`
+type PickerSection = `category:${BlockCategory}` | `family:${HeaderFamily}`
 
 type PickerGroup = {
   section: PickerSection
@@ -82,7 +82,7 @@ const props = defineProps<{
   /**
    * Workspaces a piece can be dragged into, the one it starts with first
    */
-  targets: BlockExpressionWorkspace[]
+  dropWorkspaces: BlockExpressionWorkspace[]
   /**
    * Types that fit, only those are listed
    */
@@ -94,7 +94,7 @@ const props = defineProps<{
   /**
    * Text the search starts with
    */
-  start?: string
+  initialSearch?: string
   /**
    * Leaves out typed values
    */
@@ -106,7 +106,7 @@ const props = defineProps<{
   /**
    * Names offered instead of numbers, like classes
    */
-  names?: BlockOption[] | null
+  valueNames?: BlockMenuOption[] | null
   /**
    * The place is worked out per item of a list
    */
@@ -134,7 +134,7 @@ const emit = defineEmits<{
 
 const localize = useLocalize('tables')
 
-const query = ref(props.start ?? '')
+const query = ref(props.initialSearch ?? '')
 
 const listElement = useTemplateRef('list-ref')
 
@@ -168,8 +168,8 @@ const literals = computed((): PickerEntry[] => {
     nodes.push(createLiteral('color', '#ffa500'))
   }
 
-  if (props.names) {
-    nodes.push(...props.names.filter((name) => name.label.toLowerCase().includes(search.value)).map((name) => createLiteral('number', Number(name.value))))
+  if (props.valueNames) {
+    nodes.push(...props.valueNames.filter((name) => name.label.toLowerCase().includes(search.value)).map((name) => createLiteral('number', Number(name.value))))
   }
 
   if (search.value === '' && fitsType('boolean', props.accepts)) {
@@ -202,15 +202,15 @@ const open = reactive(new Set<PickerSection>(entries.value.length <= SHORT_LIST 
 const rows = computed((): PickerRow[] => {
   const shown = entries.value
   const start = shown.findIndex((entry) => getFamily(entry) !== undefined)
-  const topics = search.value === '' && start !== -1
+  const byFamily = search.value === '' && start !== -1
   const others = shown.filter((entry) => getFamily(entry) === undefined)
   const afterData = others.findIndex((entry, index) => index >= start && entry.category !== 'data')
   const dataEnd = afterData === -1 ? others.length : afterData
-  const ordered = topics ? [...others.slice(0, dataEnd), ...HEADER_FAMILIES.flatMap((family) => shown.filter((entry) => getFamily(entry) === family)), ...others.slice(dataEnd)] : shown
+  const ordered = byFamily ? [...others.slice(0, dataEnd), ...HEADER_FAMILIES.flatMap((family) => shown.filter((entry) => getFamily(entry) === family)), ...others.slice(dataEnd)] : shown
   const groups: PickerGroup[] = []
 
   for (const entry of ordered) {
-    const family = topics ? getFamily(entry) : undefined
+    const family = byFamily ? getFamily(entry) : undefined
     const section = getSection(entry, family)
     const last = groups.at(-1)
 
@@ -260,7 +260,7 @@ function getFamily(entry: PickerEntry) {
 }
 
 function getSection(entry: PickerEntry, family: HeaderFamily | undefined): PickerSection {
-  return family ? `topic:${family}` : `category:${entry.category}`
+  return family ? `family:${family}` : `category:${entry.category}`
 }
 
 const preferred = computed(() => {
@@ -279,7 +279,7 @@ showPage(0)
 
 function startDrag(event: PointerEvent, node: TableNode) {
   if (isBlock(node)) {
-    startBlockDrag(props.targets, event, copyBlock(node), true)
+    startBlockDrag(props.dropWorkspaces, event, copyBlock(node), true)
   }
 }
 

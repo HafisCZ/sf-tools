@@ -1,9 +1,9 @@
 import { globalLocalize } from '@utils/localization'
 import { BLOCKS, getBlockParts, getBlockTitle, getGroupCount, getMenuLabel, isBlock } from '~/xun/configuration/blocks'
 import { getValueNames } from '~/xun/configuration/definitions/data'
-import type { BlockMenuName, BlockOptionMenu } from '~/xun/configuration/definitions/types'
+import type { BlockMenuName, BlockOptionMenuName } from '~/xun/configuration/definitions/types'
 import { getSlotPart } from '~/xun/configuration/block-expression'
-import type { BlockOption, BlockPart, TableBlock, TableLiteral, TableNode, TableVariable } from '~/xun/configuration/types'
+import type { BlockMenuOption, BlockPart, TableBlock, TableLiteral, TableNode, TableVariable } from '~/xun/configuration/types'
 
 export type BlockFormField = {
   label: string
@@ -17,19 +17,19 @@ type BlockFormRow = {
   group?: number
 }
 
-type BlockForm = {
+type BlockFormLayout = {
   title: string
   titleMenu?: BlockMenuName
   rows: BlockFormRow[]
-  add?: string
-  removable: boolean
+  addLabel?: string
+  canRemoveGroups: boolean
 }
 
 export type BlockLine = {
   fields: BlockFormField[]
-  row: number
+  gridRow: number
   group?: number
-  starts: boolean
+  startsRow: boolean
 }
 
 export function capitalize(text: string) {
@@ -41,7 +41,7 @@ export function getOptionLabel(block: TableBlock, name: BlockMenuName, variables
     variables,
     parameters,
     tableType: null,
-    whole: false
+    table: false
   })
 }
 
@@ -57,7 +57,7 @@ function getRow(block: TableBlock, part: BlockPart, titleMenu: BlockMenuName | u
   return undefined
 }
 
-export function getBlockForm(block: TableBlock, variables: TableVariable[]): BlockForm | undefined {
+export function getBlockForm(block: TableBlock, variables: TableVariable[]): BlockFormLayout | undefined {
   const definition = BLOCKS[block.type]
   const parts = getBlockParts(block, variables)
   if (!parts.some((part) => part.kind === 'slot' || part.kind === 'add')) return undefined
@@ -89,14 +89,14 @@ export function getBlockForm(block: TableBlock, variables: TableVariable[]): Blo
   const ordered = definition.form?.order?.map((index) => lead[index]) ?? lead
   const rows = [...ordered, ...groups, ...tail]
 
-  if (rows.length === 0 && !definition.entries) return undefined
+  if (rows.length === 0 && !definition.group) return undefined
 
   return {
     title: titleMenu && titleMenu !== 'type' ? getOptionLabel(block, titleMenu, variables, null) : getBlockTitle(block.type),
     titleMenu,
     rows,
-    add: definition.entries && globalLocalize(`tables.blocks.${block.type}.add`),
-    removable: getGroupCount(block, variables) > (definition.entries?.minimum ?? 0)
+    addLabel: definition.group && globalLocalize(`tables.blocks.${block.type}.add`),
+    canRemoveGroups: getGroupCount(block, variables) > (definition.group?.minimum ?? 0)
   }
 }
 
@@ -129,9 +129,9 @@ const LINE_LENGTH = 68
 export function isForm(node: TableNode, variables: TableVariable[]): boolean {
   if (!isBlock(node) || !getBlockForm(node, variables)) return false
 
-  const entries = BLOCKS[node.type].entries
+  const group = BLOCKS[node.type].group
 
-  return isAlwaysForm(node) || (!!entries && getGroupCount(node, variables) > entries.initial) || node.slots.some((child) => isForm(child, variables)) || getLength(node, variables) > LINE_LENGTH
+  return isAlwaysForm(node) || (!!group && getGroupCount(node, variables) > group.initial) || node.slots.some((child) => isForm(child, variables)) || getLength(node, variables) > LINE_LENGTH
 }
 
 export function getFormLines(block: TableBlock, variables: TableVariable[]): BlockLine[] {
@@ -144,12 +144,12 @@ export function getFormLines(block: TableBlock, variables: TableVariable[]): Blo
   for (const row of form.rows) {
     const fields = row.fields.some(isBig) ? row.fields.map((field) => [{ ...field, label: capitalize(field.label) }]) : [row.fields]
 
-    fields.forEach((entries, index) => {
+    fields.forEach((lineFields, index) => {
       lines.push({
-        fields: entries,
-        row: lines.length + 2,
+        fields: lineFields,
+        gridRow: lines.length + 2,
         group: row.group,
-        starts: index === 0
+        startsRow: index === 0
       })
     })
   }
@@ -172,13 +172,13 @@ export function getSlotShape(block: TableBlock, index: number, variables: TableV
   return accepts[0] === 'boolean' ? 'condition' : accepts[0] === 'array' ? 'array' : 'value'
 }
 
-export function getSlotNames(block: TableBlock, index: number) {
+export function getSlotValueNames(block: TableBlock, index: number) {
   if (BLOCKS[block.type].family !== 'comparison') return null
 
   const other = block.slots[1 - index] ?? null
   if (!isBlock(other)) return null
 
-  for (const name of Object.keys(BLOCKS[other.type].menus ?? {}) as BlockOptionMenu[]) {
+  for (const name of Object.keys(BLOCKS[other.type].menus ?? {}) as BlockOptionMenuName[]) {
     const value = other.options[name]
     const names = value ? getValueNames(value) : null
 
@@ -188,7 +188,7 @@ export function getSlotNames(block: TableBlock, index: number) {
   return null
 }
 
-export function getLiteralLabel(node: TableLiteral, names?: BlockOption[] | null) {
+export function getLiteralLabel(node: TableLiteral, names?: BlockMenuOption[] | null) {
   const value = node.value
 
   if (typeof value === 'boolean') {

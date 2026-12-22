@@ -7,7 +7,7 @@
       </template>
     </TableEditor>
     <TableView v-else-if="table" :ref="setView" :configuration="table.configuration" :data="props.data" :query="props.query" @open="emit('open', $event)" @menu="openMenu" />
-    <EntityMenu ref="menu-ref" copy @scans="emit('scans', $event)" />
+    <EntityMenu ref="menu-ref" show-copy @show-scans="emit('show-scans', $event)" />
   </div>
 </template>
 
@@ -17,7 +17,7 @@ import SFButton from '@library/SFButton.vue'
 import { useLocalize } from '@utils/localization'
 import { type Rectangle } from '@utils/position'
 import EntityMenu from '~/pages/tables/components/EntityMenu.vue'
-import type { TableWorkspaceState } from '~/pages/tables/table-workspace'
+import type { TableWorkspace } from '~/pages/tables/table-workspace'
 import { type TableArray, type TableEntry } from '~/script/table'
 import type { TableConfiguration } from '~/xun/configuration/types'
 import TableEditor from '~/xun/editor/TableEditor.vue'
@@ -32,7 +32,7 @@ const props = defineProps<{
   /**
    * The tables of the page, the open one is drawn or edited
    */
-  workspace: TableWorkspaceState
+  workspace: TableWorkspace
   /**
    * Rows of the table
    */
@@ -51,7 +51,7 @@ const emit = defineEmits<{
   /**
    * Show scans was picked in a row's menu, with the search that finds the guild or player
    */
-  scans: [search: string]
+  'show-scans': [search: string]
 }>()
 
 const localize = useLocalize('tables')

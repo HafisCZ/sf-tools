@@ -57,7 +57,7 @@ export const CELL_BLOCKS: Record<CellBlockId, BlockDefinition> = {
     output: 'number',
     parts: [word('row_index')],
     available: function (place) {
-      return place.scope.player || place.scope.parameters !== null
+      return place.scope.row || place.scope.parameters !== null
     },
     compile: function () {
       return '(row_index + 1)'

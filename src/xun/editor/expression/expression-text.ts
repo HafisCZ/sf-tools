@@ -2,8 +2,8 @@ import { BLOCKS, getBlockCategory, getGroupCount, getGroupRange, isBlock } from 
 import { closed, PRECEDENCE, range } from '~/xun/configuration/definitions/templates'
 import type { BlockId, ScriptPrecedence, ScriptTemplate } from '~/xun/configuration/definitions/types'
 import { getSlotPart } from '~/xun/configuration/block-expression'
-import type { BlockCategory, BlockExpression, BlockOption, TableBlock, TableNode, TableVariable } from '~/xun/configuration/types'
-import { capitalize, getBlockLabel, getLiteralLabel, getSlotNames } from './forms'
+import type { BlockCategory, BlockExpression, BlockMenuOption, TableBlock, TableNode, TableVariable } from '~/xun/configuration/types'
+import { capitalize, getBlockLabel, getLiteralLabel, getSlotValueNames } from './forms'
 
 export type ScriptToken = {
   text: string
@@ -13,7 +13,10 @@ export type ScriptToken = {
 
 export type SimpleValue = {
   label: string
-  name: string
+  /**
+   * Name a new column gets when it shows this value
+   */
+  columnName: string
   category: BlockCategory
 }
 
@@ -30,7 +33,7 @@ export function getSimpleValue(node: TableNode, variables: TableVariable[]): Sim
 
   return {
     label,
-    name: BLOCKS[node.type].alias ?? label,
+    columnName: BLOCKS[node.type].alias ?? label,
     category: getBlockCategory(node.type)
   }
 }
@@ -50,7 +53,7 @@ function getTemplate(block: TableBlock, variables: TableVariable[], parameters: 
       parameters,
       depth,
       groups: getGroupCount(block, variables),
-      entriesStart: getGroupRange(block, 0, variables).start
+      groupStart: getGroupRange(block, 0, variables).start
     })
   }
 
@@ -63,13 +66,13 @@ function getTemplate(block: TableBlock, variables: TableVariable[], parameters: 
   )
 }
 
-export function getScriptTokens(node: TableNode, variables: TableVariable[], parameters: string[] | null, precedence: ScriptPrecedence = PRECEDENCE.lowest, depth = 0, names?: BlockOption[] | null): ScriptToken[] {
+export function getScriptTokens(node: TableNode, variables: TableVariable[], parameters: string[] | null, precedence: ScriptPrecedence = PRECEDENCE.lowest, depth = 0, valueNames?: BlockMenuOption[] | null): ScriptToken[] {
   if (node === null) {
     return []
   } else if (!isBlock(node)) {
     return [
       {
-        text: node.kind === 'text' ? `'${node.value}'` : getLiteralLabel(node, names),
+        text: node.kind === 'text' ? `'${node.value}'` : getLiteralLabel(node, valueNames),
         color: node.kind === 'color' ? String(node.value) : undefined
       }
     ]
@@ -93,7 +96,7 @@ export function getScriptTokens(node: TableNode, variables: TableVariable[], par
     }
 
     const inner = getSlotPart(node, index, variables)?.loop ? depth + 1 : depth
-    const written = getScriptTokens(child, variables, parameters, template.slots?.[index] ?? PRECEDENCE.lowest, inner, getSlotNames(node, index))
+    const written = getScriptTokens(child, variables, parameters, template.slots?.[index] ?? PRECEDENCE.lowest, inner, getSlotValueNames(node, index))
 
     return part.startsWith('%') ? [...written, { text: ' - 1', category }] : written
   })

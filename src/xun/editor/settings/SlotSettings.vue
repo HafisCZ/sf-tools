@@ -1,6 +1,6 @@
 <template>
   <SettingsRow :label="localize('shows')">
-    <BlockExpressionField v-model="shown" :fixed="!isPicked" :options="kindOptions" :label="localize('shows')" :accepts="['any']" :scope="props.scope" :editor="props.editor" @option="setKind">
+    <BlockExpressionField v-model="textExpression" :fixed="!isExpression" :options="kindOptions" :label="localize('shows')" :accepts="['any']" :scope="props.scope" :editor="props.editor" @option="setKind">
       <template #fixed="{ open }">
         <SFButton variant="ghost" block class="min-h-8.5! min-w-0 justify-start! gap-2! overflow-hidden border-line! bg-page! py-1.5! pr-9! pl-3! text-sm! font-normal!" :aria-label="localize('shows')" aria-haspopup="listbox" @click="open">
           <span v-if="content.kind === 'value' && ownValue" class="min-w-0 truncate" :style="{ color: getCategoryColor(ownValue.category) }">{{ ownValue.label }}</span>
@@ -12,7 +12,7 @@
       </template>
     </BlockExpressionField>
   </SettingsRow>
-  <SettingsRow v-if="content.kind === 'text' && !isPicked" :label="localize('text')">
+  <SettingsRow v-if="content.kind === 'text' && !isExpression" :label="localize('text')">
     <SFInput v-model="textValue" size="sm" :aria-label="localize('text')" />
   </SettingsRow>
   <template v-else-if="content.kind === 'image'">
@@ -46,9 +46,9 @@ import { useModelField } from '@utils/vue'
 import { createBlockExpression } from '~/xun/configuration/block-expression'
 import { getCategoryColor } from '~/xun/configuration/definitions/categories'
 import type { BlockExpression, BlockExpressionScope, TableSlotContent, TableSlotKind } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
-import { getSimpleValue } from '~/xun/editor/expression/preview'
+import { getSimpleValue } from '~/xun/editor/expression/expression-text'
 import NumberInput from '~/xun/editor/inputs/NumberInput.vue'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
 import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
@@ -110,22 +110,22 @@ function resetImageSize() {
   }
 }
 
-const isPicked = computed(() => content.value.kind === 'text' && content.value.text.dynamic)
+const isExpression = computed(() => content.value.kind === 'text' && content.value.text.dynamic)
 
 const ownValue = computed(() => (props.valueExpression ? getSimpleValue(props.valueExpression.root, props.editor.variables.value) : undefined))
 
-const shown = computed({
+const textExpression = computed({
   get: () => content.value.text.expression,
   set: (expression: BlockExpression) => {
-    const picked = expression.root !== null
+    const hasExpression = expression.root !== null
 
     content.value = {
       ...content.value,
-      kind: picked || (isPicked.value && props.valueLabel === undefined) ? 'text' : isPicked.value ? 'value' : content.value.kind,
+      kind: hasExpression || (isExpression.value && props.valueLabel === undefined) ? 'text' : isExpression.value ? 'value' : content.value.kind,
       text: {
         ...content.value.text,
         expression,
-        dynamic: picked
+        dynamic: hasExpression
       }
     }
   }
@@ -173,7 +173,7 @@ const kindOptions = computed((): ValuePickerOption[] =>
         label,
         icon: KIND_ICONS[kind],
         description: kind === 'value' ? (ownValue.value?.label ?? '') : localize(`${kind}_hint`),
-        active: !isPicked.value && content.value.kind === kind
+        active: !isExpression.value && content.value.kind === kind
       }
     ]
   })

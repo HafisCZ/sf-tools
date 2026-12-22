@@ -1,6 +1,6 @@
 import { getCSSColor } from '@utils/colors'
 import { Constants } from '~/script/constants'
-import { call, callBlock, closed, entries, family, getObjectScript, menu, slot, toObject, word } from './templates'
+import { call, callBlock, closed, family, getObjectScript, groups, menu, slot, toObject, word } from './templates'
 import type { BlockDefinition, ColorBlockId } from './types'
 
 const COLOR_MODEL: Omit<BlockDefinition, 'parts' | 'compile'> = {
@@ -39,8 +39,8 @@ export const COLOR_BLOCKS: Record<ColorBlockId, BlockDefinition> = {
   },
   gradient: {
     output: 'color',
-    parts: [word('gradient'), slot('number', 'value'), entries()],
-    entries: {
+    parts: [word('gradient'), slot('number', 'value'), groups()],
+    group: {
       parts: [slot('number', 'at'), slot('color')],
       initial: 2,
       minimum: 2
@@ -53,7 +53,7 @@ export const COLOR_BLOCKS: Record<ColorBlockId, BlockDefinition> = {
       return call('gradient', toObject(args.slice(1)), args[0])
     },
     script: function (_, context) {
-      return closed(`gradient(${getObjectScript(context.entriesStart, context.groups)}, $0)`)
+      return closed(`gradient(${getObjectScript(context.groupStart, context.groups)}, $0)`)
     }
   },
   rgb: {
@@ -84,8 +84,8 @@ export const COLOR_BLOCKS: Record<ColorBlockId, BlockDefinition> = {
   },
   lingradient: {
     output: 'color',
-    parts: [word('linear_gradient'), slot('number', 'angle'), entries()],
-    entries: {
+    parts: [word('linear_gradient'), slot('number', 'angle'), groups()],
+    group: {
       parts: [slot('color'), slot('number', 'width')],
       initial: 2,
       minimum: 2

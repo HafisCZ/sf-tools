@@ -61,7 +61,7 @@ export type BlockValueType = 'number' | 'text' | 'boolean' | 'color' | 'image' |
 
 export type BlockCategory = 'literal' | 'local' | 'data' | 'cell' | 'variable' | 'math' | 'condition' | 'branch' | 'text' | 'color' | 'array' | 'other'
 
-export type BlockOption = {
+export type BlockMenuOption = {
   value: string
   label: string
   /**
@@ -69,7 +69,7 @@ export type BlockOption = {
    */
   color?: string
   /**
-   * Topic of a game value, the list groups the choices under it
+   * Family of a game value, the list groups the choices under it
    */
   family?: HeaderFamily
 }
@@ -91,7 +91,7 @@ export type BlockPart =
       accepts: BlockValueType[]
       label: string
       loop: boolean
-      named: boolean
+      hasLocal: boolean
       optional: boolean
     }
   | {
@@ -103,11 +103,17 @@ export type BlockPart =
     }
 
 export type BlockExpressionScope = {
-  player: boolean
+  /**
+   * Runs once per row, with the row's entity as current
+   */
+  row: boolean
   value: boolean
   repeat: boolean
   change: boolean
-  players: boolean
+  /**
+   * Runs once for the whole table, with its rows as this
+   */
+  table: boolean
   unfiltered: boolean
   parameters: string[] | null
   /**
@@ -116,7 +122,7 @@ export type BlockExpressionScope = {
   slot: TableSlotItem | null
 }
 
-export type TableStyleValue<TValue> = {
+export type TableDynamicValue<TValue> = {
   value: TValue
   expression: BlockExpression
   dynamic: boolean
@@ -143,7 +149,7 @@ export type TableWeight = 'regular' | 'bold'
 export type TableSlant = 'upright' | 'italic'
 
 export type TableTextStyle = {
-  foreground: TableStyleValue<string | null>
+  foreground: TableDynamicValue<string | null>
   font: string | null
   fontSize: number | null
   weight: TableWeight | null
@@ -169,8 +175,8 @@ export type TableSlotKind = 'value' | 'text' | 'image'
 
 export type TableSlotContent = {
   kind: TableSlotKind
-  text: TableStyleValue<string>
-  image: TableStyleValue<string | null>
+  text: TableDynamicValue<string>
+  image: TableDynamicValue<string | null>
   /**
    * How an image takes its place: its own width and height, the whole image inside the place, or the place filled and the rest cut off
    */
@@ -181,7 +187,7 @@ export type TableSlotContent = {
   /**
    * Only used while the slot shows a value
    */
-  format: TableStyleValue<TableFormat | null>
+  format: TableDynamicValue<TableFormat | null>
   /**
    * Only used while the slot shows a value
    */
@@ -192,7 +198,7 @@ export type TableWrap = 'grow' | 'wrap' | 'cut'
 
 export type TablePart = {
   layout: Grid<TableSlotContent>
-  background: TableStyleValue<string | null>
+  background: TableDynamicValue<string | null>
   wrap: TableWrap
 }
 
@@ -209,7 +215,7 @@ export type TableChangePosition = 'inline' | 'below'
 
 export type TableChange = {
   shown: boolean
-  format: TableStyleValue<TableFormat | null>
+  format: TableDynamicValue<TableFormat | null>
   position: TableChangePosition
   brackets: boolean
   /**
@@ -217,14 +223,14 @@ export type TableChange = {
    */
   inverted: boolean | null
   showZero: boolean
-  background: TableStyleValue<string | null>
+  background: TableDynamicValue<string | null>
   style: TableTextStyle
 }
 
 export type TableColumn = {
   id: number
   value: BlockExpression
-  name: TableStyleValue<string>
+  name: TableDynamicValue<string>
   sort: BlockExpression
   condition: BlockExpression
   repeat: TableRepeat
@@ -250,12 +256,12 @@ export type TableSection = {
 }
 
 export type TableLayer = TableTextStyle & {
-  background: TableStyleValue<string | null>
-  rowHeight: TableStyleValue<number | null>
+  background: TableDynamicValue<string | null>
+  rowHeight: TableDynamicValue<number | null>
   borders: TableBorders
 }
 
-export type TableVariableKind = 'player' | 'table' | 'all' | 'constant' | 'function'
+export type TableVariableKind = 'row' | 'table' | 'all' | 'constant' | 'function'
 
 export type TableVariable = {
   id: number
@@ -275,7 +281,7 @@ export type TableSortLevel = {
   descending: boolean
 }
 
-export type TableRows = {
+export type TableRowSettings = {
   sort: TableSortLevel[]
   entityFilter: BlockExpression
   limit: number | null
@@ -284,13 +290,18 @@ export type TableRows = {
 
 export type TableWidthPolicy = 'grow' | 'fixed'
 
+/**
+ * Row of the table with its own layer in the settings
+ */
+export type TableRowKind = 'cells' | 'headings' | 'sections'
+
 export type TableSettings = {
-  rows: TableRows
-  widths: TableWidthPolicy
-  stickyHeaders: boolean
+  rows: TableRowSettings
+  widthPolicy: TableWidthPolicy
+  stickyHeadings: boolean
   table: TableLayer
   cells: TableLayer
-  headers: TableLayer
+  headings: TableLayer
   sections: TableLayer
 }
 
@@ -309,16 +320,16 @@ export type TableSummaryCell = {
   /**
    * Column the cell sits under
    */
-  column: number
+  columnId: number
   shows: TableSummaryShows
   text: string
   formula: BlockExpression
   /**
    * Format of the result, the format of the column's value when not set
    */
-  format: TableStyleValue<TableFormat | null>
+  format: TableDynamicValue<TableFormat | null>
   style: TableTextStyle
-  background: TableStyleValue<string | null>
+  background: TableDynamicValue<string | null>
 }
 
 /**
@@ -326,11 +337,11 @@ export type TableSummaryCell = {
  */
 export type TableSummary = {
   id: number
-  name: TableStyleValue<string>
+  name: TableDynamicValue<string>
   /**
    * Column whose cell shows the name of the row
    */
-  nameColumn: number | null
+  nameColumnId: number | null
   /**
    * What every cell shows unless the cell says otherwise
    */
@@ -372,7 +383,7 @@ export type TableBox = TableSlotContent &
   GridArea & {
     type: 'box'
     id: number
-    background: TableStyleValue<string | null>
+    background: TableDynamicValue<string | null>
     /**
      * Only the top, right, bottom and left lines are used
      */
@@ -415,14 +426,14 @@ export type TablePage = {
    */
   boxes: TableBox[]
   tables: TableContent[]
-  background: TableStyleValue<string | null>
+  background: TableDynamicValue<string | null>
   padding: TableSides
   columnGap: number
   rowGap: number
   /**
    * Height of the rows added later
    */
-  rowHeight: number
+  newRowHeight: number
 }
 
 export type TableConfiguration = {
@@ -433,7 +444,7 @@ export type TableConfiguration = {
   name: string
   description: string
   /**
-   * Shared by every band of the page
+   * Shared by every table and box of the page
    */
   variables: TableVariable[]
   page: TablePage

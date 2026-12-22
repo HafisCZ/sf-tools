@@ -1,5 +1,5 @@
 import type { BlockValueType } from '~/xun/configuration/types'
-import { callBlock, entries, family, infix, joinSlots, loop, nameField, optional, pairs, PRECEDENCE, range, slot, word } from './templates'
+import { callBlock, family, groups, infix, joinSlots, loop, nameField, optional, pairs, PRECEDENCE, range, slot, word } from './templates'
 import type { BlockDefinition, BranchBlockId, ComparisonBlockId, ConditionBlockId, LogicBlockId, ScriptOperator } from './types'
 
 const COMPARISONS: Record<ComparisonBlockId, string> = {
@@ -49,8 +49,8 @@ function logic(type: LogicBlockId): BlockDefinition {
   return {
     family: 'logic',
     output: 'boolean',
-    parts: [entries()],
-    entries: {
+    parts: [groups()],
+    group: {
       parts: [slot('boolean', '#')],
       between: [family()],
       initial: 2,
@@ -147,8 +147,8 @@ export const BRANCH_BLOCKS: Record<BranchBlockId, BlockDefinition> = {
 
       return types.size === 1 ? [...types][0] : 'any'
     },
-    parts: [entries(), word('otherwise'), optional('any', 'otherwise')],
-    entries: {
+    parts: [groups(), word('otherwise'), optional('any', 'otherwise')],
+    group: {
       parts: [word('when', 'or_when'), slot('boolean', 'when', 'or_when'), word('then'), slot('any', 'then')],
       initial: 1,
       minimum: 1

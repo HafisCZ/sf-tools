@@ -32,7 +32,7 @@ type ExampleScan = {
 /**
  * Identifier of the invented example data
  */
-export const EXAMPLE = 'example'
+export const EXAMPLE_IDENTIFIER = 'example'
 
 export function getIdentifierOptions(type: TableType): SelectOption[] {
   if (type === 'players' || type === 'guilds') return []
@@ -47,7 +47,7 @@ export function getIdentifierOptions(type: TableType): SelectOption[] {
 }
 
 export function getTimestampOptions(type: TableType, identifier: string): SelectOption<number>[] {
-  if (identifier === EXAMPLE) return []
+  if (identifier === EXAMPLE_IDENTIFIER) return []
 
   switch (type) {
     case 'guild':
@@ -86,7 +86,7 @@ const EVERY_ROW: ListFilter = {
 }
 
 export function createEntries(type: TableType, source: TableSource, filter = EVERY_ROW): TableArray {
-  if (source.identifier === EXAMPLE) return getExampleEntries(type)
+  if (source.identifier === EXAMPLE_IDENTIFIER) return getExampleEntries(type)
 
   switch (type) {
     case 'guild':
@@ -115,7 +115,7 @@ function createGuildEntries(source: TableSource) {
     const player = DatabaseManager.getPlayer(member.LinkId as string, source.timestamp)
 
     if (player) {
-      entries.add(player, getReference(player, source.reference))
+      entries.add(player, getComparePlayer(player, source.reference))
     }
   }
 
@@ -128,7 +128,7 @@ export function getGuildSimulatorData(identifier: string, timestamp: number) {
   return members.flatMap((member) => DatabaseManager.getPlayer(member.LinkId as string, timestamp) ?? []).map((player) => ModelUtils.toSimulatorData(player))
 }
 
-function getReference(player: PlayerModel, reference: number) {
+function getComparePlayer(player: PlayerModel, reference: number) {
   const exact = DatabaseManager.getPlayer(player.LinkId, reference)
   if (exact) return exact
 

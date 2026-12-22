@@ -19,7 +19,7 @@ import SFSelect from '@library/SFSelect.vue'
 import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import type { TableVariable, TableVariableKind } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import ParameterList from '~/xun/editor/expression/ParameterList.vue'
 import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
 
@@ -40,7 +40,7 @@ const props = defineProps<{
 
 const localize = useLocalize('tables')
 
-const KINDS: TableVariableKind[] = ['player', 'table', 'all', 'constant', 'function']
+const KINDS: TableVariableKind[] = ['row', 'table', 'all', 'constant', 'function']
 
 const kindOptions = computed((): SelectOption<TableVariableKind>[] => KINDS.map((value) => ({ value, label: localize(`kind_${value}`), description: localize(`kind_${value}_description`) })))
 

@@ -9,8 +9,8 @@
 import { computed } from 'vue'
 import { getWordColor } from '~/xun/configuration/definitions/categories'
 import type { TableNode } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
-import { getScriptTokens } from '~/xun/editor/expression/preview'
+import type { TableEditorState } from '~/xun/editor/editor-state'
+import { getScriptTokens } from '~/xun/editor/expression/expression-text'
 
 defineOptions({
   name: 'ScriptText'

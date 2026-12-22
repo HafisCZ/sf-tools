@@ -39,7 +39,7 @@ import SFIcon from '@library/SFIcon.vue'
 import { useLocalize } from '@utils/localization'
 import { createBlockExpression } from '~/xun/configuration/block-expression'
 import type { TableVariable, TableVariableKind } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import { describeValue } from '~/xun/editor/expression/forms'
 import ScriptText from '~/xun/editor/expression/ScriptText.vue'
 import { getVariableScope, NO_SCOPE } from '~/xun/editor/expression/workspace'
@@ -130,7 +130,7 @@ function add() {
     ...variables.value,
     {
       id,
-      kind: 'player',
+      kind: 'row',
       name: getFreeName(),
       parameters: [],
       expression: createBlockExpression()

@@ -6,12 +6,12 @@
       </SFButton>
     </SFTooltip>
     <SFTooltip :content="localize.global('general.copy_image')">
-      <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.copy_image')" :disabled="props.disabled || (isCopying && 'loading')" @click="copy">
+      <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.copy_image')" :disabled="props.disabled || (isCopyingImage && 'loading')" @click="copyImage">
         <SFIcon name="file-image" badge="copy-solid" />
       </SFButton>
     </SFTooltip>
     <SFTooltip :content="localize.global('general.save_image')">
-      <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.save_image')" :disabled="props.disabled || (isSaving && 'loading')" @click="save">
+      <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('general.save_image')" :disabled="props.disabled || (isSavingImage && 'loading')" @click="saveImage">
         <SFIcon name="file-image" badge="arrow-down" />
       </SFButton>
     </SFTooltip>
@@ -27,17 +27,17 @@ import { useLocalize } from '@utils/localization'
 import { useSuccessToast } from '@utils/toasts'
 import { useSubmit } from '@utils/utils'
 import { Exporter } from '~/core/exporter'
-import type { TableWorkspaceState } from '~/pages/tables/table-workspace'
+import type { TableWorkspace } from '~/pages/tables/table-workspace'
 
 defineOptions({
-  name: 'TableActions'
+  name: 'TableButtons'
 })
 
 const props = defineProps<{
   /**
    * The tables of the page, the buttons act on the open one
    */
-  workspace: TableWorkspaceState
+  workspace: TableWorkspace
   /**
    * Shows the buttons but does not let them be used
    */
@@ -50,14 +50,14 @@ const workspace = props.workspace
 
 const table = computed(() => workspace.table.value)
 
-const { submit: save, isSubmitting: isSaving } = useSubmit(async () => {
+const { submit: saveImage, isSubmitting: isSavingImage } = useSubmit(async () => {
   const view = workspace.view.value
   if (!view) return
 
   Exporter.download(`table_${Date.now()}.png`, await view.toImage())
 })
 
-const { submit: copy, isSubmitting: isCopying } = useSubmit(async () => {
+const { submit: copyImage, isSubmitting: isCopyingImage } = useSubmit(async () => {
   const view = workspace.view.value
   if (!view) return
 

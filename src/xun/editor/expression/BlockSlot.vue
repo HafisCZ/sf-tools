@@ -1,7 +1,7 @@
 <template>
   <span
     class="inline-flex shrink-0 text-[13px] leading-4.5"
-    :class="[props.shape === 'condition' ? 'rounded-[14px]' : props.shape === 'array' ? 'rounded-xs' : 'rounded', { 'w-full': props.wide && !isBlock(props.node), 'ring-2 ring-blue-500/60': fits, 'bg-blue-500/30 ring-blue-500!': hovered }]"
+    :class="[props.shape === 'condition' ? 'rounded-[14px]' : props.shape === 'array' ? 'rounded-xs' : 'rounded', { 'w-full': props.wide && !isBlock(props.node), 'ring-2 ring-blue-500/60': fits, 'bg-blue-500/30 ring-blue-500!': isDropSlot }]"
     :data-expression-slot="props.readonly ? undefined : props.address.index"
     :data-expression-parent="props.readonly ? undefined : (props.address.parent ?? '')"
   >
@@ -16,7 +16,9 @@
       :class="[SHAPE_CLASSES[props.shape], props.wide ? WIDE_CLASSES[props.shape] : props.root && !props.node ? 'h-7 min-w-34' : INLINE_CLASSES[props.shape], { 'pl-2': color }]"
     >
       <SFColor v-if="color" v-model="color" compact class="size-3! min-h-0! rounded-xs! border-0! [&>span]:size-3! [&>span]:rounded-xs!" :aria-label="text" @pointerdown.stop />
-      <SFButton variant="ghost" class="h-full min-h-0! flex-1 rounded-[inherit]! border-0! bg-transparent! px-2! py-0! leading-4.5! font-normal! text-white!" :class="{ 'justify-start!': props.wide, 'pl-1!': color }" :aria-label="text || localize('empty_slot')" aria-haspopup="menu" @click="pick">{{ text }}</SFButton>
+      <SFButton variant="ghost" class="h-full min-h-0! flex-1 rounded-[inherit]! border-0! bg-transparent! px-2! py-0! leading-4.5! font-normal! text-white!" :class="{ 'justify-start!': props.wide, 'pl-1!': color }" :aria-label="text || localize('empty_slot')" aria-haspopup="menu" @click="openPicker">{{
+        text
+      }}</SFButton>
     </span>
   </span>
 </template>
@@ -28,7 +30,7 @@ import SFColor from '@library/SFColor.vue'
 import { useLocalize } from '@utils/localization'
 import { isBlock } from '~/xun/configuration/blocks'
 import { createLiteral, type SlotAddress } from '~/xun/configuration/block-expression'
-import type { BlockOption, TableNode } from '~/xun/configuration/types'
+import type { BlockMenuOption, TableNode } from '~/xun/configuration/types'
 import BlockPiece from '~/xun/editor/expression/BlockPiece.vue'
 import { getLiteralLabel } from '~/xun/editor/expression/forms'
 import type { BlockExpressionWorkspace } from '~/xun/editor/expression/workspace'
@@ -57,7 +59,7 @@ const props = defineProps<{
   /**
    * Names the numbers in this slot stand for, like classes
    */
-  names?: BlockOption[] | null
+  valueNames?: BlockMenuOption[] | null
   /**
    * A slot on its own instead of inside a block, like the value of the whole field or a value in the block picker
    */
@@ -104,7 +106,7 @@ const localize = useLocalize('tables')
 
 const fits = computed(() => !props.readonly && props.workspace.canDrop(props.address))
 
-const hovered = computed(() => !props.readonly && props.workspace.hovered.value?.parent === props.address.parent && props.workspace.hovered.value.index === props.address.index)
+const isDropSlot = computed(() => !props.readonly && props.workspace.dropAddress.value?.parent === props.address.parent && props.workspace.dropAddress.value.index === props.address.index)
 
 const color = computed({
   get: () => (!isBlock(props.node) && props.node?.kind === 'color' ? String(props.node.value) : null),
@@ -115,13 +117,13 @@ const color = computed({
   }
 })
 
-const text = computed(() => (isBlock(props.node) || props.node === null ? '' : getLiteralLabel(props.node, props.names)))
+const text = computed(() => (isBlock(props.node) || props.node === null ? '' : getLiteralLabel(props.node, props.valueNames)))
 
-function pick(event: MouseEvent) {
+function openPicker(event: MouseEvent) {
   props.workspace.openPicker({
     mode: 'fill',
     address: props.address,
-    names: props.names ?? null,
+    valueNames: props.valueNames ?? null,
     anchor: (event.currentTarget as HTMLElement).getBoundingClientRect()
   })
 }

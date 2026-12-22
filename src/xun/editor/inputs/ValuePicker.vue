@@ -46,12 +46,12 @@ import { HEADER_FAMILIES, TABLE_EXPRESSION_CONFIG, type HeaderFamily } from '~/s
 import { fitsType, getBlockCategory, getNodeType, isBlock } from '~/xun/configuration/blocks'
 import { getCategoryColor } from '~/xun/configuration/definitions/categories'
 import type { BlockCategory, BlockExpressionScope, BlockValueType, TableBlock, TableNode } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
-import { createAvailableBlocks } from '~/xun/editor/expression/block-list'
+import type { TableEditorState } from '~/xun/editor/editor-state'
+import { createAvailableBlocks } from '~/xun/editor/expression/available-blocks'
 import ValueListHeading from '~/xun/editor/inputs/ValueListHeading.vue'
 import ValueListItem from '~/xun/editor/inputs/ValueListItem.vue'
 import { describeValue } from '~/xun/editor/expression/forms'
-import { getSimpleValue, isSimpleValue } from '~/xun/editor/expression/preview'
+import { getSimpleValue, isSimpleValue } from '~/xun/editor/expression/expression-text'
 import type { ValuePickerOption } from '~/xun/editor/types'
 
 type ValueSection = 'table' | 'colors' | HeaderFamily
@@ -194,7 +194,7 @@ function isCurrent(block: TableBlock) {
 }
 
 function describe(block: TableBlock) {
-  return describeValue(props.editor.evaluate(block, props.scope, props.editor.player.value))
+  return describeValue(props.editor.evaluate(block, props.scope, props.editor.previewRow.value))
 }
 
 function selectFirst() {

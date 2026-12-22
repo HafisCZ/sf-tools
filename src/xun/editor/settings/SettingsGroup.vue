@@ -25,7 +25,7 @@ import SFButton from '@library/SFButton.vue'
 import SFHeading from '@library/SFHeading.vue'
 import SFIcon from '@library/SFIcon.vue'
 import SFSwitch from '@library/SFSwitch.vue'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 
 defineOptions({
   name: 'SettingsGroup'

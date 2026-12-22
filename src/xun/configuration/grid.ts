@@ -90,7 +90,7 @@ export function removeSlot<TContent>(grid: Grid<TContent>, id: number, create: (
 
   grid.slots = grid.slots.filter((candidate) => candidate.id !== id)
 
-  const taker = takeRoom(grid, slot)
+  const taker = growNeighbors(grid, slot)
   if (!taker) {
     grid.slots.push({
       ...slot,
@@ -102,7 +102,7 @@ export function removeSlot<TContent>(grid: Grid<TContent>, id: number, create: (
   for (const axis of ['column', 'row'] as const) {
     const removed = taker ? Array.from({ length: slot[`${axis}s`] }, (_, offset) => slot[axis] + offset) : []
 
-    foldTracks(grid, axis, new Set(removed))
+    removeUnusedTracks(grid, axis, new Set(removed))
   }
 
   return taker?.id ?? grid.slots[grid.slots.length - 1].id
@@ -148,7 +148,7 @@ export function addTrack<TContent>(grid: Grid<TContent>, axis: GridAxis, index: 
   return added.sort((a, b) => a[across] - b[across]).at(0)?.id
 }
 
-export function addWholeLine<TContent>(grid: Grid<TContent>, side: GridSide, create: () => TContent) {
+export function addSpanningSlot<TContent>(grid: Grid<TContent>, side: GridSide, create: () => TContent) {
   const axis: GridAxis = side === 'left' || side === 'right' ? 'column' : 'row'
   const before = side === 'left' || side === 'top'
   const index = before ? 0 : grid[`${axis}s`].length
@@ -234,13 +234,13 @@ export function mergeSlots<TContent>(grid: Grid<TContent>, ids: number[]) {
   grid.slots = grid.slots.filter((slot) => slot === kept || !slots.includes(slot))
 
   for (const axis of ['column', 'row'] as const) {
-    foldTracks(grid, axis)
+    removeUnusedTracks(grid, axis)
   }
 
   return kept.id
 }
 
-function takeRoom<TContent>(grid: Grid<TContent>, place: GridSlot<TContent>) {
+function growNeighbors<TContent>(grid: Grid<TContent>, place: GridSlot<TContent>) {
   const sameRows = (slot: GridSlot<TContent>) => slot.row === place.row && slot.rows === place.rows
   const sameColumns = (slot: GridSlot<TContent>) => slot.column === place.column && slot.columns === place.columns
 
@@ -295,7 +295,7 @@ function getSlotsBeside<TContent>(grid: Grid<TContent>, place: GridSlot<TContent
   return covered === place[acrossTracks] ? beside : []
 }
 
-function foldTracks<TContent>(grid: Grid<TContent>, axis: GridAxis, removed = new Set<number>()) {
+function removeUnusedTracks<TContent>(grid: Grid<TContent>, axis: GridAxis, removed = new Set<number>()) {
   const tracks = `${axis}s` as const
 
   for (let index = grid[tracks].length - 1; index > 0; index--) {
@@ -318,6 +318,6 @@ function foldTracks<TContent>(grid: Grid<TContent>, axis: GridAxis, removed = ne
   }
 }
 
-export function getTemplate(tracks: GridTrack[]) {
+export function getTrackTemplate(tracks: GridTrack[]) {
   return tracks.map((track) => (track.size === 'fill' ? 'minmax(0, 1fr)' : track.size === 'fixed' ? `${track.pixels ?? 0}px` : 'max-content')).join(' ')
 }

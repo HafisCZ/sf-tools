@@ -19,8 +19,8 @@ import { computed } from 'vue'
 import SFSelect from '@library/SFSelect.vue'
 import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
-import type { BlockExpressionScope, TableFormat, TableStyleValue } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { BlockExpressionScope, TableDynamicValue, TableFormat } from '~/xun/configuration/types'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
 
 defineOptions({
@@ -46,7 +46,7 @@ const props = defineProps<{
   editor: TableEditorState
 }>()
 
-const setting = defineModel<TableStyleValue<TableFormat | null>>({ required: true })
+const setting = defineModel<TableDynamicValue<TableFormat | null>>({ required: true })
 
 const localize = useLocalize('tables')
 

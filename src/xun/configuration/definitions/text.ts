@@ -1,4 +1,4 @@
-import { call, callBlock, entries, family, optional, slot, word } from './templates'
+import { call, callBlock, family, groups, optional, slot, word } from './templates'
 import type { BlockDefinition, TextBlockId } from './types'
 
 const FORMATTER: Omit<BlockDefinition, 'compile'> = {
@@ -28,8 +28,8 @@ const IMAGE: BlockDefinition = {
 export const TEXT_BLOCKS: Record<TextBlockId, BlockDefinition> = {
   concat: {
     output: 'text',
-    parts: [word('concat'), entries()],
-    entries: {
+    parts: [word('concat'), groups()],
+    group: {
       parts: [slot(['text', 'number'], '#')],
       initial: 2,
       minimum: 1
@@ -102,8 +102,8 @@ export const TEXT_BLOCKS: Record<TextBlockId, BlockDefinition> = {
   },
   format: {
     output: 'text',
-    parts: [word('format'), slot('text'), entries()],
-    entries: {
+    parts: [word('format'), slot('text'), groups()],
+    group: {
       parts: [slot(['text', 'number'], 'value_number')],
       initial: 1,
       minimum: 1

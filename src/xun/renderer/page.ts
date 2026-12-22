@@ -5,8 +5,8 @@ import { SignalSource } from '@utils/signals'
 import { captureElement } from '@utils/snapshot'
 import { escapeHtml } from '@utils/utils'
 import { type TableArray } from '~/script/table'
-import { getGridRows } from '~/xun/configuration/page-grid'
-import { getTableContent, getTables, replaceTableContent } from '~/xun/configuration/structure'
+import { getPageGridRows } from '~/xun/configuration/page-grid'
+import { getFirstTable, getTables, replaceTableContent } from '~/xun/configuration/structure'
 import type { PageGridRow, TableBox, TableConfiguration, TableItem, TableSides, TableVertical } from '~/xun/configuration/types'
 import { TableRenderer, type ClickedSort, type TableQuery } from './renderer'
 
@@ -31,7 +31,7 @@ function toPixels(sides: TableSides) {
   return [sides.top, sides.right, sides.bottom, sides.left].map((side) => `${side ?? 0}px`).join(' ')
 }
 
-const SCROLL_ROOM = 12
+const SCROLLBAR_PADDING = 12
 
 export class PageRenderer extends SignalSource<PageRendererSignals> {
   root: HTMLDivElement
@@ -39,13 +39,13 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
   /**
    * Rows of the grid as they are drawn, with the spare rows while editing
    */
-  rows: PageGridRow[] = []
+  gridRows: PageGridRow[] = []
 
   #editing: boolean
   #configuration: TableConfiguration
   #data: TableArray | undefined
   #query: TableQuery | null = null
-  #resizeObserver = new ResizeObserver(() => this.#padTables())
+  #resizeObserver = new ResizeObserver(() => this.#padScrollbars())
 
   constructor(host: HTMLElement, configuration: TableConfiguration, editing: boolean) {
     super()
@@ -68,15 +68,15 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
   }
 
   get tableRenderer() {
-    const content = getTableContent(this.#configuration)
+    const table = getFirstTable(this.#configuration)
 
-    return this.tables.get(content.id) as TableRenderer
+    return this.tables.get(table.id) as TableRenderer
   }
 
   /**
    * First grid line of the page's own columns and rows, the size strips come before it while editing
    */
-  get offset() {
+  get firstLine() {
     return this.#editing ? 2 : 1
   }
 
@@ -128,7 +128,7 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
           ...table,
           settings: {
             ...table.settings,
-            stickyHeaders: false
+            stickyHeadings: false
           }
         }),
       configuration
@@ -160,7 +160,7 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
     return PageRenderer.drawImage(this.#configuration, this.#data, this.#query, 2, this.tableRenderer.clicked)
   }
 
-  render(gap: TableItem | null = null) {
+  render(draggedItem: TableItem | null = null) {
     const scrolls = [...this.tables.values()].map((renderer) => ({
       renderer,
       left: renderer.host.scrollLeft,
@@ -170,18 +170,18 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
     this.#buildPage()
 
     for (const scroll of scrolls) {
-      scroll.renderer.render(gap)
+      scroll.renderer.render(draggedItem)
       scroll.renderer.host.scrollLeft = scroll.left
       scroll.renderer.host.scrollTop = scroll.top
     }
 
-    this.#fillPage()
-    this.#padTables()
+    this.#stylePage()
+    this.#padScrollbars()
 
     const bottom = this.root.getBoundingClientRect().bottom
 
     for (const renderer of this.tables.values()) {
-      renderer.stickHeaders(Math.max(0, bottom - renderer.host.getBoundingClientRect().bottom))
+      renderer.applyStickyRows(Math.max(0, bottom - renderer.host.getBoundingClientRect().bottom))
     }
 
     this.emit('render')
@@ -201,8 +201,8 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
   /**
    * Index of the drawn row the page row is in
    */
-  getRowIndex(row: number) {
-    return this.rows.findIndex((entry) => !entry.spare && entry.row === row)
+  getGridRowIndex(row: number) {
+    return this.gridRows.findIndex((entry) => !entry.spare && entry.row === row)
   }
 
   #syncTables() {
@@ -239,17 +239,17 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
     const page = this.#configuration.page
     const children: HTMLElement[] = []
 
-    this.rows = getGridRows(page, this.#editing)
+    this.gridRows = getPageGridRows(page, this.#editing)
 
     if (this.#editing) {
-      page.columns.forEach((share, column) => children.push(this.#createPart('stripColumn', column)))
-      this.rows.forEach((row, index) => children.push(this.#createPart('stripRow', index)))
+      page.columns.forEach((share, column) => children.push(this.#createMarkedElement('stripColumn', column)))
+      this.gridRows.forEach((row, index) => children.push(this.#createMarkedElement('stripRow', index)))
 
-      this.rows.forEach((row, index) => {
+      this.gridRows.forEach((row, index) => {
         if (row.table) return
 
         page.columns.forEach((share, column) => {
-          const cell = this.#createPart('cell', column)
+          const cell = this.#createMarkedElement('cell', column)
 
           cell.dataset.row = String(index)
           children.push(cell)
@@ -258,7 +258,7 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
     }
 
     for (const box of page.boxes) {
-      children.push(this.#createPart('box', box.id))
+      children.push(this.#createMarkedElement('box', box.id))
     }
 
     for (const table of page.tables) {
@@ -273,7 +273,7 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
     this.root.replaceChildren(...children)
   }
 
-  #createPart(name: string, value: number) {
+  #createMarkedElement(name: string, value: number) {
     const element = document.createElement('div')
 
     element.dataset[name] = String(value)
@@ -281,29 +281,29 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
     return element
   }
 
-  #fillPage() {
+  #stylePage() {
     const page = this.#configuration.page
-    const offset = this.offset
+    const firstLine = this.firstLine
     const strip = this.#editing ? ['14px'] : []
     const columns = page.columns.map((share) => `minmax(0, ${share}fr)`)
-    const rows = this.rows.map((row) => (row.table ? 'auto' : `${row.spare ? page.rowHeight : page.rows[row.row]}px`))
+    const rows = this.gridRows.map((row) => (row.table ? 'auto' : `${row.spare ? page.newRowHeight : page.rows[row.row]}px`))
     const style = this.root.style
 
     style.gridTemplateColumns = [...strip, ...columns].join(' ')
     style.gridTemplateRows = [...strip, ...rows].join(' ')
     style.gap = `${page.rowGap}px ${page.columnGap}px`
     style.padding = toPixels(page.padding)
-    style.background = page.background.dynamic ? getCSSBackground(this.tableRenderer.evaluateWhole(page.background.expression)) : (page.background.value ?? '')
+    style.background = page.background.dynamic ? getCSSBackground(this.tableRenderer.evaluateTable(page.background.expression)) : (page.background.value ?? '')
 
     if (this.#editing) {
-      this.#fillStrips()
+      this.#styleEditingGrid()
     }
 
     for (const table of page.tables) {
       const host = this.tables.get(table.id)?.host
 
       if (host) {
-        host.style.gridArea = `${this.getRowIndex(table.row) + offset} / ${offset} / span 1 / -1`
+        host.style.gridArea = `${this.getGridRowIndex(table.row) + firstLine} / ${firstLine} / span 1 / -1`
         host.style.minWidth = '0'
       }
     }
@@ -312,39 +312,39 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
       const element = this.getBoxElement(box.id)
 
       if (element) {
-        this.#fillBox(element, box, order)
+        this.#drawBox(element, box, order)
       }
     })
   }
 
-  #fillStrips() {
-    const offset = this.offset
+  #styleEditingGrid() {
+    const firstLine = this.firstLine
 
     for (const element of this.root.querySelectorAll<HTMLElement>(':scope > [data-strip-column]')) {
       element.className = 'rounded-xs border border-white/12'
-      element.style.gridArea = `1 / ${Number(element.dataset.stripColumn) + offset}`
+      element.style.gridArea = `1 / ${Number(element.dataset.stripColumn) + firstLine}`
     }
 
     for (const element of this.root.querySelectorAll<HTMLElement>(':scope > [data-strip-row]')) {
-      const row = this.rows[Number(element.dataset.stripRow)]
+      const row = this.gridRows[Number(element.dataset.stripRow)]
 
       element.className = `rounded-xs border ${row.spare ? 'border-white/6' : 'border-white/12'}`
-      element.style.gridArea = `${Number(element.dataset.stripRow) + offset} / 1`
+      element.style.gridArea = `${Number(element.dataset.stripRow) + firstLine} / 1`
     }
 
     for (const element of this.root.querySelectorAll<HTMLElement>(':scope > [data-cell]')) {
       element.className = 'rounded-xs border border-white/6'
-      element.style.gridArea = `${Number(element.dataset.row) + offset} / ${Number(element.dataset.cell) + offset}`
+      element.style.gridArea = `${Number(element.dataset.row) + firstLine} / ${Number(element.dataset.cell) + firstLine}`
     }
   }
 
-  #fillBox(element: HTMLElement, box: TableBox, order: number) {
+  #drawBox(element: HTMLElement, box: TableBox, order: number) {
     const renderer = this.tableRenderer
     const style = box.style
-    const offset = this.offset
-    const shown = box.condition.root === null || !!renderer.evaluateWhole(box.condition)
+    const firstLine = this.firstLine
+    const shown = box.condition.root === null || !!renderer.evaluateTable(box.condition)
     const parts = [
-      `grid-area: ${this.getRowIndex(box.row) + offset} / ${box.column + offset} / span ${box.rows} / span ${box.columns}`,
+      `grid-area: ${this.getGridRowIndex(box.row) + firstLine} / ${box.column + firstLine} / span ${box.rows} / span ${box.columns}`,
       `display: ${shown || this.#editing ? 'flex' : 'none'}`,
       'flex-direction: column',
       `justify-content: ${JUSTIFY[style.alignment.vertical ?? 'middle']}`,
@@ -372,7 +372,7 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
   }
 
   #getBoxHtml(box: TableBox) {
-    const html = this.tableRenderer.renderPageSlot(box)
+    const html = this.tableRenderer.renderBoxContent(box)
 
     if (box.kind === 'image') {
       const shown = html || (this.#editing ? `<span style="display: inline-flex; opacity: 0.4">${getIcon('image')}</span>` : '')
@@ -385,11 +385,11 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
     return `<div>${shown}</div>`
   }
 
-  #padTables() {
+  #padScrollbars() {
     for (const renderer of this.tables.values()) {
       const host = renderer.host
 
-      host.style.paddingBottom = host.scrollWidth > host.clientWidth ? `${SCROLL_ROOM}px` : ''
+      host.style.paddingBottom = host.scrollWidth > host.clientWidth ? `${SCROLLBAR_PADDING}px` : ''
     }
   }
 }

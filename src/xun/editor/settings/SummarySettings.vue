@@ -7,7 +7,7 @@
         </ValueOrExpression>
       </SettingsRow>
       <SettingsRow :label="localize('name_column')">
-        <SFSelect v-model="nameColumn" size="sm" :options="columnOptions" :aria-label="localize('name_column')" />
+        <SFSelect v-model="nameColumnId" size="sm" :options="columnOptions" :aria-label="localize('name_column')" />
       </SettingsRow>
       <SettingsRow :label="localize('every_column')">
         <SFSelect v-model="calculation" size="sm" :options="calculationOptions" :aria-label="localize('every_column')" />
@@ -34,7 +34,7 @@ import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
 import type { TableColumn, TableSettings, TableSummary, TableSummaryCalculation, TableSummaryPlace } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import { NO_SCOPE, TABLE_SCOPE } from '~/xun/editor/expression/workspace'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
 import BackgroundRow from '~/xun/editor/settings/BackgroundRow.vue'
@@ -77,12 +77,12 @@ const borders = useModelField(layer, 'borders')
 
 const NOWHERE = 'none'
 
-const nameColumn = computed({
-  get: () => summary.value.nameColumn ?? NOWHERE,
+const nameColumnId = computed({
+  get: () => summary.value.nameColumnId ?? NOWHERE,
   set: (value: number | typeof NOWHERE) => {
     summary.value = {
       ...summary.value,
-      nameColumn: value === NOWHERE ? null : value
+      nameColumnId: value === NOWHERE ? null : value
     }
   }
 })

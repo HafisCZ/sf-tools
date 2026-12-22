@@ -20,7 +20,7 @@ import SFSwitch from '@library/SFSwitch.vue'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
 import type { TableCellPart, TableColumn, TableSettings } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import CellPartSettings from '~/xun/editor/settings/CellPartSettings.vue'
 
 defineOptions({

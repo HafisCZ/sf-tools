@@ -1,4 +1,4 @@
-import { call, callBlock, closed, entries, getObjectScript, PRECEDENCE, slot, toObject, word } from './templates'
+import { call, callBlock, closed, getObjectScript, groups, PRECEDENCE, slot, toObject, word } from './templates'
 import type { BlockDefinition, OtherBlockId } from './types'
 
 export const OTHER_BLOCKS: Record<OtherBlockId, BlockDefinition> = {
@@ -22,8 +22,8 @@ export const OTHER_BLOCKS: Record<OtherBlockId, BlockDefinition> = {
   },
   object: {
     output: 'object',
-    parts: [word('object'), entries()],
-    entries: {
+    parts: [word('object'), groups()],
+    group: {
       parts: [slot(['text', 'number'], 'name'), slot()],
       initial: 1,
       minimum: 1

@@ -7,7 +7,7 @@ export function getTables(configuration: TableConfiguration) {
   return configuration.page.tables
 }
 
-export function getTableContent(configuration: TableConfiguration) {
+export function getFirstTable(configuration: TableConfiguration) {
   return getTables(configuration)[0]
 }
 
@@ -18,15 +18,15 @@ export function replaceTableContent(configuration: TableConfiguration, content: 
   })
 }
 
-export function getSections(configuration: TableConfiguration) {
-  return getTableContent(configuration).sections
+export function getFirstTableSections(configuration: TableConfiguration) {
+  return getFirstTable(configuration).sections
 }
 
-export function getColumns(configuration: TableConfiguration) {
-  return getSections(configuration).flatMap((section) => section.columns)
+export function getFirstTableColumns(configuration: TableConfiguration) {
+  return getFirstTableSections(configuration).flatMap((section) => section.columns)
 }
 
-export function getNextId(configuration: TableConfiguration) {
+export function getNextTableItemId(configuration: TableConfiguration) {
   const ids = getTables(configuration).flatMap((table) => [...table.summaries.map((summary) => summary.id), ...table.sections.flatMap((section) => [section.id, ...section.columns.map((column) => column.id)])])
 
   return Math.max(0, ...ids) + 1
@@ -44,7 +44,7 @@ export function findSection(configuration: TableConfiguration, id: number) {
     .find((section) => section.id === id)
 }
 
-export function findSectionOf(configuration: TableConfiguration, columnId: number) {
+export function findSectionOfColumn(configuration: TableConfiguration, columnId: number) {
   return getTables(configuration)
     .flatMap((table) => table.sections)
     .find((section) => section.columns.some((column) => column.id === columnId))
@@ -52,13 +52,13 @@ export function findSectionOf(configuration: TableConfiguration, columnId: numbe
 
 function withSections(configuration: TableConfiguration, sections: TableSection[]) {
   return replaceTableContent(configuration, {
-    ...getTableContent(configuration),
+    ...getFirstTable(configuration),
     sections
   })
 }
 
 export function insertSection(configuration: TableConfiguration, section: TableSection, index: number) {
-  const sections = getSections(configuration)
+  const sections = getFirstTableSections(configuration)
 
   return withSections(configuration, [...sections.slice(0, index), section, ...sections.slice(index)])
 }
@@ -66,18 +66,18 @@ export function insertSection(configuration: TableConfiguration, section: TableS
 export function insertColumn(configuration: TableConfiguration, column: TableColumn, sectionId: number, position: number) {
   return withSections(
     configuration,
-    getSections(configuration).map((section) => (section.id === sectionId ? { ...section, columns: [...section.columns.slice(0, position), column, ...section.columns.slice(position)] } : section))
+    getFirstTableSections(configuration).map((section) => (section.id === sectionId ? { ...section, columns: [...section.columns.slice(0, position), column, ...section.columns.slice(position)] } : section))
   )
 }
 
 export function splitSection(configuration: TableConfiguration, columnId: number) {
-  const section = findSectionOf(configuration, columnId)
+  const section = findSectionOfColumn(configuration, columnId)
   if (!section) return configuration
 
   const position = section.columns.findIndex((column) => column.id === columnId)
   const parts = [section.columns.slice(0, position), section.columns.slice(position, position + 1), section.columns.slice(position + 1)].filter((columns) => columns.length > 0)
 
-  let nextId = getNextId(configuration)
+  let nextId = getNextTableItemId(configuration)
 
   const created = parts.map((columns, index): TableSection => ({
     ...cloneData({ ...section, columns: [] }),
@@ -87,52 +87,52 @@ export function splitSection(configuration: TableConfiguration, columnId: number
 
   return withSections(
     configuration,
-    getSections(configuration).flatMap((entry) => (entry === section ? created : [entry]))
+    getFirstTableSections(configuration).flatMap((entry) => (entry === section ? created : [entry]))
   )
 }
 
 export function replaceColumn(configuration: TableConfiguration, column: TableColumn) {
   return withSections(
     configuration,
-    getSections(configuration).map((section) => (section.columns.some((entry) => entry.id === column.id) ? { ...section, columns: section.columns.map((entry) => (entry.id === column.id ? column : entry)) } : section))
+    getFirstTableSections(configuration).map((section) => (section.columns.some((entry) => entry.id === column.id) ? { ...section, columns: section.columns.map((entry) => (entry.id === column.id ? column : entry)) } : section))
   )
 }
 
 export function replaceSection(configuration: TableConfiguration, section: TableSection) {
   return withSections(
     configuration,
-    getSections(configuration).map((entry) => (entry.id === section.id ? { ...section, columns: entry.columns } : entry))
+    getFirstTableSections(configuration).map((entry) => (entry.id === section.id ? { ...section, columns: entry.columns } : entry))
   )
 }
 
 export function removeColumn(configuration: TableConfiguration, id: number) {
   const next = withSections(
     configuration,
-    getSections(configuration).map((section) => (section.columns.some((column) => column.id === id) ? { ...section, columns: section.columns.filter((column) => column.id !== id) } : section))
+    getFirstTableSections(configuration).map((section) => (section.columns.some((column) => column.id === id) ? { ...section, columns: section.columns.filter((column) => column.id !== id) } : section))
   )
-  const content = getTableContent(next)
+  const content = getFirstTable(next)
 
   return replaceTableContent(next, {
     ...content,
     summaries: content.summaries.map((summary) => ({
       ...summary,
-      nameColumn: summary.nameColumn === id ? null : summary.nameColumn,
-      cells: summary.cells.filter((cell) => cell.column !== id)
+      nameColumnId: summary.nameColumnId === id ? null : summary.nameColumnId,
+      cells: summary.cells.filter((cell) => cell.columnId !== id)
     }))
   })
 }
 
 export function removeSection(configuration: TableConfiguration, id: number) {
   const section = findSection(configuration, id)
-  const sections = getSections(configuration).filter((entry) => entry.id !== id)
-  const next = withSections(configuration, sections.length > 0 ? sections : [createSection(getNextId(configuration))])
+  const sections = getFirstTableSections(configuration).filter((entry) => entry.id !== id)
+  const next = withSections(configuration, sections.length > 0 ? sections : [createSection(getNextTableItemId(configuration))])
 
   return (section?.columns ?? []).reduce((result, column) => removeColumn(result, column.id), next)
 }
 
 export function moveColumn(configuration: TableConfiguration, id: number, sectionId: number, position: number) {
   const column = findColumn(configuration, id)
-  const source = findSectionOf(configuration, id)
+  const source = findSectionOfColumn(configuration, id)
   const target = findSection(configuration, sectionId)
   if (!column || !source || !target) return configuration
 
@@ -141,7 +141,7 @@ export function moveColumn(configuration: TableConfiguration, id: number, sectio
 
   return withSections(
     configuration,
-    getSections(configuration).map((section) => {
+    getFirstTableSections(configuration).map((section) => {
       if (section !== source && section !== target) return section
 
       const columns = section.columns.filter((entry) => entry.id !== id)
@@ -162,8 +162,8 @@ export function moveSection(configuration: TableConfiguration, id: number, index
   const section = findSection(configuration, id)
   if (!section) return configuration
 
-  const current = getSections(configuration).indexOf(section)
-  const sections = getSections(configuration).filter((entry) => entry !== section)
+  const current = getFirstTableSections(configuration).indexOf(section)
+  const sections = getFirstTableSections(configuration).filter((entry) => entry !== section)
 
   sections.splice(index > current ? index - 1 : index, 0, section)
 
@@ -229,7 +229,7 @@ export function removeSummary(configuration: TableConfiguration, id: number) {
   })
 }
 
-export function getNextPageId(configuration: TableConfiguration) {
+export function getNextPageItemId(configuration: TableConfiguration) {
   const page = configuration.page
 
   return Math.max(0, ...page.boxes.map((box) => box.id), ...page.tables.map((table) => table.id)) + 1

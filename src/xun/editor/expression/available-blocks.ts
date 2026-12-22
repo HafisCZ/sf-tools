@@ -1,10 +1,10 @@
 import { createBlock } from '~/xun/configuration/block-expression'
 import { BLOCK_IDS, BLOCKS, getMenuOptions } from '~/xun/configuration/blocks'
-import type { BlockId, BlockOptionMenu, BlockOptions } from '~/xun/configuration/definitions/types'
+import type { BlockId, BlockOptionMenuName, BlockOptions } from '~/xun/configuration/definitions/types'
 import type { BlockExpressionScope, TableBlock, TableType, TableVariable } from '~/xun/configuration/types'
 
 function getMenuNames(type: BlockId) {
-  return Object.keys(BLOCKS[type].menus ?? {}) as BlockOptionMenu[]
+  return Object.keys(BLOCKS[type].menus ?? {}) as BlockOptionMenuName[]
 }
 
 function getStartOptions(type: BlockId, tableType: TableType): BlockOptions {
@@ -26,16 +26,16 @@ export function createAvailableBlocks(scope: BlockExpressionScope, variables: Ta
     variables,
     parameters: scope.parameters,
     tableType,
-    whole: scope.players
+    table: scope.table
   }
 
   return BLOCK_IDS.filter((type) => BLOCKS[type].available?.({ scope, inList }) ?? true).flatMap((type) => {
     const start = getStartOptions(type, tableType)
     const block = createBlock(type, { ...start }, undefined, variables)
-    const pieces = getMenuNames(type).find((name) => BLOCKS[type].menus?.[name]?.pieces)
-    if (!pieces) return [block]
+    const splitMenu = getMenuNames(type).find((name) => BLOCKS[type].menus?.[name]?.pieces)
+    if (!splitMenu) return [block]
 
-    return getMenuOptions(block, pieces, context).map((option) => createBlock(type, { ...start, [pieces]: option.value }, undefined, variables))
+    return getMenuOptions(block, splitMenu, context).map((option) => createBlock(type, { ...start, [splitMenu]: option.value }, undefined, variables))
   })
 }
 

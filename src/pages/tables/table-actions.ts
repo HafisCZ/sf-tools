@@ -2,7 +2,7 @@ import { useDialog } from '@utils/dialogs'
 import { useLocalize } from '@utils/localization'
 import { useSuccessToast } from '@utils/toasts'
 import { copyText } from '@utils/utils'
-import TableConfirmDialog from '~/pages/tables/dialogs/TableConfirmDialog.vue'
+import ConfirmDialog from '~/pages/tables/dialogs/ConfirmDialog.vue'
 import TableDuplicateDialog from '~/pages/tables/dialogs/TableDuplicateDialog.vue'
 import type { SavedTable } from '~/pages/tables/table-store'
 import { writeTableText } from '~/pages/tables/utils'
@@ -25,7 +25,7 @@ export function askDelete(table: SavedTable) {
 
   return new Promise<boolean>((resolve) => {
     useDialog(
-      TableConfirmDialog,
+      ConfirmDialog,
       {
         title: localize('delete_title', { name: table.configuration.name }),
         message: localize('delete_message'),
@@ -39,7 +39,7 @@ export function askDelete(table: SavedTable) {
   })
 }
 
-export async function exportTable(table: SavedTable) {
+export async function copyTableText(table: SavedTable) {
   const localize = useLocalize('tables')
 
   await copyText(writeTableText(table.configuration))

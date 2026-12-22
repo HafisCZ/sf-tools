@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-2.5 px-5 py-3.5">
-    <BackgroundRow v-model="background" :parents="[props.settings.headers.background, props.settings.table.background]" :scope="scope" :editor="props.editor" />
+    <BackgroundRow v-model="background" :parents="[props.settings.headings.background, props.settings.table.background]" :scope="scope" :editor="props.editor" />
     <WrapRow v-model="wrap" />
   </div>
   <GridEditor v-model="layout" v-model:selected="selected" class="border-t border-line" :preview="preview" :create="createSlotContent" />
@@ -11,7 +11,7 @@
     <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
       <SlotSizeRow v-model="layout" :slot-id="slot.id" />
       <div class="border-t border-line" />
-      <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.headers, props.settings.table]" :scope="scope" :editor="props.editor" include-alignment />
+      <TextSettings :key="slot.id" v-model="style" :parents="[props.settings.headings, props.settings.table]" :scope="scope" :editor="props.editor" include-alignment />
     </SettingsGroup>
   </template>
 </template>
@@ -22,11 +22,11 @@ import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
 import { createSlotContent } from '~/xun/configuration/defaults'
 import type { BlockExpressionScope, TableColumn, TablePartItem, TableSettings } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import { NO_SCOPE } from '~/xun/editor/expression/workspace'
 import GridEditor from '~/xun/editor/inputs/GridEditor.vue'
 import BackgroundRow from '~/xun/editor/settings/BackgroundRow.vue'
-import { useSelectedGridSlot } from '~/xun/editor/settings/grid'
+import { useSelectedGridSlot } from '~/xun/editor/settings/selected-grid-slot'
 import SettingsGroup from '~/xun/editor/settings/SettingsGroup.vue'
 import SlotSettings from '~/xun/editor/settings/SlotSettings.vue'
 import SlotSizeRow from '~/xun/editor/settings/SlotSizeRow.vue'

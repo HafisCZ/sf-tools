@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue'
 import type { TableSection, TableSortLevel } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import SortLevel from '~/xun/editor/settings/SortLevel.vue'
 
 type LevelMove = {

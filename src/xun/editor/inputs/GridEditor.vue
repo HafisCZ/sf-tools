@@ -18,19 +18,19 @@
       <div v-if="props.preview" class="relative w-max" :style="{ transform: `translate(${offset.x}px, ${offset.y}px)` }">
         <div ref="part-ref" class="pointer-events-none w-max border border-line" :style="{ zoom }" v-html="props.preview.html" />
         <SFButton
-          v-for="box in boxes"
-          :key="box.id"
+          v-for="slotArea in slotAreas"
+          :key="slotArea.id"
           variant="ghost"
           class="absolute! min-h-0! rounded-xs! p-0! text-[10px]! font-normal! text-faint! italic"
-          :class="isMarked(box.id) ? 'border-blue-400! bg-blue-500/15!' : 'border-white/15! bg-transparent! hover:bg-white/5!'"
-          :style="{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` }"
-          :aria-label="localize('slot', { number: box.number })"
-          :aria-pressed="isMarked(box.id)"
+          :class="isMarked(slotArea.id) ? 'border-blue-400! bg-blue-500/15!' : 'border-white/15! bg-transparent! hover:bg-white/5!'"
+          :style="{ left: `${slotArea.left}px`, top: `${slotArea.top}px`, width: `${slotArea.width}px`, height: `${slotArea.height}px` }"
+          :aria-label="localize('slot', { number: slotArea.number })"
+          :aria-pressed="isMarked(slotArea.id)"
           data-stage-slot
-          @click="select(box.id, $event)"
-          @contextmenu.prevent="openMenu(box.id, $event)"
+          @click="select(slotArea.id, $event)"
+          @contextmenu.prevent="openMenu(slotArea.id, $event)"
         >
-          <span v-if="box.empty">{{ localize('empty') }}</span>
+          <span v-if="slotArea.empty">{{ localize('empty') }}</span>
         </SFButton>
         <InsertButton v-for="point in insertPoints" :key="point.side" class="absolute z-1 -translate-1/2" :style="{ left: `${point.left}px`, top: `${point.top}px` }" :label="localize(`add_${point.side}`)" square @click.stop="openAddMenu(point.side, $event)" />
       </div>
@@ -64,7 +64,7 @@ import { type DropdownItem } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { type Rectangle } from '@utils/position'
 import { cloneData } from '@utils/utils'
-import { addSlot, addTrack, addWholeLine, mergeSlots, removeSlot, splitSlot } from '~/xun/configuration/grid'
+import { addSlot, addSpanningSlot, addTrack, mergeSlots, removeSlot, splitSlot } from '~/xun/configuration/grid'
 import type { Grid, GridAxis, GridSide } from '~/xun/configuration/types'
 import InsertButton from '~/xun/editor/InsertButton.vue'
 import NumberInput from '~/xun/editor/inputs/NumberInput.vue'
@@ -88,7 +88,7 @@ const props = defineProps<{
 const grid = defineModel<Grid<TContent>>({ required: true })
 const selected = defineModel<number>('selected', { required: true })
 
-type SlotBox = {
+type SlotArea = {
   id: number
   number: number
   left: number
@@ -113,12 +113,12 @@ const stageElement = useTemplateRef('stage-ref')
 const areaElement = useTemplateRef('area-ref')
 const partElement = useTemplateRef('part-ref')
 
-const boxes = shallowRef<SlotBox[]>([])
+const slotAreas = shallowRef<SlotArea[]>([])
 const marked = ref<number[]>([])
 const menu = shallowRef<SlotMenu | null>(null)
 const areaWidth = ref(0)
 
-const scale = ref<number | null>(null)
+const chosenZoom = ref<number | null>(null)
 const panning = ref(false)
 const offset = ref({
   x: 0,
@@ -135,20 +135,20 @@ const zoom = computed(() => {
   const width = props.preview?.width ?? 0
   const room = areaWidth.value - 2 * AREA_PADDING
 
-  return scale.value ?? (width > 0 && room > 0 ? Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, room / width)) : 1)
+  return chosenZoom.value ?? (width > 0 && room > 0 ? Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, room / width)) : 1)
 })
 
 const SIDES: GridSide[] = ['left', 'right', 'top', 'bottom']
 
 const insertPoints = computed(() => {
-  const box = boxes.value.find((candidate) => candidate.id === selected.value)
-  if (!box) return []
+  const slotArea = slotAreas.value.find((candidate) => candidate.id === selected.value)
+  if (!slotArea) return []
 
   return SIDES.map((side) => {
     return {
       side,
-      left: side === 'left' ? box.left : side === 'right' ? box.left + box.width : box.left + box.width / 2,
-      top: side === 'top' ? box.top : side === 'bottom' ? box.top + box.height : box.top + box.height / 2
+      left: side === 'left' ? slotArea.left : side === 'right' ? slotArea.left + slotArea.width : slotArea.left + slotArea.width / 2,
+      top: side === 'top' ? slotArea.top : side === 'bottom' ? slotArea.top + slotArea.height : slotArea.top + slotArea.height / 2
     }
   })
 })
@@ -174,7 +174,7 @@ const menuItems = computed((): DropdownItem[] => {
       },
       {
         label: localize('add_whole_line'),
-        action: () => change((next) => addWholeLine(next, side, props.create))
+        action: () => change((next) => addSpanningSlot(next, side, props.create))
       }
     ]
   }
@@ -255,7 +255,7 @@ async function measure() {
   const origin = part.getBoundingClientRect()
   const elements = Array.from(part.querySelectorAll<HTMLElement>('[data-slot]'))
 
-  boxes.value = elements.map((element, index) => {
+  slotAreas.value = elements.map((element, index) => {
     const rect = element.getBoundingClientRect()
 
     return {
@@ -377,7 +377,7 @@ function merge() {
 }
 
 function changeZoom(change: number) {
-  scale.value = Math.min(4, Math.max(0.5, Math.round((zoom.value + change) / ZOOM_STEP) * ZOOM_STEP))
+  chosenZoom.value = Math.min(4, Math.max(0.5, Math.round((zoom.value + change) / ZOOM_STEP) * ZOOM_STEP))
 }
 
 function zoomWithWheel(event: WheelEvent) {
@@ -389,7 +389,7 @@ function zoomWithWheel(event: WheelEvent) {
 }
 
 function resetView() {
-  scale.value = null
+  chosenZoom.value = null
   offset.value = {
     x: 0,
     y: 0

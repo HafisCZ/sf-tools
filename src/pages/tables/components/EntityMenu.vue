@@ -32,22 +32,22 @@ const props = defineProps<{
   /**
    * Whether the copy for simulator entries are shown
    */
-  copy?: boolean
+  showCopy?: boolean
   /**
    * Whether linked guilds and players get an Unlink entry
    */
-  link?: boolean
+  showUnlink?: boolean
 }>()
 
 const emit = defineEmits<{
   /**
    * Show scans was picked, with the search that finds the guild or player
    */
-  scans: [search: string]
+  'show-scans': [search: string]
   /**
    * Unlink was picked, with the link id of the guild or player
    */
-  unlink: [link: string]
+  unlink: [linkId: string]
 }>()
 
 defineExpose({
@@ -65,23 +65,23 @@ const items = computed((): DropdownItem[] => {
   const scans: DropdownItem = {
     label: localize('show_scans'),
     image: 'box-archive',
-    action: () => emit('scans', getScanSearch(entity))
+    action: () => emit('show-scans', getScanSearch(entity))
   }
 
-  const link = DatabaseManager.getLink(entity.identifier) as string
+  const linkId = DatabaseManager.getLink(entity.identifier) as string
 
-  if (props.link && DatabaseManager.getLinkedIdentifiers(link).length > 1) {
+  if (props.showUnlink && DatabaseManager.getLinkedIdentifiers(linkId).length > 1) {
     return [
       scans,
       {
         label: localize('unlink'),
         image: 'link-slash',
-        action: () => emit('unlink', link)
+        action: () => emit('unlink', linkId)
       }
     ]
   }
 
-  if (!props.copy) {
+  if (!props.showCopy) {
     return [scans]
   }
 

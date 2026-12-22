@@ -12,7 +12,7 @@
 import { type SelectOption } from '@utils/components'
 import ScanSelects from '~/pages/tables/components/ScanSelects.vue'
 import TableDropdown from '~/pages/tables/components/TableDropdown.vue'
-import type { TableWorkspaceState } from '~/pages/tables/table-workspace'
+import type { TableWorkspace } from '~/pages/tables/table-workspace'
 
 defineOptions({
   name: 'TableControls'
@@ -22,7 +22,7 @@ const props = defineProps<{
   /**
    * The tables of the page the dropdown switches between
    */
-  workspace: TableWorkspaceState
+  workspace: TableWorkspace
   /**
    * Guild or player the page shows, lets a table become its own default
    */

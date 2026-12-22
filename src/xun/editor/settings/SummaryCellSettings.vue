@@ -31,7 +31,7 @@ import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
 import { createSummaryCell } from '~/xun/configuration/defaults'
 import type { TableColumn, TableSettings, TableSummary, TableSummaryCell, TableSummaryShows } from '~/xun/configuration/types'
-import type { TableEditorState } from '~/xun/editor/editor'
+import type { TableEditorState } from '~/xun/editor/editor-state'
 import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
 import { NO_SCOPE, TABLE_SCOPE } from '~/xun/editor/expression/workspace'
 import FormatSelect from '~/xun/editor/inputs/FormatSelect.vue'
@@ -65,11 +65,11 @@ const summary = defineModel<TableSummary>({ required: true })
 const localize = useLocalize('tables')
 
 const cell = computed({
-  get: () => summary.value.cells.find((entry) => entry.column === props.column.id) ?? createSummaryCell(props.column.id),
+  get: () => summary.value.cells.find((entry) => entry.columnId === props.column.id) ?? createSummaryCell(props.column.id),
   set: (value: TableSummaryCell) => {
     summary.value = {
       ...summary.value,
-      cells: [...summary.value.cells.filter((entry) => entry.column !== props.column.id), value]
+      cells: [...summary.value.cells.filter((entry) => entry.columnId !== props.column.id), value]
     }
   }
 })
@@ -84,7 +84,7 @@ const background = useModelField(cell, 'background')
 const rowDefault = computed(() => {
   const calculation = summary.value.calculation
 
-  if (summary.value.nameColumn === props.column.id) {
+  if (summary.value.nameColumnId === props.column.id) {
     return localize('row_name')
   }
 

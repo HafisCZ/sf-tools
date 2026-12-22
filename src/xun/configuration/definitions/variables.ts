@@ -1,6 +1,6 @@
-import type { BlockOption, BlockValueType, TableVariable } from '~/xun/configuration/types'
-import { call, closed, joinSlots, menu, named, nameField, range, slot } from './templates'
-import type { BlockDefinition, BlockTypeContext, NameBlockId, VariableBlockId } from './types'
+import type { BlockMenuOption, BlockValueType, TableVariable } from '~/xun/configuration/types'
+import { call, closed, joinSlots, localSlot, menu, nameField, range, slot } from './templates'
+import type { BlockDefinition, BlockTypeContext, LocalBlockId, VariableBlockId } from './types'
 
 export function getVariableKey(variable: TableVariable) {
   return variable.kind === 'constant' ? `@constant_${variable.id}` : `${variable.kind === 'function' ? 'function' : 'variable'}_${variable.id}`
@@ -23,7 +23,7 @@ function getVariableType(variable: TableVariable | undefined, context: BlockType
   )
 }
 
-function getVariableOptions(variables: TableVariable[], isFunction: boolean): BlockOption[] {
+function getVariableOptions(variables: TableVariable[], isFunction: boolean): BlockMenuOption[] {
   return variables.filter((variable) => (variable.kind === 'function') === isFunction).map((variable) => ({ value: String(variable.id), label: variable.name.trim() || '?' }))
 }
 
@@ -58,7 +58,7 @@ export const VARIABLE_BLOCKS: Record<VariableBlockId, BlockDefinition> = {
     },
     parts: function (block, variables) {
       const variable = findVariable(block.options.function, variables)
-      const parameters = variable ? variable.parameters.map((parameter) => ({ ...slot(), text: parameter })) : []
+      const parameters = variable ? variable.parameters.map((parameter) => ({ ...slot(), labelText: parameter })) : []
 
       return [menu('function'), ...parameters]
     },
@@ -103,7 +103,7 @@ export const VARIABLE_BLOCKS: Record<VariableBlockId, BlockDefinition> = {
     output: function (block, context) {
       return context.getType(block.slots[1] ?? null, context.variables)
     },
-    parts: [nameField('name'), slot('any', 'be'), named('any', 'then')],
+    parts: [nameField('name'), slot('any', 'be'), localSlot('any', 'then')],
     form: {
       always: true,
       title: true
@@ -117,7 +117,7 @@ export const VARIABLE_BLOCKS: Record<VariableBlockId, BlockDefinition> = {
   }
 }
 
-export const NAME_BLOCKS: Record<NameBlockId, BlockDefinition> = {
+export const LOCAL_BLOCKS: Record<LocalBlockId, BlockDefinition> = {
   local: {
     output: 'any',
     parts: [menu('local')],
@@ -126,7 +126,7 @@ export const NAME_BLOCKS: Record<NameBlockId, BlockDefinition> = {
         options: function () {
           return []
         },
-        names: true
+        locals: true
       }
     },
     available: function () {
