@@ -347,7 +347,12 @@ async function openNextSlot(placed: SlotAddress | string | undefined) {
 }
 
 function getChoices(block: TableBlock, name: BlockMenuName): BlockOption[] {
-  const choices = getMenuOptions(block, name, { variables: workspace.variables.value, parameters: scope.value.parameters, tableType: workspace.tableType.value })
+  const choices = getMenuOptions(block, name, {
+    variables: workspace.variables.value,
+    parameters: scope.value.parameters,
+    tableType: workspace.tableType.value,
+    whole: scope.value.players
+  })
   if (name === 'type' || !BLOCKS[block.type].menus?.[name]?.names) return choices
 
   const names = workspace.getLocals(findAddress(workspace.expression.value, block.id)).map((entry) => ({ value: entry.id, label: entry.options.name ?? '' }))

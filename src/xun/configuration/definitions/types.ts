@@ -105,6 +105,10 @@ export type BlockContext = {
   variables: TableVariable[]
   parameters: string[] | null
   tableType: TableType | null
+  /**
+   * The formula reads the whole table, so plain values read the guild or player the table is about
+   */
+  whole: boolean
 }
 
 export type BlockTypeContext = {

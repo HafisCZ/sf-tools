@@ -25,7 +25,8 @@ export function createAvailableBlocks(scope: BlockExpressionScope, variables: Ta
   const context = {
     variables,
     parameters: scope.parameters,
-    tableType
+    tableType,
+    whole: scope.players
   }
 
   return BLOCK_IDS.filter((type) => BLOCKS[type].available?.({ scope, inList }) ?? true).flatMap((type) => {

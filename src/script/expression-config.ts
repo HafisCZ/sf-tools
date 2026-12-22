@@ -1276,6 +1276,58 @@ TABLE_EXPRESSION_CONFIG.register(
   { value: 'entity[]' }
 )
 
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'table_guild',
+  function (scope) {
+    return scope.env.subject
+  },
+  {
+    isInternal: true,
+    value: 'entity'
+  }
+)
+
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'table_guild_compare',
+  function (scope) {
+    return scope.env.subjectCompare
+  },
+  {
+    isInternal: true,
+    value: 'entity'
+  }
+)
+
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'table_player',
+  function (scope) {
+    return scope.env.subject
+  },
+  {
+    isInternal: true,
+    value: 'entity'
+  }
+)
+
+TABLE_EXPRESSION_CONFIG.register(
+  'variable',
+  'scope',
+  'table_player_compare',
+  function (scope) {
+    return scope.env.subjectCompare
+  },
+  {
+    isInternal: true,
+    value: 'entity'
+  }
+)
+
 TABLE_EXPRESSION_CONFIG.register('variable', 'scope', 'table_array_unfiltered', function (scope) {
   return scope.env.globalArrayCurrent
 })

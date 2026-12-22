@@ -2,6 +2,7 @@ import { randomHash } from '@utils/hash'
 import { toRecord } from '@utils/utils'
 import { Constants } from '~/script/constants'
 import { Expression, ExpressionScope, type ExpressionEnvironment, type ExpressionFunction, type ExpressionVariable, type SegmentedArray } from '~/script/expression'
+import type { ScriptEntity } from '~/script/script'
 import { type TableArray, type TableEntry } from '~/script/table'
 import { CONFIG } from '~/sim/workers/base'
 import { getVariableKey } from '~/xun/configuration/definitions/variables'
@@ -30,6 +31,11 @@ export class TableEnvironment implements ExpressionEnvironment {
   listMissing?: unknown
   listKicked?: unknown
   listClasses?: unknown
+  /**
+   * The guild or player the whole table is about, at the scan this environment shows
+   */
+  subject?: ScriptEntity
+  subjectCompare?: ScriptEntity
 
   #compare?: TableEnvironment
   #unfiltered?: TableEnvironment
@@ -57,6 +63,8 @@ export class TableEnvironment implements ExpressionEnvironment {
     this.listJoined = entries?.joined
     this.listMissing = entries?.missing
     this.listKicked = entries?.kicked
+    this.subject = (comparing ? entries?.subject?.compare : entries?.subject?.current) as ScriptEntity | undefined
+    this.subjectCompare = entries?.subject?.compare as ScriptEntity | undefined
     this.listClasses = players.reduce(
       (counts, entry) => {
         if (entry.current.Class in counts) {
@@ -147,7 +155,7 @@ export class TableEnvironment implements ExpressionEnvironment {
   }
 
   #defineOnce(name: string, ast: Expression) {
-    const compute = () => this.evaluate(ast, new ExpressionScope(this).addSelf(this.tableArrayCurrent)) ?? null
+    const compute = () => this.evaluate(ast, new ExpressionScope(this).with(this.subject, this.subjectCompare).addSelf(this.tableArrayCurrent)) ?? null
 
     let value: unknown
 

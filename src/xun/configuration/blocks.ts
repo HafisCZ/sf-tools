@@ -66,7 +66,8 @@ export function fitsType(type: BlockValueType, accepts: BlockValueType[]) {
 const NO_CONTEXT: BlockContext = {
   variables: [],
   parameters: null,
-  tableType: null
+  tableType: null,
+  whole: false
 }
 
 export function getReferenceOption(block: TableBlock): BlockOptionMenu | undefined {

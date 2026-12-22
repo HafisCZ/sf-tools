@@ -23,6 +23,11 @@ export type TableEntry = {
   hidden?: boolean
 }
 
+export type TableSubject = {
+  current: TableEntity
+  compare: TableEntity
+}
+
 type TableArrayData = {
   timestamp?: number
   reference?: number
@@ -32,6 +37,7 @@ type TableArrayData = {
   joined?: string[]
   kicked?: string[]
   missing?: string[]
+  subject?: TableSubject
 }
 
 type StatisticsOperation = (values: unknown[]) => unknown
@@ -121,6 +127,10 @@ export class TableArray extends Array<TableEntry> {
   declare joined?: string[]
   declare kicked?: string[]
   declare missing?: string[]
+  /**
+   * The guild or player the whole table is about, with the scan it is compared with
+   */
+  declare subject?: TableSubject
 
   constructor(data?: TableArrayData) {
     super()

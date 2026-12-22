@@ -101,9 +101,14 @@ export function createEntries(type: TableType, source: TableSource, filter = EVE
 }
 
 function createGuildEntries(source: TableSource) {
+  const guild = DatabaseManager.getGroup(source.identifier, source.timestamp)
   const entries = new GroupTableArray({
     timestamp: source.timestamp,
-    reference: source.reference
+    reference: source.reference,
+    subject: guild && {
+      current: guild,
+      compare: findCompareScan(getGuildScans(source.identifier), guild, source.reference)
+    }
   })
 
   for (const member of DatabaseManager.getGroup(source.identifier)?.[source.timestamp]?.Players ?? []) {
@@ -133,8 +138,10 @@ function getReference(player: PlayerModel, reference: number) {
 }
 
 function createPlayerEntries(source: TableSource) {
-  const entries = new PlayerTableArray()
   const scans = DatabaseManager.getPlayer(source.identifier)?.List ?? []
+  const entries = new PlayerTableArray({
+    subject: scans.length > 0 ? getPlayerSubject(scans) : undefined
+  })
 
   scans.forEach((scan, index) => entries.add(scan, scans[index + 1]))
 
@@ -163,6 +170,13 @@ function createBrowseEntries<THistory extends { Own: boolean }, TScan extends Gr
   }
 
   return entries
+}
+
+function getPlayerSubject(scans: PlayerModel[]) {
+  return {
+    current: scans[0],
+    compare: scans[1] ?? scans[0]
+  }
 }
 
 function findCompareScan<TScan extends GroupModel | PlayerModel>(scans: TScan[], current: TScan, reference: number) {
@@ -236,17 +250,26 @@ function createExampleEntries(type: TableType): TableArray {
 
   switch (type) {
     case 'guild': {
-      const rows = new GroupTableArray(times)
+      const guild = current.guilds[0]
+      const rows = new GroupTableArray({
+        ...times,
+        subject: {
+          current: guild,
+          compare: previous.guilds.find((entry) => entry.Identifier === guild.Identifier) ?? guild
+        }
+      })
 
-      for (const player of current.players.filter((entry) => entry.Data.group === current.guilds[0].Identifier)) {
+      for (const player of current.players.filter((entry) => entry.Data.group === guild.Identifier)) {
         rows.add(player, findPlayer(previous, player))
       }
 
       return rows
     }
     case 'player': {
-      const rows = new PlayerTableArray()
       const history = exampleScans.flatMap((scan) => findPlayer(scan, current.players[0]) ?? [])
+      const rows = new PlayerTableArray({
+        subject: getPlayerSubject(history)
+      })
 
       history.forEach((player, index) => rows.add(player, history[index + 1]))
 

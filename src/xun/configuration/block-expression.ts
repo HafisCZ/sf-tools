@@ -29,7 +29,13 @@ export function createBlock(type: BlockId, options: BlockOptions = {}, slots?: T
   }
 
   for (const name of Object.keys(BLOCKS[type].menus ?? {}) as BlockOptionMenu[]) {
-    block.options[name] ??= getMenuOptions(block, name, { variables, parameters: null, tableType: null })[0]?.value ?? ''
+    block.options[name] ??=
+      getMenuOptions(block, name, {
+        variables,
+        parameters: null,
+        tableType: null,
+        whole: false
+      })[0]?.value ?? ''
   }
 
   block.slots = slots ?? createSlots(block, variables)

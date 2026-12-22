@@ -37,7 +37,12 @@ export function capitalize(text: string) {
 }
 
 export function getOptionLabel(block: TableBlock, name: BlockMenuName, variables: TableVariable[], parameters: string[] | null) {
-  return getMenuLabel(block, name, { variables, parameters, tableType: null })
+  return getMenuLabel(block, name, {
+    variables,
+    parameters,
+    tableType: null,
+    whole: false
+  })
 }
 
 function getRow(block: TableBlock, part: BlockPart, titleMenu: BlockMenuName | undefined): BlockFormRow | undefined {

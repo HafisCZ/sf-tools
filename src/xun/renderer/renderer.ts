@@ -396,9 +396,9 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       const environment = (this.#unfiltered ??= new TableEnvironment(this.#configuration.variables, this.#source))
       const compiled = this.#compile(expression)
 
-      return environment.evaluate(compiled, this.#createScope({ value: environment.tableArrayCurrent }, compiled, environment))
+      return environment.evaluate(compiled, this.#createScope(this.#getWholeScope(environment), compiled, environment))
     } else if (scope.players) {
-      return this.#evaluate(expression, { value: this.#environment.tableArrayCurrent })
+      return this.#evaluate(expression, this.#getWholeScope())
     }
 
     const shown = this.shownColumns.find((candidate) => candidate.column?.id === columnId)
@@ -423,9 +423,11 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     return this.#evaluate(expression, this.#getWholeScope())
   }
 
-  #getWholeScope(): CellScope {
+  #getWholeScope(environment = this.#environment): CellScope {
     return {
-      value: this.#environment.tableArrayCurrent
+      value: environment.tableArrayCurrent,
+      current: environment.subject,
+      compare: environment.subjectCompare
     }
   }
 

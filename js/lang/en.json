@@ -2736,7 +2736,11 @@
                     "current": "this player",
                     "compare": "the compare scan",
                     "row": "this row's player",
-                    "item": "the repeat item"
+                    "item": "the repeat item",
+                    "table_guild": "this guild",
+                    "table_guild_compare": "this guild at the compare scan",
+                    "table_player": "the player",
+                    "table_player_compare": "the player one scan earlier"
                 }
             },
             "accessor": {
@@ -2759,7 +2763,11 @@
                     "row": "this row's player",
                     "database": "all saved data",
                     "table_timestamp": "scan time",
-                    "table_reference": "compare scan time"
+                    "table_reference": "compare scan time",
+                    "table_guild": "this guild",
+                    "table_guild_compare": "this guild at the compare scan",
+                    "table_player": "the player",
+                    "table_player_compare": "the player one scan earlier"
                 }
             },
             "enumeration": {

@@ -38,6 +38,8 @@ export type ExpressionEnvironment = {
   listMissing?: unknown
   listKicked?: unknown
   listClasses?: unknown
+  subject?: unknown
+  subjectCompare?: unknown
 }
 
 export type ExpressionRoot = {

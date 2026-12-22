@@ -1286,7 +1286,12 @@ function convertVariable(name: string): TableNode {
   }
 
   const block = createBlock('variable', { variable: name })
-  const known = getMenuOptions(block, 'variable', { variables: [], parameters: null, tableType: null }).some(function (option) {
+  const known = getMenuOptions(block, 'variable', {
+    variables: [],
+    parameters: null,
+    tableType: null,
+    whole: false
+  }).some(function (option) {
     return option.value === name
   })
 
