@@ -249,6 +249,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
   #unfiltered: TableEnvironment | undefined
   #clicked: ClickedSort[] = []
   #query: TableQuery | null = null
+  #unlimitedRows: TableEntry[] = []
   #environment: TableEnvironment
   #compiled = new Map<BlockExpression, Expression | null>()
   #slotContainers = new Map<TableSlotContent, Map<BlockExpression, ScriptContainer>>()
@@ -583,6 +584,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
 
     let rows = this.#prepareRows()
 
+    this.#unlimitedRows = rows
     this.rows = this.#limit(rows)
 
     const columns = this.#content.sections.flatMap((section) => this.#getShownColumns(section))
@@ -1450,7 +1452,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     let values = this.#columnValues.get(key)
 
     if (values === undefined) {
-      values = this.rows.flatMap((entry) => {
+      values = this.#unlimitedRows.flatMap((entry) => {
         const cell = this.#getCells(shown, entry.current, entry.compare)[part]
 
         return cell.empty ? [] : [cell.scope.value]
