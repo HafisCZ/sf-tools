@@ -171,6 +171,10 @@ export type TableSlotContent = {
   kind: TableSlotKind
   text: TableStyleValue<string>
   image: TableStyleValue<string | null>
+  /**
+   * How an image takes its place: its own width and height, the whole image inside the place, or the place filled and the rest cut off
+   */
+  fit: 'size' | 'contain' | 'cover'
   width: number | null
   height: number | null
   style: TableTextStyle
@@ -292,19 +296,134 @@ export type TableSettings = {
 
 export type TableType = 'guild' | 'player' | 'players' | 'guilds'
 
+export type TableSummaryCalculation = 'nothing' | 'sum' | 'average' | 'lowest' | 'highest' | 'median' | 'count'
+
+export type TableSummaryShows = TableSummaryCalculation | 'row' | 'text' | 'name' | 'formula'
+
+export type TableSummaryPlace = 'below' | 'above'
+
 /**
- * Sections and columns share one row of ids
+ * Cell of a summary row that differs from the row
  */
-export type TableContent = {
-  type: 'table'
-  sections: TableSection[]
-  settings: TableSettings
+export type TableSummaryCell = {
+  /**
+   * Column the cell sits under
+   */
+  column: number
+  shows: TableSummaryShows
+  text: string
+  formula: BlockExpression
+  /**
+   * Format of the result, the format of the column's value when not set
+   */
+  format: TableStyleValue<TableFormat | null>
+  style: TableTextStyle
+  background: TableStyleValue<string | null>
 }
 
 /**
- * One piece of the layout
+ * Row under or above the rows of the table, one result per column
  */
-export type TableElement = TableContent
+export type TableSummary = {
+  id: number
+  name: TableStyleValue<string>
+  /**
+   * Column whose cell shows the name of the row
+   */
+  nameColumn: number | null
+  /**
+   * What every cell shows unless the cell says otherwise
+   */
+  calculation: TableSummaryCalculation
+  place: TableSummaryPlace
+  cells: TableSummaryCell[]
+  layer: TableLayer
+}
+
+/**
+ * Sections, columns and summary rows of every table share one row of ids
+ */
+export type TableContent = {
+  type: 'table'
+  id: number
+  /**
+   * Row of the page grid the table fills, across every column
+   */
+  row: number
+  sections: TableSection[]
+  settings: TableSettings
+  summaries: TableSummary[]
+}
+
+export type GridArea = {
+  /**
+   * First column and row, counted from 0
+   */
+  column: number
+  row: number
+  columns: number
+  rows: number
+}
+
+/**
+ * Something drawn on the page grid, it shows a text or an image like a slot of a cell
+ */
+export type TableBox = TableSlotContent &
+  GridArea & {
+    type: 'box'
+    id: number
+    background: TableStyleValue<string | null>
+    /**
+     * Only the top, right, bottom and left lines are used
+     */
+    borders: TableBorders
+    /**
+     * The box is left out while this is false
+     */
+    condition: BlockExpression
+  }
+
+/**
+ * Row of the page grid as the editor shows it
+ */
+export type PageGridRow = {
+  /**
+   * Row of the page, for a spare row the place a new row would go
+   */
+  row: number
+  /**
+   * Shown only while editing, drawing in it adds the row
+   */
+  spare: boolean
+  table: boolean
+}
+
+/**
+ * The page is one grid, its boxes and tables share one row of ids
+ */
+export type TablePage = {
+  /**
+   * Width of every column as a share of the page, the page is as wide as its tables
+   */
+  columns: number[]
+  /**
+   * Height of every row in pixels, the row of a table grows with the table instead
+   */
+  rows: number[]
+  /**
+   * Painted in this order, the last one on top
+   */
+  boxes: TableBox[]
+  tables: TableContent[]
+  background: TableStyleValue<string | null>
+  padding: TableSides
+  columnGap: number
+  rowGap: number
+  /**
+   * Height of the rows added later
+   */
+  rowHeight: number
+}
 
 export type TableConfiguration = {
   /**
@@ -314,10 +433,10 @@ export type TableConfiguration = {
   name: string
   description: string
   /**
-   * Shared by every element of the layout
+   * Shared by every band of the page
    */
   variables: TableVariable[]
-  layout: Grid<TableElement>
+  page: TablePage
 }
 
 export type TableItem = {

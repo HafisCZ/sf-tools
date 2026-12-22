@@ -74,6 +74,24 @@ export type DropdownItem =
        */
       action: () => void
     }
+  | {
+      /**
+       * Text of the item
+       */
+      label: string
+      /**
+       * Icon name or image URL shown before the label
+       */
+      image?: IconName | `/${string}`
+      /**
+       * Shows the item without letting it be opened
+       */
+      disabled?: boolean
+      /**
+       * Items of the menu that opens next to the item
+       */
+      items: DropdownItem[]
+    }
   | SelectHeader
   | SelectDivider
 

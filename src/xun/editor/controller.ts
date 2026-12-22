@@ -1,10 +1,12 @@
 import { type Rectangle } from '@utils/position'
 import { SignalSource } from '@utils/signals'
 import { type TableArray } from '~/script/table'
-import { findColumn, findSection, findSectionOf, getSections, getTableContent, moveColumn, moveSection } from '~/xun/configuration/structure'
-import type { TableConfiguration, TableItem, TableSection } from '~/xun/configuration/types'
-import { TableRenderer, type ShownColumn } from '~/xun/renderer/renderer'
-import type { TableInsertPoint, TableMenu, TableSelection } from './types'
+import { findBox, findColumn, findSection, findSectionOf, findSummary, getSections, getTableContent, moveColumn, moveSection, moveSummary } from '~/xun/configuration/structure'
+import type { GridArea, TableConfiguration, TableItem, TableSection, TableSummaryPlace } from '~/xun/configuration/types'
+import { PageRenderer } from '~/xun/renderer/page'
+import { type ShownColumn } from '~/xun/renderer/renderer'
+import { PageController } from './page-controller'
+import type { TableInsertPoint, TableMenu, TableSelection, TableStripItem, TableSummaryPoint } from './types'
 
 type TableControllerSignals = {
   select: [selection: TableSelection | null]
@@ -14,18 +16,25 @@ type TableControllerSignals = {
 
 type DragHandlers = {
   start: () => HTMLElement
-  move: (x: number) => void
+  move: (x: number, y: number) => void
   drop: () => void
+  /**
+   * The ghost only follows the pointer up and down, and the table does not scroll sideways
+   */
+  vertical?: boolean
 }
 
 export class TableController extends SignalSource<TableControllerSignals> {
-  renderer: TableRenderer
+  page: PageRenderer
 
   #host: HTMLElement
   #outline: HTMLDivElement
+  #pageOutline: HTMLDivElement
+  #pageController: PageController
   #configuration: TableConfiguration
   #selection: TableSelection | null = null
   #dragItem: TableItem | null = null
+  #draggedSummary: number | null = null
 
   constructor(host: HTMLElement, configuration: TableConfiguration, data: TableArray | undefined) {
     super()
@@ -33,18 +42,35 @@ export class TableController extends SignalSource<TableControllerSignals> {
     this.#host = host
     this.#configuration = configuration
 
-    this.renderer = new TableRenderer(host, configuration, true)
-    this.renderer.setData(data)
-    this.renderer.subscribe('render', () => this.#drawOutline())
+    this.page = new PageRenderer(host, configuration, true)
+    this.page.setData(data)
+    this.page.subscribe('render', () => this.#drawOutline())
 
     this.#outline = document.createElement('div')
     this.#outline.className = 'pointer-events-none absolute z-2 border-2 border-blue-500'
     this.#outline.hidden = true
 
-    host.append(this.#outline)
+    this.#pageOutline = document.createElement('div')
+    this.#pageOutline.className = 'pointer-events-none absolute z-10 border-2 border-blue-500'
+    this.#pageOutline.hidden = true
+
+    this.#pageController = new PageController(
+      this.page,
+      host,
+      () => this.#configuration,
+      (next, selection) => this.#commit(next, selection),
+      (selection) => this.select(selection)
+    )
+
+    this.renderer.host.append(this.#outline)
+    host.append(this.#pageOutline)
     host.addEventListener('click', (event) => this.#select(event))
     host.addEventListener('contextmenu', (event) => this.#openMenu(event))
     host.addEventListener('pointerdown', (event) => this.#startDrag(event))
+  }
+
+  get renderer() {
+    return this.page.tableRenderer
   }
 
   setConfiguration(configuration: TableConfiguration) {
@@ -53,25 +79,36 @@ export class TableController extends SignalSource<TableControllerSignals> {
 
     this.#configuration = configuration
 
-    if (configuration.layout === previous.layout && configuration.variables === previous.variables) return
+    if (configuration.page === previous.page && configuration.variables === previous.variables) return
 
-    this.renderer.setConfiguration(configuration)
+    if (this.#selection?.type === 'cells' && (configuration.page.rows !== previous.page.rows || configuration.page.columns !== previous.page.columns)) {
+      this.#selection = null
+      this.emit('select', null)
+    }
+
+    this.page.setConfiguration(configuration)
     this.render()
   }
 
   update(configuration: TableConfiguration, data: TableArray | undefined) {
     this.#configuration = configuration
-    this.renderer.setConfiguration(configuration)
-    this.renderer.setData(data)
+    this.page.setConfiguration(configuration)
+    this.page.setData(data)
     this.render()
   }
 
   destroy() {
-    this.renderer.destroy()
+    this.page.destroy()
   }
 
   render() {
-    this.renderer.render(this.#dragItem)
+    this.page.render(this.#dragItem)
+
+    const dragged = this.#draggedSummary === null ? undefined : this.#getSummaryRow(this.#draggedSummary)
+
+    for (const cell of dragged?.cells ?? []) {
+      cell.replaceChildren()
+    }
 
     if (this.#selection && !this.#exists(this.#selection)) {
       this.select(null)
@@ -85,23 +122,39 @@ export class TableController extends SignalSource<TableControllerSignals> {
     this.emit('select', selection)
   }
 
+  /**
+   * Adds a box over the selected cells of the page grid
+   */
+  addBox(area: GridArea) {
+    this.#pageController.addBox(area)
+  }
+
+  #commit(configuration: TableConfiguration, selection: TableSelection | null) {
+    this.#configuration = configuration
+    this.page.setConfiguration(configuration)
+    this.render()
+    this.select(selection)
+    this.emit('change', configuration)
+  }
+
   getSelectionArea() {
     return this.#selection ? this.#getSelectionArea(this.#selection) : undefined
   }
 
   reveal(selection: TableSelection) {
     const area = this.#getSelectionArea(selection)
-    const host = this.#host.getBoundingClientRect()
+    const scroller = this.renderer.host
+    const host = scroller.getBoundingClientRect()
 
     if (area && area.right > host.right) {
-      this.#host.scrollLeft += area.right - host.right
+      scroller.scrollLeft += area.right - host.right
     } else if (area && area.left < host.left) {
-      this.#host.scrollLeft -= host.left - area.left
+      scroller.scrollLeft -= host.left - area.left
     }
   }
 
   getInsertPoints() {
-    if (this.#dragItem) return []
+    if (this.#dragItem || this.#draggedSummary !== null) return []
 
     const rows = this.renderer.table.rows
     const heading = rows[1].getBoundingClientRect()
@@ -128,10 +181,40 @@ export class TableController extends SignalSource<TableControllerSignals> {
     return this.#placePoints(points)
   }
 
+  getSummaryPoints(): TableSummaryPoint[] {
+    const selection = this.#selection
+    if (this.#dragItem || this.#draggedSummary !== null || selection?.type !== 'summary') return []
+
+    const configuration = this.#configuration
+    const row = this.#getSummaryRow(selection.id)
+    const table = getTableContent(configuration)
+    const summary = findSummary(configuration, selection.id)
+    if (!row || !summary) return []
+
+    const origin = this.#host.getBoundingClientRect()
+    const area = row.getBoundingClientRect()
+    const clip = this.renderer.host.getBoundingClientRect()
+    const x = (Math.max(area.left, clip.left) + Math.min(area.right, clip.right)) / 2 - origin.left
+    const index = table.summaries.indexOf(summary)
+
+    return [area.top, area.bottom].map((y, offset) => ({
+      x,
+      y: y - origin.top,
+      side: offset === 0 ? 'top' : 'bottom',
+      summary: {
+        table: table.id,
+        index: index + offset,
+        place: summary.place
+      }
+    }))
+  }
+
   #getSelectionPoints(): TableInsertPoint[] {
     const selection = this.#selection
-    const area = selection ? this.#getSelectionArea(selection) : undefined
-    if (!selection || !area) return []
+    if (!selection || (selection.type !== 'column' && selection.type !== 'section')) return []
+
+    const area = this.#getSelectionArea(selection)
+    if (!area) return []
 
     const row = this.renderer.table.rows[selection.type === 'section' ? 0 : 1].getBoundingClientRect()
     const y = (row.top + row.bottom) / 2
@@ -156,23 +239,35 @@ export class TableController extends SignalSource<TableControllerSignals> {
 
   #placePoints(points: TableInsertPoint[]): TableInsertPoint[] {
     const host = this.#host.getBoundingClientRect()
+    const clip = this.renderer.host.getBoundingClientRect()
 
     return points
-      .filter((point) => point.x >= host.left - 1 && point.x <= host.right + 1 && point.y >= 61)
+      .filter((point) => point.x >= clip.left - 1 && point.x <= clip.right + 1 && point.y >= 61)
       .map((point) => ({
         ...point,
-        x: Math.max(12, point.x) - host.left,
+        x: Math.max(clip.left + 12, point.x) - host.left,
         y: point.y - host.top,
         line: point.line && { top: point.line.top - host.top, height: point.line.height }
       }))
   }
 
   #exists(selection: TableSelection) {
-    if (selection.type === 'section') {
-      return findSection(this.#configuration, selection.id) !== undefined
-    }
+    const configuration = this.#configuration
 
-    return findColumn(this.#configuration, selection.id) !== undefined
+    switch (selection.type) {
+      case 'section':
+        return findSection(configuration, selection.id) !== undefined
+      case 'column':
+        return findColumn(configuration, selection.id) !== undefined
+      case 'box':
+        return findBox(configuration, selection.id) !== undefined
+      case 'cells':
+        return selection.row + selection.rows <= this.page.rows.length && selection.column + selection.columns <= configuration.page.columns.length
+      case 'summary':
+        return findSummary(configuration, selection.id) !== undefined
+      case 'summary-cell':
+        return findSummary(configuration, selection.id) !== undefined && findColumn(configuration, selection.column) !== undefined
+    }
   }
 
   #getShownIndexes(item: TableItem) {
@@ -195,6 +290,10 @@ export class TableController extends SignalSource<TableControllerSignals> {
     return this.renderer.shownSections.findIndex((section) => section.id === id)
   }
 
+  #getSummaryRow(id: number) {
+    return this.renderer.table.querySelector<HTMLTableRowElement>(`tr[data-summary="${id}"]`) ?? undefined
+  }
+
   #getItemArea(item: TableItem) {
     const rows = this.renderer.table.rows
     const indexes = this.#getShownIndexes(item)
@@ -207,11 +306,11 @@ export class TableController extends SignalSource<TableControllerSignals> {
     return new DOMRect(first.left, top, last.right - first.left, rows[rows.length - 1].getBoundingClientRect().bottom - top)
   }
 
-  #place(element: HTMLElement, area: Rectangle) {
-    const origin = this.#host.getBoundingClientRect()
+  #place(element: HTMLElement, area: Rectangle, container: HTMLElement) {
+    const origin = container.getBoundingClientRect()
 
-    element.style.left = `${area.left - origin.left + this.#host.scrollLeft}px`
-    element.style.top = `${area.top - origin.top + this.#host.scrollTop}px`
+    element.style.left = `${area.left - origin.left + container.scrollLeft}px`
+    element.style.top = `${area.top - origin.top + container.scrollTop}px`
     element.style.width = `${area.right - area.left}px`
     element.style.height = `${area.bottom - area.top}px`
   }
@@ -219,8 +318,27 @@ export class TableController extends SignalSource<TableControllerSignals> {
   #getSelectionArea(selection: TableSelection) {
     const rows = this.renderer.table.rows
 
-    if (selection.type === 'section') {
+    if (selection.type === 'box') {
+      return this.page.getBoxElement(selection.id)?.getBoundingClientRect()
+    } else if (selection.type === 'summary') {
+      return this.#getSummaryRow(selection.id)?.getBoundingClientRect()
+    } else if (selection.type === 'summary-cell') {
+      const row = this.#getSummaryRow(selection.id)
+      const indexes = this.#getShownIndexes({
+        type: 'column',
+        id: selection.column
+      })
+      if (!row || indexes.length === 0) return undefined
+
+      const cells = indexes.flatMap((index) => this.#getShownCells(row, index))
+      const first = cells[0].getBoundingClientRect()
+      const last = cells[cells.length - 1].getBoundingClientRect()
+
+      return new DOMRect(first.left, first.top, last.right - first.left, first.height)
+    } else if (selection.type === 'section') {
       return rows[0].cells[this.#getSectionIndex(selection.id)]?.getBoundingClientRect()
+    } else if (selection.type !== 'column') {
+      return undefined
     }
 
     const indexes = this.#getShownIndexes({ type: 'column', id: selection.id })
@@ -234,19 +352,75 @@ export class TableController extends SignalSource<TableControllerSignals> {
   }
 
   #drawOutline() {
-    const area = this.#selection ? this.#getSelectionArea(this.#selection) : undefined
+    const selection = this.#selection && this.#exists(this.#selection) ? this.#selection : null
+    const area = selection ? this.#getSelectionArea(selection) : undefined
+    const inPage = selection?.type === 'box'
 
-    this.#outline.hidden = !area || this.#dragItem !== null
+    this.#outline.hidden = !area || inPage || this.#dragItem !== null || this.#draggedSummary !== null
+    this.#pageOutline.hidden = !area || !inPage
 
     if (area) {
-      this.#place(this.#outline, area)
+      this.#place(inPage ? this.#pageOutline : this.#outline, area, inPage ? this.#host : this.renderer.host)
     }
+
+    this.#pageController.show(selection)
   }
 
   #getCell(event: MouseEvent) {
     const cell = (event.target as HTMLElement).closest('td')
 
     return cell && cell.closest('table') === this.renderer.table ? cell : undefined
+  }
+
+  #getSummaryItem(cell: HTMLTableCellElement): TableSelection | undefined {
+    const id = (cell.parentElement as HTMLTableRowElement).dataset.summary
+    if (id === undefined) return undefined
+
+    const shown = this.#findShown(cell.cellIndex, 2)
+
+    if (!shown?.column) {
+      return {
+        type: 'summary',
+        id: Number(id)
+      }
+    }
+
+    return {
+      type: 'summary-cell',
+      id: Number(id),
+      column: shown.column.id
+    }
+  }
+
+  #getPageItem(event: MouseEvent): TableSelection | TableStripItem | undefined {
+    const target = event.target as HTMLElement
+    const boxes = this.#pageController.getBoxesAt(event.clientX, event.clientY)
+    const selection = this.#selection
+    const strip = target.closest<HTMLElement>('[data-strip-column], [data-strip-row]')
+    const row = strip?.dataset.stripRow === undefined ? undefined : this.page.rows[Number(strip.dataset.stripRow)]
+
+    if (boxes.length > 0) {
+      return {
+        type: 'box',
+        id: selection?.type === 'box' && boxes.includes(selection.id) ? selection.id : boxes[0]
+      }
+    } else if (target.dataset.cell !== undefined && target.parentElement === this.page.root) {
+      return this.#pageController.getCellsAt(event.clientX, event.clientY, selection)
+    } else if (strip?.parentElement !== this.page.root) {
+      return undefined
+    } else if (strip.dataset.stripColumn !== undefined) {
+      return {
+        type: 'page-column',
+        index: Number(strip.dataset.stripColumn)
+      }
+    } else if (row && !row.spare) {
+      return {
+        type: 'page-row',
+        index: row.row
+      }
+    }
+
+    return undefined
   }
 
   #getItem(cell: HTMLTableCellElement): TableItem {
@@ -269,18 +443,45 @@ export class TableController extends SignalSource<TableControllerSignals> {
     const cell = this.#getCell(event)
 
     if (cell) {
-      this.select(this.#getItem(cell))
+      this.select(this.#getSummaryItem(cell) ?? this.#getItem(cell))
+
+      return
+    }
+
+    const boxes = this.#pageController.getBoxesAt(event.clientX, event.clientY)
+    const selection = this.#selection
+    const index = selection?.type === 'box' ? boxes.indexOf(selection.id) : -1
+
+    if (boxes.length > 0) {
+      this.select({
+        type: 'box',
+        id: boxes[(index + 1) % boxes.length]
+      })
     }
   }
 
   #openMenu(event: MouseEvent) {
     const cell = this.#getCell(event)
-    if (!cell) return
+    const summary = cell && this.#getSummaryItem(cell)
+    const item: TableSelection | TableStripItem | undefined =
+      summary?.type === 'summary' || summary?.type === 'summary-cell'
+        ? {
+            type: 'summary',
+            id: summary.id
+          }
+        : cell
+          ? this.#getItem(cell)
+          : this.#getPageItem(event)
+    if (!item) return
 
     event.preventDefault()
 
+    if (item.type === 'cells') {
+      this.select(item)
+    }
+
     this.emit('menu', {
-      item: this.#getItem(cell),
+      item,
       anchor: {
         top: event.clientY,
         bottom: event.clientY,
@@ -292,9 +493,23 @@ export class TableController extends SignalSource<TableControllerSignals> {
 
   #startDrag(event: PointerEvent) {
     const cell = this.#getCell(event)
-    if (event.button !== 0 || !cell) return
+    if (event.button !== 0) return
 
-    const rowIndex = (cell.parentElement as HTMLTableRowElement).rowIndex
+    if (!cell) {
+      this.#pageController.start(event)
+
+      return
+    }
+
+    const row = cell.parentElement as HTMLTableRowElement
+
+    if (row.dataset.summary !== undefined) {
+      this.#startSummaryDrag(event, Number(row.dataset.summary))
+
+      return
+    }
+
+    const rowIndex = row.rowIndex
     const item = this.#getItem(cell)
 
     if (item.type === 'section' ? rowIndex !== 0 || getSections(this.#configuration).length < 2 : rowIndex !== 1) return
@@ -313,9 +528,34 @@ export class TableController extends SignalSource<TableControllerSignals> {
     })
   }
 
+  #startSummaryDrag(event: PointerEvent, id: number) {
+    this.#drag(event, {
+      vertical: true,
+      start: () => {
+        const ghost = this.#cloneSummary(id)
+
+        this.#draggedSummary = id
+        this.render()
+
+        return ghost
+      },
+      move: (x, y) => this.#moveSummary(id, y),
+      drop: () => {
+        this.#draggedSummary = null
+        this.render()
+        this.select({
+          type: 'summary',
+          id
+        })
+        this.emit('change', this.#configuration)
+      }
+    })
+  }
+
   #drag(event: PointerEvent, handlers: DragHandlers) {
     event.preventDefault()
 
+    const scroller = this.renderer.host
     const startX = event.clientX
     const startY = event.clientY
 
@@ -327,19 +567,19 @@ export class TableController extends SignalSource<TableControllerSignals> {
     let frame = 0
 
     const scroll = () => {
-      const area = this.#host.getBoundingClientRect()
-      const before = this.#host.scrollLeft
+      const area = scroller.getBoundingClientRect()
+      const before = scroller.scrollLeft
 
-      if (pointerY >= area.top && pointerY <= area.bottom && pointerX >= area.left && pointerX <= area.right) {
+      if (!handlers.vertical && pointerY >= area.top && pointerY <= area.bottom && pointerX >= area.left && pointerX <= area.right) {
         if (pointerX < area.left + 40) {
-          this.#host.scrollLeft -= 12
+          scroller.scrollLeft -= 12
         } else if (pointerX > area.right - 40) {
-          this.#host.scrollLeft += 12
+          scroller.scrollLeft += 12
         }
       }
 
-      if (this.#host.scrollLeft !== before) {
-        handlers.move(pointerX)
+      if (scroller.scrollLeft !== before) {
+        handlers.move(pointerX, pointerY)
       }
 
       frame = requestAnimationFrame(scroll)
@@ -362,10 +602,13 @@ export class TableController extends SignalSource<TableControllerSignals> {
         frame = requestAnimationFrame(scroll)
       }
 
-      ghost.style.left = `${pointerX - offsetX}px`
+      if (!handlers.vertical) {
+        ghost.style.left = `${pointerX - offsetX}px`
+      }
+
       ghost.style.top = `${pointerY - offsetY}px`
 
-      handlers.move(pointerX)
+      handlers.move(pointerX, pointerY)
     }
 
     const stop = () => {
@@ -405,6 +648,65 @@ export class TableController extends SignalSource<TableControllerSignals> {
     }
   }
 
+  #moveSummary(id: number, y: number) {
+    const target = this.#findSummaryTarget(id, y)
+
+    this.#shuffleSummaries(moveSummary(this.#configuration, id, target.place, target.position))
+  }
+
+  #findSummaryTarget(id: number, y: number) {
+    const table = this.renderer.table
+    const rows = table.querySelectorAll<HTMLTableRowElement>('tr[data-row]')
+    const top = rows.length > 0 ? rows[0].getBoundingClientRect().top : table.rows[1].getBoundingClientRect().bottom
+    const bottom = rows.length > 0 ? rows[rows.length - 1].getBoundingClientRect().bottom : top
+    const place: TableSummaryPlace = y < (top + bottom) / 2 ? 'above' : 'below'
+
+    return {
+      place,
+      position: getTableContent(this.#configuration).summaries.filter((summary) => {
+        const row = summary.place === place && summary.id !== id ? this.#getSummaryRow(summary.id) : undefined
+        if (!row) return false
+
+        const area = row.getBoundingClientRect()
+
+        return (area.top + area.bottom) / 2 < y
+      }).length
+    }
+  }
+
+  #getSummaryOrder(configuration: TableConfiguration) {
+    return getTableContent(configuration)
+      .summaries.map((summary) => `${summary.place}:${summary.id}`)
+      .join(',')
+  }
+
+  #shuffleSummaries(next: TableConfiguration) {
+    if (this.#getSummaryOrder(next) === this.#getSummaryOrder(this.#configuration)) return
+
+    const summaries = getTableContent(next).summaries
+    const tops = new Map(summaries.map((summary) => [summary.id, this.#getSummaryRow(summary.id)?.getBoundingClientRect().top]))
+
+    this.#configuration = next
+    this.page.setConfiguration(next)
+    this.render()
+
+    for (const summary of summaries) {
+      const row = this.#getSummaryRow(summary.id)
+      const top = tops.get(summary.id)
+      if (!row || top === undefined) continue
+
+      const distance = top - row.getBoundingClientRect().top
+      if (Math.abs(distance) < 1) continue
+
+      for (const cell of row.cells) {
+        cell.animate([{ transform: `translateY(${distance}px)` }, { transform: 'none' }], {
+          duration: 150,
+          easing: 'ease-out'
+        })
+      }
+    }
+  }
+
   #findSectionTarget(x: number) {
     return Array.from(this.renderer.table.rows[0].cells).filter((cell) => this.#getCenter(cell, cell) < x).length
   }
@@ -431,7 +733,7 @@ export class TableController extends SignalSource<TableControllerSignals> {
     const lefts = this.#measure()
 
     this.#configuration = next
-    this.renderer.setConfiguration(next)
+    this.page.setConfiguration(next)
     this.render()
 
     const rows = Array.from(this.renderer.table.rows)
@@ -517,6 +819,51 @@ export class TableController extends SignalSource<TableControllerSignals> {
     }
 
     ghost.append(body)
+
+    return ghost
+  }
+
+  #cloneSummary(id: number) {
+    const row = this.#getSummaryRow(id) as HTMLTableRowElement
+    const area = row.getBoundingClientRect()
+    const clip = this.renderer.host.getBoundingClientRect()
+    const left = Math.max(area.left, clip.left)
+
+    const ghost = document.createElement('div')
+    ghost.className = 'pointer-events-none z-50 overflow-hidden border-2 border-blue-500 shadow-2xl'
+    ghost.style.position = 'fixed'
+    ghost.style.left = `${left}px`
+    ghost.style.top = `${area.top}px`
+    ghost.style.width = `${Math.min(area.right, clip.right) - left}px`
+
+    const table = document.createElement('table')
+    table.className = 'sftools-table'
+    table.style.position = 'relative'
+    table.style.margin = `0 0 0 ${area.left - left}px`
+    table.style.width = `${area.width}px`
+    table.style.tableLayout = 'fixed'
+    table.style.whiteSpace = 'nowrap'
+    table.style.borderCollapse = 'separate'
+    table.style.borderSpacing = '0'
+    table.style.fontFamily = getTableContent(this.#configuration).settings.table.font ?? ''
+
+    const copy = document.createElement('tr')
+
+    copy.append(
+      ...Array.from(row.cells, (cell) => {
+        const clone = cell.cloneNode(true) as HTMLTableCellElement
+
+        clone.style.width = `${cell.getBoundingClientRect().width}px`
+
+        return clone
+      })
+    )
+
+    const body = document.createElement('tbody')
+
+    body.append(copy)
+    table.append(body)
+    ghost.append(table)
 
     return ghost
   }

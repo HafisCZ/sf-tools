@@ -3,7 +3,7 @@ import { formatDate } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { type TableEntry } from '~/script/table'
 import { createBlockExpression } from '~/xun/configuration/block-expression'
-import { findColumn, findSection, getColumns, removeParameter as removeParameterFrom } from '~/xun/configuration/structure'
+import { findBox, findColumn, findSection, findSummary, getColumns, removeParameter as removeParameterFrom } from '~/xun/configuration/structure'
 import type { BlockExpressionScope, TableConfiguration, TableFormat, TableNode, TablePartItem, TableSlotItem, TableVariable } from '~/xun/configuration/types'
 import type { TableController } from './controller'
 import { createBlockExpressionWorkspace, getVariableScope, NO_SCOPE } from './expression/workspace'
@@ -18,7 +18,7 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
   const variableValues = shallowRef<Record<string, unknown>>({})
   const player = ref(0)
   const tableTab = ref<TableTab>('general')
-  const groups = reactive(new Set(['appearance', 'text', 'row-box', 'table-box']))
+  const groups = reactive(new Set(['appearance', 'text', 'row-box', 'table-box', 'page', 'box-appearance', 'summary-appearance']))
 
   const type = computed(() => configuration.value.type)
   const variables = computed(() => configuration.value.variables)
@@ -35,7 +35,33 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
     return item?.type === 'section' ? findSection(configuration.value, item.id) : undefined
   })
 
-  const partName = computed(() => selectedColumn.value?.name.value ?? selectedSection.value?.name ?? localize('table'))
+  const selectedBox = computed(() => {
+    const item = selection.value
+
+    return item?.type === 'box' ? findBox(configuration.value, item.id) : undefined
+  })
+
+  const selectedSummary = computed(() => {
+    const item = selection.value
+
+    return item?.type === 'summary' || item?.type === 'summary-cell' ? findSummary(configuration.value, item.id) : undefined
+  })
+
+  const selectedSummaryColumn = computed(() => {
+    const item = selection.value
+
+    return item?.type === 'summary-cell' ? findColumn(configuration.value, item.column) : undefined
+  })
+
+  const partName = computed(() => {
+    if (selectedBox.value) {
+      return localize('box')
+    } else if (selectedSummary.value) {
+      return selectedSummary.value.name.value || localize('summary_row')
+    }
+
+    return selectedColumn.value?.name.value ?? selectedSection.value?.name ?? localize('table')
+  })
 
   const rowNames = computed(() => rows.value.map((entry) => (type.value === 'player' ? formatDate(entry.current.Timestamp) : entry.current.Name)))
 
@@ -160,6 +186,9 @@ export function createTableEditorState(configuration: Ref<TableConfiguration>, s
     tableTab,
     selectedColumn,
     selectedSection,
+    selectedBox,
+    selectedSummary,
+    selectedSummaryColumn,
     partName,
     workspace,
     side,

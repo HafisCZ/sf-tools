@@ -1,10 +1,56 @@
 import type { IconName } from '@utils/icons'
 import type { Rectangle } from '@utils/position'
-import type { TableItem } from '~/xun/configuration/types'
+import type { GridArea, TableItem, TableSummaryPlace } from '~/xun/configuration/types'
 
 export type TableRowKind = 'cells' | 'headers' | 'sections'
 
-export type TableSelection = TableItem
+export type TableSelection =
+  | TableItem
+  | {
+      type: 'box' | 'summary'
+      id: number
+    }
+  | {
+      type: 'summary-cell'
+      /**
+       * Summary row the cell is in
+       */
+      id: number
+      column: number
+    }
+  | ({
+      /**
+       * Cells of the page grid, its rows counted as the editor draws them with the spare rows
+       */
+      type: 'cells'
+    } & GridArea)
+
+export type TableSummaryInsert = {
+  /**
+   * Table the summary row goes into
+   */
+  table: number
+  index: number
+  place: TableSummaryPlace
+}
+
+export type TableSummaryPoint = {
+  /**
+   * Center of the button from the top left corner of the page
+   */
+  x: number
+  y: number
+  side: 'top' | 'bottom'
+  summary: TableSummaryInsert
+}
+
+export type TableStripItem = {
+  /**
+   * Column or row of the page grid picked in its size strip
+   */
+  type: 'page-column' | 'page-row'
+  index: number
+}
 
 export type SelectionStep = {
   /**
@@ -18,7 +64,7 @@ export type SelectionStep = {
 }
 
 export type TableMenu = {
-  item: TableItem
+  item: TableSelection | TableStripItem
   anchor: Rectangle
 }
 

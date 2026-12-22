@@ -21,10 +21,13 @@
         <SFInput v-model="link" size="sm" placeholder="https://" :aria-label="localize('link')" />
       </ValueOrExpression>
     </SettingsRow>
-    <SettingsRow :label="localize('image_size')" :changed="content.width !== null || content.height !== null" @reset="content = { ...content, width: null, height: null }">
-      <div class="flex gap-2">
-        <NumberInput v-model="imageWidth" class="w-28" icon="arrows-left-right" :min="1" :label="localize('image_width')" :placeholder="localize('auto')" />
-        <NumberInput v-model="imageHeight" class="w-28" icon="arrows-up-down" :min="1" :label="localize('image_height')" :placeholder="content.width === null ? '22' : localize('auto')" />
+    <SettingsRow :label="localize('image_size')" :changed="content.fit !== 'size' || content.width !== null || content.height !== null" @reset="resetImageSize">
+      <div class="grid auto-cols-fr grid-flow-col gap-2">
+        <SFSelect v-model="imageFit" class="min-w-0" size="sm" :options="fitOptions" :aria-label="localize('image_size')" />
+        <template v-if="content.fit === 'size'">
+          <NumberInput v-model="imageWidth" icon="arrows-left-right" :min="1" :label="localize('image_width')" :placeholder="localize('auto')" />
+          <NumberInput v-model="imageHeight" icon="arrows-up-down" :min="1" :label="localize('image_height')" :placeholder="content.width === null ? '22' : localize('auto')" />
+        </template>
       </div>
     </SettingsRow>
   </template>
@@ -35,6 +38,8 @@ import { computed } from 'vue'
 import SFButton from '@library/SFButton.vue'
 import SFIcon from '@library/SFIcon.vue'
 import SFInput from '@library/SFInput.vue'
+import SFSelect from '@library/SFSelect.vue'
+import { type SelectOption } from '@utils/components'
 import type { IconName } from '@utils/icons'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
@@ -77,8 +82,33 @@ const content = defineModel<TableSlotContent>({ required: true })
 const localize = useLocalize('tables')
 
 const image = useModelField(content, 'image')
+const imageFit = useModelField(content, 'fit')
 const imageWidth = useModelField(content, 'width')
 const imageHeight = useModelField(content, 'height')
+
+const fitOptions = computed((): SelectOption<TableSlotContent['fit']>[] => [
+  {
+    value: 'size',
+    label: localize('fit_size')
+  },
+  {
+    value: 'contain',
+    label: localize('fit_contain')
+  },
+  {
+    value: 'cover',
+    label: localize('fit_cover')
+  }
+])
+
+function resetImageSize() {
+  content.value = {
+    ...content.value,
+    fit: 'size',
+    width: null,
+    height: null
+  }
+}
 
 const isPicked = computed(() => content.value.kind === 'text' && content.value.text.dynamic)
 
@@ -91,7 +121,7 @@ const shown = computed({
 
     content.value = {
       ...content.value,
-      kind: picked ? 'text' : isPicked.value ? 'value' : content.value.kind,
+      kind: picked || (isPicked.value && props.valueLabel === undefined) ? 'text' : isPicked.value ? 'value' : content.value.kind,
       text: {
         ...content.value.text,
         expression,

@@ -1,7 +1,7 @@
 import { type IconName } from '@utils/icons'
 import { cloneData, isEqual, isPlainObject } from '@utils/utils'
 import type { SavedTable } from '~/pages/tables/table-store'
-import { createColumn, createConfiguration, createSection } from '~/xun/configuration/defaults'
+import { createBox, createColumn, createConfiguration, createSection, createSummary, createSummaryCell } from '~/xun/configuration/defaults'
 import { getTableContent } from '~/xun/configuration/structure'
 import type { TableConfiguration, TableType } from '~/xun/configuration/types'
 import STARTING_TABLE_DATA from './presets.json'
@@ -22,6 +22,17 @@ export const TYPE_ICONS: Record<TableType, IconName> = {
   guilds: 'table'
 }
 
+function getType(value: unknown) {
+  return isPlainObject(value) && typeof value.type === 'string' ? value.type : undefined
+}
+
+function getBaseItem(base: unknown[], item: unknown, index: number) {
+  const type = getType(item)
+  const typed = type === undefined ? undefined : base.find((entry) => getType(entry) === type)
+
+  return typed ?? base[index] ?? base[0]
+}
+
 function strip(value: unknown, base: unknown): unknown {
   if (isPlainObject(value) && isPlainObject(base)) {
     const result: Record<string, unknown> = {}
@@ -38,7 +49,17 @@ function strip(value: unknown, base: unknown): unknown {
     return result
   } else if (Array.isArray(value)) {
     return value.map(function (item: unknown, index) {
-      return Array.isArray(base) && base.length > 0 ? strip(item, base[index] ?? base[0]) : cloneData(item)
+      if (!Array.isArray(base) || base.length === 0) return cloneData(item)
+
+      const stripped = strip(item, getBaseItem(base, item, index))
+      const type = getType(item)
+
+      return type === undefined || !isPlainObject(stripped)
+        ? stripped
+        : {
+            ...stripped,
+            type
+          }
     })
   }
 
@@ -56,23 +77,33 @@ function fill(value: unknown, base: unknown): unknown {
     return result
   } else if (Array.isArray(value) && Array.isArray(base) && base.length > 0) {
     return value.map(function (item, index) {
-      return fill(item, base[index] ?? base[0])
+      return fill(item, getBaseItem(base, item, index))
     })
   }
 
   return value
 }
 
-// Every section and column is compared with the one section and column in here
+// Every item of a list is compared with the item of the same type in here, or else with the first one
 function createDefaults() {
   const defaults = createConfiguration('guild')
+  const table = getTableContent(defaults)
 
-  getTableContent(defaults).sections = [
+  table.sections = [
     {
       ...createSection(0),
       columns: [createColumn(0)]
     }
   ]
+
+  table.summaries = [
+    {
+      ...createSummary(0),
+      cells: [createSummaryCell(0)]
+    }
+  ]
+
+  defaults.page.boxes = [createBox(0)]
 
   return defaults
 }

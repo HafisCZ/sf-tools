@@ -1,7 +1,29 @@
 import { TABLE_EXPRESSION_CONFIG } from '~/script/expression-config'
 import { createBlockExpression, getHeaderName, isRowIndex } from './block-expression'
 import { createGrid } from './grid'
-import type { BlockExpression, TableBorders, TableChange, TableColumn, TableConfiguration, TableContent, TableElement, TableFormat, TableLayer, TablePart, TableSection, TableSettings, TableSlotContent, TableSlotKind, TableStyleValue, TableTextStyle, TableType } from './types'
+import type {
+  BlockExpression,
+  TableBorders,
+  TableChange,
+  TableColumn,
+  TableConfiguration,
+  TableContent,
+  TableBox,
+  TableFormat,
+  TableLayer,
+  TablePage,
+  TablePart,
+  TableSection,
+  TableSettings,
+  TableSides,
+  TableSlotContent,
+  TableSlotKind,
+  TableStyleValue,
+  TableSummary,
+  TableSummaryCell,
+  TableTextStyle,
+  TableType
+} from './types'
 
 export function createStyleValue<TValue>(value: TValue): TableStyleValue<TValue> {
   return {
@@ -47,6 +69,7 @@ export function createSlotContent(kind: TableSlotKind = 'text'): TableSlotConten
     kind,
     text: createStyleValue(''),
     image: createStyleValue<string | null>(null),
+    fit: 'size',
     width: null,
     height: null,
     style: createTextStyle(),
@@ -163,11 +186,96 @@ export function createSettings(): TableSettings {
   }
 }
 
-export function createTableContent(): TableContent {
+export function createTableContent(id: number): TableContent {
   return {
     type: 'table',
+    id,
+    row: 0,
     sections: [createSection(1)],
-    settings: createSettings()
+    settings: createSettings(),
+    summaries: []
+  }
+}
+
+export function createSides(): TableSides {
+  return {
+    top: null,
+    right: null,
+    bottom: null,
+    left: null
+  }
+}
+
+export function createBox(id: number): TableBox {
+  const content = createSlotContent()
+
+  content.style.padding = {
+    top: 0,
+    right: 10,
+    bottom: 0,
+    left: 10
+  }
+
+  return {
+    ...content,
+    type: 'box',
+    id,
+    column: 0,
+    row: 0,
+    columns: 1,
+    rows: 1,
+    background: createStyleValue<string | null>(null),
+    borders: createBorders(),
+    condition: createBlockExpression()
+  }
+}
+
+const ROW_HEIGHT = 32
+
+export function createPage(content: TableContent): TablePage {
+  return {
+    columns: Array.from({ length: 12 }, () => 1),
+    rows: [ROW_HEIGHT],
+    boxes: [],
+    tables: [
+      {
+        ...content,
+        row: 0
+      }
+    ],
+    background: createStyleValue<string | null>(null),
+    padding: createSides(),
+    columnGap: 8,
+    rowGap: 8,
+    rowHeight: ROW_HEIGHT
+  }
+}
+
+export function createSummaryCell(column: number): TableSummaryCell {
+  return {
+    column,
+    shows: 'row',
+    text: '',
+    formula: createBlockExpression(),
+    format: createStyleValue<TableFormat | null>(null),
+    style: createTextStyle(),
+    background: createStyleValue<string | null>(null)
+  }
+}
+
+export function createSummary(id: number): TableSummary {
+  const layer = createLayer()
+
+  layer.weight = 'bold'
+
+  return {
+    id,
+    name: createStyleValue(''),
+    nameColumn: null,
+    calculation: 'nothing',
+    place: 'below',
+    cells: [],
+    layer
   }
 }
 
@@ -177,7 +285,7 @@ export function createConfiguration(type: TableType, name = '', description = ''
     name,
     description,
     variables: [],
-    layout: createGrid<TableElement>(createTableContent())
+    page: createPage(createTableContent(1))
   }
 }
 

@@ -1,5 +1,5 @@
 <template>
-  <div ref="table-ref" class="relative mx-auto w-fit max-w-full overflow-x-auto pb-3" :class="{ '[&_tr:nth-child(n+3)>td]:cursor-default!': props.readonly }" @pointerdown="keepSelection" @click="handleClick" @contextmenu="handleMenu" @scroll.passive="rememberScroll" />
+  <div ref="page-ref" class="relative" :class="{ '[&_tr[data-row]>td]:cursor-default!': props.readonly }" @pointerdown="keepSelection" @click="handleClick" @contextmenu="handleMenu" @scroll.capture.passive="rememberScroll" />
 </template>
 
 <script setup lang="ts">
@@ -7,7 +7,8 @@ import { onActivated, onBeforeUnmount, onDeactivated, onMounted, shallowRef, use
 import { type Rectangle } from '@utils/position'
 import { type TableArray, type TableEntry } from '~/script/table'
 import type { TableConfiguration } from '~/xun/configuration/types'
-import { TableRenderer, type TableQuery } from '~/xun/renderer/renderer'
+import { PageRenderer } from '~/xun/renderer/page'
+import { type TableQuery } from '~/xun/renderer/renderer'
 
 defineOptions({
   name: 'TableView'
@@ -43,9 +44,9 @@ const emit = defineEmits<{
   menu: [entry: TableEntry, anchor: Rectangle]
 }>()
 
-const tableElement = useTemplateRef('table-ref')
+const pageElement = useTemplateRef('page-ref')
 
-const renderer = shallowRef<TableRenderer>()
+const renderer = shallowRef<PageRenderer>()
 
 watch([() => props.configuration, () => props.data, () => props.query], ([configuration, data, query], [previous]) => {
   if (configuration !== previous) {
@@ -58,7 +59,7 @@ watch([() => props.configuration, () => props.data, () => props.query], ([config
 })
 
 onMounted(() => {
-  const instance = new TableRenderer(tableElement.value as HTMLElement, props.configuration, false)
+  const instance = new PageRenderer(pageElement.value as HTMLElement, props.configuration, false)
 
   instance.setData(props.data)
   instance.setQuery(props.query ?? null)
@@ -82,13 +83,13 @@ onDeactivated(() => {
 onActivated(() => {
   isShown = true
 
-  tableElement.value?.scrollTo(scrollLeft, scrollTop)
+  renderer.value?.tableRenderer.host.scrollTo(scrollLeft, scrollTop)
 })
 
-function rememberScroll() {
-  const element = tableElement.value
+function rememberScroll(event: Event) {
+  const element = renderer.value?.tableRenderer.host
 
-  if (element && isShown) {
+  if (element && event.target === element && isShown) {
     scrollTop = element.scrollTop
     scrollLeft = element.scrollLeft
   }
@@ -107,35 +108,36 @@ function toImage() {
 function getCell(event: MouseEvent) {
   const cell = (event.target as HTMLElement).closest('td')
 
-  return cell && cell.closest('table') === renderer.value?.table ? cell : undefined
+  return cell && cell.closest('table') === renderer.value?.tableRenderer.table ? cell : undefined
 }
 
-function getRowIndex(cell: HTMLTableCellElement) {
-  return (cell.parentElement as HTMLTableRowElement).rowIndex
+function getEntry(cell: HTMLTableCellElement) {
+  const row = (cell.parentElement as HTMLTableRowElement).dataset.row
+
+  return row === undefined ? undefined : renderer.value?.tableRenderer.rows[Number(row)]
 }
 
 function isSelectingText() {
   const selection = window.getSelection()
 
-  return !!selection && !selection.isCollapsed && !!renderer.value?.table.contains(selection.anchorNode)
+  return !!selection && !selection.isCollapsed && !!renderer.value?.tableRenderer.table.contains(selection.anchorNode)
 }
 
 function keepSelection(event: PointerEvent) {
   const cell = getCell(event)
 
-  if (event.button === 0 && cell && getRowIndex(cell) <= 1) {
+  if (event.button === 0 && cell && (cell.parentElement as HTMLTableRowElement).rowIndex <= 1) {
     event.preventDefault()
   }
 }
 
 function handleClick(event: MouseEvent) {
   const cell = getCell(event)
-  if (!cell || !renderer.value) return
+  const table = renderer.value?.tableRenderer
+  if (!cell || !table) return
 
-  const rowIndex = getRowIndex(cell)
-
-  if (rowIndex > 1) {
-    const entry = renderer.value.rows[rowIndex - 2]
+  if ((cell.parentElement as HTMLTableRowElement).rowIndex > 1) {
+    const entry = getEntry(cell)
 
     if (entry && !props.readonly && !isSelectingText()) {
       emit('open', entry)
@@ -144,22 +146,21 @@ function handleClick(event: MouseEvent) {
     return
   }
 
-  const key = renderer.value.getSortKey(cell)
+  const key = table.getSortKey(cell)
 
   if (key) {
-    renderer.value.toggleSort(key, event.ctrlKey)
-    renderer.value.render()
+    table.toggleSort(key, event.ctrlKey)
+    renderer.value?.render()
   }
 }
 
 function handleMenu(event: MouseEvent) {
   const cell = getCell(event)
-  if (!cell || !renderer.value) return
+  const table = renderer.value?.tableRenderer
+  if (!cell || !table) return
 
-  const rowIndex = getRowIndex(cell)
-
-  if (rowIndex > 1) {
-    const entry = renderer.value.rows[rowIndex - 2]
+  if ((cell.parentElement as HTMLTableRowElement).rowIndex > 1) {
+    const entry = getEntry(cell)
 
     if (entry && !props.readonly && !isSelectingText()) {
       event.preventDefault()
@@ -177,14 +178,14 @@ function handleMenu(event: MouseEvent) {
 
   event.preventDefault()
 
-  const key = renderer.value.getSortKey(cell)
+  const key = table.getSortKey(cell)
 
   if (event.ctrlKey) {
-    renderer.value.clearSort()
+    table.clearSort()
   } else if (key) {
-    renderer.value.removeSort(key)
+    table.removeSort(key)
   }
 
-  renderer.value.render()
+  renderer.value?.render()
 }
 </script>

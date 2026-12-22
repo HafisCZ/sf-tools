@@ -47,6 +47,23 @@
         </SettingsRow>
         <SFCheckbox v-model="stickyHeaders" :label="localize('sticky_headers')" />
       </div>
+      <SettingsGroup id="page" :title="localize('page')" :editor="props.editor">
+        <BackgroundRow v-model="pageBackground" :parents="[]" :scope="TABLE_SCOPE" :editor="props.editor" />
+        <PaddingRow v-model="pagePadding" :parents="[ZERO_SIDES]" />
+        <div class="border-t border-line" />
+        <SettingsRow :label="localize('columns')">
+          <NumberInput v-model="pageColumns" icon="grip-lines-vertical" :min="1" :label="localize('columns')" suffix="" />
+        </SettingsRow>
+        <SettingsRow :label="localize('new_row_height')">
+          <NumberInput v-model="pageRowHeight" icon="arrows-up-down" :min="1" :label="localize('new_row_height')" />
+        </SettingsRow>
+        <SettingsRow :label="localize.global('grid_editor.gap')">
+          <div class="flex gap-2">
+            <NumberInput v-model="pageColumnGap" class="w-28" icon="arrows-left-right" :label="localize.global('grid_editor.gap_columns')" />
+            <NumberInput v-model="pageRowGap" class="w-28" icon="arrows-up-down" :label="localize.global('grid_editor.gap_rows')" />
+          </div>
+        </SettingsRow>
+      </SettingsGroup>
       <SettingsGroup id="appearance" :title="localize('appearance')" :editor="props.editor">
         <TextSettings v-model="table" :parents="[]" :scope="CELL_SCOPE" :editor="props.editor" base include-alignment>
           <BackgroundRow v-model="background" :parents="[]" :scope="CELL_SCOPE" :editor="props.editor" base />
@@ -79,19 +96,23 @@ import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
 import { createBlockExpression } from '~/xun/configuration/block-expression'
-import type { TableLayer, TableSection, TableSettings, TableVariable, TableWidthPolicy } from '~/xun/configuration/types'
+import { setColumnCount } from '~/xun/configuration/page-grid'
+import type { TableLayer, TablePage, TableSection, TableSettings, TableVariable, TableWidthPolicy } from '~/xun/configuration/types'
 import type { TableEditorState } from '~/xun/editor/editor'
 import BlockExpressionField from '~/xun/editor/expression/BlockExpressionField.vue'
-import { CELL_SCOPE, ROW_SCOPE } from '~/xun/editor/expression/workspace'
+import { CELL_SCOPE, ROW_SCOPE, TABLE_SCOPE } from '~/xun/editor/expression/workspace'
+import NumberInput from '~/xun/editor/inputs/NumberInput.vue'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
 import BackgroundRow from '~/xun/editor/settings/BackgroundRow.vue'
 import BorderSettings from '~/xun/editor/settings/BorderSettings.vue'
+import PaddingRow from '~/xun/editor/settings/PaddingRow.vue'
 import RowSettings from '~/xun/editor/settings/RowSettings.vue'
 import SettingsGroup from '~/xun/editor/settings/SettingsGroup.vue'
 import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
 import SortLevels from '~/xun/editor/settings/SortLevels.vue'
 import TextSettings from '~/xun/editor/settings/TextSettings.vue'
 import VariableList from '~/xun/editor/settings/VariableList.vue'
+import { ZERO_SIDES } from '~/xun/editor/styles'
 import type { TableRowKind, TableTab } from '~/xun/editor/types'
 
 defineOptions({
@@ -114,6 +135,7 @@ const props = defineProps<{
 }>()
 
 const settings = defineModel<TableSettings>({ required: true })
+const page = defineModel<TablePage>('page', { required: true })
 const name = defineModel<string>('name', { required: true })
 const description = defineModel<string>('description', { required: true })
 const variables = defineModel<TableVariable[]>('variables', { required: true })
@@ -132,6 +154,30 @@ const rowHeight = useModelField(table, 'rowHeight')
 const rowHeightValue = useModelField(rowHeight, 'value')
 const widths = useModelField(settings, 'widths')
 const stickyHeaders = useModelField(settings, 'stickyHeaders')
+const pageBackground = useModelField(page, 'background')
+const pagePadding = useModelField(page, 'padding')
+const pageColumnGap = useNumberField('columnGap')
+const pageRowGap = useNumberField('rowGap')
+const pageRowHeight = useNumberField('rowHeight')
+
+const pageColumns = computed({
+  get: () => page.value.columns.length,
+  set: (value: number | null) => {
+    page.value = setColumnCount(page.value, Math.max(1, value ?? 1))
+  }
+})
+
+function useNumberField(key: 'columnGap' | 'rowGap' | 'rowHeight') {
+  return computed({
+    get: () => page.value[key],
+    set: (value: number | null) => {
+      page.value = {
+        ...page.value,
+        [key]: value ?? 0
+      }
+    }
+  })
+}
 
 const tab = computed({
   get: () => props.editor.tableTab.value,

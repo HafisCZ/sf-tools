@@ -4,7 +4,7 @@ import { IndexedDBWrapper } from '~/data/database'
 import { getExampleEntries, loadExample } from '~/pages/tables/sources'
 import { readTableData, sortTables, STARTING_TABLES, TABLE_TYPES, writeTableData, type TableData } from '~/pages/tables/utils'
 import type { TableConfiguration, TableType } from '~/xun/configuration/types'
-import { TableRenderer } from '~/xun/renderer/renderer'
+import { PageRenderer } from '~/xun/renderer/page'
 
 export type SavedTable = {
   id: string
@@ -89,7 +89,7 @@ async function drawPreview(id: string) {
   try {
     await loadExample()
 
-    preview = await TableRenderer.drawImage(
+    preview = await PageRenderer.drawImage(
       table.configuration,
       getExampleEntries(table.configuration.type),
       {

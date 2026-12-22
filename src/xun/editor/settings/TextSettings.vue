@@ -25,11 +25,7 @@
   <SettingsRow v-if="props.includeAlignment" :label="localize('align')" :changed="!props.base && (style.alignment.horizontal !== null || style.alignment.vertical !== null)" @reset="update({ alignment: { horizontal: null, vertical: null } })">
     <AlignSelect v-model="alignment" :label="localize('align')" :inherited="inheritedAlignment" :base="props.base" />
   </SettingsRow>
-  <SettingsRow :label="localize('padding')" :changed="!props.base && Object.values(style.padding).some((side) => side !== null)" @reset="update({ padding: { top: null, right: null, bottom: null, left: null } })">
-    <div class="grid grid-cols-4 gap-1.5">
-      <NumberInput v-for="side in sides" :key="side.key" v-model="side.model.value" :icon="side.icon" :label="localize(side.name)" :placeholder="getFallback(props.parents.map((parent) => parent.padding[side.key]))" suffix="" />
-    </div>
-  </SettingsRow>
+  <PaddingRow v-model="padding" :parents="props.parents.map((parent) => parent.padding)" :base="props.base" />
 </template>
 
 <script setup lang="ts" generic="TStyle extends TableTextStyle">
@@ -46,6 +42,7 @@ import type { TableEditorState } from '~/xun/editor/editor'
 import AlignSelect from '~/xun/editor/inputs/AlignSelect.vue'
 import NumberInput from '~/xun/editor/inputs/NumberInput.vue'
 import ValueOrExpression from '~/xun/editor/inputs/ValueOrExpression.vue'
+import PaddingRow from '~/xun/editor/settings/PaddingRow.vue'
 import SettingsRow from '~/xun/editor/settings/SettingsRow.vue'
 import { EXPRESSION, getFirst, getInherited, isChanged } from '~/xun/editor/styles'
 
@@ -89,23 +86,11 @@ const localize = useLocalize('tables')
 
 const INHERIT = ':inherit'
 
-const PADDING_SIDES = [
-  { key: 'top', icon: 'arrow-up', name: 'padding_top' },
-  { key: 'right', icon: 'arrow-right', name: 'padding_right' },
-  { key: 'bottom', icon: 'arrow-down', name: 'padding_bottom' },
-  { key: 'left', icon: 'arrow-left', name: 'padding_left' }
-] as const
-
 const foreground = useModelField(style, 'foreground')
 const foregroundColor = useModelField(foreground, 'value')
 const fontSize = useModelField(style, 'fontSize')
 const alignment = useModelField(style, 'alignment')
 const padding = useModelField(style, 'padding')
-
-const sides = PADDING_SIDES.map((side) => ({
-  ...side,
-  model: useModelField(padding, side.key)
-}))
 
 const foregroundFallback = computed(() => {
   const value = getInherited(props.parents.map((parent) => parent.foreground))

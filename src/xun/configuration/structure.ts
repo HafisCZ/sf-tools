@@ -1,20 +1,21 @@
 import { cloneData } from '@utils/utils'
 import { createSection } from './defaults'
 import { findBlockExpressions, removeCallSlot, removeParameterPieces } from './block-expression'
-import type { TableColumn, TableConfiguration, TableContent, TableSection } from './types'
+import type { TableBox, TableColumn, TableConfiguration, TableContent, TablePage, TableSection, TableSummary, TableSummaryPlace } from './types'
+
+export function getTables(configuration: TableConfiguration) {
+  return configuration.page.tables
+}
 
 export function getTableContent(configuration: TableConfiguration) {
-  return configuration.layout.slots.find((slot) => slot.content.type === 'table')?.content as TableContent
+  return getTables(configuration)[0]
 }
 
 export function replaceTableContent(configuration: TableConfiguration, content: TableContent): TableConfiguration {
-  return {
-    ...configuration,
-    layout: {
-      ...configuration.layout,
-      slots: configuration.layout.slots.map((slot) => (slot.content.type === 'table' ? { ...slot, content } : slot))
-    }
-  }
+  return replacePage(configuration, {
+    ...configuration.page,
+    tables: configuration.page.tables.map((table) => (table.id === content.id ? content : table))
+  })
 }
 
 export function getSections(configuration: TableConfiguration) {
@@ -26,19 +27,27 @@ export function getColumns(configuration: TableConfiguration) {
 }
 
 export function getNextId(configuration: TableConfiguration) {
-  return Math.max(0, ...getSections(configuration).flatMap((section) => [section.id, ...section.columns.map((column) => column.id)])) + 1
+  const ids = getTables(configuration).flatMap((table) => [...table.summaries.map((summary) => summary.id), ...table.sections.flatMap((section) => [section.id, ...section.columns.map((column) => column.id)])])
+
+  return Math.max(0, ...ids) + 1
 }
 
 export function findColumn(configuration: TableConfiguration, id: number) {
-  return getColumns(configuration).find((column) => column.id === id)
+  return getTables(configuration)
+    .flatMap((table) => table.sections.flatMap((section) => section.columns))
+    .find((column) => column.id === id)
 }
 
 export function findSection(configuration: TableConfiguration, id: number) {
-  return getSections(configuration).find((section) => section.id === id)
+  return getTables(configuration)
+    .flatMap((table) => table.sections)
+    .find((section) => section.id === id)
 }
 
 export function findSectionOf(configuration: TableConfiguration, columnId: number) {
-  return getSections(configuration).find((section) => section.columns.some((column) => column.id === columnId))
+  return getTables(configuration)
+    .flatMap((table) => table.sections)
+    .find((section) => section.columns.some((column) => column.id === columnId))
 }
 
 function withSections(configuration: TableConfiguration, sections: TableSection[]) {
@@ -97,16 +106,28 @@ export function replaceSection(configuration: TableConfiguration, section: Table
 }
 
 export function removeColumn(configuration: TableConfiguration, id: number) {
-  return withSections(
+  const next = withSections(
     configuration,
     getSections(configuration).map((section) => (section.columns.some((column) => column.id === id) ? { ...section, columns: section.columns.filter((column) => column.id !== id) } : section))
   )
+  const content = getTableContent(next)
+
+  return replaceTableContent(next, {
+    ...content,
+    summaries: content.summaries.map((summary) => ({
+      ...summary,
+      nameColumn: summary.nameColumn === id ? null : summary.nameColumn,
+      cells: summary.cells.filter((cell) => cell.column !== id)
+    }))
+  })
 }
 
 export function removeSection(configuration: TableConfiguration, id: number) {
-  const sections = getSections(configuration).filter((section) => section.id !== id)
+  const section = findSection(configuration, id)
+  const sections = getSections(configuration).filter((entry) => entry.id !== id)
+  const next = withSections(configuration, sections.length > 0 ? sections : [createSection(getNextId(configuration))])
 
-  return withSections(configuration, sections.length > 0 ? sections : [createSection(getNextId(configuration))])
+  return (section?.columns ?? []).reduce((result, column) => removeColumn(result, column.id), next)
 }
 
 export function moveColumn(configuration: TableConfiguration, id: number, sectionId: number, position: number) {
@@ -149,10 +170,93 @@ export function moveSection(configuration: TableConfiguration, id: number, index
   return withSections(configuration, sections)
 }
 
+export function findSummary(configuration: TableConfiguration, id: number) {
+  return getTables(configuration)
+    .flatMap((table) => table.summaries)
+    .find((summary) => summary.id === id)
+}
+
+function findTableOfSummary(configuration: TableConfiguration, id: number) {
+  return getTables(configuration).find((table) => table.summaries.some((summary) => summary.id === id))
+}
+
+export function insertSummary(configuration: TableConfiguration, tableId: number, summary: TableSummary, index: number) {
+  const table = getTables(configuration).find((entry) => entry.id === tableId)
+  if (!table) return configuration
+
+  return replaceTableContent(configuration, {
+    ...table,
+    summaries: [...table.summaries.slice(0, index), summary, ...table.summaries.slice(index)]
+  })
+}
+
+export function replaceSummary(configuration: TableConfiguration, summary: TableSummary) {
+  const table = findTableOfSummary(configuration, summary.id)
+  if (!table) return configuration
+
+  return replaceTableContent(configuration, {
+    ...table,
+    summaries: table.summaries.map((entry) => (entry.id === summary.id ? summary : entry))
+  })
+}
+
+export function moveSummary(configuration: TableConfiguration, id: number, place: TableSummaryPlace, position: number) {
+  const table = findTableOfSummary(configuration, id)
+  const summary = table?.summaries.find((entry) => entry.id === id)
+  if (!table || !summary) return configuration
+
+  const others = table.summaries.filter((entry) => entry !== summary)
+  const group = others.filter((entry) => entry.place === place)
+
+  others.splice(position < group.length ? others.indexOf(group[position]) : others.length, 0, {
+    ...summary,
+    place
+  })
+
+  return replaceTableContent(configuration, {
+    ...table,
+    summaries: others
+  })
+}
+
+export function removeSummary(configuration: TableConfiguration, id: number) {
+  const table = findTableOfSummary(configuration, id)
+  if (!table) return configuration
+
+  return replaceTableContent(configuration, {
+    ...table,
+    summaries: table.summaries.filter((summary) => summary.id !== id)
+  })
+}
+
+export function getNextPageId(configuration: TableConfiguration) {
+  const page = configuration.page
+
+  return Math.max(0, ...page.boxes.map((box) => box.id), ...page.tables.map((table) => table.id)) + 1
+}
+
+export function findBox(configuration: TableConfiguration, id: number) {
+  return configuration.page.boxes.find((box) => box.id === id)
+}
+
+export function replaceBox(configuration: TableConfiguration, box: TableBox) {
+  return replacePage(configuration, {
+    ...configuration.page,
+    boxes: configuration.page.boxes.map((entry) => (entry.id === box.id ? box : entry))
+  })
+}
+
+export function replacePage(configuration: TableConfiguration, page: TablePage): TableConfiguration {
+  return {
+    ...configuration,
+    page
+  }
+}
+
 export function removeParameter(configuration: TableConfiguration, variableId: number, index: number) {
   const next = cloneData(configuration)
 
-  for (const expression of findBlockExpressions([next.layout, next.variables])) {
+  for (const expression of findBlockExpressions([next.page, next.variables])) {
     removeCallSlot(expression, variableId, index)
   }
 

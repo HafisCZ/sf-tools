@@ -104,6 +104,11 @@ export const CELL_SCOPE: BlockExpressionScope = {
   value: true
 }
 
+export const TABLE_SCOPE: BlockExpressionScope = {
+  ...NO_SCOPE,
+  players: true
+}
+
 export function getVariableScope(variable: TableVariable): BlockExpressionScope {
   return {
     ...NO_SCOPE,

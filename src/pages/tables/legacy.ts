@@ -8,12 +8,11 @@ import { ScriptParser } from '~/script/parser'
 import type { RuleCondition } from '~/script/script'
 import { createBlock, createBlockExpression, createLiteral, getFreeName } from '~/xun/configuration/block-expression'
 import { BLOCKS, getBlockParts, getMenuOptions, isBlock } from '~/xun/configuration/blocks'
-import { createBorders, createColumn, createSection, createSettings, createStyleValue } from '~/xun/configuration/defaults'
+import { createBorders, createColumn, createPage, createSection, createSettings, createStyleValue, createTableContent } from '~/xun/configuration/defaults'
 import { ENTITIES } from '~/xun/configuration/definitions/data'
 import { callBlock } from '~/xun/configuration/definitions/templates'
 import type { BlockId } from '~/xun/configuration/definitions/types'
-import { createGrid } from '~/xun/configuration/grid'
-import type { TableBlock, TableBorders, TableColumn, TableConfiguration, TableElement, TableFormat, TableHorizontal, TableLine, TableNode, TableSection, TableSettings, TableSortLevel, TableStyleValue, TableType, TableVariable, TableVariableKind } from '~/xun/configuration/types'
+import type { TableBlock, TableBorders, TableColumn, TableConfiguration, TableFormat, TableHorizontal, TableLine, TableNode, TableSection, TableSettings, TableSortLevel, TableStyleValue, TableType, TableVariable, TableVariableKind } from '~/xun/configuration/types'
 
 type LegacyRule = {
   condition: RuleCondition
@@ -197,8 +196,8 @@ export function convertLegacyScript(text: string, type: TableType): TableConfigu
     name: '',
     description: '',
     variables: context.variables,
-    layout: createGrid<TableElement>({
-      type: 'table',
+    page: createPage({
+      ...createTableContent(1),
       sections,
       settings
     })

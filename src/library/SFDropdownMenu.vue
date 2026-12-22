@@ -11,22 +11,28 @@
               type="button"
               role="menuitem"
               class="flex w-full cursor-pointer items-center gap-3 rounded px-3 py-2 text-left outline-none enabled:hover:bg-surface-hover focus-visible:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50"
-              :class="{ 'text-accent': item.active }"
+              :class="{ 'text-accent': 'action' in item && item.active, 'bg-surface-hover': submenu?.index === index }"
               :disabled="item.disabled"
-              @click="select(item.action)"
+              :data-index="index"
+              :aria-haspopup="'items' in item ? 'menu' : undefined"
+              :aria-expanded="'items' in item ? submenu?.index === index : undefined"
+              @click="choose(item, index, $event)"
+              @pointerenter="hover(item, index, $event)"
             >
               <template v-if="item.image">
                 <span v-if="isIconName(item.image)" class="flex w-4 shrink-0 justify-center">
-                  <SFIcon :name="item.image" :class="{ 'text-muted': !item.active }" />
+                  <SFIcon :name="item.image" :class="{ 'text-muted': !('action' in item && item.active) }" />
                 </span>
                 <img v-else :src="item.image" alt="" class="h-4 w-6 rounded-sm object-contain" />
               </template>
               {{ item.label }}
+              <SFIcon v-if="'items' in item" name="chevron-right" class="ml-auto pl-2 text-[10px] text-muted" />
             </button>
           </li>
         </template>
       </ul>
     </slot>
+    <SFDropdownMenu v-if="submenu" :items="submenu.items" :anchor="submenu.anchor" float="right" position="right" @close="submenu = undefined" />
   </div>
 </template>
 
@@ -74,6 +80,12 @@ const emit = defineEmits<{
 }>()
 
 const size = shallowRef<{ width: number; height: number }>()
+
+const submenu = shallowRef<{
+  index: number
+  items: DropdownItem[]
+  anchor: Rectangle
+}>()
 
 const containerElement = useTemplateRef('container-ref')
 
@@ -147,12 +159,17 @@ function close() {
   emit('close')
 }
 
+function isOwn(element: Element) {
+  return element.closest('[data-content-container]') === containerElement.value
+}
+
 function getMenuItems() {
-  return Array.from(containerElement.value?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [])
+  return Array.from(containerElement.value?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? []).filter(isOwn)
 }
 
 function moveFocus(event: KeyboardEvent) {
   if (event.target instanceof HTMLInputElement && (event.key === 'Home' || event.key === 'End')) return
+  if (event.target instanceof Element && !isOwn(event.target)) return
 
   const menuItems = getMenuItems()
   const index = menuItems.findIndex((element) => element === document.activeElement)
@@ -160,6 +177,17 @@ function moveFocus(event: KeyboardEvent) {
   let target: HTMLElement | undefined
 
   switch (event.key) {
+    case 'ArrowRight': {
+      const focused = menuItems[index]
+      const item = focused ? props.items?.[Number(focused.dataset.index)] : undefined
+
+      if (!focused || !item || !('items' in item)) return
+
+      event.preventDefault()
+      openSubmenu(item.items, Number(focused.dataset.index), focused)
+
+      return
+    }
     case 'ArrowDown':
       target = menuItems.at((index + 1) % menuItems.length)
       break
@@ -184,5 +212,59 @@ function select(action: () => void) {
   action()
 
   close()
+}
+
+function closeAll(items: DropdownItem[]): DropdownItem[] {
+  return items.map((item) => {
+    if ('action' in item) {
+      return {
+        ...item,
+        action: () => {
+          item.action()
+          close()
+        }
+      }
+    } else if ('items' in item) {
+      return {
+        ...item,
+        items: closeAll(item.items)
+      }
+    }
+
+    return item
+  })
+}
+
+function openSubmenu(items: DropdownItem[], index: number, element: HTMLElement) {
+  const box = element.getBoundingClientRect()
+
+  submenu.value = {
+    index,
+    items: closeAll(items),
+    anchor: {
+      top: box.top,
+      bottom: box.bottom,
+      left: box.left,
+      right: box.right
+    }
+  }
+}
+
+function choose(item: DropdownItem, index: number, event: MouseEvent) {
+  if ('action' in item) {
+    select(item.action)
+  } else if ('items' in item && submenu.value?.index !== index) {
+    openSubmenu(item.items, index, event.currentTarget as HTMLElement)
+  }
+}
+
+function hover(item: DropdownItem, index: number, event: PointerEvent) {
+  if (submenu.value?.index === index) return
+
+  if ('items' in item && !item.disabled) {
+    openSubmenu(item.items, index, event.currentTarget as HTMLElement)
+  } else {
+    submenu.value = undefined
+  }
 }
 </script>

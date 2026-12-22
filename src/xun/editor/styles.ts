@@ -1,6 +1,13 @@
-import type { TableStyleValue, TableTextStyle } from '~/xun/configuration/types'
+import type { TableSides, TableStyleValue, TableTextStyle } from '~/xun/configuration/types'
 
 export const EXPRESSION = Symbol('Expression')
+
+export const ZERO_SIDES: TableSides = {
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0
+}
 
 export function isChanged(setting: TableStyleValue<unknown>) {
   return setting.dynamic || setting.value !== null

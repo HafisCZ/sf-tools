@@ -31,7 +31,7 @@ const props = defineProps<{
   /**
    * Column the previews are made for
    */
-  columnId: number
+  columnId?: number
   /**
    * Formats the change instead of the value
    */
@@ -74,7 +74,7 @@ const format = computed({
 
 function getPreview(value: FormatOption) {
   const slot = props.scope.slot
-  if (!slot) return ''
+  if (!slot || props.columnId === undefined) return ''
 
   return props.editor.previewFormat(props.columnId, slot, toFormat(value), props.change)
 }
