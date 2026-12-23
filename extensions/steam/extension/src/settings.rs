@@ -20,12 +20,21 @@ pub struct Place {
 }
 
 #[derive(Clone)]
+pub struct Size {
+    pub width: i32,
+    pub height: i32,
+}
+
+#[derive(Clone)]
 pub struct Settings {
     pub enabled: bool,
     pub site: Site,
     pub local: String,
     pub overlay: bool,
     pub place: Option<Place>,
+    pub popup: bool,
+    pub popup_position: Option<Place>,
+    pub popup_size: Size,
 }
 
 static SETTINGS: Mutex<Option<Settings>> = Mutex::new(None);
@@ -37,10 +46,20 @@ fn load() -> Settings {
         local: "http://localhost:5173".to_string(),
         overlay: true,
         place: None,
+        popup: false,
+        popup_position: None,
+        popup_size: Size {
+            width: 420,
+            height: 640,
+        },
     };
 
     let mut top = None;
     let mut left = None;
+    let mut popup_top = None;
+    let mut popup_left = None;
+    let mut popup_width = None;
+    let mut popup_height = None;
 
     for value in read_values(&data_folder().join(EXTENSION_SETTINGS_FILE)) {
         match value.0.as_str() {
@@ -56,12 +75,25 @@ fn load() -> Settings {
             "overlay" => settings.overlay = value.1 == "true",
             "top" => top = value.1.parse().ok(),
             "left" => left = value.1.parse().ok(),
+            "popup" => settings.popup = value.1 == "true",
+            "popup_top" => popup_top = value.1.parse().ok(),
+            "popup_left" => popup_left = value.1.parse().ok(),
+            "popup_width" => popup_width = value.1.parse().ok(),
+            "popup_height" => popup_height = value.1.parse().ok(),
             _ => {}
         }
     }
 
     if let (Some(top), Some(left)) = (top, left) {
         settings.place = Some(Place { top, left });
+    }
+
+    if let (Some(top), Some(left)) = (popup_top, popup_left) {
+        settings.popup_position = Some(Place { top, left });
+    }
+
+    if let (Some(width), Some(height)) = (popup_width, popup_height) {
+        settings.popup_size = Size { width, height };
     }
 
     settings
@@ -79,11 +111,19 @@ fn write(settings: &Settings) {
         ("site", site.to_string()),
         ("local", settings.local.clone()),
         ("overlay", settings.overlay.to_string()),
+        ("popup", settings.popup.to_string()),
+        ("popup_width", settings.popup_size.width.to_string()),
+        ("popup_height", settings.popup_size.height.to_string()),
     ];
 
     if let Some(place) = &settings.place {
         values.push(("top", place.top.to_string()));
         values.push(("left", place.left.to_string()));
+    }
+
+    if let Some(position) = &settings.popup_position {
+        values.push(("popup_top", position.top.to_string()));
+        values.push(("popup_left", position.left.to_string()));
     }
 
     write_values(&data_folder().join(EXTENSION_SETTINGS_FILE), &values);

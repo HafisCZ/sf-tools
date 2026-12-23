@@ -413,6 +413,12 @@ impl Browser {
         }
     }
 
+    pub unsafe fn set_focus(&self, is_focused: bool) {
+        if self.is_ready() {
+            (self.functions.set_key_focus)(self.surface, self.handle, is_focused);
+        }
+    }
+
     pub unsafe fn press_key(&self, key: u32, modifiers: i32) {
         if self.is_ready() {
             (self.functions.key_down)(self.surface, self.handle, key, modifiers, false);

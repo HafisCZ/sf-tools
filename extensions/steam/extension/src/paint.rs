@@ -68,6 +68,12 @@ pub struct Area {
     pub height: f32,
 }
 
+impl Area {
+    pub fn contains(&self, x: f32, y: f32) -> bool {
+        x >= self.left && y >= self.top && x < self.left + self.width && y < self.top + self.height
+    }
+}
+
 fn cover_rounded(area: &Area, radius: f32, x: f32, y: f32) -> f32 {
     let half_width = area.width / 2.0;
     let half_height = area.height / 2.0;
@@ -170,6 +176,19 @@ impl Canvas {
                 .iter()
                 .map(|line| (width / 2.0 - get_line_distance(line, x, y) + 0.5).clamp(0.0, 1.0))
                 .fold(0.0, f32::max)
+        });
+    }
+
+    pub fn corner(&mut self, side: f32, color: Color) {
+        let area = Area {
+            left: 0.0,
+            top: 0.0,
+            width: side,
+            height: side,
+        };
+
+        self.fill(area, color, |x, y| {
+            ((x + y - side) / std::f32::consts::SQRT_2 + 0.5).clamp(0.0, 1.0)
         });
     }
 

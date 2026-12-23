@@ -5,51 +5,79 @@ use std::time::Instant;
 use windows_sys::core::PCWSTR;
 use windows_sys::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
+use windows_sys::Win32::System::SystemServices::{MK_LBUTTON, MK_MBUTTON, MK_RBUTTON};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_CONTROL, VK_MENU, VK_SHIFT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     KillTimer, LoadCursorW, SetCursor, SetTimer, HTCLIENT, IDC_APPSTARTING, IDC_ARROW, IDC_CROSS,
     IDC_HAND, IDC_IBEAM, IDC_NO, IDC_SIZEALL, IDC_SIZENESW, IDC_SIZENS, IDC_SIZENWSE, IDC_SIZEWE,
     IDC_UPARROW, IDC_WAIT, WM_CHAR, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN,
-    WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_RBUTTONDOWN, WM_RBUTTONUP,
+    WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_RBUTTONDOWN, WM_RBUTTONUP,
 };
 
 use crate::browser::{Browser, Event};
-use crate::paint::{rgb, Area, Canvas, Point};
-use crate::settings::{self, log};
+use crate::paint::{rgb, Area, Canvas, Color, Point};
+use crate::settings::{self, log, Place, Size};
 use crate::unity::{self, Picture, Texture};
 use crate::{hook, penguin, server};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Target {
     Close,
+    Resize,
+    Bar,
+    Corner,
     Page,
     Shade,
+    Outside,
 }
 
 struct Layout {
+    popup: bool,
     width: f32,
     height: f32,
-    margin: f32,
     scale: f32,
+    window: Area,
 }
 
-// The textures of the shade and the penguin are only kept so their pictures stay drawn
+struct Button {
+    picture: Picture,
+    texture: Texture,
+    hover_texture: Texture,
+}
+
+struct Gesture {
+    point: POINT,
+    window: Area,
+}
+
+// The textures of the plain pictures are only kept so they stay drawn
 struct Panel {
     browser: Browser,
     shade: Picture,
     _shade_texture: Texture,
-    close: Picture,
-    close_texture: Texture,
-    close_hover_texture: Texture,
+    background: Picture,
+    _background_texture: Texture,
+    page: Picture,
+    page_texture: Option<Texture>,
+    bar: Picture,
+    _bar_texture: Texture,
     waiting: Picture,
     _waiting_texture: Texture,
-    page: Option<Picture>,
-    page_texture: Option<Texture>,
+    close: Button,
+    shrink: Button,
+    popup_close: Button,
+    enlarge: Button,
+    corner: Picture,
+    _corner_texture: Texture,
     is_open: bool,
     has_new_frame: bool,
     can_rotate: bool,
+    has_keys: bool,
+    has_press: Option<bool>,
     hovered: Target,
     pressed: Option<Target>,
+    gesture: Option<Gesture>,
+    page_size: (u32, u32),
     // The cursor the page asks for, as Steam numbers it
     page_cursor: u32,
     opened: Instant,
@@ -59,12 +87,36 @@ struct Panel {
 static PANEL: Mutex<Option<Panel>> = Mutex::new(None);
 
 const MARGIN: f32 = 40.0;
-const CLOSE_SIZE: f32 = 40.0;
+const BUTTON_SIZE: f32 = 40.0;
+const BUTTON_GAP: f32 = 8.0;
+const BAR_HEIGHT: f32 = 36.0;
+const CORNER_SIZE: f32 = 16.0;
 const WAITING_SIZE: f32 = 100.0;
+const MIN_WIDTH: f32 = 320.0;
+const MIN_HEIGHT: f32 = 240.0;
 
-fn draw_close(scale: f32, opacity: f32) -> Canvas {
-    let side = (CLOSE_SIZE * scale).round();
-    let unit = 1.6 * scale;
+const CLOSE_LINES: &[[f32; 4]] = &[[1.0, 1.0, 9.0, 9.0], [9.0, 1.0, 1.0, 9.0]];
+
+const SHRINK_LINES: &[[f32; 4]] = &[
+    [9.0, 1.0, 6.0, 4.0],
+    [6.0, 1.5, 6.0, 4.0],
+    [6.0, 4.0, 8.5, 4.0],
+    [1.0, 9.0, 4.0, 6.0],
+    [1.5, 6.0, 4.0, 6.0],
+    [4.0, 6.0, 4.0, 8.5],
+];
+
+const ENLARGE_LINES: &[[f32; 4]] = &[
+    [6.0, 4.0, 9.0, 1.0],
+    [6.5, 1.0, 9.0, 1.0],
+    [9.0, 1.0, 9.0, 3.5],
+    [4.0, 6.0, 1.0, 9.0],
+    [1.0, 6.5, 1.0, 9.0],
+    [1.0, 9.0, 3.5, 9.0],
+];
+
+fn draw_icon(lines: &[[f32; 4]], side: f32, icon: f32, opacity: f32) -> Canvas {
+    let unit = icon / 10.0;
     let corner = side / 2.0 - 5.0 * unit;
 
     let at = |x: f32, y: f32| Point {
@@ -72,18 +124,19 @@ fn draw_close(scale: f32, opacity: f32) -> Canvas {
         y: corner + y * unit,
     };
 
+    let lines: Vec<[Point; 2]> = lines
+        .iter()
+        .map(|line| [at(line[0], line[1]), at(line[2], line[3])])
+        .collect();
+
     let mut canvas = Canvas::new(side as usize, side as usize);
 
-    canvas.lines(
-        &[[at(1.0, 1.0), at(9.0, 9.0)], [at(9.0, 1.0), at(1.0, 9.0)]],
-        1.6 * unit,
-        rgb(255, 255, 255, opacity),
-    );
+    canvas.lines(&lines, 1.6 * unit, rgb(255, 255, 255, opacity));
 
     canvas
 }
 
-fn draw_shade() -> Canvas {
+fn draw_color(color: Color) -> Canvas {
     let mut canvas = Canvas::new(1, 1);
 
     canvas.rounded_box(
@@ -94,48 +147,172 @@ fn draw_shade() -> Canvas {
             height: 1.0,
         },
         0.0,
-        rgb(0, 0, 0, 1.0),
+        color,
     );
 
     canvas
 }
 
+fn draw_corner(side: f32) -> Canvas {
+    let mut canvas = Canvas::new(side as usize, side as usize);
+
+    canvas.corner(side, rgb(255, 255, 255, 0.35));
+
+    canvas
+}
+
+impl Button {
+    unsafe fn new(lines: &[[f32; 4]], side: f32, icon: f32) -> Option<Button> {
+        let texture = Texture::new(&draw_icon(lines, side, icon, 0.85))?;
+
+        Some(Button {
+            picture: Picture::new(&texture, Point::default())?,
+            hover_texture: Texture::new(&draw_icon(lines, side, icon, 1.0))?,
+            texture,
+        })
+    }
+
+    unsafe fn set_hovered(&self, is_hovered: bool) {
+        self.picture.set_texture(if is_hovered {
+            &self.hover_texture
+        } else {
+            &self.texture
+        });
+    }
+
+    unsafe fn place(&self, area: &Area) {
+        self.picture.set_position(area.left, area.top);
+    }
+}
+
 fn get_layout() -> Layout {
     let spot = unsafe { penguin::get_spot() };
+    let settings = settings::read();
+
+    let width = spot.width as f32;
+    let height = spot.height as f32;
+    let to_pixels = |value: f32| (value * spot.scale).round();
+
+    let window = if settings.popup {
+        let window_width = to_pixels(settings.popup_size.width as f32).min(width);
+        let window_height = to_pixels(settings.popup_size.height as f32).min(height);
+
+        let position = match &settings.popup_position {
+            Some(position) => (
+                to_pixels(position.left as f32),
+                to_pixels(position.top as f32),
+            ),
+            None => (
+                spot.penguin_right as f32 - window_width,
+                spot.penguin_bottom as f32 + to_pixels(8.0),
+            ),
+        };
+
+        Area {
+            left: position.0.min(width - window_width).max(0.0),
+            top: position.1.min(height - window_height).max(0.0),
+            width: window_width,
+            height: window_height,
+        }
+    } else {
+        let margin = to_pixels(MARGIN);
+
+        Area {
+            left: margin,
+            top: margin,
+            width: (width - margin * 2.0).max(100.0),
+            height: (height - margin * 2.0).max(100.0),
+        }
+    };
 
     Layout {
-        width: spot.width as f32,
-        height: spot.height as f32,
-        margin: (MARGIN * spot.scale).round(),
+        popup: settings.popup,
+        width,
+        height,
         scale: spot.scale,
+        window,
     }
 }
 
 impl Layout {
-    fn page_width(&self) -> f32 {
-        (self.width - self.margin * 2.0).max(100.0)
+    fn to_pixels(&self, value: f32) -> f32 {
+        (value * self.scale).round()
     }
 
-    fn page_height(&self) -> f32 {
-        (self.height - self.margin * 2.0).max(100.0)
+    fn bar(&self) -> Area {
+        Area {
+            height: if self.popup {
+                self.to_pixels(BAR_HEIGHT)
+            } else {
+                0.0
+            },
+            ..self.window
+        }
     }
 
-    fn close_side(&self) -> f32 {
-        (CLOSE_SIZE * self.scale).round()
+    fn page(&self) -> Area {
+        let bar = self.bar();
+
+        Area {
+            top: self.window.top + bar.height,
+            height: (self.window.height - bar.height).max(1.0),
+            ..self.window
+        }
+    }
+
+    fn close(&self) -> Area {
+        let side = self.to_pixels(if self.popup { BAR_HEIGHT } else { BUTTON_SIZE });
+
+        let right = if self.popup {
+            self.window.left + self.window.width
+        } else {
+            self.width
+        };
+
+        Area {
+            left: right - side,
+            top: if self.popup { self.window.top } else { 0.0 },
+            width: side,
+            height: side,
+        }
+    }
+
+    fn resize(&self) -> Area {
+        let close = self.close();
+
+        Area {
+            left: close.left - close.width - self.to_pixels(BUTTON_GAP),
+            ..close
+        }
+    }
+
+    fn corner(&self) -> Area {
+        let side = self.to_pixels(CORNER_SIZE);
+
+        Area {
+            left: self.window.left + self.window.width - side,
+            top: self.window.top + self.window.height - side,
+            width: side,
+            height: side,
+        }
     }
 
     fn find_target(&self, point: POINT) -> Target {
         let x = point.x as f32;
         let y = point.y as f32;
 
-        if x >= self.width - self.close_side() && y < self.close_side() {
+        if self.close().contains(x, y) {
             Target::Close
-        } else if x >= self.margin
-            && y >= self.margin
-            && x < self.margin + self.page_width()
-            && y < self.margin + self.page_height()
-        {
+        } else if self.resize().contains(x, y) {
+            Target::Resize
+        } else if self.popup && self.corner().contains(x, y) {
+            Target::Corner
+        } else if self.page().contains(x, y) {
             Target::Page
+        } else if self.bar().contains(x, y) {
+            Target::Bar
+        } else if self.popup {
+            Target::Outside
         } else {
             Target::Shade
         }
@@ -152,33 +329,49 @@ unsafe fn create_panel() -> Option<Panel> {
     let browser = Browser::start(&origin, &url)?;
 
     let layout = get_layout();
-    let shade_texture = Texture::new(&draw_shade())?;
-    let close_texture = Texture::new(&draw_close(layout.scale, 0.85))?;
-    let close_hover_texture = Texture::new(&draw_close(layout.scale, 1.0))?;
-    let waiting_side = (WAITING_SIZE * layout.scale).round();
-    let waiting_texture = Texture::new(&penguin::draw(waiting_side as i32, waiting_side as i32))?;
+    let scale = layout.scale;
+    let button_side = layout.to_pixels(BUTTON_SIZE);
+    let bar_side = layout.to_pixels(BAR_HEIGHT);
+    let waiting_side = layout.to_pixels(WAITING_SIZE);
 
     let waiting_center = Point {
         x: waiting_side / 2.0,
         y: waiting_side / 2.0,
     };
 
+    let shade_texture = Texture::new(&draw_color(rgb(0, 0, 0, 1.0)))?;
+    let background_texture = Texture::new(&draw_color(rgb(0x14, 0x14, 0x14, 1.0)))?;
+    let bar_texture = Texture::new(&draw_color(rgb(0x1b, 0x1c, 0x1d, 1.0)))?;
+    let waiting_texture = Texture::new(&penguin::draw(waiting_side as i32, waiting_side as i32))?;
+    let corner_texture = Texture::new(&draw_corner(layout.to_pixels(CORNER_SIZE)))?;
+
     let panel = Panel {
         shade: Picture::new(&shade_texture, Point::default())?,
-        close: Picture::new(&close_texture, Point::default())?,
+        background: Picture::new(&background_texture, Point::default())?,
+        page: Picture::new(&background_texture, Point::default())?,
+        bar: Picture::new(&bar_texture, Point::default())?,
         waiting: Picture::new(&waiting_texture, waiting_center)?,
+        close: Button::new(CLOSE_LINES, button_side, 16.0 * scale)?,
+        shrink: Button::new(SHRINK_LINES, button_side, 16.0 * scale)?,
+        popup_close: Button::new(CLOSE_LINES, bar_side, 12.0 * scale)?,
+        enlarge: Button::new(ENLARGE_LINES, bar_side, 12.0 * scale)?,
+        corner: Picture::new(&corner_texture, Point::default())?,
         _shade_texture: shade_texture,
-        close_texture,
-        close_hover_texture,
+        _background_texture: background_texture,
+        _bar_texture: bar_texture,
         _waiting_texture: waiting_texture,
+        _corner_texture: corner_texture,
         browser,
-        page: None,
         page_texture: None,
         is_open: false,
         has_new_frame: false,
         can_rotate: unity::can_rotate(),
-        hovered: Target::Shade,
+        has_keys: true,
+        has_press: None,
+        hovered: Target::Outside,
         pressed: None,
+        gesture: None,
+        page_size: (0, 0),
         page_cursor: 0,
         opened: Instant::now(),
         layout,
@@ -190,44 +383,69 @@ unsafe fn create_panel() -> Option<Panel> {
     Some(panel)
 }
 
+unsafe fn place_picture(picture: &Picture, area: &Area) {
+    picture.set_position(area.left, area.top);
+    picture.set_size(area.width, area.height);
+}
+
 unsafe fn place_panel(panel: &mut Panel) {
     let layout = get_layout();
+    let page = layout.page();
+    let corner = layout.corner();
 
     panel.shade.set_position(0.0, 0.0);
     panel.shade.set_size(layout.width, layout.height);
 
-    panel
-        .close
-        .set_position(layout.width - layout.close_side(), 0.0);
+    place_picture(&panel.background, &layout.window);
+    place_picture(&panel.page, &page);
+    place_picture(&panel.bar, &layout.bar());
 
     panel.waiting.set_position(
-        (layout.margin + layout.page_width() / 2.0).round(),
-        (layout.margin + layout.page_height() / 2.0).round(),
+        (page.left + page.width / 2.0).round(),
+        (page.top + page.height / 2.0).round(),
     );
 
-    if let Some(page) = &panel.page {
-        page.set_position(layout.margin, layout.margin);
+    panel.corner.set_position(corner.left, corner.top);
+
+    if layout.popup {
+        panel.popup_close.place(&layout.close());
+        panel.enlarge.place(&layout.resize());
+    } else {
+        panel.close.place(&layout.close());
+        panel.shrink.place(&layout.resize());
     }
-
-    panel.browser.set_size(
-        layout.page_width() as u32,
-        layout.page_height() as u32,
-        layout.scale,
-    );
 
     panel.layout = layout;
 }
 
-unsafe fn show(panel: &Panel, is_visible: bool) {
-    let has_page = panel.page.is_some();
+unsafe fn resize_page(panel: &mut Panel) {
+    let page = panel.layout.page();
+    let size = (page.width as u32, page.height as u32);
 
-    panel.shade.set_visible(is_visible);
-    panel.close.set_visible(is_visible);
-    panel.waiting.set_visible(is_visible && !has_page);
-
-    if let Some(page) = &panel.page {
-        page.set_visible(is_visible);
+    if size != panel.page_size {
+        panel.page_size = size;
+        panel.browser.set_size(size.0, size.1, panel.layout.scale);
     }
+}
+
+unsafe fn show(panel: &Panel) {
+    let is_open = panel.is_open;
+    let is_popup = is_open && panel.layout.popup;
+    let is_large = is_open && !panel.layout.popup;
+    let has_page = panel.page_texture.is_some();
+
+    panel.shade.set_visible(is_large);
+    panel.close.picture.set_visible(is_large);
+    panel.shrink.picture.set_visible(is_large);
+
+    panel.background.set_visible(is_popup);
+    panel.bar.set_visible(is_popup);
+    panel.popup_close.picture.set_visible(is_popup);
+    panel.enlarge.picture.set_visible(is_popup);
+    panel.corner.set_visible(is_popup);
+
+    panel.page.set_visible(is_open && has_page);
+    panel.waiting.set_visible(is_open && !has_page);
 }
 
 static UPLOAD_FAILURE: Once = Once::new();
@@ -247,21 +465,11 @@ unsafe fn upload(panel: &mut Panel) {
             return;
         };
 
-        if let Some(page) = &panel.page {
-            page.set_texture(&texture);
-            page.set_size(frame.width as f32, frame.height as f32);
-        } else {
-            let Some(page) = Picture::new(&texture, Point::default()) else {
-                return;
-            };
+        panel.page.set_texture(&texture);
 
-            page.set_position(panel.layout.margin, panel.layout.margin);
-
-            panel.page = Some(page);
-            panel.waiting.set_visible(false);
+        if panel.page_texture.replace(texture).is_none() {
+            show(panel);
         }
-
-        panel.page_texture = Some(texture);
     }
 
     let is_loaded = panel
@@ -279,7 +487,7 @@ unsafe fn upload(panel: &mut Panel) {
 
 // One turn takes as long as the site's own loading penguin
 unsafe fn spin(panel: &Panel) {
-    if panel.can_rotate && panel.page.is_none() {
+    if panel.can_rotate && panel.page_texture.is_none() {
         let turns = panel.opened.elapsed().as_secs_f32() / 1.2;
 
         panel.waiting.set_rotation(turns.fract() * 360.0);
@@ -288,8 +496,10 @@ unsafe fn spin(panel: &Panel) {
 
 fn get_cursor_name(panel: &Panel) -> PCWSTR {
     match panel.hovered {
-        Target::Close => IDC_HAND,
-        Target::Shade => IDC_ARROW,
+        Target::Close | Target::Resize => IDC_HAND,
+        Target::Bar => IDC_SIZEALL,
+        Target::Corner => IDC_SIZENWSE,
+        Target::Shade | Target::Outside => IDC_ARROW,
         Target::Page => match panel.page_cursor {
             3 => IDC_IBEAM,
             4 => IDC_WAIT,
@@ -312,7 +522,7 @@ unsafe fn apply_cursor(panel: &Panel) {
     SetCursor(LoadCursorW(null_mut(), get_cursor_name(panel)));
 }
 
-// True when it set the cursor, the game's own one stays away while the panel is open
+// True when it set the cursor, the game's own one stays away while the mouse is on the panel
 pub unsafe fn show_cursor(lparam: LPARAM) -> bool {
     if (lparam & 0xFFFF) as u32 != HTCLIENT {
         return false;
@@ -320,7 +530,10 @@ pub unsafe fn show_cursor(lparam: LPARAM) -> bool {
 
     let guard = PANEL.lock().unwrap();
 
-    let Some(panel) = guard.as_ref().filter(|panel| panel.is_open) else {
+    let Some(panel) = guard
+        .as_ref()
+        .filter(|panel| panel.is_open && panel.hovered != Target::Outside)
+    else {
         return false;
     };
 
@@ -348,6 +561,8 @@ unsafe extern "system" fn pump(_window: HWND, _message: u32, _timer: usize, _tim
     let Some(panel) = guard.as_mut() else {
         return;
     };
+
+    resize_page(panel);
 
     for event in panel.browser.update() {
         match event {
@@ -382,6 +597,29 @@ pub fn is_open() -> bool {
         .is_some_and(|panel| panel.is_open)
 }
 
+pub fn is_large() -> bool {
+    PANEL
+        .lock()
+        .unwrap()
+        .as_ref()
+        .is_some_and(|panel| panel.is_open && !panel.layout.popup)
+}
+
+pub fn has_keys() -> bool {
+    PANEL
+        .lock()
+        .unwrap()
+        .as_ref()
+        .is_some_and(|panel| panel.is_open && (!panel.layout.popup || panel.has_keys))
+}
+
+unsafe fn set_keys(panel: &mut Panel, has_keys: bool) {
+    if panel.has_keys != has_keys {
+        panel.has_keys = has_keys;
+        panel.browser.set_focus(has_keys);
+    }
+}
+
 // False when Steam's browser or the game's engine can't show it
 pub unsafe fn open() -> bool {
     let mut guard = PANEL.lock().unwrap();
@@ -397,20 +635,35 @@ pub unsafe fn open() -> bool {
 
     panel.is_open = true;
     panel.pressed = None;
+    panel.has_press = None;
     panel.opened = Instant::now();
 
     place_panel(panel);
-    show(panel, true);
+    show(panel);
+    set_keys(panel, true);
 
-    if panel.page.is_some() {
+    if panel.page_texture.is_some() {
         upload(panel);
     }
 
-    apply_cursor(panel);
+    let is_popup = panel.layout.popup;
+
+    hover(
+        panel,
+        if is_popup {
+            Target::Outside
+        } else {
+            Target::Shade
+        },
+    );
+
+    if !is_popup {
+        apply_cursor(panel);
+    }
 
     drop(guard);
 
-    penguin::set_visible(false);
+    penguin::set_visible(is_popup);
 
     SetTimer(
         penguin::get_spot().game as HWND,
@@ -422,6 +675,35 @@ pub unsafe fn open() -> bool {
     true
 }
 
+unsafe fn toggle_popup() {
+    settings::update(|settings| settings.popup = !settings.popup);
+
+    let mut guard = PANEL.lock().unwrap();
+
+    let Some(panel) = guard.as_mut().filter(|panel| panel.is_open) else {
+        return;
+    };
+
+    place_panel(panel);
+    show(panel);
+    set_keys(panel, true);
+
+    let is_popup = panel.layout.popup;
+
+    hover(
+        panel,
+        if is_popup {
+            Target::Outside
+        } else {
+            Target::Shade
+        },
+    );
+
+    drop(guard);
+
+    penguin::set_visible(is_popup);
+}
+
 pub unsafe fn close() {
     let mut guard = PANEL.lock().unwrap();
 
@@ -429,9 +711,11 @@ pub unsafe fn close() {
         return;
     };
 
+    finish_press(panel);
+
     panel.is_open = false;
 
-    show(panel, false);
+    show(panel);
 
     drop(guard);
 
@@ -457,11 +741,18 @@ pub unsafe fn place() {
     }
 }
 
-fn get_point(lparam: LPARAM) -> POINT {
-    POINT {
+// The wheel comes with screen coordinates
+unsafe fn get_point(window: HWND, message: u32, lparam: LPARAM) -> POINT {
+    let mut point = POINT {
         x: (lparam & 0xFFFF) as i16 as i32,
         y: ((lparam >> 16) & 0xFFFF) as i16 as i32,
+    };
+
+    if message == WM_MOUSEWHEEL {
+        ScreenToClient(window, &mut point);
     }
+
+    point
 }
 
 unsafe fn get_modifiers() -> i32 {
@@ -475,15 +766,112 @@ unsafe fn hover(panel: &mut Panel, target: Target) {
         return;
     }
 
-    if panel.hovered == Target::Close || target == Target::Close {
-        panel.close.set_texture(if target == Target::Close {
-            &panel.close_hover_texture
-        } else {
-            &panel.close_texture
-        });
+    for button in [&panel.close, &panel.popup_close] {
+        button.set_hovered(target == Target::Close);
+    }
+
+    for button in [&panel.shrink, &panel.enlarge] {
+        button.set_hovered(target == Target::Resize);
     }
 
     panel.hovered = target;
+}
+
+unsafe fn finish_press(panel: &mut Panel) {
+    match panel.pressed.take() {
+        Some(Target::Page) => panel.browser.release_mouse(0),
+        Some(Target::Bar | Target::Corner) => settings::save(),
+        _ => {}
+    }
+
+    panel.gesture = None;
+}
+
+unsafe fn drag(panel: &mut Panel, point: POINT) {
+    let Some(gesture) = &panel.gesture else {
+        return;
+    };
+
+    let layout = &panel.layout;
+    let window = gesture.window;
+    let x = (point.x - gesture.point.x) as f32;
+    let y = (point.y - gesture.point.y) as f32;
+    let to_place = |value: f32| (value / layout.scale).round() as i32;
+
+    if panel.pressed == Some(Target::Bar) {
+        let left = (window.left + x).min(layout.width - window.width).max(0.0);
+        let top = (window.top + y).min(layout.height - window.height).max(0.0);
+
+        settings::change(|settings| {
+            settings.popup_position = Some(Place {
+                top: to_place(top),
+                left: to_place(left),
+            })
+        });
+    } else {
+        let width = (window.width + x)
+            .min(layout.width - window.left)
+            .max(layout.to_pixels(MIN_WIDTH));
+
+        let height = (window.height + y)
+            .min(layout.height - window.top)
+            .max(layout.to_pixels(MIN_HEIGHT));
+
+        settings::change(|settings| {
+            settings.popup_position = Some(Place {
+                top: to_place(window.top),
+                left: to_place(window.left),
+            });
+
+            settings.popup_size = Size {
+                width: to_place(width),
+                height: to_place(height),
+            };
+        });
+    }
+
+    place_panel(panel);
+}
+
+pub unsafe fn takes_mouse(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> bool {
+    let mut guard = PANEL.lock().unwrap();
+
+    let Some(panel) = guard.as_mut().filter(|panel| panel.is_open) else {
+        return false;
+    };
+
+    let point = get_point(window, message, lparam);
+    let is_over = panel.layout.find_target(point) != Target::Outside;
+    let is_held = wparam & (MK_LBUTTON | MK_MBUTTON | MK_RBUTTON) as WPARAM != 0;
+
+    let is_press = matches!(
+        message,
+        WM_LBUTTONDOWN | WM_LBUTTONDBLCLK | WM_MBUTTONDOWN | WM_RBUTTONDOWN
+    );
+
+    if is_press && panel.has_press.is_none() {
+        panel.has_press = Some(is_over);
+
+        set_keys(panel, is_over);
+    }
+
+    if message == WM_MOUSEMOVE && !is_held {
+        panel.has_press = None;
+
+        finish_press(panel);
+    }
+
+    let is_taken = panel.has_press.unwrap_or(is_over);
+
+    if !is_held {
+        panel.has_press = None;
+    }
+
+    if !is_taken {
+        hover(panel, Target::Outside);
+    }
+
+    is_taken
 }
 
 pub unsafe fn handle_input(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) {
@@ -493,40 +881,43 @@ pub unsafe fn handle_input(window: HWND, message: u32, wparam: WPARAM, lparam: L
         return;
     };
 
-    let mut point = get_point(lparam);
-
-    // The wheel comes with screen coordinates
-    if message == WM_MOUSEWHEEL {
-        ScreenToClient(window, &mut point);
-    }
-
+    let point = get_point(window, message, lparam);
     let target = panel.layout.find_target(point);
-    let x = point.x - panel.layout.margin as i32;
-    let y = point.y - panel.layout.margin as i32;
+    let page = panel.layout.page();
+    let x = point.x - page.left as i32;
+    let y = point.y - page.top as i32;
 
-    let mut is_closing = false;
+    let mut clicked = None;
 
     match message {
-        WM_MOUSEMOVE => {
-            hover(panel, target);
+        WM_MOUSEMOVE => match panel.pressed {
+            Some(Target::Bar | Target::Corner) => drag(panel, point),
+            pressed => {
+                hover(panel, target);
 
-            if target == Target::Page || panel.pressed == Some(Target::Page) {
-                panel.browser.move_mouse(x, y);
+                if target == Target::Page || pressed == Some(Target::Page) {
+                    panel.browser.move_mouse(x, y);
+                }
             }
-        }
+        },
         WM_LBUTTONDOWN | WM_LBUTTONDBLCLK => {
             panel.pressed = Some(target);
 
             if target == Target::Page {
                 panel.browser.move_mouse(x, y);
                 panel.browser.press_mouse(0, message == WM_LBUTTONDBLCLK);
+            } else if target == Target::Bar || target == Target::Corner {
+                panel.gesture = Some(Gesture {
+                    point,
+                    window: panel.layout.window,
+                });
             }
         }
-        WM_LBUTTONUP => match panel.pressed.take() {
-            Some(Target::Page) => panel.browser.release_mouse(0),
-            Some(pressed) => is_closing = pressed == target,
-            None => {}
-        },
+        WM_LBUTTONUP => {
+            clicked = panel.pressed.filter(|pressed| *pressed == target);
+
+            finish_press(panel);
+        }
         WM_RBUTTONDOWN if target == Target::Page => panel.browser.press_mouse(1, false),
         WM_RBUTTONUP if target == Target::Page => panel.browser.release_mouse(1),
         WM_MOUSEWHEEL if target == Target::Page => {
@@ -557,8 +948,10 @@ pub unsafe fn handle_input(window: HWND, message: u32, wparam: WPARAM, lparam: L
 
     drop(guard);
 
-    if is_closing {
-        close();
+    match clicked {
+        Some(Target::Close | Target::Shade) => close(),
+        Some(Target::Resize) => toggle_popup(),
+        _ => {}
     }
 }
 

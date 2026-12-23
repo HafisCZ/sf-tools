@@ -1,3 +1,4 @@
+use std::ffi::c_void;
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::sync::Mutex;
@@ -8,6 +9,10 @@ use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
 use windows_sys::Win32::System::SystemServices::MK_LBUTTON;
 use windows_sys::Win32::System::Threading::GetCurrentProcessId;
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+use windows_sys::Win32::UI::Input::{
+    GetRawInputData, HRAWINPUT, RAWINPUT, RAWINPUTHEADER, RID_INPUT, RIM_TYPEKEYBOARD,
+    RIM_TYPEMOUSE,
+};
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CallWindowProcW, CheckMenuRadioItem, CreatePopupMenu, DefWindowProcW, DestroyMenu,
@@ -15,8 +20,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     GetWindowThreadProcessId, IsIconic, IsWindowVisible, KillTimer, PostMessageW,
     RegisterWindowMessageW, SetForegroundWindow, SetTimer, SetWindowLongPtrW, ShowWindow,
     TrackPopupMenu, WindowFromPoint, GWLP_WNDPROC, MF_BYCOMMAND, MF_CHECKED, MF_SEPARATOR,
-    MF_STRING, SW_RESTORE, SW_SHOWNORMAL, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_CHAR, WM_INPUT,
-    WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEFIRST,
+    MF_STRING, RI_KEY_BREAK, SW_RESTORE, SW_SHOWNORMAL, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_CHAR,
+    WM_INPUT, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEFIRST,
     WM_MOUSELAST, WM_MOUSEMOVE, WM_RBUTTONUP, WM_SETCURSOR, WM_WINDOWPOSCHANGED, WNDPROC,
 };
 
@@ -147,6 +152,11 @@ unsafe fn click() {
         return;
     }
 
+    if panel::is_open() {
+        panel::close();
+        return;
+    }
+
     if current.overlay && panel::open() {
         return;
     }
@@ -254,6 +264,8 @@ pub(crate) struct Spot {
     pub scale: f32,
     pub width: i32,
     pub height: i32,
+    pub penguin_right: i32,
+    pub penguin_bottom: i32,
 }
 
 pub(crate) unsafe fn get_spot() -> Spot {
@@ -261,12 +273,15 @@ pub(crate) unsafe fn get_spot() -> Spot {
     let state = guard.as_ref().unwrap();
 
     let area = get_game_area(state.game);
+    let corner = get_corner(state);
 
     Spot {
         game: state.game,
         scale: state.scale,
         width: area.right,
         height: area.bottom,
+        penguin_right: corner.x + state.width,
+        penguin_bottom: corner.y + state.height,
     }
 }
 
@@ -623,7 +638,7 @@ unsafe extern "system" fn update(window: HWND, _message: u32, timer: usize, _tim
 
     unity::update_scale(get_game_area(window as usize).right);
 
-    if overlay::is_open() || panel::is_open() {
+    if overlay::is_open() || panel::is_large() || IS_ON_PANEL.load(Ordering::SeqCst) {
         return;
     }
 
@@ -640,6 +655,79 @@ const UPDATE_TIMER: usize = 0x5F7003;
 
 static START_MESSAGE: AtomicU32 = AtomicU32::new(0);
 static GAME_PROCEDURE: AtomicUsize = AtomicUsize::new(0);
+static IS_ON_PANEL: AtomicBool = AtomicBool::new(false);
+
+unsafe fn read_raw_input(lparam: LPARAM) -> Option<RAWINPUT> {
+    let mut input: RAWINPUT = std::mem::zeroed();
+    let mut size = std::mem::size_of::<RAWINPUT>() as u32;
+
+    let length = GetRawInputData(
+        lparam as HRAWINPUT,
+        RID_INPUT,
+        &mut input as *mut RAWINPUT as *mut c_void,
+        &mut size,
+        std::mem::size_of::<RAWINPUTHEADER>() as u32,
+    );
+
+    (length != u32::MAX).then_some(input)
+}
+
+unsafe fn is_raw_input_for_panel(lparam: LPARAM) -> bool {
+    if panel::is_large() {
+        return true;
+    }
+
+    let Some(input) = read_raw_input(lparam) else {
+        return false;
+    };
+
+    match input.header.dwType {
+        RIM_TYPEMOUSE => IS_ON_PANEL.load(Ordering::SeqCst),
+        RIM_TYPEKEYBOARD => {
+            let is_release = input.data.keyboard.Flags as u32 & RI_KEY_BREAK != 0;
+
+            panel::has_keys() && !is_release
+        }
+        _ => false,
+    }
+}
+
+unsafe fn move_mouse_out(original: WNDPROC, window: HWND) {
+    CallWindowProcW(original, window, WM_MOUSEMOVE, 0, 0xFFFF_FFFF);
+}
+
+unsafe fn give_to_panel(
+    original: WNDPROC,
+    window: HWND,
+    message: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> bool {
+    if (WM_MOUSEFIRST..=WM_MOUSELAST).contains(&message) {
+        let is_taken = panel::takes_mouse(window, message, wparam, lparam);
+        let was_taken = IS_ON_PANEL.swap(is_taken, Ordering::SeqCst);
+
+        if is_taken && !was_taken {
+            move_mouse_out(original, window);
+        }
+
+        if is_taken {
+            panel::handle_input(window, message, wparam, lparam);
+        }
+
+        return is_taken;
+    }
+
+    if !matches!(message, WM_KEYDOWN | WM_KEYUP | WM_CHAR) || !panel::has_keys() {
+        return false;
+    }
+
+    let is_large = panel::is_large();
+
+    panel::handle_input(window, message, wparam, lparam);
+
+    is_large || message != WM_KEYUP
+}
 
 unsafe extern "system" fn handle_game_message(
     window: HWND,
@@ -656,21 +744,17 @@ unsafe extern "system" fn handle_game_message(
     }
 
     let is_mouse = (WM_MOUSEFIRST..=WM_MOUSELAST).contains(&message);
-    let is_panel_input = is_mouse || matches!(message, WM_KEYDOWN | WM_KEYUP | WM_CHAR | WM_INPUT);
     let is_panel_open = panel::is_open() && !overlay::is_open();
 
-    // While the panel is open, the game gets no mouse or keys
-    if is_panel_input && is_panel_open {
-        panel::handle_input(window, message, wparam, lparam);
-
-        return if message == WM_INPUT {
-            DefWindowProcW(window, message, wparam, lparam)
-        } else {
-            0
-        };
+    if !is_panel_open {
+        IS_ON_PANEL.store(false, Ordering::SeqCst);
+    } else if message == WM_INPUT && is_raw_input_for_panel(lparam) {
+        return DefWindowProcW(window, message, wparam, lparam);
+    } else if give_to_panel(original, window, message, wparam, lparam) {
+        return 0;
     }
 
-    // Windows' own cursors instead of the game's while the panel is open
+    // Windows' own cursors instead of the game's while the mouse is on the panel
     if message == WM_SETCURSOR && is_panel_open && panel::show_cursor(lparam) {
         return 1;
     }
