@@ -68,6 +68,10 @@ button.font-bold.bg-accent {
   background-color: var(--color-surface);
 }
 
+[role="dialog"]:not(.fixed[data-content-container] *) {
+  --color-surface: var(--color-page);
+}
+
 [role="dialog"] h5 {
   font-size: 20px;
   letter-spacing: 0.02em;
