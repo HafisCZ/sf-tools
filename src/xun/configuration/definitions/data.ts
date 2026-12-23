@@ -44,7 +44,7 @@ function getVariableNames(accepts: (value: ExpressionValueType) => boolean) {
 
 export const ENTITIES = getVariableNames((value) => value === 'entity')
 
-const VARIABLES = [...getVariableNames(isArrayValue), 'current', 'compare', 'row', 'database', 'table_timestamp', 'table_reference']
+const VARIABLES = [...getVariableNames(isArrayValue), 'current', 'compare', 'row', 'classes', 'database', 'table_timestamp', 'table_reference']
 
 function getConfigValueType(name: string): BlockValueType {
   const value = TABLE_EXPRESSION_CONFIG.get(name)?.value
@@ -76,6 +76,7 @@ const VARIABLE_LABELS: Record<string, string> = {
   compare: 'the compare scan',
   row: "this row's player",
   item: 'the repeat item',
+  classes: 'players per class',
   database: 'all saved data',
   table_timestamp: 'scan time',
   table_reference: 'compare scan time',

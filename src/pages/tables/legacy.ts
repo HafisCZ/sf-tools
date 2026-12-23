@@ -1097,8 +1097,6 @@ function convertCall(name: string, args: ExpressionNode[], scope: LegacyScope, c
     return createBlock('accessor', { accessor: name }, [convertNode(args[0], scope, context)])
   } else if (name === 'gradient') {
     return convertGradient(args, scope, context)
-  } else if (name === 'tracker') {
-    return createBlock('tracker', {}, [typeof args[0] === 'string' ? createLiteral('text', args[0]) : convertNode(args[0], scope, context)])
   } else if (name in REORDERED_CALLS) {
     return convertReorderedCall(name as ReorderedCall, convertAll(args, scope, context))
   }

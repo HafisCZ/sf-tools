@@ -49,7 +49,7 @@ type ArrayChangeBlockId = 'distinct' | 'flatten' | 'array'
 
 export type ArrayBlockId = ArrayChangeBlockId | 'array_of' | 'map' | 'filter' | 'loop_index' | 'sort' | 'makearray' | 'makesequence' | 'at' | 'indexof' | 'slice'
 
-export type OtherBlockId = 'now' | 'property' | 'object' | 'tracker' | 'log'
+export type OtherBlockId = 'now' | 'property' | 'object'
 
 export type BlockId = LocalBlockId | DataBlockId | CellBlockId | VariableBlockId | MathBlockId | ConditionBlockId | BranchBlockId | TextBlockId | ColorBlockId | ArrayBlockId | OtherBlockId
 

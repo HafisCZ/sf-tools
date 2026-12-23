@@ -1,4 +1,4 @@
-import { call, callBlock, closed, getObjectScript, groups, PRECEDENCE, slot, toObject, word } from './templates'
+import { callBlock, closed, getObjectScript, groups, PRECEDENCE, slot, toObject, word } from './templates'
 import type { BlockDefinition, OtherBlockId } from './types'
 
 export const OTHER_BLOCKS: Record<OtherBlockId, BlockDefinition> = {
@@ -41,25 +41,5 @@ export const OTHER_BLOCKS: Record<OtherBlockId, BlockDefinition> = {
     script: function (_, context) {
       return closed(getObjectScript(0, context.groups))
     }
-  },
-  tracker: {
-    title: 'Tracker',
-    output: 'number',
-    parts: [word('tracker'), slot('text', 'Name')],
-    form: {
-      title: true
-    },
-    compile: function (args) {
-      return call('tracker', args[0].replace(/^'(.*)'$/, '$1'))
-    }
-  },
-  log: {
-    title: 'Log',
-    output: 'any',
-    parts: [word('log'), slot()],
-    form: {
-      title: true
-    },
-    compile: callBlock
   }
 }
