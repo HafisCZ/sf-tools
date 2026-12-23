@@ -1,5 +1,5 @@
 <template>
-  <Page>
+  <Page width="1280px">
     <template #nav-left>
       <CharacterSynchronization v-if="synchronization.isAvailable" :synchronization="synchronization" />
       <StatisticsIntegration v-if="!synchronization.isActive" type="players" :profile="SELF_PROFILE" :scope="listIdlePlayers" @select="load" />
