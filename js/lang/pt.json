@@ -5,6 +5,38 @@
         "none": "Nenhum",
         "min": "Mín.",
         "max": "Máx.",
+        "player": "Player",
+        "players": "Players",
+        "guild": "Guild",
+        "guilds": "Guilds",
+        "class": "Class",
+        "type": "Type",
+        "health": "Health",
+        "damage": "Damage",
+        "upgrades": "Upgrades",
+        "tags": "Tags",
+        "timestamp": "Timestamp",
+        "position": "Position",
+        "tower": "Tower",
+        "default": "Default",
+        "level_value": "Level #{level}",
+        "members_one": "#{count} member",
+        "members_many": "#{count} members",
+        "win_chance": "Win chance",
+        "win_rate": "Win rate %",
+        "search": "Search",
+        "simulate": "Simulate",
+        "copy": "Copy",
+        "copy_image": "Copy as image",
+        "image_copied": "Image has been copied",
+        "save_image": "Save as image",
+        "copy_simulator": "Copy for simulator",
+        "copy_companions": "Copy with companions",
+        "export": "Export",
+        "import": "Import",
+        "delete": "Delete",
+        "zoom_in": "Zoom in",
+        "zoom_out": "Zoom out",
         "class1": "Guerreiro",
         "class2": "Mago",
         "class3": "Sentinela",
@@ -202,7 +234,6 @@
         },
         "footer": {
             "beta": "Verifique a versão beta pública",
-            "kofi": "Dá cogumelos ao mar",
             "crowdin": "Ajuda nas traduções",
             "webshop#": "Usa o código <b class=\"text-white\">SFTOOLS</b> na Loja Virtual",
             "notice#": "O <b>Distribuído COMO</b>. Este site não é afiliado ao <b>Playa Games</b> de qualquer forma."
@@ -210,6 +241,10 @@
         "stats": {
             "title": "Estatísticas",
             "desc": "Acompanha e visualiza o progresso através das tuas verificações de personagem."
+        },
+        "tables": {
+            "title": "Tables",
+            "desc": "Build your own tables from your Statistics data"
         },
         "wiki": {
             "title": "Wiki",
@@ -242,6 +277,10 @@
         "portal": {
             "title": "Solo Portal Simulator",
             "desc": "See how many days you need to beat a portal"
+        },
+        "guild_activity": {
+            "title": "Guild Activity",
+            "desc": "See who joined guild fights and Hellevator attacks, day by day"
         },
         "idle": {
             "title": "Gestor de Arena",
@@ -360,10 +399,6 @@
             "desc": "Guides, calculators and infographics"
         }
     },
-    "404": {
-        "title": "404",
-        "text": "Não tenho a certeza do que estás à procura mas não existe"
-    },
     "terms": {
         "title": "Termos e Condições",
         "button": {
@@ -389,14 +424,10 @@
                 "filters": "Filtros",
                 "io": "Importar / Exportar"
             },
-            "timestamp": "Data e Hora",
-            "timestamps": "Datas e Horas",
             "prefix": "Prefixo",
             "name": "Nome",
-            "type": "Tipo",
             "group": "Grupo",
             "groups": "Grupos",
-            "players": "Jogadores",
             "version": "Versão",
             "import": {
                 "file": "Importar de Ficheiro",
@@ -434,23 +465,14 @@
                 "export_bundle_groups_title": "Inclui os grupos de cada jogador selecionado ao exportar através da lista avançada de ficheiros"
             },
             "tags": {
-                "single": "Etiqueta",
-                "multiple": "Etiquetas",
-                "all": "Tudo",
-                "none": "Nenhum"
+                "all": "Tudo"
             },
             "filters": {
                 "any": "Qualquer",
-                "none": "Nenhum",
                 "n_unique": "Único",
                 "expression": "Expressão",
                 "expression_placeholder": "A tua expressão",
-                "timestamp": "Data e Hora",
-                "player": "Jogador",
-                "group": "Guilda",
                 "prefix": "Prefixo",
-                "tags": "Etiquetas",
-                "type": "Tipo",
                 "ownership": "Propriedade",
                 "ownership_all": "Mostrar tudo",
                 "ownership_own": "Mostrar apenas o próprio",
@@ -460,18 +482,13 @@
             "online": {
                 "title": "Partilha de Ficheiros",
                 "prompt": "Introduz o teu código:",
-                "invalid": "Código inválido ou expirado!",
-                "cancel": "Cancelar",
-                "ok": "Ok"
+                "invalid": "Código inválido ou expirado!"
             }
         },
         "copy": {
-            "image": "Guardar como imagem",
             "csv": "Guardar em CSV",
             "basic": "Copiar tabela",
-            "fight": "Copiar tabela para simulador de luta",
-            "player": "Copiar",
-            "player_companions": "Copiar com companheiros"
+            "fight": "Copiar tabela para simulador de luta"
         },
         "context": {
             "title": "Aplicar ação aos itens selecionados",
@@ -483,11 +500,8 @@
             "unselect": "Desmarcar todos"
         },
         "profiles": {
-            "players": "Jogadores",
-            "groups": "Clãs",
             "primary": "Filtro Primário",
             "secondary": "Filtro Secundário",
-            "none": "Nenhum",
             "create": "Criar perfil novo",
             "between": "entre",
             "and": "e"
@@ -512,9 +526,12 @@
             "keys": {
                 "class": "A classe é uma destas, separadas por vírgulas",
                 "name": "O nome contém um destes: \"Nome\" é exato",
+                "player": "Player name contains one of these, \"Name\" is exact",
                 "guild": "O nome do cla contém um destes: \"Nome\" é exato",
                 "server": "O servidor contém um destes, \"Servidor\" é exato",
                 "tag": "Contém alguma destas etiquetas",
+                "date": "Scanned on this day, or from..to with either end left out",
+                "id": "Player or guild ID contains one of these, \"ID\" is exact",
                 "eval": "Uma destas das expressões de tabelas de script é verdadeira",
                 "sort": "Ordenar por cabeçalho ou uma expressão de script de tabela, - para o mais alto primeiro",
                 "first": "Somente as primeiras n entradas",
@@ -529,17 +546,12 @@
             }
         },
         "scripts": {
-            "settings": "Definições",
-            "name": "Script atualmente em edição",
             "list": "Selecionar script",
             "list_add": "Adicionar novo script",
             "list_search": "Pesquisar scripts disponíveis...",
             "target": "Tabela atual",
             "script": "Script atual",
             "quick_swap": "Troca rápida de script",
-            "targets": {
-                "none": "Nenhum"
-            },
             "targets_category": {
                 "default": "Predefinições",
                 "existing": "Tabelas atribuídas"
@@ -547,7 +559,6 @@
             "tooltip": {
                 "pin": "Fixar o script no topo da lista",
                 "unpin": "Desafixar script",
-                "assigned": "Este script é atribuído à tabela atual",
                 "remote": "Este script está publicado",
                 "remote_verified": "Este script está publicado e verificado",
                 "remote_copy": "Clica aqui para copiar o código"
@@ -558,8 +569,6 @@
                 "scripts": "Scripts online",
                 "assign": "Atribuir o script selecionado à tabela atual",
                 "unassign": "Desatribuir script da tabela atual",
-                "save": "Guardar",
-                "copy": "Copiar",
                 "archive": "Scripts arquivados",
                 "recover": "Carregar a versão v#{version}",
                 "edit": "Editar nome ou descrição",
@@ -573,11 +582,8 @@
                 "shortcuts": "Atalhos",
                 "remove": "Remover",
                 "reset": "Descartar alterações",
-                "export": "Exportar",
-                "import": "Importar",
                 "header": {
                     "actions": "Ações",
-                    "modify": "Script",
                     "library": "Bibliotecas",
                     "help": "Ajuda"
                 }
@@ -587,7 +593,6 @@
             },
             "remote_action_error": "A ação não foi bem sucedida",
             "remote_copy_toast": {
-                "title": "Copiar",
                 "message": "O código foi copiado"
             },
             "remote_author_missing": {
@@ -611,17 +616,11 @@
         },
         "share": {
             "title": "Exportar arquivo",
-            "title_short": "Exportar",
-            "options": "Opções",
             "code": "O teu código",
             "file": "Seleção",
             "format": "Formato",
-            "get": "Exportar",
-            "ok": "Ok",
             "public": "Exportar somente dados públicos (independentemente da configuração global atual)",
             "expire": "O código irá automaticamente expirar após 2 dias.",
-            "single_use": "Uso único apenas",
-            "single_use_notice": "Por favor considera manter esta opção ativada a não ser que tenciones partilhar o ficheiro com várias pessoas.",
             "files": {
                 "all": "Tudo",
                 "last": "Últimos",
@@ -637,14 +636,11 @@
         },
         "player": {
             "attributes": "Atributos",
-            "basis": "Base",
             "miscellaneous": "Diversos",
             "armor": "Armadura",
             "damage": "Dano",
-            "health": "Saúde",
             "average_item_level": "Average Item Level",
             "potions": "Poções",
-            "guild": "Clã",
             "name": "Nome",
             "role": "Função",
             "joined_on": "Registou-se em",
@@ -659,7 +655,6 @@
             "instructor": "Instrutor",
             "pet": "Mascote",
             "knights": "Hall de Cavaleiros",
-            "level": "Nível {level}",
             "xp": "#{xp} / #{next} XP",
             "potion": "Poção #{name}",
             "rank": "Classificação",
@@ -691,7 +686,6 @@
                 "enchanted": "Encantado",
                 "block_chance": "Chance de bloqueio",
                 "all_attributes": "Todos os Atributos",
-                "upgrades": "Melhorias",
                 "gem": "Pedra preciosa de #{name}"
             },
             "pets": {
@@ -770,7 +764,6 @@
             },
             "fortress": {
                 "title": "Fortaleza",
-                "upgrades": "Expansões",
                 "rank": "Classificação",
                 "honor": "Honra",
                 "building1": "Fortaleza",
@@ -784,14 +777,12 @@
                 "building9": "Torre dos Feiticeiros",
                 "building10": "Tesouro",
                 "building11": "Forja",
-                "building12": "Fortificações",
-                "working": "Construindo"
+                "building12": "Fortificações"
             }
         },
         "settings": {
             "title": "Configuração global",
             "always_prev": "Comparar anteriores (clãs)",
-            "empty_groups": "Mostrar grupos vazios",
             "unsafe_delete": "Saltar confirmação ao excluir ficheiros",
             "backup_reminder_frequency": "Lembrar-me sobre um backup",
             "script_author": "Nome do autor para scripts publicados",
@@ -821,8 +812,6 @@
             },
             "links": {
                 "title": "Jogador / Combinações de Clãs",
-                "export": "Exportar",
-                "import": "Importar",
                 "import_title": "Tens a certeza que desejas importar todas as combinações?",
                 "reset": "Restaurar",
                 "reset_title": "Tens a certeza que desejas redefinir todas as combinações?"
@@ -832,27 +821,14 @@
     "pets": {
         "generate": {
             "iterations": "Quantidade de iterações por thread ao gerar um mapa de animais de estimação.",
-            "tooltip": "Gera um mapa de sucesso de nível / gladiador. Só é possível com a própria mascote contra uma masmorra.",
             "one": "Gerar",
             "five": "Gerar os próximos 5",
             "ten": "Gerar os próximos 10"
         },
-        "simulate": "Simular",
         "simulate_dungeons": "Simular todas as masmorras restantes",
         "results": "Resultados",
-        "win_chance": "Probabilidade de ganhar:",
-        "copy_image": "Copiar como imagem",
-        "copy_image_toast": {
-            "title": "Copiar",
-            "message": "A imagem foi copiada"
-        },
         "details": {
-            "level": "Nível {level}",
             "boss": "Habitat boss #{position}"
-        },
-        "csv": {
-            "position": "Posição",
-            "win_rate": "% de vitórias"
         },
         "picker": {
             "search": "Pesquisar mascotes",
@@ -891,17 +867,14 @@
             }
         },
         "editor": {
-            "none": "Nenhum",
             "type": "Tipo",
             "pet": "Mascote",
             "habitat": "Habitat",
             "habitat_boss": "Habitat boss",
-            "health": "Vida",
             "attribute": "Atributo",
             "defense": "Defesa",
             "skip": "Ignorar Probabilidade",
             "crit": "Probabilidade golpe crítico",
-            "damage": "Dano",
             "critical_bonus": "Crítico",
             "at100": {
                 "title": "A 100-149",
@@ -949,7 +922,6 @@
         "footer#": "Baseado em <a target=\"_blank\" class=\"pointer-events-all\" href=\"https://hellevatorrewards.12hp.de/\">Recompensas do Hellevator Floor &amp; Estatísticas do Monstro</a> de ÐonMuErte."
     },
     "dungeons": {
-        "simulate_one": "Simular",
         "simulate_remaining": "Restantes",
         "simulate_all": "Todos",
         "simulate_next": "Mais",
@@ -972,28 +944,18 @@
         },
         "results": "Resultados",
         "experience": "Total: #{experience} EXP",
-        "win_chance": "Probabilidade de ganhar:",
         "mushrooms": "Cogumelos",
         "mushrooms_info": {
             "average": "Esquerda: cogumelos necessários em média.",
             "certain": "Direita: cogumelos para uma probabilidade de ganhar de 90%."
         },
         "show_mushrooms": "Mostrar custo estimado de cogumelos",
-        "copy_image": "Copiar como imagem",
-        "copy_image_toast": {
-            "title": "Copiar",
-            "message": "A imagem foi copiada"
-        },
         "csv": {
             "dungeon": "Masmorra",
-            "position": "Posição",
             "enemy": "Inimigo",
-            "level": "Nível",
-            "class": "Classe",
             "companions": "Com companheiros",
             "damage_rune": "Runa de dano",
             "damage_rune_value": "% de runa de dano",
-            "win_rate": "% de vitórias",
             "wins": "Vitórias",
             "tries": "Tentativas",
             "experience": "Experiência",
@@ -1001,9 +963,6 @@
             "mushrooms_certain": "Cogumelos (90%)"
         },
         "cheats": {
-            "title": "Menu de cheats",
-            "subtitle": "Seleciona quais os cheats para aplicar e importa a tua personagem",
-            "enable": "Permitir cheats",
             "general": "Geral",
             "enchantments": "Todos os encantamentos",
             "runes": "Runas no valor máximo",
@@ -1025,11 +984,9 @@
         "mushrooms_all": "Tudo",
         "threshold": "Chance Mínima",
         "simulation": "Tópicos e Iterações",
-        "simulate": "Simular",
         "modifiers": {
             "enchantments": "Aplicar encantamentos e poções",
             "equipment": "Aplicar o equipamento aos companheiros",
-            "levels": "Nível",
             "attributes": "Atributos base"
         },
         "zones": {
@@ -1106,7 +1063,6 @@
             "pending": "Ainda não simulado"
         },
         "unlock": {
-            "level": "Nível #{level}",
             "after": "Depois de #{name}",
             "after_range": "Após masmorras #{from}-#{to}",
             "floors": "#{count} pisos de #{name}",
@@ -1117,8 +1073,6 @@
         "floors": {
             "include": "Incluir no plano",
             "floor": "Piso",
-            "level": "Nível",
-            "chance": "Probabilidade de ganhar:",
             "experience": "XP"
         },
         "chart": {
@@ -1141,29 +1095,14 @@
         }
     },
     "underworld": {
-        "goblin_pit": "Mina de Duendes",
         "goblin_upgrades": "Expansões de Duendes",
-        "troll_block": "Bloco de Trols",
         "troll_upgrades": "Expansões de Trols",
-        "keeper": "Guardião",
         "keeper_upgrades": "Expansões do Guardião",
-        "shield_mode": "Permitir que as unidades do submundo usem o escudo",
-        "toast": {
-            "start": {
-                "title": "A iniciar a Simulação",
-                "message#": "<b>Tamanho do bloco:</b> #{blockSize}<br/><b>Iterações:</b> #{iterations}<br/><b>Thread quant:</b> #{blocks}"
-            },
-            "end": {
-                "title": "Simulação de thread #{done} / #{total} concluída",
-                "message#": "<b>Tempo:</b> #{time} segundos"
-            }
-        }
+        "shield_mode": "Permitir que as unidades do submundo usem o escudo"
     },
     "analyzer": {
         "topbar": {
-            "import": "Importar",
             "clear": "Limpar",
-            "export": "Exportar",
             "options": "Opções"
         },
         "form": {
@@ -1175,7 +1114,6 @@
             "fight": "1 luta",
             "fights": "#{count} lutas"
         },
-        "players": "Jogadores",
         "damages_and_chances": "Dano e oportunidades",
         "preview": "Pré-visualização do combate",
         "export": "Exportar lutas",
@@ -1191,9 +1129,7 @@
             "rage": "Fúria",
             "attacker": "Atacante",
             "target": "Alvo",
-            "type": "Tipo",
             "health": "Vida restante",
-            "damage": "Dano",
             "damage_base": "Dano base",
             "terminated": "Combate terminado"
         },
@@ -1212,13 +1148,9 @@
             "paladin_stance_2": "Defensivo",
             "paladin_stance_3": "Ofensivo",
             "plague_doctor_tincture": "A tintura está a afetar o jogador",
-            "blood_weaver_pact": "Pacto de sangue aplicado",
-            "blood_weaver_revived": "Selo da Morte"
+            "blood_weaver_pact": "Pacto de sangue aplicado"
         },
         "sidebar": {
-            "toggles": {
-                "damages": "Mostrar intervalo de dano"
-            },
             "damages": {
                 "weapon1_range_base": "Intervalo de entrada",
                 "weapon2_range_base": "Intervalo de entrada (secundário)",
@@ -1303,30 +1235,12 @@
     "guilds": {
         "gladiator_mode": "O Gladiador será definido como 15 independente das suas configurações",
         "guild1": "Clã A",
-        "guild2": "Clã B",
-        "toast": {
-            "start": {
-                "title": "A iniciar a Simulação",
-                "message#": "<b>Iterações:</b> #{iterations}<br/><b>Thread quant:</b> #{blocks}"
-            },
-            "end": {
-                "title": "Simulação de thread #{done} / #{total} concluída",
-                "message#": "<b>Tempo:</b> #{time} segundos"
-            }
-        }
+        "guild2": "Clã B"
     },
     "fortress": {
-        "warrior_count": "Guerreiros",
         "warrior_level": "Nível do Guerreiro",
-        "archer_count": "Exploradores",
         "archer_level": "Nível do Arqueiro",
-        "mage_count": "Feiticeiros",
-        "mage_level": "Nível do Feiticeiro",
-        "units": {
-            "remaining": "Média de soldados que sobram:",
-            "player": "Soldados",
-            "target": "Defesas"
-        }
+        "mage_level": "Nível do Feiticeiro"
     },
     "hydra": {
         "footer#": "Baseado no projeto</a> GuildPet do <a target=\"_blank\" href=\"https://github.com/Timhot3p/GuildPet\">Timhot3p.",
@@ -1335,10 +1249,6 @@
         "side1": "Atributo 1",
         "side2": "Atributo 2",
         "hydra": "Hidra",
-        "iterations": {
-            "label": "Iterações:",
-            "popup": "Quantidade de tentativas por classe de mascotes."
-        },
         "result": {
             "health": "#{health}% de vida restante",
             "fights_single": "#{count} luta",
@@ -1375,6 +1285,7 @@
         "search_world": "Pesquisar em #{world}...",
         "search_server": "Search server...",
         "choose": "Escolhe o teu personagem",
+        "choose_guild": "Choose your guild",
         "login": "Entrar no jogo",
         "import": "Importar um ficheiro",
         "load": {
@@ -1382,8 +1293,6 @@
             "player": "Carregar jogador",
             "guild": "Carregar clã"
         },
-        "member": "Membro #{count}",
-        "members": "#{count} membros",
         "empty": "Nada foi importado ainda. Faz login no jogo ou importa um arquivo para adicionar alguns.",
         "no_match": "Nada corresponde à tua pesquisa.",
         "modify": "Modificar",
@@ -1403,11 +1312,8 @@
         "threads": "Simulador threads. Mantém este número ABAIXO do teu processador core count!",
         "iterations": "Quantidade de tentativas por thread.",
         "add": "Adicionar",
-        "save": "Salvar",
-        "simulate": "Simular",
         "fight_as_player": "Luta sendo este jogador",
         "configure": "Configure o simulador",
-        "information": "Aviso importante!",
         "configure_copy": "Copie todos, incluindo a configuração atual",
         "configure_insert": "Inserir dados de amostra",
         "configure_insert_custom": "Especifica os valores manualmente",
@@ -1424,11 +1330,6 @@
         "snack_apply_all_toast_title": "Copiar snack",
         "snack_apply_all_toast_message": "Snack e snack de força foi aplicado a todos os jogadores",
         "win_chance": "Vitória %",
-        "min_chance": "Mín %",
-        "max_chance": "Máx %",
-        "avg_chance": "% Média",
-        "player": "Jogador",
-        "player_level": "Nível #{level}",
         "toast": {
             "title": "Simulação finalizada",
             "message": "A simulação levou #{duration}"
@@ -1436,12 +1337,9 @@
     },
     "editor": {
         "name": "Nome",
-        "class": "Classe",
-        "level": "Nível",
         "mask": "Máscara",
         "instrument": "Instrumento",
         "armor": "Armadura",
-        "health": "Vida",
         "snack": "Snack",
         "snack_potency": "Snack de Força",
         "snacks": {
@@ -1461,9 +1359,7 @@
             "14": "Shake de proteína"
         },
         "armor_placeholder": "Pontos de armadura",
-        "min": "Mín",
         "min_placeholder": "Limite do item",
-        "max": "Máx",
         "max_placeholder": "Limite do item",
         "weapon_enchant": "Crítico",
         "rune": "Runa",
@@ -1485,8 +1381,6 @@
             "raw": "Original",
             "character": "Personagem"
         },
-        "copy": "Copiar",
-        "none": "Nenhuma",
         "equipment": {
             "equipment": "Equipamento",
             "swap_mannequin": "Trocar com o Manequim",
@@ -1497,7 +1391,6 @@
                 "EpicAll": "Best in slot 5-stat"
             },
             "empty": "Vazio",
-            "none": "Nenhum",
             "reset_to": "Mudar de volta para #{item}",
             "details": "Runa, pedra preciosa e encantamento",
             "extras_from": "Extras de",
@@ -1510,7 +1403,6 @@
             "rune": "Runa",
             "gem": "Pedra preciosa",
             "enchantment": "Encantamento",
-            "upgrades": "Melhorias",
             "rune_value": "Valor de runa",
             "gem_value": "Valor da pedra preciosa",
             "potions": "Poções",
@@ -1556,10 +1448,7 @@
         "hall_of_fame": {
             "title": "Select players or guilds",
             "search": "Search by name or rank",
-            "players": "Players",
-            "guilds": "Guilds",
             "selected": "Selected (#{count})",
-            "level": "Level",
             "loading": "Loading",
             "empty": "Nothing selected yet",
             "remove": "Remove #{name}",
@@ -1575,15 +1464,10 @@
         "temporary": "Descartar captura quando a página é fechada",
         "remember": "Lembrar-me",
         "another_account": "Usar outra conta",
-        "cancel": "Cancelar",
-        "continue": "Continuar",
         "selection": {
             "title": "Selection",
             "one": "One",
             "multiple": "Multiple"
-        },
-        "step2": {
-            "title": "Carregamento de Endpoint"
         },
         "step4": {
             "title": "A contactar informações do servidor",
@@ -1653,14 +1537,12 @@
             "close": "Fechar",
             "ok": "Ok",
             "apply": "Aplicar",
-            "submit": "Submeter",
             "pin": "Desativar fechar por clique externo",
             "unpin": "Permitir fechar ao clicar fora da janela"
         },
         "backup_reminder": {
             "title": "Lembrete de Cópia de Segurança",
             "message": "Olá. Este é um lembrete para fazeres regularmente uma cópia de segurança dos teus dados.<br><br><i>Podes desativar ou alterar a frequência deste lembrete nas definições.</i>",
-            "close": "Fechar",
             "save": "Descarregar cópia de segurança"
         },
         "manage_link": {
@@ -1709,9 +1591,7 @@
         "analyzer_autofill": {
             "title": "Dados disponíveis",
             "enemies": "Inimigos",
-            "players": "Jogadores",
             "enemy": "Inimigo",
-            "player": "Jogador",
             "enemy_placeholder": "Selecionar um inimigo",
             "player_placeholder": "Selecionar um jogador"
         },
@@ -1828,9 +1708,7 @@
             "category": {
                 "defaults": "Duplicar o script predefinido",
                 "clone": "Duplicar o script existente"
-            },
-            "error_title": "Aviso",
-            "error_name_blank": "O nome do script não pode estar em branco"
+            }
         },
         "script_archive": {
             "title": "Scripts arquivados",
@@ -1911,8 +1789,7 @@
             "message": "O teu script tem de ser verificado antes de ficar disponível no repositório público. Ao prosseguires com esta ação, solicitarás automaticamente a sua verificação.<br><br>O processo de verificação pode demorar vários dias."
         },
         "warning": {
-            "title": "Ocorreu um erro!",
-            "continue": "Continuar"
+            "title": "Ocorreu um erro!"
         },
         "error": {
             "title": "Um erro crítico ocorreu!",
@@ -1922,19 +1799,13 @@
             "revert": "Reverter para o perfil predefinido"
         },
         "changelog": {
-            "release": "Versão",
-            "continue": "Continuar"
+            "release": "Versão"
         },
         "file_edit": {
-            "title": "Editar ficheiro",
-            "timestamp": "Data",
-            "cancel": "Cancelar",
-            "save": "Salvar"
+            "title": "Editar ficheiro"
         },
         "edit_file_tag": {
             "title": "Editar etiquetas",
-            "current": "Etiquetas",
-            "cancel": "Cancelar",
             "clear": "Remover todas as etiquetas",
             "color": {
                 "background": "Background",
@@ -1942,7 +1813,6 @@
                 "invalid": "Enter 6 hex digits"
             },
             "insert": {
-                "title": "Adicionar nova tag",
                 "placeholder": "Nome da etiqueta",
                 "tooltip": "Adicionar nova tag"
             }
@@ -1960,15 +1830,10 @@
             "between": "Entre",
             "value": "Valor",
             "secondary": "Filtro secundário",
-            "cancel": "Cancelar",
-            "save": "Salvar",
-            "default": "Predefinição",
             "profile": "Perfil",
-            "none": "Nenhum",
             "ast": {
                 "primary": "Expressão AST primária",
-                "secondary": "Expressão AST secundária",
-                "optional": "Opcional"
+                "secondary": "Expressão AST secundária"
             },
             "player": {
                 "primary": "Configuração do filtro primário",
@@ -1980,17 +1845,9 @@
             }
         },
         "confirm": {
-            "cancel": "Cancelar",
-            "ok": "Confirmar",
             "wait_n_seconds": "Aguardar %1 segundos ..."
         },
-        "input": {
-            "cancel": "Cancelar",
-            "ok": "Confirmar"
-        },
         "data_manage": {
-            "cancel": "Cancelar",
-            "ok": "Eliminar",
             "title": "De certeza de que quer eliminar estes ficheiros, jogadores ou clãs?",
             "skip_next": "Não mostrar na próxima vez",
             "label": {
@@ -2000,7 +1857,6 @@
             }
         },
         "simulator_debug": {
-            "cancel": "Cancelar",
             "fields": {
                 "CritBase": "Multiplicador de dano de um crítico antes de qualquer bónus.",
                 "CritGladiatorBonus": "Dano crítico adicional por cada nível de Gladiador acima do nível do adversário.",
@@ -2066,7 +1922,6 @@
                 "Summons": "Invocação #{index}",
                 "TinctureRounds": "Rondas restantes: #{index}"
             },
-            "ok": "Aplicar",
             "opponents": {
                 "bonus": "Bónus (%)",
                 "description": "Altera o dano causado a cada classe. O bónus é adicionado ao multiplicador de dano, depois o resultado é multiplicado pelo multiplicador.",
@@ -2114,7 +1969,6 @@
         },
         "simulator_custom_preset": {
             "title": "Adicionar predefinição personalizada",
-            "close": "Fechar",
             "insert": "Inserir predefinição"
         }
     },
@@ -2130,11 +1984,8 @@
             "quarters": "Alojamentos"
         },
         "gold": {
-            "title": "Ouro",
             "group": "Bónus de guilda %",
             "tower": "Bónus de torre %",
-            "mine": "Mina de Pedras preciosas",
-            "pit": "Mina de Ouro",
             "pit_cap": "Capacidade da Mina de Ouro",
             "pit_hr": "Poço de Ouro Horal",
             "pit_time": "Tempo de Poço de Ouro",
@@ -2166,7 +2017,6 @@
         "experience": {
             "title": "Experiência",
             "hydra": "Cabeças de hidra",
-            "academy": "Academia",
             "academy_hr": "Academia Horal",
             "academy_time": "Tempo de academia",
             "academy_cap": "Capacidade de academia",
@@ -2188,7 +2038,6 @@
             "album": "Álbum de Recortes %",
             "group_exp": "XP Guilda %",
             "group_gold": "Ouro Guilda %",
-            "tower": "Torre",
             "rune_exp": "Runa de Experiência",
             "rune_gold": "Runa de Ouro",
             "min_xp": "XP Mínima",
@@ -2204,13 +2053,11 @@
             "album": "Álbum de Recortes %",
             "group_exp": "XP do Clã %",
             "group_gold": "Gold do Clã %",
-            "tower": "Torre",
             "rune_exp": "Runa de Experiência",
             "rune_gold": "Runa de Ouro",
             "stars": "Estrelas",
             "mount": {
                 "title": "Montada",
-                "none": "Nenhum",
                 "pig": "Porco / Vaca",
                 "wolf": "Lobo / Cavalo",
                 "raptor": "Velociraptor / Tigre",
@@ -2225,8 +2072,6 @@
         },
         "misc": {
             "title": "Diversos",
-            "gate": "Portão do Submundo",
-            "torture": "Câmara de Tortura",
             "souls": "Almas (o nível é o nível do inimigo)"
         },
         "calc": {
@@ -2279,10 +2124,6 @@
             "beaten": "Piso #{floor}+, #{members}",
             "lost": "Floor #{floor}+"
         },
-        "members": {
-            "one": "#{count} membro",
-            "many": "#{count} members"
-        },
         "unallocated": "Não atribuído",
         "setup": {
             "save": "Guardar configuração",
@@ -2319,8 +2160,6 @@
         },
         "table": {
             "building": "Construção",
-            "upgrades": "Melhorias",
-            "level": "Nível",
             "level_next": "Próximo Nível",
             "cycle_duration": "Ciclo",
             "cycle_money": "Dinheiro por Ciclo",
@@ -2356,7 +2195,6 @@
     },
     "blacksmith": {
         "item": {
-            "type": "Tipo",
             "value": "Atributo",
             "double": "Arma de Mago ou Sentinela?",
             "types": {
@@ -2419,7 +2257,6 @@
         },
         "item": {
             "damage": "Intervalo de dano",
-            "upgrades": "Melhorias",
             "sell": "Vender:",
             "dismantle": "Desmantelar:",
             "upgrade": "Melhorar:",
@@ -2479,7 +2316,6 @@
             "viking": "Viking event"
         },
         "filter": {
-            "search": "Procurar",
             "status": "Estado",
             "worn_by": "Usado por",
             "any_class": "Qualquer classe",
@@ -2529,22 +2365,41 @@
         "build": "Construir",
         "skip": "Avançar",
         "resources": "Recursos",
-        "max": "Máx.",
         "needs": "Precisa de #{building} #{level}",
         "removed": {
             "title": "Passos removidos",
             "message": "#{count} etapas já não podem ser construídas",
             "message_one": "#{count} etapa já não pode ser construída"
         },
-        "copy_image": "Copiar como imagem",
-        "save_image": "Guardar como imagem",
-        "copy_image_toast": {
-            "title": "Copiar",
-            "message": "A imagem foi copiada"
-        },
         "link_error": {
             "title": "Plano não carregado",
             "message": "Este link não contém um Plano de Construção"
+        }
+    },
+    "guild_activity": {
+        "average": "Average",
+        "time": {
+            "previous": "Earlier",
+            "next": "Later",
+            "start": "First day",
+            "end": "Last day"
+        },
+        "hellevator": {
+            "title": "Hellevator",
+            "empty": "No Hellevator event in this time.",
+            "rank": "Rank",
+            "attacks": "Attacks",
+            "floor": "Floor",
+            "raid": "Hell Raid",
+            "tokens": "Total Tokens"
+        },
+        "battles": {
+            "title": "Guild fights",
+            "empty": "No fight reports in these scans. Only the guild leader and officers get them.",
+            "joined": "Joined",
+            "missed": "Missed",
+            "attack": "Attack",
+            "defense": "Defense"
         }
     },
     "bestiary": {
@@ -2562,12 +2417,8 @@
         "back": "Voltar",
         "switch_shadow": "Mudar para Mundo das Sombras",
         "switch_light": "Mudar para Mundo de Luz",
-        "search": "Procurar",
         "search_placeholder": "Pesquisar #{name}",
-        "level": "Nível #{level}",
-        "health": "Vida",
         "weapon_range": "Intervalo de Arma",
-        "copy": "Copiar para o simulador",
         "rewards": {
             "gold": "Ouro",
             "item": "Item",
@@ -2582,5 +2433,1303 @@
         },
         "experience": "XP",
         "footer#": "Agradecimentos especiais a Milado"
+    },
+    "tables": {
+        "types": {
+            "guild": "Guild",
+            "player": "Player",
+            "players": "All players",
+            "guilds": "All guilds"
+        },
+        "views": {
+            "guilds": "Guilds",
+            "players": "Players",
+            "tables": "Tables",
+            "scans": "Scans"
+        },
+        "scans": {
+            "filter": "Filter scans by player, guild, server or tag",
+            "filter_short": "Filter scans",
+            "found": "#{shown} of #{items}",
+            "scans": "Scans",
+            "add": "Add scans",
+            "add_game": "Log in to the game",
+            "add_file": "Import a file",
+            "date": "Date",
+            "servers": "Servers",
+            "members": "Members",
+            "scan": "Scan",
+            "select_all": "Select all",
+            "guild_one": "1 guild",
+            "guild_many": "#{count} guilds",
+            "player_one": "1 player",
+            "player_many": "#{count} players",
+            "scan_one": "1 scan",
+            "scan_many": "#{count} scans",
+            "entry_one": "1 entry",
+            "entry_many": "#{count} entries",
+            "selected": "#{items} selected",
+            "export_title": "Export #{items}",
+            "export_public": "Only public data",
+            "export_public_description": "Your own characters and guilds are saved the way other players see them",
+            "export_guilds": "Add their guilds",
+            "export_guilds_description": "Adds the guild of every player from the same scan",
+            "merge": "Merge",
+            "clear_selection": "Clear the selection",
+            "delete_title": "Delete #{items}?",
+            "delete_message": "They are removed from this browser. This cannot be undone.",
+            "link": "Link",
+            "unlink": "Unlink",
+            "link_title": "Link #{items}?",
+            "link_message": "They show as one from now on, with the name and server of the newest scan.",
+            "unlink_title": "Unlink #{name}?",
+            "unlink_message": "They show separately again.",
+            "last_scan": "Last scan",
+            "drop": "Drop to import"
+        },
+        "path": "Path",
+        "new_table": "New table",
+        "no_table": "No table",
+        "edit_table": "Edit the table",
+        "copy_player_toast": {
+            "message": "Player has been copied"
+        },
+        "copy_guild_toast": {
+            "message": "Guild has been copied"
+        },
+        "show_scans": "Show scans",
+        "show_grid": "Show as grid",
+        "unlink": "Unlink",
+        "search_tables": "Search tables",
+        "pinned": "Pinned",
+        "other_tables": "Other tables",
+        "pin_to_top": "Pin to the top",
+        "use_as_default": "Use as default",
+        "use_as_default_here": "Use as default here",
+        "discard": "Discard",
+        "copy_name": "#{name} copy",
+        "duplicate_title": "Duplicate #{name}",
+        "delete_title": "Delete #{name}?",
+        "delete_message": "It disappears from every guild, player and list that shows it.",
+        "scan": "Scan",
+        "compare": "Compare",
+        "guild_rank": "Rank #{rank}",
+        "guild_honor": "#{honor} Honor",
+        "guild_members": "#{count} / #{max} Members",
+        "guild_raids": "Raids",
+        "table_actions": "Table actions",
+        "table_for": "Table for",
+        "start_from": "Start from",
+        "starts": {
+            "starting": "Starting table",
+            "existing": "Existing table",
+            "blank": "Blank",
+            "paste": "Paste code"
+        },
+        "paste_placeholder": "Paste a table copied with Export, or an old Statistics script",
+        "paste_failed": "Could not read the code",
+        "paste_wrong_type": "This table is for #{type}",
+        "create": "Create",
+        "every_type": "Every type",
+        "preview": "Preview",
+        "preview_with": "Preview with",
+        "example_data": "Example data",
+        "imported_scans": "Imported scans",
+        "general": "General",
+        "guild": "Guild",
+        "name": "Name",
+        "description": "Description",
+        "value": "Value",
+        "format": "Format",
+        "formats": {
+            "default": "Default",
+            "number": "Number",
+            "fnumber": "Spaced number",
+            "nnumber": "Short number",
+            "exponential_number": "Exponential number",
+            "boolean": "Yes / No",
+            "date": "Date",
+            "time": "Time",
+            "datetime": "Date and time",
+            "duration": "Duration",
+            "weekday": "Weekday",
+            "image": "Image"
+        },
+        "text_color": "Text color",
+        "split": "Split into own section",
+        "column": "Column",
+        "section": "Section",
+        "custom": "Custom",
+        "insert_column_left": "Insert column left",
+        "insert_column_right": "Insert column right",
+        "insert_section_left": "Insert section left",
+        "insert_section_right": "Insert section right",
+        "add_column": "Add column",
+        "delete_column": "Delete column",
+        "delete_section": "Delete section",
+        "table": "Table",
+        "history": "History",
+        "cells": "Cells",
+        "heading": "Heading",
+        "change": "Change",
+        "borders": "Borders",
+        "background": "Background",
+        "font": "Font",
+        "font_size": "Font size",
+        "row_height": "Row height",
+        "sections": "Sections",
+        "headings": "Headings",
+        "auto": "Auto",
+        "expression": "Use an expression for #{name}",
+        "border_color": "#{name} color",
+        "thin": "Thin",
+        "thick": "Thick",
+        "edge_top": "Top border",
+        "edge_bottom": "Bottom border",
+        "edge_left": "Left border",
+        "edge_right": "Right border",
+        "edge_rows": "Row borders",
+        "edge_columns": "Column borders",
+        "index": "Index",
+        "padding_top": "Top padding",
+        "padding_right": "Right padding",
+        "padding_bottom": "Bottom padding",
+        "padding_left": "Left padding",
+        "bold": "Bold",
+        "italic": "Italic",
+        "align": "Align",
+        "padding": "Padding",
+        "typeface": "Typeface",
+        "font_name": "Font name",
+        "reset": "Reset #{name}",
+        "clear": "Clear #{name}",
+        "inherit": "Inherit",
+        "weight": "Weight",
+        "slant": "Style",
+        "regular": "Regular",
+        "normal": "Normal",
+        "alignments": {
+            "top_left": "Top left",
+            "top_center": "Top center",
+            "top_right": "Top right",
+            "middle_left": "Middle left",
+            "middle_center": "Middle center",
+            "middle_right": "Middle right",
+            "bottom_left": "Bottom left",
+            "bottom_center": "Bottom center",
+            "bottom_right": "Bottom right"
+        },
+        "monospace": "Monospace",
+        "sticky_headers": "Headers stay on top while scrolling",
+        "variables": "Variables",
+        "kind": "Kind",
+        "kind_row": "Per row",
+        "kind_table": "Whole table",
+        "kind_all": "All rows",
+        "kind_constant": "Constant",
+        "kind_function": "Function",
+        "kind_row_description": "Worked out for every row",
+        "kind_table_description": "Over the rows left after the filter",
+        "kind_all_description": "Over every row, also the filtered ones",
+        "kind_constant_description": "A fixed value",
+        "kind_function_description": "Takes parameters",
+        "rows": "Rows",
+        "edit": "Edit",
+        "copied": "Copied",
+        "copied_message": "The table is in your clipboard",
+        "sort": "Sort",
+        "sort_by": "Sort by",
+        "then_by": "Then by",
+        "add_level": "Add level",
+        "remove_level": "Remove level",
+        "move_level": "Move level",
+        "block_expression": "Expression",
+        "columns": "Columns",
+        "column_or_section": "Column or section",
+        "direction": "Direction",
+        "highest_first": "Highest first",
+        "lowest_first": "Lowest first",
+        "filter": "Filter",
+        "show_row_if": "Show row if",
+        "limit": "Limit",
+        "all_rows": "All rows",
+        "no_compare_if": "No compare if",
+        "never": "Never",
+        "column_widths": "Column widths",
+        "widths_grow": "Grow",
+        "widths_fixed": "Fixed",
+        "its_value": "Its value",
+        "not_sortable": "Not sortable",
+        "parameters": "Parameters",
+        "add_variable": "Add variable",
+        "delete_variable": "Delete variable",
+        "no_variables": "No variables yet",
+        "default_variable_name": "variable",
+        "variable": "Variable",
+        "edit_function": "Edit function",
+        "edit_variable": "Edit variable",
+        "add_parameter": "Add parameter",
+        "remove_parameter": "Remove parameter",
+        "parameter_name": "Parameter name",
+        "new_parameter": "value",
+        "result": "Result",
+        "condition": "Condition",
+        "always": "Always",
+        "repeat": "Repeat",
+        "repeat_off": "Off",
+        "repeat_each": "Each item",
+        "repeat_split": "Split",
+        "items": "Items",
+        "position_inline": "Inline",
+        "position_below": "Below",
+        "change_brackets": "In brackets",
+        "change_inverted": "Inverted",
+        "change_zero": "Show ±0",
+        "empty": "Empty",
+        "empty_cells_shown": "Show different cells when the value is empty",
+        "text": "Text",
+        "width": "Width",
+        "wrap": "Wrap text",
+        "wrap_grow": "Grow",
+        "wrap_wrap": "Wrap",
+        "wrap_cut": "Cut off",
+        "add_piece": "Add a piece",
+        "results_for": "Results for",
+        "search_blocks": "Search all blocks",
+        "add_group": "Add",
+        "remove_group": "Remove",
+        "move_line": "Move",
+        "empty_slot": "Empty slot",
+        "put_around": "Put around it",
+        "replace_with": "Replace with",
+        "take_out": "Take out",
+        "duplicate": "Duplicate",
+        "save_as_variable": "Save as variable",
+        "save_as_function": "Save as function",
+        "block_categories": {
+            "literal": "Values",
+            "local": "Names",
+            "data": "Data",
+            "cell": "This cell",
+            "variable": "Variables",
+            "math": "Math",
+            "condition": "Conditions",
+            "branch": "Branches",
+            "text": "Text",
+            "color": "Colors",
+            "array": "Lists",
+            "other": "Other"
+        },
+        "default_item_name": "item",
+        "blocks": {
+            "header_of": {
+                "words": {
+                    "of": "of"
+                },
+                "options": {
+                    "current": "this player",
+                    "compare": "the compare scan",
+                    "row": "this row's player",
+                    "item": "the repeat item",
+                    "table_guild": "this guild",
+                    "table_guild_compare": "this guild at the compare scan",
+                    "table_player": "the player",
+                    "table_player_compare": "the player one scan earlier"
+                }
+            },
+            "accessor": {
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "of": "Of"
+                }
+            },
+            "variable": {
+                "options": {
+                    "entries": "all scans of this player",
+                    "table_array": "all players",
+                    "joined": "joined players",
+                    "missing": "missing players",
+                    "kicked": "kicked players",
+                    "current": "this player",
+                    "compare": "the compare scan",
+                    "row": "this row's player",
+                    "database": "all saved data",
+                    "table_timestamp": "scan time",
+                    "table_reference": "compare scan time",
+                    "table_guild": "this guild",
+                    "table_guild_compare": "this guild at the compare scan",
+                    "table_player": "the player",
+                    "table_player_compare": "the player one scan earlier"
+                }
+            },
+            "enumeration": {
+                "options": {
+                    "GoldCurve": "gold curve",
+                    "AchievementCount": "achievement count",
+                    "AchievementNames": "achievement names",
+                    "ItemTypes": "item types",
+                    "GroupRoles": "guild roles",
+                    "Classes": "class names",
+                    "FortressBuildings": "fortress buildings",
+                    "PlayerActions": "player actions",
+                    "PotionTypes": "potion types",
+                    "GemTypes": "gem types",
+                    "AttributeTypes": "attributes",
+                    "RuneTypes": "rune types",
+                    "UnderworldBuildings": "underworld buildings",
+                    "ExperienceCurve": "experience per level",
+                    "ExperienceTotal": "total experience per level",
+                    "SoulsCurve": "souls curve",
+                    "ScrapbookSize": "scrapbook size",
+                    "MountSizes": "mount sizes"
+                }
+            },
+            "this": {
+                "words": {
+                    "this": "this value"
+                }
+            },
+            "change": {
+                "words": {
+                    "change": "change"
+                }
+            },
+            "item": {
+                "words": {
+                    "item": "repeat item"
+                }
+            },
+            "index": {
+                "words": {
+                    "index": "repeat number"
+                }
+            },
+            "row_index": {
+                "words": {
+                    "row_index": "row number"
+                }
+            },
+            "let": {
+                "title": "Let",
+                "labels": {
+                    "name": "Name",
+                    "be": "Be",
+                    "then": "Then"
+                }
+            },
+            "add": {
+                "title": "Add",
+                "short": "+",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "subtract": {
+                "title": "Subtract",
+                "short": "−",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "multiply": {
+                "title": "Multiply",
+                "short": "×",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "divide": {
+                "title": "Divide",
+                "short": "÷",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "divide_integer": {
+                "title": "Integer divide",
+                "short": "integer divide",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "modulo": {
+                "title": "Modulo",
+                "short": "modulo",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "power": {
+                "title": "Power",
+                "short": "power",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "round": {
+                "title": "Round",
+                "short": "round",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "ceil": {
+                "title": "Ceil",
+                "short": "ceil",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "floor": {
+                "title": "Floor",
+                "short": "floor",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "trunc": {
+                "title": "Trunc",
+                "short": "trunc",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "abs": {
+                "title": "Abs",
+                "short": "abs",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "negate": {
+                "title": "Negate",
+                "short": "negate",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "sqrt": {
+                "title": "Sqrt",
+                "short": "sqrt",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "exp": {
+                "title": "Exp",
+                "short": "exp",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "get_day": {
+                "title": "Weekday number",
+                "short": "weekday number",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "number": {
+                "title": "Number",
+                "words": {
+                    "number": "number"
+                },
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "range": {
+                "title": "Lerp",
+                "labels": {
+                    "from": "From",
+                    "to": "To",
+                    "share": "Share"
+                }
+            },
+            "each": {
+                "title": "Sum by",
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "add": "Add"
+                }
+            },
+            "decimals": {
+                "title": "Round to",
+                "words": {
+                    "round": "round",
+                    "to": "to",
+                    "decimals": "decimals"
+                },
+                "labels": {
+                    "number": "Number",
+                    "decimals": "Decimals"
+                }
+            },
+            "average": {
+                "title": "Average",
+                "short": "average",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "sum": {
+                "title": "Sum",
+                "short": "sum",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "min": {
+                "title": "Min",
+                "short": "min",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "max": {
+                "title": "Max",
+                "short": "max",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "len": {
+                "title": "Length",
+                "short": "length",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "clamp": {
+                "title": "Clamp",
+                "words": {
+                    "clamp": "clamp",
+                    "between": "between",
+                    "and": "and"
+                },
+                "labels": {
+                    "number": "Number",
+                    "minimum": "At least",
+                    "maximum": "At most"
+                }
+            },
+            "difference": {
+                "title": "Difference",
+                "words": {
+                    "difference": "difference"
+                },
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "seconds": {
+                "title": "Seconds",
+                "short": "seconds",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "minutes": {
+                "title": "Minutes",
+                "short": "minutes",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "hours": {
+                "title": "Hours",
+                "short": "hours",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "days": {
+                "title": "Days",
+                "short": "days",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "weeks": {
+                "title": "Weeks",
+                "short": "weeks",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "random": {
+                "words": {
+                    "random": "random"
+                }
+            },
+            "statcost": {
+                "title": "Attribute cost",
+                "short": "attribute cost",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "statsum": {
+                "title": "Total attribute cost",
+                "short": "total attribute cost",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "expneeded": {
+                "title": "Experience needed",
+                "short": "experience needed",
+                "labels": {
+                    "number": "Number"
+                }
+            },
+            "equal": {
+                "title": "Equal",
+                "short": "=",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "not_equal": {
+                "title": "Not equal",
+                "short": "≠",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "greater": {
+                "title": "Greater than",
+                "short": ">",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "greater_equal": {
+                "title": "Greater or equal",
+                "short": "≥",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "lower": {
+                "title": "Less than",
+                "short": "<",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "lower_equal": {
+                "title": "Less or equal",
+                "short": "≤",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "like": {
+                "title": "Matches",
+                "short": "matches",
+                "labels": {
+                    "first": "First",
+                    "second": "Second"
+                }
+            },
+            "and": {
+                "title": "And",
+                "short": "and",
+                "add": "Add condition"
+            },
+            "or": {
+                "title": "Or",
+                "short": "or",
+                "add": "Add condition"
+            },
+            "not": {
+                "title": "Not",
+                "words": {
+                    "not": "not"
+                },
+                "labels": {
+                    "condition": "Condition"
+                }
+            },
+            "includes": {
+                "title": "Includes",
+                "short": "includes",
+                "labels": {
+                    "array": "List",
+                    "value": "Value"
+                }
+            },
+            "excludes": {
+                "title": "Excludes",
+                "short": "excludes",
+                "labels": {
+                    "array": "List",
+                    "value": "Value"
+                }
+            },
+            "some": {
+                "title": "Some",
+                "short": "some",
+                "words": {
+                    "in": "in",
+                    "where": "where"
+                },
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "where": "Where"
+                }
+            },
+            "all": {
+                "title": "Every",
+                "short": "every",
+                "words": {
+                    "in": "in",
+                    "where": "where"
+                },
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "where": "Where"
+                }
+            },
+            "presence": {
+                "title": "Exists",
+                "words": {
+                    "exists": "exists"
+                },
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "if": {
+                "title": "If",
+                "words": {
+                    "when": "when",
+                    "or_when": "or when",
+                    "then": "then",
+                    "otherwise": "otherwise"
+                },
+                "labels": {
+                    "when": "When",
+                    "or_when": "Or when",
+                    "then": "then",
+                    "otherwise": "Otherwise"
+                },
+                "add": "Add condition"
+            },
+            "concat": {
+                "title": "Concat",
+                "words": {
+                    "concat": "concat"
+                },
+                "add": "Add text"
+            },
+            "date": {
+                "title": "Date",
+                "short": "date",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "time": {
+                "title": "Time",
+                "short": "time",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "datetime": {
+                "title": "Date and time",
+                "short": "date and time",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "duration": {
+                "title": "Duration",
+                "short": "duration",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "weekday": {
+                "title": "Weekday",
+                "short": "weekday",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "nnumber": {
+                "title": "Short number",
+                "short": "short number",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "fnumber": {
+                "title": "Spaced number",
+                "short": "spaced number",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "small": {
+                "title": "Small text",
+                "short": "small text",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "stringify": {
+                "title": "Text",
+                "short": "text",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "sign": {
+                "title": "Sign",
+                "short": "sign",
+                "labels": {
+                    "value": "Value"
+                }
+            },
+            "fixed": {
+                "title": "Fixed",
+                "short": "fixed",
+                "labels": {
+                    "number": "Number",
+                    "decimals": "Decimals"
+                }
+            },
+            "enumber": {
+                "title": "Exponential",
+                "short": "exponential",
+                "labels": {
+                    "number": "Number",
+                    "decimals": "Decimals"
+                }
+            },
+            "truncate_string": {
+                "title": "Truncate",
+                "words": {
+                    "truncate": "truncate",
+                    "letters_of": "letters of"
+                },
+                "labels": {
+                    "letters": "Letters",
+                    "text": "Text"
+                }
+            },
+            "format": {
+                "title": "Format",
+                "words": {
+                    "format": "format"
+                },
+                "labels": {
+                    "text": "Text",
+                    "value_number": "Value #{number}"
+                },
+                "add": "Add value"
+            },
+            "join": {
+                "title": "Join",
+                "words": {
+                    "join": "join",
+                    "with": "with"
+                },
+                "labels": {
+                    "array": "List",
+                    "between": "Between"
+                }
+            },
+            "class_img": {
+                "title": "Class image",
+                "short": "class image",
+                "labels": {
+                    "value": "Value",
+                    "size": "Size"
+                }
+            },
+            "img": {
+                "title": "Image",
+                "short": "image",
+                "labels": {
+                    "value": "Value",
+                    "size": "Size"
+                }
+            },
+            "gradient": {
+                "title": "Gradient",
+                "words": {
+                    "gradient": "gradient"
+                },
+                "labels": {
+                    "value": "Value",
+                    "at": "At",
+                    "color": "Color"
+                },
+                "add": "Add step"
+            },
+            "rgb": {
+                "title": "RGB",
+                "short": "rgb",
+                "labels": {
+                    "red": "Red",
+                    "green": "Green",
+                    "blue": "Blue"
+                }
+            },
+            "rgba": {
+                "title": "RGBA",
+                "short": "rgba",
+                "labels": {
+                    "red": "Red",
+                    "green": "Green",
+                    "blue": "Blue",
+                    "opacity": "Opacity"
+                }
+            },
+            "hsl": {
+                "title": "HSL",
+                "short": "hsl",
+                "labels": {
+                    "hue": "Hue",
+                    "saturation": "Saturation",
+                    "lightness": "Lightness"
+                }
+            },
+            "dualcolor": {
+                "title": "Dual color",
+                "words": {
+                    "up_to": "up to",
+                    "percent_then": "% then"
+                },
+                "labels": {
+                    "color": "Color",
+                    "up_to": "Up to %",
+                    "then": "Then"
+                }
+            },
+            "lingradient": {
+                "title": "Linear gradient",
+                "words": {
+                    "linear_gradient": "linear gradient"
+                },
+                "labels": {
+                    "angle": "Angle",
+                    "color": "Color",
+                    "width": "Width"
+                },
+                "add": "Add stripe"
+            },
+            "array_of": {
+                "title": "List",
+                "words": {
+                    "array": "list"
+                },
+                "add": "Add entry"
+            },
+            "map": {
+                "title": "Map",
+                "words": {
+                    "map": "map",
+                    "take": "take"
+                },
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "take": "Take"
+                }
+            },
+            "filter": {
+                "title": "Filter",
+                "words": {
+                    "where": "where"
+                },
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "keep_when": "Keep when"
+                }
+            },
+            "loop_index": {
+                "words": {
+                    "loop_index": "index"
+                }
+            },
+            "sort": {
+                "title": "Sort",
+                "words": {
+                    "sort": "sort",
+                    "by": "by"
+                },
+                "labels": {
+                    "array": "List",
+                    "item_name": "Item name",
+                    "by": "By",
+                    "order": "Order"
+                },
+                "options": {
+                    "highest": "highest first",
+                    "lowest": "lowest first"
+                }
+            },
+            "distinct": {
+                "title": "Unique",
+                "short": "unique",
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "flatten": {
+                "title": "Flatten",
+                "short": "flatten",
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "array": {
+                "title": "To list",
+                "short": "to list",
+                "labels": {
+                    "array": "List"
+                }
+            },
+            "makearray": {
+                "title": "Repeat",
+                "labels": {
+                    "value": "Value",
+                    "times": "Times"
+                }
+            },
+            "makesequence": {
+                "title": "Sequence",
+                "words": {
+                    "sequence": "sequence",
+                    "to": "to"
+                },
+                "labels": {
+                    "from": "From",
+                    "to": "To"
+                }
+            },
+            "at": {
+                "title": "At",
+                "words": {
+                    "at": "at",
+                    "of": "of"
+                },
+                "labels": {
+                    "number": "Number",
+                    "array": "List"
+                }
+            },
+            "indexof": {
+                "title": "Index of",
+                "words": {
+                    "index_of": "index of",
+                    "in": "in"
+                },
+                "labels": {
+                    "value": "Value",
+                    "array": "List"
+                }
+            },
+            "slice": {
+                "title": "Slice",
+                "words": {
+                    "slice": "slice",
+                    "to": "to",
+                    "of": "of"
+                },
+                "labels": {
+                    "from": "From",
+                    "to": "To",
+                    "array": "List"
+                }
+            },
+            "now": {
+                "words": {
+                    "now": "now"
+                }
+            },
+            "property": {
+                "title": "Property",
+                "words": {
+                    "of": "of"
+                },
+                "labels": {
+                    "name": "Name",
+                    "of": "Of"
+                }
+            },
+            "object": {
+                "title": "Object",
+                "words": {
+                    "object": "object"
+                },
+                "labels": {
+                    "name": "Name",
+                    "value": "Value"
+                },
+                "add": "Add value"
+            },
+            "tracker": {
+                "title": "Tracker",
+                "words": {
+                    "tracker": "tracker"
+                },
+                "labels": {
+                    "name": "Name"
+                }
+            },
+            "log": {
+                "title": "Log",
+                "words": {
+                    "log": "log"
+                },
+                "labels": {
+                    "value": "Value"
+                }
+            }
+        },
+        "shows": "Shows",
+        "column_value": "Column value",
+        "text_hint": "Typed text",
+        "image_hint": "From a link",
+        "pick_value": "Pick a value for #{name}",
+        "build_formula": "Build a formula",
+        "formula": "Formula",
+        "sorting": "Sorting",
+        "show_if": "Show if",
+        "by_its_value": "By its value",
+        "table_default": "Table default",
+        "changed": "Changed",
+        "nothing": "Nothing",
+        "value_sections": {
+            "table": "This table",
+            "colors": "Colors",
+            "character": "Character",
+            "attributes": "Attributes",
+            "equipment": "Equipment & Inventory",
+            "dungeons": "Dungeons",
+            "fortress": "Fortress",
+            "underworld": "Underworld",
+            "pets": "Pets",
+            "guild": "Guild",
+            "scrapbook": "Scrapbook",
+            "deeds": "Deeds & Titles",
+            "resources": "Resources",
+            "activity": "Activity",
+            "arena_manager": "Arena Manager",
+            "other": "Other"
+        },
+        "image": "Image",
+        "image_size": "Image size",
+        "size": "Size",
+        "image_width": "Image width",
+        "image_height": "Image height",
+        "link": "Link",
+        "height": "Height",
+        "fit": "Fit",
+        "fill": "Fill",
+        "fixed": "Fixed",
+        "appearance": "Appearance",
+        "look": "Look",
+        "page": "Page",
+        "box": "Box",
+        "add_box": "Add box",
+        "fit_size": "Own size",
+        "fit_contain": "Whole image",
+        "fit_cover": "Fill the box",
+        "box_size": "#{columns} × #{rows}",
+        "pixels": "#{value} px",
+        "new_row_height": "New row height",
+        "bring_to_front": "Bring to front",
+        "send_to_back": "Send to back",
+        "insert_row_above": "Insert row above",
+        "insert_row_below": "Insert row below",
+        "delete_row": "Delete row",
+        "add_summary_row": "Add summary row",
+        "summary_row": "Summary row",
+        "insert_summary_above": "Insert summary row above",
+        "insert_summary_below": "Insert summary row below",
+        "delete_summary_row": "Delete summary row",
+        "name_column": "Name goes in",
+        "nowhere": "Nowhere",
+        "every_column": "Every column",
+        "place": "Place",
+        "place_below": "Under the rows",
+        "place_above": "Above the rows",
+        "row_name": "Row name",
+        "row_default": "Row default",
+        "row_default_value": "Row default (#{value})",
+        "calculations": {
+            "sum": "Sum",
+            "average": "Average",
+            "lowest": "Lowest",
+            "highest": "Highest",
+            "median": "Median",
+            "count": "Count"
+        }
+    },
+    "grid_editor": {
+        "slot": "Slot #{number}",
+        "empty": "Empty",
+        "add_top": "Add above",
+        "add_right": "Add to the right",
+        "add_bottom": "Add below",
+        "add_left": "Add to the left",
+        "add_cell": "Cell",
+        "add_line_like": "Line like this one",
+        "add_whole_line": "Whole line",
+        "merge": "Merge",
+        "split_vertically": "Split vertically",
+        "split_horizontally": "Split horizontally",
+        "delete_slot": "Delete slot",
+        "zoom_reset": "Reset the view",
+        "gap": "Gap",
+        "gap_columns": "Gap between columns",
+        "gap_rows": "Gap between rows"
+    },
+    "color_picker": {
+        "area": "Saturation and brightness",
+        "area_value": "Saturation #{saturation}%, brightness #{brightness}%",
+        "hue": "Hue",
+        "hex": "Hex color"
     }
 }
