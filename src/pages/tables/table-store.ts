@@ -54,7 +54,7 @@ function toStored(table: SavedTable): StoredTable {
 
 async function open() {
   try {
-    database = await new IndexedDBWrapper('sftools-tables', 1, { [STORE]: { key: 'id' } }, [], []).open()
+    database = await new IndexedDBWrapper('sftools-statistics', 1, { [STORE]: { key: 'id' } }, [], []).open()
   } catch {
     // Without a database the tables only live until the page is closed
     database = undefined
@@ -69,12 +69,8 @@ async function open() {
     configuration: readTableData(table.configuration)
   }))
 
-  if (!database || database.oldVersion < 1) {
-    for (const type of TABLE_TYPES) {
-      for (const configuration of Object.values(STARTING_TABLES[type])) {
-        await add(configuration)
-      }
-    }
+  if (tables.value.length === 0) {
+    await write(TABLE_TYPES.flatMap((type) => Object.values(STARTING_TABLES[type]).map((configuration, index) => createTable(configuration, index === 0))))
   }
 
   void drawMissingPreviews()
@@ -139,28 +135,25 @@ function getTables(type: TableType) {
   return sortTables(tables.value.filter((table) => table.configuration.type === type))
 }
 
-async function add(configuration: TableConfiguration) {
-  const table: SavedTable = {
+function createTable(configuration: TableConfiguration, isDefault: boolean): SavedTable {
+  return {
     id: randomHash(),
     pinned: false,
-    default: getTables(configuration.type).length === 0,
+    default: isDefault,
     defaultFor: [],
     updatedAt: Date.now(),
     preview: null,
     configuration
   }
-
-  await write([table])
-
-  return table.id
 }
 
 async function create(configuration: TableConfiguration) {
-  const id = await add(configuration)
+  const table = createTable(configuration, getTables(configuration.type).length === 0)
 
-  await drawPreview(id)
+  await write([table])
+  await drawPreview(table.id)
 
-  return id
+  return table.id
 }
 
 async function save(id: string, configuration: TableConfiguration) {

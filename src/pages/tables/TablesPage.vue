@@ -42,7 +42,6 @@ import PlayerView from '~/pages/tables/components/PlayerView.vue'
 import ScansView from '~/pages/tables/components/ScansView.vue'
 import TableEditorView from '~/pages/tables/components/TableEditorView.vue'
 import TablesGallery from '~/pages/tables/components/TablesGallery.vue'
-import { loadExample } from '~/pages/tables/sources'
 import { useTableStore } from '~/pages/tables/table-store'
 import { type TableEntry } from '~/script/table'
 
@@ -181,7 +180,7 @@ onMounted(async () => {
   loader.start()
 
   try {
-    await Promise.all([DatabaseManager.load(), loadExample(), store.load()])
+    await Promise.all([DatabaseManager.load(), store.load()])
   } finally {
     loader.stop()
   }

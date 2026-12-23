@@ -4,7 +4,10 @@ import type { SavedTable } from '~/pages/tables/table-store'
 import { createBox, createColumn, createConfiguration, createSection, createSummary, createSummaryCell } from '~/xun/configuration/defaults'
 import { getFirstTable } from '~/xun/configuration/structure'
 import type { TableConfiguration, TableType } from '~/xun/configuration/types'
-import STARTING_TABLE_DATA from './starting-tables.json'
+import GUILD_OVERVIEW from './starting-tables/guild-overview.json'
+import GUILDS_OVERVIEW from './starting-tables/guilds-overview.json'
+import PLAYER_OVERVIEW from './starting-tables/player-overview.json'
+import PLAYERS_OVERVIEW from './starting-tables/players-overview.json'
 
 export type TableAction = 'edit' | 'duplicate' | 'pin' | 'default' | 'default-here' | 'export' | 'delete'
 
@@ -133,14 +136,18 @@ export function readTableText(text: string) {
  * The tables a new user starts with, by page and key, the first of a page is its default
  */
 export const STARTING_TABLES: Record<TableType, Record<string, TableConfiguration>> = {
-  guild: readStartingTables(STARTING_TABLE_DATA.guild),
-  player: readStartingTables(STARTING_TABLE_DATA.player),
-  players: readStartingTables(STARTING_TABLE_DATA.players),
-  guilds: readStartingTables(STARTING_TABLE_DATA.guilds)
-}
-
-function readStartingTables(tables: Record<string, TableData>) {
-  return Object.fromEntries(Object.entries(tables).map(([key, data]) => [key, readTableData(data)]))
+  guild: {
+    overview: readTableData(GUILD_OVERVIEW)
+  },
+  player: {
+    overview: readTableData(PLAYER_OVERVIEW)
+  },
+  players: {
+    overview: readTableData(PLAYERS_OVERVIEW)
+  },
+  guilds: {
+    overview: readTableData(GUILDS_OVERVIEW)
+  }
 }
 
 export function sortTables(tables: SavedTable[]) {

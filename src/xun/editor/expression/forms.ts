@@ -6,7 +6,7 @@ import type { BlockMenuName, BlockOptionMenuName } from '~/xun/configuration/def
 import { getSlotPart } from '~/xun/configuration/block-expression'
 import type { BlockMenuOption, BlockPart, TableBlock, TableLiteral, TableNode, TableVariable } from '~/xun/configuration/types'
 
-export type BlockFormField = {
+type BlockFormField = {
   label: string
   index?: number
   menu?: BlockMenuName

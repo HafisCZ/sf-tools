@@ -5,13 +5,13 @@ import { getSlotPart } from '~/xun/configuration/block-expression'
 import type { BlockCategory, BlockExpression, BlockMenuOption, TableBlock, TableNode, TableVariable } from '~/xun/configuration/types'
 import { capitalize, getBlockLabel, getLiteralLabel, getSlotValueNames } from './forms'
 
-export type ScriptToken = {
+type ScriptToken = {
   text: string
   category?: BlockCategory
   color?: string
 }
 
-export type SimpleValue = {
+type SimpleValue = {
   label: string
   /**
    * Name a new column gets when it shows this value

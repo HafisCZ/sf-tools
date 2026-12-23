@@ -67,7 +67,7 @@ export function readLiteral(text: string, accepts: BlockValueType[]) {
   return readings.find((literal) => literal !== null && fitsType(literal.kind, accepts)) ?? null
 }
 
-export function castLiteral(literal: TableLiteral, accepts: BlockValueType[]) {
+function castLiteral(literal: TableLiteral, accepts: BlockValueType[]) {
   if (fitsType(literal.kind, accepts)) return literal
 
   return readLiteral(literal.kind === 'boolean' ? getAnswerWord(literal.value === true) : String(literal.value), accepts)

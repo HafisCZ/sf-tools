@@ -87,7 +87,7 @@ export type TableInsertPoint = {
   index: number
 }
 
-export type TableInsertLine = {
+type TableInsertLine = {
   top: number
   height: number
 }

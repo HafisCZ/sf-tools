@@ -47,7 +47,7 @@ export type GridPreview = {
   width: number
 }
 
-export type TableQueryOrder = {
+type TableQueryOrder = {
   /**
    * Value each row is sorted by
    */

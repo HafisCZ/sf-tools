@@ -16,7 +16,7 @@ export type TableSource = {
   reference: number
 }
 
-export type ListFilter = {
+type ListFilter = {
   others: boolean
   own: boolean
   latest: boolean
@@ -228,9 +228,15 @@ function createExampleScan(file: unknown, shift: number): ExampleScan {
   }
 }
 
-export async function loadExample() {
-  if (exampleScans.length > 0) return
+let exampleLoading: Promise<void> | undefined
 
+export function loadExample() {
+  exampleLoading ??= readExample()
+
+  return exampleLoading
+}
+
+async function readExample() {
   const files = (await import('./example.json')).default
   const newest = Math.max(...files.map((file) => Date.parse(file.log.entries[0].startedDateTime)))
   const shift = Date.now() - newest

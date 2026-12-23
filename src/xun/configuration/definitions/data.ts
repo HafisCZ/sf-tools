@@ -46,7 +46,7 @@ export const ENTITIES = getVariableNames((value) => value === 'entity')
 
 const VARIABLES = [...getVariableNames(isArrayValue), 'current', 'compare', 'row', 'database', 'table_timestamp', 'table_reference']
 
-export function getConfigValueType(name: string): BlockValueType {
+function getConfigValueType(name: string): BlockValueType {
   const value = TABLE_EXPRESSION_CONFIG.get(name)?.value
   if (!value) return 'number'
 

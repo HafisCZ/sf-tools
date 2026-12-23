@@ -49,12 +49,12 @@ type BlockDrag = {
   isNew: boolean
 }
 
-export type Point = {
+type Point = {
   x: number
   y: number
 }
 
-export type BlockPickerRequest = {
+type BlockPickerRequest = {
   anchor: Rectangle
   mode: 'fill' | 'wrap' | 'replace' | 'add'
   address?: SlotAddress
@@ -62,13 +62,13 @@ export type BlockPickerRequest = {
   valueNames?: BlockMenuOption[] | null
 }
 
-export type BlockOptionMenuRequest = {
+type BlockOptionMenuRequest = {
   anchor: Rectangle
   blockId: string
   name: BlockMenuName
 }
 
-export type BlockContextMenuRequest = {
+type BlockContextMenuRequest = {
   anchor: Rectangle
   blockId: string
 }

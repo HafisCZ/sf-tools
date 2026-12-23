@@ -1,0 +1,1184 @@
+{
+  "type": "player",
+  "name": "Overview",
+  "page": {
+    "tables": [
+      {
+        "sections": [
+          {
+            "id": 1,
+            "borders": {
+              "right": {
+                "width": "thick",
+                "color": "#3c3d40"
+              }
+            },
+            "columns": [
+              {
+                "id": 2,
+                "value": {
+                  "root": {
+                    "id": "b0000004",
+                    "type": "header",
+                    "options": {
+                      "header": "Timestamp"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Date"
+                },
+                "width": 170,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "style": {
+                            "weight": "bold",
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "heading": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "style": {
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "name": "General",
+            "borders": {
+              "right": {
+                "width": "thick",
+                "color": "#3c3d40"
+              }
+            },
+            "columns": [
+              {
+                "id": 4,
+                "value": {
+                  "root": {
+                    "id": "b0000003",
+                    "type": "header",
+                    "options": {
+                      "header": "Level"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Level"
+                },
+                "width": 80,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b000030c",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b0000309",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000308",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b000030b",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000030a",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 5,
+                "value": {
+                  "root": {
+                    "id": "b00001d9",
+                    "type": "header",
+                    "options": {
+                      "header": "XP Total"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "XP"
+                },
+                "width": 150,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "value": "fnumber"
+                          },
+                          "change": {
+                            "shown": true,
+                            "format": {
+                              "value": "fnumber"
+                            },
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b0000311",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b000030e",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000030d",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b0000310",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000030f",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 6,
+                "value": {
+                  "root": {
+                    "id": "b00001da",
+                    "type": "header",
+                    "options": {
+                      "header": "Rank"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Rank"
+                },
+                "width": 100,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b0000316",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b0000313",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000312",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b0000315",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000314",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 7,
+                "value": {
+                  "root": {
+                    "id": "b00001db",
+                    "type": "header",
+                    "options": {
+                      "header": "Honor"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Honor"
+                },
+                "width": 120,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "value": "fnumber"
+                          },
+                          "change": {
+                            "shown": true,
+                            "format": {
+                              "value": "fnumber"
+                            },
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b000031b",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b0000318",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000317",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b000031a",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000319",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 8,
+                "value": {
+                  "root": {
+                    "id": "b00001dc",
+                    "type": "header",
+                    "options": {
+                      "header": "Album"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Album"
+                },
+                "width": 110,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b0000320",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b000031d",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000031c",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b000031f",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000031e",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "background": {
+                    "expression": {
+                      "root": {
+                        "id": "b00001e1",
+                        "type": "if",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b00001de",
+                            "type": "greater_equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b00001dd",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 90
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#2f5d3a"
+                          },
+                          {
+                            "id": "b00001e0",
+                            "type": "greater_equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b00001df",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 75
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6b5a2a"
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6e2f2f"
+                          }
+                        ]
+                      }
+                    },
+                    "dynamic": true
+                  }
+                }
+              },
+              {
+                "id": 9,
+                "value": {
+                  "root": {
+                    "id": "b00001e2",
+                    "type": "header",
+                    "options": {
+                      "header": "Mount"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Mount"
+                },
+                "width": 80,
+                "cells": {
+                  "background": {
+                    "expression": {
+                      "root": {
+                        "id": "b00001e7",
+                        "type": "if",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b00001e4",
+                            "type": "equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b00001e3",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 4
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#2f5d3a"
+                          },
+                          {
+                            "id": "b00001e6",
+                            "type": "greater",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b00001e5",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 0
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6b5a2a"
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6e2f2f"
+                          }
+                        ]
+                      }
+                    },
+                    "dynamic": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": 10,
+            "name": "Attributes",
+            "borders": {
+              "right": {
+                "width": "thick",
+                "color": "#3c3d40"
+              }
+            },
+            "columns": [
+              {
+                "id": 11,
+                "value": {
+                  "root": {
+                    "id": "b00001e8",
+                    "type": "header",
+                    "options": {
+                      "header": "Base"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Base"
+                },
+                "width": 120,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "value": "fnumber"
+                          },
+                          "change": {
+                            "shown": true,
+                            "format": {
+                              "value": "fnumber"
+                            },
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b0000325",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b0000322",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000321",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b0000324",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000323",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 12,
+                "value": {
+                  "root": {
+                    "id": "b00001e9",
+                    "type": "header",
+                    "options": {
+                      "header": "Base Constitution"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Base Con"
+                },
+                "width": 120,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "value": "fnumber"
+                          },
+                          "change": {
+                            "shown": true,
+                            "format": {
+                              "value": "fnumber"
+                            },
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b000032a",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b0000327",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000326",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b0000329",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000328",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 13,
+                "value": {
+                  "root": {
+                    "id": "b00001ea",
+                    "type": "header",
+                    "options": {
+                      "header": "Attribute"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Main"
+                },
+                "width": 120,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "value": "fnumber"
+                          },
+                          "change": {
+                            "format": {
+                              "value": "fnumber"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 14,
+                "value": {
+                  "root": {
+                    "id": "b00001eb",
+                    "type": "header",
+                    "options": {
+                      "header": "Constitution"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Con"
+                },
+                "width": 120,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "value": "fnumber"
+                          },
+                          "change": {
+                            "format": {
+                              "value": "fnumber"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 15,
+                "value": {
+                  "root": {
+                    "id": "b00001ee",
+                    "type": "header",
+                    "options": {
+                      "header": "Average Item Level"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Item Level"
+                },
+                "width": 110,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "expression": {
+                              "root": {
+                                "id": "b00001ed",
+                                "type": "round",
+                                "options": {},
+                                "slots": [
+                                  {
+                                    "id": "b00001ec",
+                                    "type": "this",
+                                    "options": {},
+                                    "slots": []
+                                  }
+                                ]
+                              }
+                            },
+                            "dynamic": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": 16,
+            "columns": [
+              {
+                "id": 17,
+                "value": {
+                  "root": {
+                    "id": "b00001ef",
+                    "type": "header",
+                    "options": {
+                      "header": "Potions"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Potions"
+                },
+                "repeat": {
+                  "mode": "split",
+                  "count": 3
+                },
+                "width": 40,
+                "cells": {
+                  "background": {
+                    "expression": {
+                      "root": {
+                        "id": "b00001f6",
+                        "type": "if",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b00001f2",
+                            "type": "equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b00001f1",
+                                "type": "property",
+                                "options": {},
+                                "slots": [
+                                  {
+                                    "kind": "text",
+                                    "value": "Size"
+                                  },
+                                  {
+                                    "id": "b00001f0",
+                                    "type": "this",
+                                    "options": {},
+                                    "slots": []
+                                  }
+                                ]
+                              },
+                              {
+                                "kind": "number",
+                                "value": 25
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#2f5d3a"
+                          },
+                          {
+                            "id": "b00001f5",
+                            "type": "greater",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b00001f4",
+                                "type": "property",
+                                "options": {},
+                                "slots": [
+                                  {
+                                    "kind": "text",
+                                    "value": "Size"
+                                  },
+                                  {
+                                    "id": "b00001f3",
+                                    "type": "this",
+                                    "options": {},
+                                    "slots": []
+                                  }
+                                ]
+                              },
+                              {
+                                "kind": "number",
+                                "value": 0
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6b5a2a"
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6e2f2f"
+                          }
+                        ]
+                      }
+                    },
+                    "dynamic": true
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "stickyHeadings": true,
+          "table": {
+            "foreground": {
+              "value": "#dedee0"
+            },
+            "fontSize": 14,
+            "padding": {
+              "right": 10,
+              "left": 10
+            },
+            "background": {
+              "value": "#17181a"
+            },
+            "borders": {
+              "rows": {
+                "width": "thin",
+                "color": "#292a2c"
+              },
+              "columns": {
+                "width": "thin",
+                "color": "#292a2c"
+              }
+            }
+          },
+          "cells": {
+            "rowHeight": {
+              "value": 34
+            }
+          },
+          "sections": {
+            "foreground": {
+              "value": "#b4b5b8"
+            },
+            "fontSize": 12,
+            "weight": "bold",
+            "background": {
+              "value": "#262728"
+            },
+            "rowHeight": {
+              "value": 28
+            }
+          },
+          "headings": {
+            "fontSize": 13,
+            "weight": "bold",
+            "background": {
+              "value": "#1f2021"
+            },
+            "rowHeight": {
+              "value": 34
+            },
+            "borders": {
+              "bottom": {
+                "color": "#3c3d40"
+              }
+            }
+          }
+        },
+        "summaries": [],
+        "type": "table"
+      }
+    ],
+    "boxes": []
+  },
+  "description": ""
+}

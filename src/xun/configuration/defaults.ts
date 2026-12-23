@@ -82,7 +82,7 @@ export function showsValue(content: TableSlotContent) {
   return content.kind === 'value' || (content.kind === 'text' && content.text.dynamic)
 }
 
-export function createPart(kind: TableSlotKind = 'value'): TablePart {
+function createPart(kind: TableSlotKind = 'value'): TablePart {
   return {
     layout: createGrid(createSlotContent(kind)),
     background: createDynamicValue<string | null>(null),
@@ -90,7 +90,7 @@ export function createPart(kind: TableSlotKind = 'value'): TablePart {
   }
 }
 
-export function createChange(): TableChange {
+function createChange(): TableChange {
   return {
     shown: false,
     format: createDynamicValue<TableFormat | null>(null),
@@ -138,7 +138,7 @@ export function createSection(id: number, name = ''): TableSection {
   }
 }
 
-export function createLayer(): TableLayer {
+function createLayer(): TableLayer {
   return {
     ...createTextStyle(),
     background: createDynamicValue<string | null>(null),

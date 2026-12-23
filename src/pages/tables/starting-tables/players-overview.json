@@ -1,0 +1,1027 @@
+{
+  "type": "players",
+  "name": "Overview",
+  "page": {
+    "tables": [
+      {
+        "sections": [
+          {
+            "id": 1,
+            "borders": {
+              "right": {
+                "width": "thick",
+                "color": "#3c3d40"
+              }
+            },
+            "columns": [
+              {
+                "id": 2,
+                "value": {
+                  "root": {
+                    "id": "b0000005",
+                    "type": "header",
+                    "options": {
+                      "header": "Prefix"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Server"
+                },
+                "width": 110,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "style": {
+                            "foreground": {
+                              "value": "#86878a"
+                            },
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "heading": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "style": {
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 3,
+                "value": {
+                  "root": {
+                    "id": "b0000002",
+                    "type": "header",
+                    "options": {
+                      "header": "Name"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Name"
+                },
+                "width": 230,
+                "cells": {
+                  "layout": {
+                    "columns": [
+                      {
+                        "size": "fit"
+                      },
+                      {}
+                    ],
+                    "columnGap": 8,
+                    "slots": [
+                      {
+                        "column": 1,
+                        "content": {
+                          "style": {
+                            "weight": "bold",
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "id": 2,
+                        "content": {
+                          "kind": "image",
+                          "image": {
+                            "expression": {
+                              "root": {
+                                "id": "b00003db",
+                                "type": "header",
+                                "options": {
+                                  "header": "Class Image"
+                                },
+                                "slots": []
+                              }
+                            },
+                            "dynamic": true
+                          },
+                          "height": 20,
+                          "style": {
+                            "padding": {
+                              "right": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "heading": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "style": {
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 4,
+                "value": {
+                  "root": {
+                    "id": "b0000003",
+                    "type": "header",
+                    "options": {
+                      "header": "Level"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Level"
+                },
+                "width": 80,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b00003e0",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b00003dd",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b00003dc",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b00003df",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b00003de",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "General",
+            "borders": {
+              "right": {
+                "width": "thick",
+                "color": "#3c3d40"
+              }
+            },
+            "columns": [
+              {
+                "id": 6,
+                "value": {
+                  "root": {
+                    "id": "b0000207",
+                    "type": "header",
+                    "options": {
+                      "header": "Class"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Class"
+                },
+                "width": 150
+              },
+              {
+                "id": 7,
+                "value": {
+                  "root": {
+                    "id": "b0000208",
+                    "type": "header",
+                    "options": {
+                      "header": "Guild"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Guild"
+                },
+                "width": 200,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "style": {
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "heading": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "style": {
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 8,
+                "value": {
+                  "root": {
+                    "id": "b0000209",
+                    "type": "header",
+                    "options": {
+                      "header": "Album"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Album"
+                },
+                "width": 110,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b00003e5",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b00003e2",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b00003e1",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b00003e4",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b00003e3",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "background": {
+                    "expression": {
+                      "root": {
+                        "id": "b000020e",
+                        "type": "if",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b000020b",
+                            "type": "greater_equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b000020a",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 90
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#2f5d3a"
+                          },
+                          {
+                            "id": "b000020d",
+                            "type": "greater_equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b000020c",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 75
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6b5a2a"
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6e2f2f"
+                          }
+                        ]
+                      }
+                    },
+                    "dynamic": true
+                  }
+                }
+              },
+              {
+                "id": 9,
+                "value": {
+                  "root": {
+                    "id": "b000020f",
+                    "type": "header",
+                    "options": {
+                      "header": "Mount"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Mount"
+                },
+                "width": 80,
+                "cells": {
+                  "background": {
+                    "expression": {
+                      "root": {
+                        "id": "b0000214",
+                        "type": "if",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b0000211",
+                            "type": "equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b0000210",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 4
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#2f5d3a"
+                          },
+                          {
+                            "id": "b0000213",
+                            "type": "greater",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b0000212",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 0
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6b5a2a"
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6e2f2f"
+                          }
+                        ]
+                      }
+                    },
+                    "dynamic": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": 10,
+            "name": "Attributes",
+            "borders": {
+              "right": {
+                "width": "thick",
+                "color": "#3c3d40"
+              }
+            },
+            "columns": [
+              {
+                "id": 11,
+                "value": {
+                  "root": {
+                    "id": "b0000215",
+                    "type": "header",
+                    "options": {
+                      "header": "Base"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Base"
+                },
+                "width": 120,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "value": "fnumber"
+                          },
+                          "change": {
+                            "shown": true,
+                            "format": {
+                              "value": "fnumber"
+                            },
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b00003ea",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b00003e7",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b00003e6",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b00003e9",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b00003e8",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 12,
+                "value": {
+                  "root": {
+                    "id": "b0000216",
+                    "type": "header",
+                    "options": {
+                      "header": "Attribute"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Main"
+                },
+                "width": 120,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "value": "fnumber"
+                          },
+                          "change": {
+                            "format": {
+                              "value": "fnumber"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 13,
+                "value": {
+                  "root": {
+                    "id": "b0000217",
+                    "type": "header",
+                    "options": {
+                      "header": "Constitution"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Con"
+                },
+                "width": 120,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "value": "fnumber"
+                          },
+                          "change": {
+                            "format": {
+                              "value": "fnumber"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": 14,
+            "name": "Activity",
+            "columns": [
+              {
+                "id": 15,
+                "value": {
+                  "root": {
+                    "id": "b000000a",
+                    "type": "if",
+                    "options": {},
+                    "slots": [
+                      {
+                        "id": "b0000008",
+                        "type": "lower",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b0000007",
+                            "type": "header",
+                            "options": {
+                              "header": "Last Active"
+                            },
+                            "slots": []
+                          },
+                          {
+                            "kind": "number",
+                            "value": 0
+                          }
+                        ]
+                      },
+                      null,
+                      {
+                        "id": "b0000009",
+                        "type": "header",
+                        "options": {
+                          "header": "Inactive Time"
+                        },
+                        "slots": []
+                      }
+                    ]
+                  }
+                },
+                "name": {
+                  "value": "Last Active"
+                },
+                "sort": {
+                  "root": {
+                    "id": "b000001a",
+                    "type": "if",
+                    "options": {},
+                    "slots": [
+                      {
+                        "id": "b0000017",
+                        "type": "lower",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b0000016",
+                            "type": "header",
+                            "options": {
+                              "header": "Last Active"
+                            },
+                            "slots": []
+                          },
+                          {
+                            "kind": "number",
+                            "value": 0
+                          }
+                        ]
+                      },
+                      null,
+                      {
+                        "id": "b0000019",
+                        "type": "negate",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b0000018",
+                            "type": "header",
+                            "options": {
+                              "header": "Inactive Time"
+                            },
+                            "slots": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "width": 170,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "expression": {
+                              "root": {
+                                "id": "b000000c",
+                                "type": "datetime",
+                                "options": {},
+                                "slots": [
+                                  {
+                                    "id": "b000000b",
+                                    "type": "header",
+                                    "options": {
+                                      "header": "Last Active"
+                                    },
+                                    "slots": []
+                                  }
+                                ]
+                              }
+                            },
+                            "dynamic": true
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "background": {
+                    "expression": {
+                      "root": {
+                        "id": "b0000015",
+                        "type": "if",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b000000e",
+                            "type": "greater",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b000000d",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 1814400000
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6e2f2f"
+                          },
+                          {
+                            "id": "b0000010",
+                            "type": "greater",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b000000f",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 604800000
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6e2f2f"
+                          },
+                          {
+                            "id": "b0000012",
+                            "type": "greater",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b0000011",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 259200000
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6b5a2a"
+                          },
+                          {
+                            "id": "b0000014",
+                            "type": "lower",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b0000013",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 43200000
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#2f5d3a"
+                          },
+                          null
+                        ]
+                      }
+                    },
+                    "dynamic": true
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "rows": {
+            "sort": [
+              {
+                "id": 1,
+                "target": "column",
+                "targetId": 4,
+                "expression": {
+                  "root": null,
+                  "loose": []
+                },
+                "descending": true
+              }
+            ]
+          },
+          "stickyHeadings": true,
+          "table": {
+            "foreground": {
+              "value": "#dedee0"
+            },
+            "fontSize": 14,
+            "padding": {
+              "right": 10,
+              "left": 10
+            },
+            "background": {
+              "value": "#17181a"
+            },
+            "borders": {
+              "rows": {
+                "width": "thin",
+                "color": "#292a2c"
+              },
+              "columns": {
+                "width": "thin",
+                "color": "#292a2c"
+              }
+            }
+          },
+          "cells": {
+            "rowHeight": {
+              "value": 34
+            }
+          },
+          "sections": {
+            "foreground": {
+              "value": "#b4b5b8"
+            },
+            "fontSize": 12,
+            "weight": "bold",
+            "background": {
+              "value": "#262728"
+            },
+            "rowHeight": {
+              "value": 28
+            }
+          },
+          "headings": {
+            "fontSize": 13,
+            "weight": "bold",
+            "background": {
+              "value": "#1f2021"
+            },
+            "rowHeight": {
+              "value": 34
+            },
+            "borders": {
+              "bottom": {
+                "color": "#3c3d40"
+              }
+            }
+          }
+        },
+        "summaries": [],
+        "type": "table"
+      }
+    ],
+    "boxes": []
+  },
+  "description": ""
+}

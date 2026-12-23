@@ -46,7 +46,7 @@ export type TableBlock = {
 
 export type TableNode = TableBlock | TableLiteral | null
 
-export type TableLooseBlock = {
+type TableLooseBlock = {
   x: number
   y: number
   block: TableBlock
@@ -205,7 +205,7 @@ export type TablePart = {
 
 export type TableRepeatMode = 'off' | 'each' | 'split'
 
-export type TableRepeat = {
+type TableRepeat = {
   mode: TableRepeatMode
   items: BlockExpression
   heading: BlockExpression
@@ -282,7 +282,7 @@ export type TableSortLevel = {
   descending: boolean
 }
 
-export type TableRowSettings = {
+type TableRowSettings = {
   sort: TableSortLevel[]
   entityFilter: BlockExpression
   limit: number | null

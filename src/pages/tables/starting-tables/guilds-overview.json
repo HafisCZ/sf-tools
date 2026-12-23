@@ -1,0 +1,1338 @@
+{
+  "type": "guilds",
+  "name": "Overview",
+  "page": {
+    "tables": [
+      {
+        "sections": [
+          {
+            "id": 1,
+            "borders": {
+              "right": {
+                "width": "thick",
+                "color": "#3c3d40"
+              }
+            },
+            "columns": [
+              {
+                "id": 2,
+                "value": {
+                  "root": {
+                    "id": "b0000005",
+                    "type": "header",
+                    "options": {
+                      "header": "Prefix"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Server"
+                },
+                "width": 110,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "style": {
+                            "foreground": {
+                              "value": "#86878a"
+                            },
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "heading": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "style": {
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 3,
+                "value": {
+                  "root": {
+                    "id": "b0000006",
+                    "type": "header",
+                    "options": {
+                      "header": "Name"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Name"
+                },
+                "width": 230,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "style": {
+                            "weight": "bold",
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "heading": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "style": {
+                            "alignment": {
+                              "horizontal": "left"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "name": "Hall of Fame",
+            "borders": {
+              "right": {
+                "width": "thick",
+                "color": "#3c3d40"
+              }
+            },
+            "columns": [
+              {
+                "id": 5,
+                "value": {
+                  "root": {
+                    "id": "b0000263",
+                    "type": "header",
+                    "options": {
+                      "header": "Guild Honor"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Honor"
+                },
+                "width": 120,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "value": "fnumber"
+                          },
+                          "change": {
+                            "shown": true,
+                            "format": {
+                              "value": "fnumber"
+                            },
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b0000480",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b000047d",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000047c",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b000047f",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000047e",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 6,
+                "value": {
+                  "root": {
+                    "id": "b0000264",
+                    "type": "header",
+                    "options": {
+                      "header": "Guild Rank"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Rank"
+                },
+                "width": 100,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b0000485",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b0000482",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000481",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b0000484",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000483",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": 7,
+            "name": "General",
+            "borders": {
+              "right": {
+                "width": "thick",
+                "color": "#3c3d40"
+              }
+            },
+            "columns": [
+              {
+                "id": 8,
+                "value": {
+                  "root": {
+                    "id": "b000026a",
+                    "type": "header",
+                    "options": {
+                      "header": "Guild Member Count"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Members"
+                },
+                "width": 100,
+                "cells": {
+                  "background": {
+                    "expression": {
+                      "root": {
+                        "id": "b0000269",
+                        "type": "if",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b0000266",
+                            "type": "greater_equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b0000265",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 50
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#2f5d3a"
+                          },
+                          {
+                            "id": "b0000268",
+                            "type": "greater_equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b0000267",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 45
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6b5a2a"
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6e2f2f"
+                          }
+                        ]
+                      }
+                    },
+                    "dynamic": true
+                  }
+                }
+              },
+              {
+                "id": 9,
+                "value": {
+                  "root": {
+                    "id": "b000026e",
+                    "type": "average",
+                    "options": {},
+                    "slots": [
+                      {
+                        "id": "b000026c",
+                        "type": "map",
+                        "options": {
+                          "name": "member"
+                        },
+                        "slots": [
+                          {
+                            "id": "b000026b",
+                            "type": "header",
+                            "options": {
+                              "header": "Guild Members"
+                            },
+                            "slots": []
+                          },
+                          {
+                            "id": "b000026d",
+                            "type": "header_of",
+                            "options": {
+                              "header": "Level",
+                              "entity": "b000026c",
+                              "name": "member"
+                            },
+                            "slots": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "name": {
+                  "value": "Average Level"
+                },
+                "width": 140,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "format": {
+                            "expression": {
+                              "root": {
+                                "id": "b0000270",
+                                "type": "round",
+                                "options": {},
+                                "slots": [
+                                  {
+                                    "id": "b000026f",
+                                    "type": "this",
+                                    "options": {},
+                                    "slots": []
+                                  }
+                                ]
+                              }
+                            },
+                            "dynamic": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": 10,
+            "name": "Upgrades",
+            "borders": {
+              "right": {
+                "width": "thick",
+                "color": "#3c3d40"
+              }
+            },
+            "columns": [
+              {
+                "id": 11,
+                "value": {
+                  "root": {
+                    "id": "b0000271",
+                    "type": "header",
+                    "options": {
+                      "header": "Guild Knights"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Knights"
+                },
+                "width": 100,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b000048a",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b0000487",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000486",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b0000489",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000488",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 12,
+                "value": {
+                  "root": {
+                    "id": "b0000277",
+                    "type": "header",
+                    "options": {
+                      "header": "Guild Treasure"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Treasure"
+                },
+                "width": 100,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b000048f",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b000048c",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000048b",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b000048e",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000048d",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "background": {
+                    "expression": {
+                      "root": {
+                        "id": "b0000276",
+                        "type": "if",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b0000273",
+                            "type": "greater_equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b0000272",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 200
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#2f5d3a"
+                          },
+                          {
+                            "id": "b0000275",
+                            "type": "greater_equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b0000274",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 150
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6b5a2a"
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6e2f2f"
+                          }
+                        ]
+                      }
+                    },
+                    "dynamic": true
+                  }
+                }
+              },
+              {
+                "id": 13,
+                "value": {
+                  "root": {
+                    "id": "b000027d",
+                    "type": "header",
+                    "options": {
+                      "header": "Guild Instructor"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Instructor"
+                },
+                "width": 100,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b0000494",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b0000491",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000490",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b0000493",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000492",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "background": {
+                    "expression": {
+                      "root": {
+                        "id": "b000027c",
+                        "type": "if",
+                        "options": {},
+                        "slots": [
+                          {
+                            "id": "b0000279",
+                            "type": "greater_equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b0000278",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 200
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#2f5d3a"
+                          },
+                          {
+                            "id": "b000027b",
+                            "type": "greater_equal",
+                            "options": {},
+                            "slots": [
+                              {
+                                "id": "b000027a",
+                                "type": "this",
+                                "options": {},
+                                "slots": []
+                              },
+                              {
+                                "kind": "number",
+                                "value": 150
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6b5a2a"
+                          },
+                          {
+                            "kind": "color",
+                            "value": "#6e2f2f"
+                          }
+                        ]
+                      }
+                    },
+                    "dynamic": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": 14,
+            "name": "Dungeons",
+            "columns": [
+              {
+                "id": 15,
+                "value": {
+                  "root": {
+                    "id": "b000027e",
+                    "type": "header",
+                    "options": {
+                      "header": "Guild Raids"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Raids"
+                },
+                "width": 100,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b0000499",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b0000496",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000495",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b0000498",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b0000497",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 16,
+                "value": {
+                  "root": {
+                    "id": "b000027f",
+                    "type": "header",
+                    "options": {
+                      "header": "Guild Portal Floor"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Portal"
+                },
+                "width": 100,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b000049e",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b000049b",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000049a",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b000049d",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000049c",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 17,
+                "value": {
+                  "root": {
+                    "id": "b0000280",
+                    "type": "header",
+                    "options": {
+                      "header": "Guild Hydra"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Hydra"
+                },
+                "width": 100,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b00004a3",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b00004a0",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b000049f",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b00004a2",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b00004a1",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": 18,
+                "value": {
+                  "root": {
+                    "id": "b0000281",
+                    "type": "header",
+                    "options": {
+                      "header": "Guild Pet Level"
+                    },
+                    "slots": []
+                  }
+                },
+                "name": {
+                  "value": "Pet Level"
+                },
+                "width": 100,
+                "cells": {
+                  "layout": {
+                    "slots": [
+                      {
+                        "content": {
+                          "change": {
+                            "shown": true,
+                            "position": "below",
+                            "style": {
+                              "foreground": {
+                                "expression": {
+                                  "root": {
+                                    "id": "b00004a8",
+                                    "type": "if",
+                                    "options": {},
+                                    "slots": [
+                                      {
+                                        "id": "b00004a5",
+                                        "type": "greater",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b00004a4",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#6fcf7c"
+                                      },
+                                      {
+                                        "id": "b00004a7",
+                                        "type": "lower",
+                                        "options": {},
+                                        "slots": [
+                                          {
+                                            "id": "b00004a6",
+                                            "type": "change",
+                                            "options": {},
+                                            "slots": []
+                                          },
+                                          {
+                                            "kind": "number",
+                                            "value": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#e07a7a"
+                                      },
+                                      {
+                                        "kind": "color",
+                                        "value": "#86878a"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "dynamic": true
+                              },
+                              "fontSize": 11
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "settings": {
+          "rows": {
+            "sort": [
+              {
+                "id": 1,
+                "target": "column",
+                "targetId": 5,
+                "expression": {
+                  "root": null,
+                  "loose": []
+                },
+                "descending": true
+              }
+            ]
+          },
+          "stickyHeadings": true,
+          "table": {
+            "foreground": {
+              "value": "#dedee0"
+            },
+            "fontSize": 14,
+            "padding": {
+              "right": 10,
+              "left": 10
+            },
+            "background": {
+              "value": "#17181a"
+            },
+            "borders": {
+              "rows": {
+                "width": "thin",
+                "color": "#292a2c"
+              },
+              "columns": {
+                "width": "thin",
+                "color": "#292a2c"
+              }
+            }
+          },
+          "cells": {
+            "rowHeight": {
+              "value": 34
+            }
+          },
+          "sections": {
+            "foreground": {
+              "value": "#b4b5b8"
+            },
+            "fontSize": 12,
+            "weight": "bold",
+            "background": {
+              "value": "#262728"
+            },
+            "rowHeight": {
+              "value": 28
+            }
+          },
+          "headings": {
+            "fontSize": 13,
+            "weight": "bold",
+            "background": {
+              "value": "#1f2021"
+            },
+            "rowHeight": {
+              "value": 34
+            },
+            "borders": {
+              "bottom": {
+                "color": "#3c3d40"
+              }
+            }
+          }
+        },
+        "summaries": [],
+        "type": "table"
+      }
+    ],
+    "boxes": []
+  },
+  "description": ""
+}

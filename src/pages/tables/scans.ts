@@ -38,7 +38,7 @@ export type ScanEntry = {
   members?: number
 }
 
-export function getEntityKey(entity: RawEntity) {
+function getEntityKey(entity: RawEntity) {
   return `${entity.identifier}:${entity.timestamp}`
 }
 
@@ -76,7 +76,7 @@ function matchesDate(timestamp: number, range: string) {
   return from !== null && to !== null && timestamp >= from && timestamp < to + DAY
 }
 
-export function createScan(timestamp: number): Scan {
+function createScan(timestamp: number): Scan {
   const players: RawPlayer[] = []
   const groups: RawGroup[] = []
 

@@ -11,11 +11,11 @@ export type LocalBlockId = 'local'
 
 export type ArithmeticBlockId = 'add' | 'subtract' | 'multiply' | 'divide' | 'divide_integer' | 'modulo' | 'power'
 
-export type ConversionBlockId = 'round' | 'ceil' | 'floor' | 'trunc' | 'abs' | 'negate' | 'sqrt' | 'exp' | 'get_day'
+type ConversionBlockId = 'round' | 'ceil' | 'floor' | 'trunc' | 'abs' | 'negate' | 'sqrt' | 'exp' | 'get_day'
 
-export type AggregateBlockId = 'average' | 'sum' | 'min' | 'max' | 'len'
+type AggregateBlockId = 'average' | 'sum' | 'min' | 'max' | 'len'
 
-export type CostBlockId = 'statcost' | 'statsum' | 'expneeded'
+type CostBlockId = 'statcost' | 'statsum' | 'expneeded'
 
 export type TimeUnitBlockId = 'seconds' | 'minutes' | 'hours' | 'days' | 'weeks'
 
@@ -25,27 +25,27 @@ export type ComparisonBlockId = 'equal' | 'not_equal' | 'greater' | 'greater_equ
 
 export type LogicBlockId = 'and' | 'or'
 
-export type InclusionBlockId = 'includes' | 'excludes'
+type InclusionBlockId = 'includes' | 'excludes'
 
-export type QuantifierBlockId = 'some' | 'all'
+type QuantifierBlockId = 'some' | 'all'
 
 export type ConditionBlockId = ComparisonBlockId | LogicBlockId | InclusionBlockId | QuantifierBlockId | 'not' | 'presence'
 
 export type BranchBlockId = 'if'
 
-export type FormatterBlockId = 'date' | 'time' | 'datetime' | 'duration' | 'weekday' | 'nnumber' | 'fnumber' | 'small' | 'stringify' | 'sign'
+type FormatterBlockId = 'date' | 'time' | 'datetime' | 'duration' | 'weekday' | 'nnumber' | 'fnumber' | 'small' | 'stringify' | 'sign'
 
-export type DecimalFormatterBlockId = 'fixed' | 'enumber'
+type DecimalFormatterBlockId = 'fixed' | 'enumber'
 
-export type ImageBlockId = 'class_img' | 'img'
+type ImageBlockId = 'class_img' | 'img'
 
 export type TextBlockId = FormatterBlockId | DecimalFormatterBlockId | ImageBlockId | 'concat' | 'truncate_string' | 'format' | 'join'
 
-export type ColorModelBlockId = 'rgb' | 'rgba' | 'hsl'
+type ColorModelBlockId = 'rgb' | 'rgba' | 'hsl'
 
 export type ColorBlockId = ColorModelBlockId | 'constant' | 'gradient' | 'dualcolor' | 'lingradient'
 
-export type ArrayChangeBlockId = 'distinct' | 'flatten' | 'array'
+type ArrayChangeBlockId = 'distinct' | 'flatten' | 'array'
 
 export type ArrayBlockId = ArrayChangeBlockId | 'array_of' | 'map' | 'filter' | 'loop_index' | 'sort' | 'makearray' | 'makesequence' | 'at' | 'indexof' | 'slice'
 
@@ -53,7 +53,7 @@ export type OtherBlockId = 'now' | 'property' | 'object' | 'tracker' | 'log'
 
 export type BlockId = LocalBlockId | DataBlockId | CellBlockId | VariableBlockId | MathBlockId | ConditionBlockId | BranchBlockId | TextBlockId | ColorBlockId | ArrayBlockId | OtherBlockId
 
-export type BlockFamily = 'arithmetic' | 'conversion' | 'aggregate' | 'cost' | 'time_unit' | 'comparison' | 'logic' | 'inclusion' | 'quantifier' | 'formatter' | 'decimal_formatter' | 'image' | 'color_model' | 'array_change'
+type BlockFamily = 'arithmetic' | 'conversion' | 'aggregate' | 'cost' | 'time_unit' | 'comparison' | 'logic' | 'inclusion' | 'quantifier' | 'formatter' | 'decimal_formatter' | 'image' | 'color_model' | 'array_change'
 
 export type BlockOptionMenuName = 'header' | 'entity' | 'accessor' | 'variable' | 'enumeration' | 'constant' | 'function' | 'parameter' | 'local' | 'order'
 
@@ -133,12 +133,12 @@ export type BlockTypeContext = {
   getType: (node: TableNode, variables: TableVariable[]) => BlockValueType
 }
 
-export type BlockCompileContext = {
+type BlockCompileContext = {
   variables: TableVariable[]
   depth: number
 }
 
-export type BlockScriptContext = {
+type BlockScriptContext = {
   variables: TableVariable[]
   parameters: string[] | null
   depth: number
@@ -146,7 +146,7 @@ export type BlockScriptContext = {
   groupStart: number
 }
 
-export type BlockPlace = {
+type BlockPlace = {
   scope: BlockExpressionScope
   inList: boolean
 }
@@ -168,7 +168,7 @@ export type ScriptTemplate = {
   slots?: ScriptPrecedence[]
 }
 
-export type BlockMenu = {
+type BlockMenu = {
   options: (block: TableBlock, context: BlockMenuContext) => BlockMenuOption[]
   /**
    * Every option is its own piece in the pick list, like Level and Album
@@ -184,7 +184,7 @@ export type BlockMenu = {
   initial?: (tableType: TableType) => string
 }
 
-export type BlockGroup = {
+type BlockGroup = {
   parts: BlockTemplate[]
   between?: BlockTemplate[]
   /**
@@ -195,7 +195,7 @@ export type BlockGroup = {
   minimum: number
 }
 
-export type BlockForm = {
+type BlockForm = {
   /**
    * Always lines, even when it fits on one
    */

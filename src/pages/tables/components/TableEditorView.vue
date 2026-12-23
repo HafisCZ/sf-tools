@@ -38,7 +38,7 @@ import { isSelectable, type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { isEqual, useSubmit } from '@utils/utils'
 import ScanSelects from '~/pages/tables/components/ScanSelects.vue'
-import { createEntries, EXAMPLE_IDENTIFIER, getIdentifierOptions, getTimestampOptions, type TableSource } from '~/pages/tables/sources'
+import { createEntries, EXAMPLE_IDENTIFIER, getIdentifierOptions, getTimestampOptions, loadExample, type TableSource } from '~/pages/tables/sources'
 import { useTableStore, type SavedTable } from '~/pages/tables/table-store'
 import { type TableArray } from '~/script/table'
 import type { TableConfiguration } from '~/xun/configuration/types'
@@ -102,12 +102,16 @@ watch(
     source.timestamp = timestampOptions.value.find(isSelectable)?.value ?? 0
     source.reference = source.timestamp
 
-    load()
+    void load()
   },
   { immediate: true }
 )
 
-function load() {
+async function load() {
+  if (source.identifier === EXAMPLE_IDENTIFIER) {
+    await loadExample()
+  }
+
   data.value = createEntries(type, source)
 }
 </script>
