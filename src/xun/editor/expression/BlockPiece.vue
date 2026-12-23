@@ -4,7 +4,7 @@
     :data-block-form="props.block.id"
     class="inline-grid shrink-0 items-start justify-items-start gap-y-1.5 border px-2 align-top text-[13px] leading-4.5 font-normal whitespace-nowrap text-white select-none"
     :class="[
-      type === 'boolean' ? 'rounded-xl' : type === 'array' ? 'rounded-xs border-x-3' : 'rounded-md',
+      type === 'boolean' ? (props.compact ? 'rounded-full' : 'rounded-xl') : type === 'array' ? 'rounded-xs border-x-3' : 'rounded-md',
       form.canRemoveGroups ? 'grid-cols-[auto_auto_auto_auto_auto_minmax(0,1fr)_auto]' : 'grid-cols-[auto_auto_auto_auto_auto_minmax(0,1fr)]',
       { 'gap-x-2 pb-2': !props.compact, 'cursor-grab': !props.readonly, 'opacity-35': dragged, 'ring-2 ring-blue-500': selected }
     ]"
@@ -14,7 +14,7 @@
   >
     <span class="col-span-full -mx-2 flex items-center justify-between gap-4 justify-self-stretch pr-1 pl-2.5 font-bold" :class="[titleShape, props.compact ? 'min-h-6.5 pr-2.5' : 'min-h-7 border-b']" :style="titleStyle">
       <SFButton v-if="form.titleMenu && !props.readonly" variant="ghost" class="min-h-0! rounded-xs! border-0! p-0! leading-4.5! text-white!" aria-haspopup="menu" @click="openOptionMenu($event, form.titleMenu)">{{ form.title }}</SFButton>
-      <span v-else :class="{ 'text-white': form.titleMenu }">{{ form.title }}</span>
+      <span v-else :class="{ 'text-white': form.titleMenu, 'text-xs leading-4.5': form.titleMenu && !props.compact }">{{ form.title }}</span>
       <SFButton
         v-if="form.addLabel && !props.compact"
         variant="ghost"
@@ -46,11 +46,11 @@
         <span class="flex justify-self-stretch" :class="getFieldClass(line, fieldIndex)" :style="getLineStyle(line)" :data-group="line.group">
           <BlockSlot v-if="field.index !== undefined" v-bind="getSlotProps(field.index)" :workspace="props.workspace" wide />
           <template v-else-if="field.menu">
-            <span v-if="props.readonly" class="flex h-7 items-center font-bold">{{ getLabel(field.menu) }}</span>
+            <span v-if="props.readonly" class="flex h-7 items-center text-xs font-bold">{{ getLabel(field.menu) }}</span>
             <SFButton v-else variant="ghost" class="min-h-7! justify-start! rounded! border-0! p-0! leading-4.5! text-white!" aria-haspopup="menu" @click="openOptionMenu($event, field.menu)">{{ getLabel(field.menu) }}</SFButton>
           </template>
           <template v-else-if="field.name">
-            <span v-if="props.readonly" class="flex h-7 items-center">{{ props.block.options.name }}</span>
+            <span v-if="props.readonly" class="flex h-7 w-28 items-center overflow-hidden rounded bg-page px-2 ring-1 ring-line ring-inset">{{ props.block.options.name }}</span>
             <SFInput v-else v-model="name" class="h-7! w-28! rounded! border-0! bg-page! px-2! py-0! leading-4.5! text-white! ring-1 ring-line ring-inset focus:ring-accent" :aria-label="field.label" @change="saveName" @pointerdown.stop />
           </template>
         </span>
@@ -82,11 +82,20 @@
     <template v-for="(part, partIndex) in parts" :key="partIndex">
       <span v-if="part.kind === 'word'" :style="wordStyle">{{ part.text }}</span>
       <template v-else-if="part.kind === 'menu'">
-        <span v-if="props.readonly" class="font-bold">{{ getLabel(part.name) }}</span>
+        <span v-if="props.readonly" class="font-bold" :class="{ 'text-xs leading-4.5': !props.compact }">{{ getLabel(part.name) }}</span>
         <SFButton v-else variant="ghost" class="min-h-0! rounded-xs! border-0! p-0! leading-4.5! text-white!" aria-haspopup="menu" @click="openOptionMenu($event, part.name)">{{ getLabel(part.name) }}</SFButton>
       </template>
       <BlockSlot v-else-if="part.kind === 'slot'" v-bind="getSlotProps(part.index)" :workspace="props.workspace" />
-      <SFButton v-else-if="!props.readonly && part.kind === 'add'" variant="ghost" class="size-4.5! min-h-0! rounded-full! border-0! p-0! text-[9px]! text-white!" :style="{ background: tint(32) }" :aria-label="localize('add_group')" :title="localize('add_group')" @click="props.workspace.addBlockGroup(props.block.id)">
+      <SFButton
+        v-else-if="part.kind === 'add' && !props.compact"
+        variant="ghost"
+        class="size-4.5! min-h-0! rounded-full! border-0! p-0! text-[9px]! text-white!"
+        :class="{ 'pointer-events-none': props.readonly }"
+        :style="{ background: tint(32) }"
+        :aria-label="localize('add_group')"
+        :title="localize('add_group')"
+        @click="props.workspace.addBlockGroup(props.block.id)"
+      >
         <SFIcon name="plus" />
       </SFButton>
     </template>
@@ -178,7 +187,7 @@ const titleShape = computed(() => {
   if (type.value === 'array') return ''
 
   if (type.value === 'boolean') {
-    return props.compact ? 'rounded-[11px]' : 'rounded-t-[11px]'
+    return props.compact ? 'rounded-full' : 'rounded-t-[11px]'
   }
 
   return props.compact ? 'rounded-[5px]' : 'rounded-t-[5px]'
