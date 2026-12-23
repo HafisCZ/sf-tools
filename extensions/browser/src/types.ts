@@ -12,6 +12,17 @@ export type Place = {
   left: number
 }
 
+export type Size = {
+  width: number
+  height: number
+}
+
+export type PanelState = {
+  popup: boolean
+  position: Place | null
+  popupSize: Size
+}
+
 export type GameState = {
   url: string
   entries: Record<string, string>

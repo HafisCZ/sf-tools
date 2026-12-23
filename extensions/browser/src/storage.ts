@@ -1,8 +1,9 @@
-import { type GameState, type Place, type Settings } from './types'
+import { type GameState, type PanelState, type Place, type Settings } from './types'
 
 type StoredItems = {
   settings: Partial<Settings>
   penguin: Place
+  panel: PanelState
   game: GameState
 }
 
@@ -10,6 +11,7 @@ type StoredItems = {
 const AREAS: Record<keyof StoredItems, 'local' | 'session'> = {
   settings: 'local',
   penguin: 'local',
+  panel: 'local',
   game: 'session'
 }
 

@@ -1,6 +1,6 @@
 import { useWindowMessage } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
-import { clearPanel, mountPanel, openPanel } from './panel'
+import { clearPanel, closePanel, isPanelOpen, loadPanel, mountPanel, openPanel, placePanel } from './panel'
 import { loadPenguinPlace, onPenguinClick, penguin, placePenguin, setPenguinLook } from './penguin'
 import { getOrigin, onSettingsChange, readSettings } from './sites'
 
@@ -21,7 +21,9 @@ const openMessage = useExtensionMessage('open')
 onPenguinClick(() => {
   if (!isEnabled) return
 
-  if (isOverlay && origin) {
+  if (isPanelOpen()) {
+    closePanel()
+  } else if (isOverlay && origin) {
     openPanel(penguin, origin)
   } else {
     void openMessage.send()
@@ -32,6 +34,38 @@ function update() {
   placePenguin()
 
   setPenguinLook({ isVisible: !!isEnabled })
+
+  placePanel()
+}
+
+function isolateMouse(element: HTMLElement) {
+  let isPressed = false
+
+  window.addEventListener(
+    'pointerdown',
+    function (event) {
+      isPressed = event.composedPath().includes(element)
+    },
+    true
+  )
+
+  element.addEventListener('pointerenter', function (event) {
+    if (event.buttons === 0) {
+      window.dispatchEvent(new MouseEvent('mousemove', { clientX: -1, clientY: -1 }))
+    }
+  })
+
+  element.addEventListener('mousemove', function (event) {
+    if (event.buttons === 0 || isPressed) {
+      event.stopPropagation()
+    }
+  })
+
+  element.addEventListener('mouseup', function (event) {
+    if (isPressed) {
+      event.stopPropagation()
+    }
+  })
 }
 
 async function start() {
@@ -43,10 +77,12 @@ async function start() {
   origin = getOrigin(settings)
 
   await loadPenguinPlace()
+  await loadPanel()
 
   document.body.append(penguin)
 
-  mountPanel()
+  isolateMouse(penguin)
+  isolateMouse(mountPanel())
 
   update()
 }
