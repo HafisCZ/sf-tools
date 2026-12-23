@@ -4,9 +4,9 @@
       <SettingsRow :label="localize('shows')">
         <BlockExpressionField ref="value-ref" v-model="value" :label="localize('shows')" :scope="{ ...cellScope, value: false }" :editor="props.editor" @pick="replaceValue" />
       </SettingsRow>
-      <SettingsRow :label="localize('name')">
-        <ValueOrExpression v-model="name" :label="localize('name')" :accepts="['text', 'number']" :scope="NO_SCOPE" :editor="props.editor">
-          <SFInput v-model="nameText" size="sm" :aria-label="localize('name')" />
+      <SettingsRow :label="localize.global('stats.player.name')">
+        <ValueOrExpression v-model="name" :label="localize.global('stats.player.name')" :accepts="['text', 'number']" :scope="NO_SCOPE" :editor="props.editor">
+          <SFInput v-model="nameText" size="sm" :aria-label="localize.global('stats.player.name')" />
         </ValueOrExpression>
       </SettingsRow>
       <SettingsRow :label="localize('width')" :changed="column.width !== null" @reset="width = null">
@@ -30,7 +30,7 @@
           <BlockExpressionField v-model="repeatItems" :label="localize('items')" :accepts="['array']" :scope="ROW_SCOPE" :editor="props.editor" />
         </SettingsRow>
         <SettingsRow :label="localize('heading')">
-          <BlockExpressionField v-model="repeatHeading" :label="localize('heading')" :accepts="['text', 'number']" :scope="{ ...NO_SCOPE, repeat: true }" :placeholder="localize('blocks.item.words.item')" :editor="props.editor" />
+          <BlockExpressionField v-model="repeatHeading" :label="localize('heading')" :accepts="['text', 'number']" :scope="{ ...NO_SCOPE, repeat: true }" placeholder="repeat item" :editor="props.editor" />
         </SettingsRow>
       </template>
       <SettingsRow v-else-if="column.repeat.mode === 'split'" :label="localize('cells')">

@@ -52,7 +52,7 @@
         </SFTableRow>
       </template>
       <SFTableRow v-for="({ name }, index) in BUILDINGS" :key="name">
-        <SFTableCell class="text-sm font-bold" :class="{ 'text-accent': results.suggestedIndex === index }">{{ localize(`building.${name}`) }}</SFTableCell>
+        <SFTableCell class="text-sm font-bold" :class="{ 'text-accent': results.suggestedIndex === index }">{{ localize.global(`general.idle_building.${name}`) }}</SFTableCell>
         <SFTableCell>
           <SFSelect v-model="upgrades[index]" :options="upgradeOptions" />
         </SFTableCell>

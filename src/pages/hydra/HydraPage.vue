@@ -142,7 +142,7 @@ const synchronization = useGameSynchronization({
   fields: () => [playerCount.value, level.value, main.value, side1.value, side2.value, constitution.value, luck.value]
 })
 
-const hydraOptions = computed(() => Object.entries(HYDRA_MAP).map(([id, data]) => ({ value: id, label: localize(`names.${id}`), image: getClassImageUrl(data.class) })))
+const hydraOptions = computed(() => Object.entries(HYDRA_MAP).map(([id, data]) => ({ value: id, label: localize.global(`monsters.${1299 + Number(id)}`), image: getClassImageUrl(data.class) })))
 
 const inputSnapshot = computed(() => JSON.stringify([playerCount.value, level.value, main.value, side1.value, side2.value, constitution.value, luck.value, hydra.value]))
 

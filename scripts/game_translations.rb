@@ -19,6 +19,34 @@ module Synchronize
   REGEXP_ACHIEVEMENT = /^album_ach_(\d+)_title$/
   REGEXP_LOCATION = /^location_\d+$/
 
+  NAMES = {
+    **(1..13).to_h { |id| ["class#{id}", "class_name_#{id}"] },
+    **(1..8).to_h { |id| ["race#{id}", "folk_name_#{id}_singular"] },
+    **(1..5).to_h { |id| ["attribute#{id}", "attribute_#{id}"] },
+    **(1..5).to_h { |id| ["gem#{id}", "attribute_#{id}"] },
+    **(1..5).to_h { |id| ["potion#{id}", "attribute_#{id}"] },
+    **(1..14).to_h { |id| ["snack#{id}", format('gt_snack_%02d_title', id)] },
+    **%w[shadow light earth fire water].each_with_index.to_h { |type, id| ["pet_type#{id}", "pets_tab_#{type}"] }
+  }.freeze
+
+  BUILDING_NAMES = {
+    **(1..12).to_h { |id| ["fortress#{id}", format('fort_building_name_%02d', id)] },
+    **(1..10).to_h { |id| ["underworld#{id}", format('underworld_building_name_%02d', id)] }
+  }.freeze
+
+  IDLE_BUILDING_NAMES = {
+    'seat' => 'idle_game_item_1',
+    'popcorn_stand' => 'idle_game_item_2',
+    'parking_lot' => 'idle_game_item_3',
+    'trap' => 'idle_game_item_4',
+    'drinks' => 'idle_game_item_5',
+    'deadly_trap' => 'idle_game_item_6',
+    'vip_seat' => 'idle_game_item_7',
+    'snacks' => 'idle_game_item_8',
+    'straying_monsters' => 'idle_game_item_9',
+    'toilet' => 'toilet_still_locked_title'
+  }.freeze
+
   LOCATION_NAMES = {
     201 => 'fort_building_name_05',
     202 => 'weapon_shop',
@@ -185,6 +213,10 @@ module Synchronize
       end.to_h
 
       LOCATION_NAMES.each { |id, key| general["location_#{id}"] = strings[key] }
+
+      general.merge!(NAMES.transform_values { |key| strings[key] })
+      general['buildings'] = BUILDING_NAMES.transform_values { |key| strings[key] }
+      general['idle_building'] = IDLE_BUILDING_NAMES.transform_values { |key| strings[key].split('<br>').first }
 
       File.write("#{LANG_DIR}/#{sftools_language}/general.json", JSON.pretty_generate(general))
 

@@ -80,20 +80,25 @@ export type BlockWordTemplate = {
 export type BlockMenuTemplate = {
   kind: 'menu'
   name: BlockMenuName
+  /**
+   * Label when the menu is a line of its own
+   */
+  label: string | null
 }
+
+/**
+ * The function gets the number of the group, counted from 1
+ */
+export type BlockSlotLabel = string | ((number: number) => string)
 
 export type BlockSlotTemplate = {
   kind: 'slot'
   accepts: BlockValueType[]
-  label: string
+  label: BlockSlotLabel
   /**
    * Label used from the second group on
    */
   laterLabel: string | null
-  /**
-   * Ready label that is not translated
-   */
-  labelText: string | null
   loop: boolean
   /**
    * The block's local name can be used inside this slot
@@ -182,6 +187,10 @@ export type BlockMenu = {
 export type BlockGroup = {
   parts: BlockTemplate[]
   between?: BlockTemplate[]
+  /**
+   * Text of the plus button
+   */
+  addLabel: string
   initial: number
   minimum: number
 }
@@ -202,6 +211,14 @@ export type BlockForm = {
 }
 
 export type BlockDefinition = {
+  /**
+   * Name in the pick list and above the lines
+   */
+  title?: string
+  /**
+   * Shown inside the piece in place of the title
+   */
+  symbol?: string
   /**
    * Pieces of one family swap into each other from the title
    */
@@ -250,6 +267,7 @@ export type BlockDefinition = {
 
 export type BlockCategoryDefinition = {
   id: BlockCategory
+  title: string
   /**
    * Tint of its pieces, null for typed values
    */

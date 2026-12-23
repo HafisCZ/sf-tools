@@ -39,13 +39,15 @@ const OPERATORS: Record<ArithmeticBlockId, ScriptOperator> = {
   }
 }
 
-function arithmetic(type: ArithmeticBlockId): BlockDefinition {
+function arithmetic(type: ArithmeticBlockId, title: string, symbol?: string): BlockDefinition {
   const operator = OPERATORS[type]
 
   return {
+    title,
+    symbol,
     family: 'arithmetic',
     output: 'number',
-    parts: [slot('number', 'first'), family(), slot('number', 'second')],
+    parts: [slot('number', 'First'), family(), slot('number', 'Second')],
     compile: function (args) {
       return infix(args, operator.symbol)
     },
@@ -85,8 +87,9 @@ const MILLISECONDS: Record<TimeUnitBlockId, number> = {
   weeks: 604800000
 }
 
-function timeUnit(type: TimeUnitBlockId): BlockDefinition {
+function timeUnit(type: TimeUnitBlockId, title: string): BlockDefinition {
   return {
+    title,
     family: 'time_unit',
     output: 'number',
     parts: [slot('number'), family()],
@@ -104,35 +107,41 @@ function timeUnit(type: TimeUnitBlockId): BlockDefinition {
 }
 
 export const MATH_BLOCKS: Record<MathBlockId, BlockDefinition> = {
-  add: arithmetic('add'),
-  subtract: arithmetic('subtract'),
-  multiply: arithmetic('multiply'),
-  divide: arithmetic('divide'),
-  divide_integer: arithmetic('divide_integer'),
-  modulo: arithmetic('modulo'),
-  power: arithmetic('power'),
+  add: arithmetic('add', 'Add', '+'),
+  subtract: arithmetic('subtract', 'Subtract', '−'),
+  multiply: arithmetic('multiply', 'Multiply', '×'),
+  divide: arithmetic('divide', 'Divide', '÷'),
+  divide_integer: arithmetic('divide_integer', 'Integer divide'),
+  modulo: arithmetic('modulo', 'Modulo'),
+  power: arithmetic('power', 'Power'),
   round: {
     ...CONVERSION,
+    title: 'Round',
     compile: callBlock
   },
   ceil: {
     ...CONVERSION,
+    title: 'Ceil',
     compile: callBlock
   },
   floor: {
     ...CONVERSION,
+    title: 'Floor',
     compile: callBlock
   },
   trunc: {
     ...CONVERSION,
+    title: 'Trunc',
     compile: callBlock
   },
   abs: {
     ...CONVERSION,
+    title: 'Abs',
     compile: callBlock
   },
   negate: {
     ...CONVERSION,
+    title: 'Negate',
     compile: function (args) {
       return `(0 - ${args[0]})`
     },
@@ -146,17 +155,21 @@ export const MATH_BLOCKS: Record<MathBlockId, BlockDefinition> = {
   },
   sqrt: {
     ...CONVERSION,
+    title: 'Sqrt',
     compile: callBlock
   },
   exp: {
     ...CONVERSION,
+    title: 'Exp',
     compile: callBlock
   },
   get_day: {
     ...CONVERSION,
+    title: 'Weekday number',
     compile: callBlock
   },
   number: {
+    title: 'Number',
     output: 'number',
     parts: [word('number'), slot()],
     form: {
@@ -165,8 +178,9 @@ export const MATH_BLOCKS: Record<MathBlockId, BlockDefinition> = {
     compile: callBlock
   },
   range: {
+    title: 'Lerp',
     output: 'number',
-    parts: [slot('number', 'from'), slot('number', 'to'), slot('number', 'share')],
+    parts: [slot('number', 'From'), slot('number', 'To'), slot('number', 'Share')],
     form: {
       always: true,
       title: true
@@ -174,8 +188,9 @@ export const MATH_BLOCKS: Record<MathBlockId, BlockDefinition> = {
     compile: callBlock
   },
   each: {
+    title: 'Sum by',
     output: 'number',
-    parts: [slot('array'), nameField('item_name'), loop('number', 'add')],
+    parts: [slot('array'), nameField(), loop('number', 'Add')],
     form: {
       always: true,
       title: true
@@ -183,8 +198,9 @@ export const MATH_BLOCKS: Record<MathBlockId, BlockDefinition> = {
     compile: callBlock
   },
   decimals: {
+    title: 'Round to',
     output: 'number',
-    parts: [word('round'), slot('number'), word('to'), slot('number', 'decimals'), word('decimals')],
+    parts: [word('round'), slot('number'), word('to'), slot('number', 'Decimals'), word('decimals')],
     form: {
       always: true,
       title: true
@@ -193,27 +209,33 @@ export const MATH_BLOCKS: Record<MathBlockId, BlockDefinition> = {
   },
   average: {
     ...AGGREGATE,
+    title: 'Average',
     compile: callBlock
   },
   sum: {
     ...AGGREGATE,
+    title: 'Sum',
     compile: callBlock
   },
   min: {
     ...AGGREGATE,
+    title: 'Min',
     compile: callBlock
   },
   max: {
     ...AGGREGATE,
+    title: 'Max',
     compile: callBlock
   },
   len: {
     ...AGGREGATE,
+    title: 'Length',
     compile: callBlock
   },
   clamp: {
+    title: 'Clamp',
     output: 'number',
-    parts: [word('clamp'), slot('number'), word('between'), slot('number', 'minimum'), word('and'), slot('number', 'maximum')],
+    parts: [word('clamp'), slot('number'), word('between'), slot('number', 'At least'), word('and'), slot('number', 'At most')],
     form: {
       always: true,
       title: true
@@ -221,6 +243,7 @@ export const MATH_BLOCKS: Record<MathBlockId, BlockDefinition> = {
     compile: callBlock
   },
   difference: {
+    title: 'Difference',
     output: 'number',
     parts: [word('difference'), slot('number')],
     form: {
@@ -228,11 +251,11 @@ export const MATH_BLOCKS: Record<MathBlockId, BlockDefinition> = {
     },
     compile: callBlock
   },
-  seconds: timeUnit('seconds'),
-  minutes: timeUnit('minutes'),
-  hours: timeUnit('hours'),
-  days: timeUnit('days'),
-  weeks: timeUnit('weeks'),
+  seconds: timeUnit('seconds', 'Seconds'),
+  minutes: timeUnit('minutes', 'Minutes'),
+  hours: timeUnit('hours', 'Hours'),
+  days: timeUnit('days', 'Days'),
+  weeks: timeUnit('weeks', 'Weeks'),
   random: {
     output: 'number',
     parts: [word('random')],
@@ -240,14 +263,17 @@ export const MATH_BLOCKS: Record<MathBlockId, BlockDefinition> = {
   },
   statcost: {
     ...COST,
+    title: 'Attribute cost',
     compile: callBlock
   },
   statsum: {
     ...COST,
+    title: 'Total attribute cost',
     compile: callBlock
   },
   expneeded: {
     ...COST,
+    title: 'Experience needed',
     compile: callBlock
   }
 }

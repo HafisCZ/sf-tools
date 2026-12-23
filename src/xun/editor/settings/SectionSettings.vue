@@ -1,8 +1,8 @@
 <template>
   <div>
     <div class="flex flex-col gap-2.5 px-5 py-3.5">
-      <SettingsRow :label="localize('name')">
-        <SFInput v-model="name" size="sm" class="min-w-0" :aria-label="localize('name')" />
+      <SettingsRow :label="localize.global('stats.player.name')">
+        <SFInput v-model="name" size="sm" class="min-w-0" :aria-label="localize.global('stats.player.name')" />
       </SettingsRow>
     </div>
     <SettingsGroup id="column-sort" :title="localize('sorting')" :summary="describeExpression(section.sort, props.editor.variables.value, localize('not_sortable'), localize('formula'))" :editor="props.editor">
@@ -20,7 +20,7 @@
     <GridEditor v-model="layout" v-model:selected="selected" class="border-t border-line" :preview="preview" :create="createSlotContent" />
     <template v-if="slot">
       <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
-        <SlotSettings v-model="content" :value-label="localize('name')" :scope="NO_SCOPE" :editor="props.editor" />
+        <SlotSettings v-model="content" :value-label="localize.global('stats.player.name')" :scope="NO_SCOPE" :editor="props.editor" />
       </div>
       <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
         <SlotSizeRow v-model="layout" :slot-id="slot.id" />

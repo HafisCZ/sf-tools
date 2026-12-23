@@ -10,7 +10,7 @@
       <SFIcon name="trash" />
     </SFButton>
     <div v-if="props.level.target === 'expression'" class="col-span-3 col-start-3 flex">
-      <BlockExpressionField v-model="expression" :label="localize('block_expression')" :scope="ROW_SCOPE" :editor="props.editor" />
+      <BlockExpressionField v-model="expression" :label="localize.global('stats.files.filters.expression')" :scope="ROW_SCOPE" :editor="props.editor" />
     </div>
   </div>
 </template>
@@ -73,7 +73,7 @@ const EXPRESSION = 'expression'
 const sortableSections = computed(() => props.sections.filter((section) => section.sort.root !== null))
 
 const targetOptions = computed((): SelectOption[] => [
-  { value: EXPRESSION, label: localize('block_expression') },
+  { value: EXPRESSION, label: localize.global('stats.files.filters.expression') },
   ...(sortableSections.value.length > 0 ? [{ type: 'header' as const, label: localize('sections') }] : []),
   ...sortableSections.value.map((section) => ({ value: `section:${section.id}`, label: section.name || localize('section') })),
   { type: 'header', label: localize('columns') },

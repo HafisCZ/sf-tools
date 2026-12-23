@@ -1,8 +1,8 @@
 <template>
   <SFDialog :title="localize('duplicate_title', { name: props.configuration.name })" size="sm">
     <form :id="formId" class="flex flex-col gap-4" @submit.prevent="submit">
-      <SFInput ref="name-ref" v-model="name" :label="localize('name')" required />
-      <SFTextarea v-model="description" :label="localize('description')" rows="3" />
+      <SFInput ref="name-ref" v-model="name" :label="localize.global('stats.player.name')" required />
+      <SFTextarea v-model="description" :label="localize.global('dialog.script_edit.description')" rows="3" />
     </form>
 
     <template #buttons>

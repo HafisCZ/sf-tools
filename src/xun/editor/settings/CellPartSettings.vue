@@ -130,7 +130,7 @@ const slotScope = computed((): BlockExpressionScope => {
 
 const positionOptions = computed((): SelectOption<TableChangePosition>[] => [
   { value: 'inline', label: localize('position_inline') },
-  { value: 'below', label: localize('position_below') }
+  { value: 'below', label: localize.global('dialog.profile_create.below') }
 ])
 
 const changeInverted = computed({

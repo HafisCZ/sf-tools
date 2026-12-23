@@ -2,11 +2,11 @@
   <div>
     <SFTabs v-model="tab" class="border-b border-line px-3 py-2" :options="tabs" />
     <div v-if="tab === 'general'" class="flex flex-col gap-2.5 px-5 py-3.5">
-      <SettingsRow :label="localize('name')">
-        <SFInput v-model="name" size="sm" :aria-label="localize('name')" required />
+      <SettingsRow :label="localize.global('stats.player.name')">
+        <SFInput v-model="name" size="sm" :aria-label="localize.global('stats.player.name')" required />
       </SettingsRow>
-      <SettingsRow :label="localize('description')">
-        <SFTextarea v-model="description" :aria-label="localize('description')" rows="4" />
+      <SettingsRow :label="localize.global('dialog.script_edit.description')">
+        <SFTextarea v-model="description" :aria-label="localize.global('dialog.script_edit.description')" rows="4" />
       </SettingsRow>
     </div>
     <template v-else-if="tab === 'rows'">
@@ -29,7 +29,7 @@
             <BlockExpressionField v-model="entityFilter" :label="localize('show_row_if')" :accepts="['boolean']" :scope="ROW_SCOPE" :placeholder="localize('always')" :editor="props.editor" />
           </SettingsRow>
           <SettingsRow :label="localize('limit')">
-            <SFNumber v-model="limit" size="sm" :aria-label="localize('limit')" :min="1" :step="1" :placeholder="localize('all_rows')" />
+            <SFNumber v-model="limit" size="sm" :aria-label="localize('limit')" :min="1" :step="1" :placeholder="localize('kind_all')" />
           </SettingsRow>
           <SettingsRow :label="localize('no_compare_if')">
             <BlockExpressionField v-model="entityReferenceFilter" :label="localize('no_compare_if')" :accepts="['boolean']" :scope="ROW_SCOPE" :placeholder="localize('never')" :editor="props.editor" />
@@ -72,7 +72,7 @@
         <BorderSettings v-model="borders" :edges="['left', 'right', 'top', 'bottom', 'rows', 'columns']" />
         <SettingsRow :label="localize('row_height')">
           <ValueOrExpression v-model="rowHeight" :label="localize('row_height')" :accepts="['number']" :scope="CELL_SCOPE" :editor="props.editor">
-            <SFNumber v-model="rowHeightValue" size="sm" :min="1" :placeholder="localize('auto')" :aria-label="localize('row_height')" />
+            <SFNumber v-model="rowHeightValue" size="sm" :min="1" :placeholder="localize.global('editor.auto')" :aria-label="localize('row_height')" />
           </ValueOrExpression>
         </SettingsRow>
       </SettingsGroup>

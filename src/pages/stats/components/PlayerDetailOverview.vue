@@ -171,7 +171,7 @@ function getFortressRows() {
   const fortress = props.player.Fortress
 
   const building = (index: number, name: FortressBuilding, units = ''): PlayerDetailRow => ({
-    label: localize(`fortress.building${index}`),
+    label: localize.global(`general.buildings.fortress${index}`),
     value: `${fortress[name]}${units}`,
     read: (scan) => scan.Fortress[name]
   })

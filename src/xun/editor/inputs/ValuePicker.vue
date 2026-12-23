@@ -50,7 +50,7 @@ import type { TableEditorState } from '~/xun/editor/editor-state'
 import { createAvailableBlocks } from '~/xun/editor/expression/available-blocks'
 import ValueListHeading from '~/xun/editor/inputs/ValueListHeading.vue'
 import ValueListItem from '~/xun/editor/inputs/ValueListItem.vue'
-import { describeValue } from '~/xun/editor/expression/forms'
+import { describeValue, getHeaderFamilyTitle } from '~/xun/editor/expression/forms'
 import { getSimpleValue, isSimpleValue } from '~/xun/editor/expression/expression-text'
 import type { ValuePickerOption } from '~/xun/editor/types'
 
@@ -162,7 +162,7 @@ const groups = computed((): ValueGroup[] => {
 
   return SECTIONS.map((section) => ({
     section,
-    title: localize(`value_sections.${section}`),
+    title: section === 'table' || section === 'colors' ? localize(`value_sections.${section}`) : getHeaderFamilyTitle(section),
     entries: matches.filter((entry) => entry.section === section)
   })).filter((group) => group.entries.length > 0)
 })

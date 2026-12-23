@@ -21,7 +21,7 @@ const wrap = defineModel<TableWrap>({ required: true })
 const localize = useLocalize('tables')
 
 const options = computed((): SelectOption<TableWrap>[] => [
-  { value: 'grow', label: localize('wrap_grow') },
+  { value: 'grow', label: localize('widths_grow') },
   { value: 'wrap', label: localize('wrap_wrap') },
   { value: 'cut', label: localize('wrap_cut') }
 ])

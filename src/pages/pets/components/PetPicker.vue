@@ -5,7 +5,7 @@
         <img :src="getPetImageUrl(pet)" alt="" class="-my-1 size-10 shrink-0 object-contain" />
         <span class="flex min-w-0 flex-col">
           <span class="truncate text-base font-bold text-white">{{ getPetName(pet) }}</span>
-          <span class="truncate text-xs" :class="PET_ELEMENTS[pet.Type].text">{{ localize(`types.${pet.Type}`) }}</span>
+          <span class="truncate text-xs" :class="PET_ELEMENTS[pet.Type].text">{{ localize.global(`general.pet_type${pet.Type}`) }}</span>
         </span>
       </span>
       <SFIcon name="chevron-down" class="text-muted" :class="{ 'rotate-180': open }" />
@@ -62,7 +62,7 @@ const triggerElement = useTemplateRef('trigger-ref')
 
 const { open, position, toggle: toggleOpen, close } = useDropdown(triggerElement, triggerElement)
 
-const elementOptions = computed(() => sequence(5).map((type) => ({ value: type, label: localize(`types.${type}`) })))
+const elementOptions = computed(() => sequence(5).map((type) => ({ value: type, label: localize.global(`general.pet_type${type}`) })))
 
 const shownPets = computed(() => {
   const search = query.value.trim().toLowerCase()

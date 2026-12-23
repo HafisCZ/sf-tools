@@ -12,11 +12,13 @@ const COMPARISONS: Record<ComparisonBlockId, string> = {
   like: '~'
 }
 
-function comparison(type: ComparisonBlockId): BlockDefinition {
+function comparison(type: ComparisonBlockId, title: string, symbol?: string): BlockDefinition {
   return {
+    title,
+    symbol,
     family: 'comparison',
     output: 'boolean',
-    parts: [slot('any', 'first'), family(), slot('any', 'second')],
+    parts: [slot('any', 'First'), family(), slot('any', 'Second')],
     compile: function (args) {
       return infix(args, COMPARISONS[type])
     },
@@ -43,16 +45,18 @@ const LOGIC: Record<LogicBlockId, ScriptOperator> = {
   }
 }
 
-function logic(type: LogicBlockId): BlockDefinition {
+function logic(type: LogicBlockId, title: string): BlockDefinition {
   const operator = LOGIC[type]
 
   return {
+    title,
     family: 'logic',
     output: 'boolean',
     parts: [groups()],
     group: {
-      parts: [slot('boolean', '#')],
+      parts: [slot('boolean', String)],
       between: [family()],
+      addLabel: 'Add condition',
       initial: 2,
       minimum: 2
     },
@@ -80,23 +84,24 @@ const INCLUSION: Omit<BlockDefinition, 'compile'> = {
 const QUANTIFIER: Omit<BlockDefinition, 'compile'> = {
   family: 'quantifier',
   output: 'boolean',
-  parts: [family(), word('in'), slot('array'), nameField('item_name'), word('where'), loop('boolean', 'where')],
+  parts: [family(), word('in'), slot('array'), nameField(), word('where'), loop('boolean', 'Where')],
   form: {
     always: true
   }
 }
 
 export const CONDITION_BLOCKS: Record<ConditionBlockId, BlockDefinition> = {
-  equal: comparison('equal'),
-  not_equal: comparison('not_equal'),
-  greater: comparison('greater'),
-  greater_equal: comparison('greater_equal'),
-  lower: comparison('lower'),
-  lower_equal: comparison('lower_equal'),
-  like: comparison('like'),
-  and: logic('and'),
-  or: logic('or'),
+  equal: comparison('equal', 'Equal', '='),
+  not_equal: comparison('not_equal', 'Not equal', '≠'),
+  greater: comparison('greater', 'Greater than', '>'),
+  greater_equal: comparison('greater_equal', 'Greater or equal', '≥'),
+  lower: comparison('lower', 'Less than', '<'),
+  lower_equal: comparison('lower_equal', 'Less or equal', '≤'),
+  like: comparison('like', 'Matches'),
+  and: logic('and', 'And'),
+  or: logic('or', 'Or'),
   not: {
+    title: 'Not',
     output: 'boolean',
     parts: [word('not'), slot('boolean')],
     form: {
@@ -115,21 +120,26 @@ export const CONDITION_BLOCKS: Record<ConditionBlockId, BlockDefinition> = {
   },
   includes: {
     ...INCLUSION,
+    title: 'Includes',
     compile: callBlock
   },
   excludes: {
     ...INCLUSION,
+    title: 'Excludes',
     compile: callBlock
   },
   some: {
     ...QUANTIFIER,
+    title: 'Some',
     compile: callBlock
   },
   all: {
     ...QUANTIFIER,
+    title: 'Every',
     compile: callBlock
   },
   presence: {
+    title: 'Exists',
     output: 'boolean',
     parts: [slot(), word('exists')],
     form: {
@@ -141,15 +151,17 @@ export const CONDITION_BLOCKS: Record<ConditionBlockId, BlockDefinition> = {
 
 export const BRANCH_BLOCKS: Record<BranchBlockId, BlockDefinition> = {
   if: {
+    title: 'If',
     output: function (block, context) {
       const results = block.slots.filter((node, index) => node !== null && (index % 2 === 1 || index === block.slots.length - 1))
       const types = new Set<BlockValueType>(results.map((node) => context.getType(node, context.variables)))
 
       return types.size === 1 ? [...types][0] : 'any'
     },
-    parts: [groups(), word('otherwise'), optional('any', 'otherwise')],
+    parts: [groups(), word('otherwise'), optional('any', 'Otherwise')],
     group: {
-      parts: [word('when', 'or_when'), slot('boolean', 'when', 'or_when'), word('then'), slot('any', 'then')],
+      parts: [word('when', 'or when'), slot('boolean', 'When', 'Or when'), word('then'), slot('any', 'Then')],
+      addLabel: 'Add condition',
       initial: 1,
       minimum: 1
     },

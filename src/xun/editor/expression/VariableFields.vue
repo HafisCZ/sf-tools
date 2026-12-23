@@ -1,6 +1,6 @@
 <template>
-  <SettingsRow :label="localize('name')">
-    <SFInput v-model="name" size="sm" :aria-label="localize('name')" />
+  <SettingsRow :label="localize.global('stats.player.name')">
+    <SFInput v-model="name" size="sm" :aria-label="localize.global('stats.player.name')" />
   </SettingsRow>
   <SettingsRow :label="localize('kind')">
     <SFSelect v-model="kind" size="sm" :aria-label="localize('kind')" :options="kindOptions">

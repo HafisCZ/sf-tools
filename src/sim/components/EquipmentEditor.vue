@@ -80,7 +80,7 @@
     <div class="flex flex-col gap-2 border-t border-line pt-3.5">
       <SFHeading level="6">{{ localize('pets') }}</SFHeading>
       <div class="grid grid-cols-5 gap-2">
-        <SFNumber v-for="(habitat, index) in PET_HABITATS" :key="habitat" :model-value="props.character.pets[habitat]" :label="localize.global(`pets.types.${index}`)" :min="0" :max="100" :step="1" centered @update:model-value="(value) => changePet(habitat, value ?? 0)" />
+        <SFNumber v-for="(habitat, index) in PET_HABITATS" :key="habitat" :model-value="props.character.pets[habitat]" :label="localize.global(`general.pet_type${index}`)" :min="0" :max="100" :step="1" centered @update:model-value="(value) => changePet(habitat, value ?? 0)" />
       </div>
     </div>
 

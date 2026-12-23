@@ -289,7 +289,7 @@ const snackOptions = computed<SelectOption[]>(() => [
   { value: '', label: localize.global('general.none') },
   ...Object.keys(SNACKS).map((key): SelectOption => ({
     value: key,
-    label: localize(`snacks.${key.replace('_legendary', '')}`),
+    label: localize.global(`general.snack${key.replace('_legendary', '')}`),
     image: `/res/snacks/gt_snack_${key.replace('_legendary', '')}.png`,
     accent: key.includes('_legendary')
   }))

@@ -32,7 +32,7 @@
         <img :src="getPetImageUrl(result.pet)" alt="" class="size-12 object-contain" />
         <div class="min-w-0">
           <div class="text-xs">
-            <span :class="PET_ELEMENTS[result.pet.Type].text">{{ localize(`types.${result.pet.Type}`) }}</span>
+            <span :class="PET_ELEMENTS[result.pet.Type].text">{{ localize.global(`general.pet_type${result.pet.Type}`) }}</span>
             <span class="text-muted"> · {{ localize.global('general.level_value', { level: result.pet.Level }) }}</span>
           </div>
           <div class="truncate text-base">{{ getPetName(result.pet) }}</div>
@@ -130,7 +130,7 @@ async function drawResults(width: number) {
               {
                 height: smallHeight,
                 items: [
-                  { text: localize(`types.${pet.Type}`), font: '12px Lato', color: PET_ELEMENTS[pet.Type].color },
+                  { text: localize.global(`general.pet_type${pet.Type}`), font: '12px Lato', color: PET_ELEMENTS[pet.Type].color },
                   { text: ` · ${localize.global('general.level_value', { level: pet.Level })}`, font: '12px Lato', color: muted }
                 ]
               },
@@ -191,7 +191,7 @@ function saveCSV() {
     localize.global('general.win_rate')
   ]
 
-  const rows = props.results.map(({ pet, boss, chance }) => [localize(`types.${pet.Type}`), getPetName(pet), pet.Level, pet.Pack, pet.At100, pet.At150, pet.At200, pet.Gladiator, getPetName(boss), boss.Pet + 1, chance.toFixed(chance < 0.01 ? 5 : 2)])
+  const rows = props.results.map(({ pet, boss, chance }) => [localize.global(`general.pet_type${pet.Type}`), getPetName(pet), pet.Level, pet.Pack, pet.At100, pet.At150, pet.At200, pet.Gladiator, getPetName(boss), boss.Pet + 1, chance.toFixed(chance < 0.01 ? 5 : 2)])
 
   Exporter.csv([headers, ...rows].map((row) => JSON.stringify(row).slice(1, -1)).join('\n'), `pets_${Date.now()}`)
 }

@@ -38,10 +38,12 @@ export const COLOR_BLOCKS: Record<ColorBlockId, BlockDefinition> = {
     }
   },
   gradient: {
+    title: 'Gradient',
     output: 'color',
-    parts: [word('gradient'), slot('number', 'value'), groups()],
+    parts: [word('gradient'), slot('number', 'Value'), groups()],
     group: {
-      parts: [slot('number', 'at'), slot('color')],
+      parts: [slot('number', 'At'), slot('color')],
+      addLabel: 'Add step',
       initial: 2,
       minimum: 2
     },
@@ -58,22 +60,26 @@ export const COLOR_BLOCKS: Record<ColorBlockId, BlockDefinition> = {
   },
   rgb: {
     ...COLOR_MODEL,
-    parts: [family(), slot('number', 'red'), slot('number', 'green'), slot('number', 'blue')],
+    title: 'RGB',
+    parts: [family(), slot('number', 'Red'), slot('number', 'Green'), slot('number', 'Blue')],
     compile: callBlock
   },
   rgba: {
     ...COLOR_MODEL,
-    parts: [family(), slot('number', 'red'), slot('number', 'green'), slot('number', 'blue'), slot('number', 'opacity')],
+    title: 'RGBA',
+    parts: [family(), slot('number', 'Red'), slot('number', 'Green'), slot('number', 'Blue'), slot('number', 'Opacity')],
     compile: callBlock
   },
   hsl: {
     ...COLOR_MODEL,
-    parts: [family(), slot('number', 'hue'), slot('number', 'saturation'), slot('number', 'lightness')],
+    title: 'HSL',
+    parts: [family(), slot('number', 'Hue'), slot('number', 'Saturation'), slot('number', 'Lightness')],
     compile: callBlock
   },
   dualcolor: {
+    title: 'Dual color',
     output: 'color',
-    parts: [slot('color'), word('up_to'), slot('number', 'up_to'), word('percent_then'), slot('color', 'then')],
+    parts: [slot('color'), word('up to'), slot('number', 'Up to %'), word('% then'), slot('color', 'Then')],
     form: {
       always: true,
       title: true
@@ -83,10 +89,12 @@ export const COLOR_BLOCKS: Record<ColorBlockId, BlockDefinition> = {
     }
   },
   lingradient: {
+    title: 'Linear gradient',
     output: 'color',
-    parts: [word('linear_gradient'), slot('number', 'angle'), groups()],
+    parts: [word('linear gradient'), slot('number', 'Angle'), groups()],
     group: {
-      parts: [slot('color'), slot('number', 'width')],
+      parts: [slot('color'), slot('number', 'Width')],
+      addLabel: 'Add stripe',
       initial: 2,
       minimum: 2
     },

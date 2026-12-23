@@ -22,7 +22,7 @@
         {{ localize.global('dialog.shared.cancel') }}
       </SFButton>
       <SFButton variant="primary" block class="uppercase" :disabled="isSubmitting && 'loading'" @click="submit">
-        {{ localize(props.mode) }}
+        {{ localize.global(`tables.${props.mode}`) }}
       </SFButton>
     </template>
   </SFDialog>

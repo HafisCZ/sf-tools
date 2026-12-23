@@ -8,8 +8,9 @@ export const OTHER_BLOCKS: Record<OtherBlockId, BlockDefinition> = {
     compile: callBlock
   },
   property: {
+    title: 'Property',
     output: 'any',
-    parts: [slot(['text', 'number'], 'name'), word('of'), slot('object', 'of')],
+    parts: [slot(['text', 'number'], 'Name'), word('of'), slot('object', 'Of')],
     form: {
       title: true
     },
@@ -21,10 +22,12 @@ export const OTHER_BLOCKS: Record<OtherBlockId, BlockDefinition> = {
     }
   },
   object: {
+    title: 'Object',
     output: 'object',
     parts: [word('object'), groups()],
     group: {
-      parts: [slot(['text', 'number'], 'name'), slot()],
+      parts: [slot(['text', 'number'], 'Name'), slot()],
+      addLabel: 'Add value',
       initial: 1,
       minimum: 1
     },
@@ -40,8 +43,9 @@ export const OTHER_BLOCKS: Record<OtherBlockId, BlockDefinition> = {
     }
   },
   tracker: {
+    title: 'Tracker',
     output: 'number',
-    parts: [word('tracker'), slot('text', 'name')],
+    parts: [word('tracker'), slot('text', 'Name')],
     form: {
       title: true
     },
@@ -50,6 +54,7 @@ export const OTHER_BLOCKS: Record<OtherBlockId, BlockDefinition> = {
     }
   },
   log: {
+    title: 'Log',
     output: 'any',
     parts: [word('log'), slot()],
     form: {

@@ -1,4 +1,3 @@
-import { globalLocalize, hasTranslation } from '@utils/localization'
 import { CATEGORIES, type CategorizedBlockId } from './definitions/categories'
 import { call } from './definitions/templates'
 import type { BlockDefinition, BlockId, BlockMenuContext, BlockMenuName, BlockOptionMenuName, BlockReads, BlockSlotTemplate, BlockTemplate } from './definitions/types'
@@ -37,12 +36,9 @@ export function getBlockReads(block: TableBlock): BlockReads | undefined {
 }
 
 export function getBlockTitle(type: BlockId) {
-  return globalLocalize(`tables.blocks.${type}.title`)
+  return BLOCKS[type].title ?? ''
 }
 
-export function hasBlockTitle(type: BlockId) {
-  return hasTranslation(`tables.blocks.${type}.title`)
-}
 export function getFamilyMembers(block: TableBlock): BlockId[] {
   const family = BLOCKS[block.type].family
 
@@ -86,7 +82,7 @@ export function getLocalOption(block: TableBlock): BlockOptionMenuName | undefin
 
 export function getMenuOptions(block: TableBlock, name: BlockMenuName, context: BlockMenuContext): BlockMenuOption[] {
   if (name === 'type') {
-    return getFamilyMembers(block).map((type) => ({ value: type, label: globalLocalize(`tables.blocks.${type}.short`) }))
+    return getFamilyMembers(block).map((type) => ({ value: type, label: BLOCKS[type].symbol ?? getBlockTitle(type).toLowerCase() }))
   }
 
   const options = BLOCKS[block.type].menus?.[name]?.options(block, context) ?? []
@@ -141,13 +137,10 @@ export function createSlots(block: TableBlock, variables: TableVariable[]): Tabl
   return Array.from({ length: count }, () => null)
 }
 
-function getSlotLabel(block: TableBlock, part: BlockSlotTemplate, group: number | null) {
-  if (part.labelText !== null) return part.labelText
+function getSlotLabel(part: BlockSlotTemplate, group: number | null) {
+  const label = (group !== null && group > 0 && part.laterLabel) || part.label
 
-  const number = (group ?? 0) + 1
-  const key = (group !== null && group > 0 && part.laterLabel) || part.label
-
-  return key === '#' ? String(number) : globalLocalize(`tables.blocks.${block.type}.labels.${key}`, { number })
+  return typeof label === 'function' ? label((group ?? 0) + 1) : label
 }
 
 export function getBlockParts(block: TableBlock, variables: TableVariable[]): BlockPart[] {
@@ -166,17 +159,17 @@ export function getBlockParts(block: TableBlock, variables: TableVariable[]): Bl
           index: index++,
           group,
           accepts: part.accepts,
-          label: getSlotLabel(block, part, group),
+          label: getSlotLabel(part, group),
           loop: part.loop,
           hasLocal: part.hasLocal,
           optional: part.optional
         })
       } else if (part.kind === 'word') {
-        parts.push({ kind: 'word', text: globalLocalize(`tables.blocks.${block.type}.words.${(group !== null && group > 0 && part.laterWord) || part.word}`) })
+        parts.push({ kind: 'word', text: (group !== null && group > 0 && part.laterWord) || part.word })
       } else if (part.kind === 'menu') {
-        parts.push({ kind: 'menu', name: part.name, group })
+        parts.push({ kind: 'menu', name: part.name, label: part.label, group })
       } else if (part.kind === 'name') {
-        parts.push({ kind: 'name', label: globalLocalize(`tables.blocks.${block.type}.labels.${part.label}`) })
+        parts.push({ kind: 'name', label: part.label })
       }
     }
   }

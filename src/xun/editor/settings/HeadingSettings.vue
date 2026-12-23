@@ -6,7 +6,7 @@
   <GridEditor v-model="layout" v-model:selected="selected" class="border-t border-line" :preview="preview" :create="createSlotContent" />
   <template v-if="slot">
     <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
-      <SlotSettings v-model="content" :value-label="localize('name')" :scope="scope" :editor="props.editor" />
+      <SlotSettings v-model="content" :value-label="localize.global('stats.player.name')" :scope="scope" :editor="props.editor" />
     </div>
     <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
       <SlotSizeRow v-model="layout" :slot-id="slot.id" />

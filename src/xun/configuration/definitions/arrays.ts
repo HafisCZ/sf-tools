@@ -9,10 +9,12 @@ const ARRAY_CHANGE: Omit<BlockDefinition, 'compile'> = {
 
 export const ARRAY_BLOCKS: Record<ArrayBlockId, BlockDefinition> = {
   array_of: {
+    title: 'List',
     output: 'array',
-    parts: [word('array'), groups()],
+    parts: [word('list'), groups()],
     group: {
-      parts: [slot('any', '#')],
+      parts: [slot('any', String)],
+      addLabel: 'Add entry',
       initial: 2,
       minimum: 1
     },
@@ -28,8 +30,9 @@ export const ARRAY_BLOCKS: Record<ArrayBlockId, BlockDefinition> = {
     }
   },
   map: {
+    title: 'Map',
     output: 'array',
-    parts: [word('map'), slot('array'), nameField('item_name'), word('take'), loop('any', 'take')],
+    parts: [word('map'), slot('array'), nameField(), word('take'), loop('any', 'Take')],
     form: {
       always: true,
       title: true
@@ -37,8 +40,9 @@ export const ARRAY_BLOCKS: Record<ArrayBlockId, BlockDefinition> = {
     compile: callBlock
   },
   filter: {
+    title: 'Filter',
     output: 'array',
-    parts: [slot('array'), nameField('item_name'), word('where'), loop('boolean', 'keep_when')],
+    parts: [slot('array'), nameField(), word('where'), loop('boolean', 'Keep when')],
     form: {
       always: true,
       title: true
@@ -47,7 +51,7 @@ export const ARRAY_BLOCKS: Record<ArrayBlockId, BlockDefinition> = {
   },
   loop_index: {
     output: 'number',
-    parts: [word('loop_index')],
+    parts: [word('index')],
     available: function (place) {
       return place.inList
     },
@@ -63,12 +67,16 @@ export const ARRAY_BLOCKS: Record<ArrayBlockId, BlockDefinition> = {
     }
   },
   sort: {
+    title: 'Sort',
     output: 'array',
-    parts: [word('sort'), slot('array'), nameField('item_name'), word('by'), loop('number', 'by'), menu('order')],
+    parts: [word('sort'), slot('array'), nameField(), word('by'), loop('number', 'By'), menu('order', 'Order')],
     menus: {
       order: {
         options: function () {
-          return labelled('sort', ['highest', 'lowest'])
+          return labelled({
+            highest: 'highest first',
+            lowest: 'lowest first'
+          })
         }
       }
     },
@@ -85,19 +93,23 @@ export const ARRAY_BLOCKS: Record<ArrayBlockId, BlockDefinition> = {
   },
   distinct: {
     ...ARRAY_CHANGE,
+    title: 'Unique',
     compile: callBlock
   },
   flatten: {
     ...ARRAY_CHANGE,
+    title: 'Flatten',
     compile: callBlock
   },
   array: {
     ...ARRAY_CHANGE,
+    title: 'To list',
     compile: callBlock
   },
   makearray: {
+    title: 'Repeat',
     output: 'array',
-    parts: [slot(), slot('number', 'times')],
+    parts: [slot(), slot('number', 'Times')],
     form: {
       always: true,
       title: true
@@ -107,8 +119,9 @@ export const ARRAY_BLOCKS: Record<ArrayBlockId, BlockDefinition> = {
     }
   },
   makesequence: {
+    title: 'Sequence',
     output: 'array',
-    parts: [word('sequence'), slot('number', 'from'), word('to'), slot('number', 'to')],
+    parts: [word('sequence'), slot('number', 'From'), word('to'), slot('number', 'To')],
     form: {
       always: true,
       title: true
@@ -116,6 +129,7 @@ export const ARRAY_BLOCKS: Record<ArrayBlockId, BlockDefinition> = {
     compile: callBlock
   },
   at: {
+    title: 'At',
     output: 'any',
     parts: [word('at'), slot('number'), word('of'), slot('array')],
     form: {
@@ -129,8 +143,9 @@ export const ARRAY_BLOCKS: Record<ArrayBlockId, BlockDefinition> = {
     }
   },
   indexof: {
+    title: 'Index of',
     output: 'number',
-    parts: [word('index_of'), slot(), word('in'), slot('array')],
+    parts: [word('index of'), slot(), word('in'), slot('array')],
     form: {
       title: true
     },
@@ -145,8 +160,9 @@ export const ARRAY_BLOCKS: Record<ArrayBlockId, BlockDefinition> = {
     }
   },
   slice: {
+    title: 'Slice',
     output: 'array',
-    parts: [word('slice'), slot('number', 'from'), word('to'), slot('number', 'to'), word('of'), slot('array')],
+    parts: [word('slice'), slot('number', 'From'), word('to'), slot('number', 'To'), word('of'), slot('array')],
     form: {
       always: true,
       title: true,

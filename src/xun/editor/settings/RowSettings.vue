@@ -63,6 +63,6 @@ const scope = computed(() => (props.kind === 'cells' ? CELL_SCOPE : NO_SCOPE))
 const rowHeightFallback = computed(() => {
   const table = props.base.rowHeight
 
-  return table.dynamic ? 'fx' : String(table.value ?? localize('auto'))
+  return table.dynamic ? 'fx' : String(table.value ?? localize.global('editor.auto'))
 })
 </script>

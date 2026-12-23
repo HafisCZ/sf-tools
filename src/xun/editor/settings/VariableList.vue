@@ -89,7 +89,7 @@ function open(id: number) {
     get title() {
       return getTitle(findVariable(id))
     },
-    label: localize('value'),
+    label: localize.global('dialog.profile_create.value'),
     accepts: ['any'],
     get scope() {
       const variable = findVariable(id)

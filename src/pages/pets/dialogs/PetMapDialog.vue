@@ -156,7 +156,7 @@ async function drawMap(boss: SimulatorPet, width: number) {
                   { text: localize('map.versus'), font: '14px Lato', color: muted },
                   { image: getPetImageUrl(boss), width: 32, height: 32 },
                   { text: `#${boss.Pet + 1} - ${getPetName(boss)}`, font: 'bold 14px Lato', color: '#ffffff' },
-                  { text: localize(`types.${boss.Type}`), font: '14px Lato', color: PET_ELEMENTS[boss.Type].color }
+                  { text: localize.global(`general.pet_type${boss.Type}`), font: '14px Lato', color: PET_ELEMENTS[boss.Type].color }
                 ]
               }
             ]
@@ -217,6 +217,6 @@ function getMapName(boss: SimulatorPet) {
 }
 
 function getPetLabel(pet: SimulatorPet) {
-  return `${localize(`types.${pet.Type}`)} ${pet.Pet + 1} - ${getPetName(pet)}`
+  return `${localize.global(`general.pet_type${pet.Type}`)} ${pet.Pet + 1} - ${getPetName(pet)}`
 }
 </script>

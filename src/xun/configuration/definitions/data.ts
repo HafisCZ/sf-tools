@@ -66,6 +66,46 @@ export function getValueNames(name: string): BlockMenuOption[] | null {
   return names.flatMap((label, index) => (label === '' || label === undefined ? [] : { value: String(index), label: String(label) }))
 }
 
+const VARIABLE_LABELS: Record<string, string> = {
+  entries: 'all scans of this player',
+  table_array: 'all players',
+  joined: 'joined players',
+  missing: 'missing players',
+  kicked: 'kicked players',
+  current: 'this player',
+  compare: 'the compare scan',
+  row: "this row's player",
+  item: 'the repeat item',
+  database: 'all saved data',
+  table_timestamp: 'scan time',
+  table_reference: 'compare scan time',
+  table_guild: 'this guild',
+  table_guild_compare: 'this guild at the compare scan',
+  table_player: 'the player',
+  table_player_compare: 'the player one scan earlier'
+}
+
+const ENUMERATION_LABELS: Record<string, string> = {
+  GoldCurve: 'gold curve',
+  AchievementCount: 'achievement count',
+  AchievementNames: 'achievement names',
+  ItemTypes: 'item types',
+  GroupRoles: 'guild roles',
+  Classes: 'class names',
+  FortressBuildings: 'fortress buildings',
+  PlayerActions: 'player actions',
+  PotionTypes: 'potion types',
+  GemTypes: 'gem types',
+  AttributeTypes: 'attributes',
+  RuneTypes: 'rune types',
+  UnderworldBuildings: 'underworld buildings',
+  ExperienceCurve: 'experience per level',
+  ExperienceTotal: 'total experience per level',
+  SoulsCurve: 'souls curve',
+  ScrapbookSize: 'scrapbook size',
+  MountSizes: 'mount sizes'
+}
+
 const SUBJECT_VARIABLES: Record<TableType, string[]> = {
   guild: ['table_guild', 'table_guild_compare'],
   player: ['table_player', 'table_player_compare'],
@@ -143,7 +183,7 @@ export const DATA_BLOCKS: Record<DataBlockId, BlockDefinition> = {
       },
       entity: {
         options: function (_, context) {
-          return labelled('header_of', [...ENTITIES, ...getSubjectVariables(context.tableType)])
+          return labelled(VARIABLE_LABELS, [...ENTITIES, ...getSubjectVariables(context.tableType)])
         },
         pieces: true,
         locals: true
@@ -165,7 +205,7 @@ export const DATA_BLOCKS: Record<DataBlockId, BlockDefinition> = {
     output: function (block) {
       return getConfigValueType(block.options.accessor ?? '')
     },
-    parts: [menu('accessor'), word('of'), slot('object', 'of')],
+    parts: [menu('accessor'), word('of'), slot('object', 'Of')],
     menus: {
       accessor: {
         options: function () {
@@ -186,7 +226,7 @@ export const DATA_BLOCKS: Record<DataBlockId, BlockDefinition> = {
     menus: {
       variable: {
         options: function (_, context) {
-          return labelled('variable', [...VARIABLES, ...getSubjectVariables(context.tableType)])
+          return labelled(VARIABLE_LABELS, [...VARIABLES, ...getSubjectVariables(context.tableType)])
         },
         pieces: true
       }
@@ -204,7 +244,7 @@ export const DATA_BLOCKS: Record<DataBlockId, BlockDefinition> = {
     menus: {
       enumeration: {
         options: function () {
-          return labelled('enumeration', ENUMERATIONS)
+          return labelled(ENUMERATION_LABELS, ENUMERATIONS)
         },
         pieces: true
       }

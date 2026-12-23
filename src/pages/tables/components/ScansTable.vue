@@ -7,7 +7,7 @@
             <SFCheckbox :model-value="props.selection === 'all'" :indeterminate="props.selection === 'some'" :aria-label="localize('select_all')" @update:model-value="emit('toggle-all')" />
           </div>
         </SFTableHeader>
-        <SFTableHeader class="w-55">{{ localize('date') }}</SFTableHeader>
+        <SFTableHeader class="w-55">{{ localize.global('tables.formats.date') }}</SFTableHeader>
         <SFTableHeader align="right" class="w-28">{{ localize.global('general.players') }}</SFTableHeader>
         <SFTableHeader align="right" class="w-28">{{ localize.global('general.guilds') }}</SFTableHeader>
         <SFTableHeader class="pl-10!">{{ localize('servers') }}</SFTableHeader>

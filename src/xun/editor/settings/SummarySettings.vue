@@ -1,9 +1,9 @@
 <template>
   <div>
     <div class="flex flex-col gap-2.5 px-5 py-3.5">
-      <SettingsRow :label="localize('name')">
-        <ValueOrExpression v-model="name" :label="localize('name')" :accepts="['text', 'number']" :scope="TABLE_SCOPE" :editor="props.editor">
-          <SFInput v-model="nameValue" size="sm" :aria-label="localize('name')" />
+      <SettingsRow :label="localize.global('stats.player.name')">
+        <ValueOrExpression v-model="name" :label="localize.global('stats.player.name')" :accepts="['text', 'number']" :scope="TABLE_SCOPE" :editor="props.editor">
+          <SFInput v-model="nameValue" size="sm" :aria-label="localize.global('stats.player.name')" />
         </ValueOrExpression>
       </SettingsRow>
       <SettingsRow :label="localize('name_column')">

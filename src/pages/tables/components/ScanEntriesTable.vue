@@ -13,12 +13,12 @@
           <SFTableHeader align="right" class="w-22.5">{{ localize.global('general.level') }}</SFTableHeader>
           <SFTableHeader class="w-45 pl-9!">{{ localize.global('general.class') }}</SFTableHeader>
           <SFTableHeader class="w-50">{{ localize.global('general.guild') }}</SFTableHeader>
-          <SFTableHeader class="w-37.5">{{ localize('scan') }}</SFTableHeader>
+          <SFTableHeader class="w-37.5">{{ localize.global('tables.scan') }}</SFTableHeader>
         </template>
         <template v-else>
           <SFTableHeader>{{ localize.global('general.guild') }}</SFTableHeader>
           <SFTableHeader align="right" class="w-27.5">{{ localize('members') }}</SFTableHeader>
-          <SFTableHeader class="w-47.5 pl-10!">{{ localize('scan') }}</SFTableHeader>
+          <SFTableHeader class="w-47.5 pl-10!">{{ localize.global('tables.scan') }}</SFTableHeader>
         </template>
         <SFTableHeader class="w-37.5">{{ localize.global('general.tags') }}</SFTableHeader>
       </SFTableRow>

@@ -81,6 +81,7 @@ export type BlockPart =
     }
   | {
       kind: 'menu'
+      label: string | null
       name: BlockMenuName
       group: number | null
     }

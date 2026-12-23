@@ -58,7 +58,7 @@ export const VARIABLE_BLOCKS: Record<VariableBlockId, BlockDefinition> = {
     },
     parts: function (block, variables) {
       const variable = findVariable(block.options.function, variables)
-      const parameters = variable ? variable.parameters.map((parameter) => ({ ...slot(), labelText: parameter })) : []
+      const parameters = variable ? variable.parameters.map((parameter) => slot('any', parameter)) : []
 
       return [menu('function'), ...parameters]
     },
@@ -100,10 +100,11 @@ export const VARIABLE_BLOCKS: Record<VariableBlockId, BlockDefinition> = {
     }
   },
   let: {
+    title: 'Let',
     output: function (block, context) {
       return context.getType(block.slots[1] ?? null, context.variables)
     },
-    parts: [nameField('name'), slot('any', 'be'), localSlot('any', 'then')],
+    parts: [nameField('Name'), slot('any', 'Be'), localSlot('any', 'Then')],
     form: {
       always: true,
       title: true

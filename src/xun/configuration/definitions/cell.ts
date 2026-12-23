@@ -4,7 +4,7 @@ import type { BlockDefinition, CellBlockId } from './types'
 export const CELL_BLOCKS: Record<CellBlockId, BlockDefinition> = {
   this: {
     output: 'any',
-    parts: [word('this')],
+    parts: [word('this value')],
     available: function (place) {
       return place.scope.value
     },
@@ -26,7 +26,7 @@ export const CELL_BLOCKS: Record<CellBlockId, BlockDefinition> = {
   },
   item: {
     output: 'any',
-    parts: [word('item')],
+    parts: [word('repeat item')],
     available: function (place) {
       return place.scope.repeat
     },
@@ -37,7 +37,7 @@ export const CELL_BLOCKS: Record<CellBlockId, BlockDefinition> = {
   },
   index: {
     output: 'number',
-    parts: [word('index')],
+    parts: [word('repeat number')],
     available: function (place) {
       return place.scope.repeat
     },
@@ -55,7 +55,7 @@ export const CELL_BLOCKS: Record<CellBlockId, BlockDefinition> = {
   row_index: {
     alias: '#',
     output: 'number',
-    parts: [word('row_index')],
+    parts: [word('row number')],
     available: function (place) {
       return place.scope.row || place.scope.parameters !== null
     },

@@ -1,4 +1,5 @@
 import { globalLocalize } from '@utils/localization'
+import type { HeaderFamily } from '~/script/expression-config'
 import { BLOCKS, getBlockParts, getBlockTitle, getGroupCount, getMenuLabel, isBlock } from '~/xun/configuration/blocks'
 import { getValueNames } from '~/xun/configuration/definitions/data'
 import type { BlockMenuName, BlockOptionMenuName } from '~/xun/configuration/definitions/types'
@@ -32,6 +33,27 @@ export type BlockLine = {
   startsRow: boolean
 }
 
+const HEADER_FAMILY_KEYS: Record<HeaderFamily, string> = {
+  character: 'editor.mode.character',
+  attributes: 'stats.player.attributes',
+  equipment: 'tables.value_sections.equipment',
+  dungeons: 'tables.value_sections.dungeons',
+  fortress: 'general.buildings.fortress1',
+  underworld: 'stats.player.underworld',
+  pets: 'stats.player.pets.title',
+  guild: 'general.guild',
+  scrapbook: 'stats.player.scrapbook',
+  deeds: 'stats.player.tabs.deeds',
+  resources: 'inventory.tab.resources',
+  activity: 'tables.value_sections.activity',
+  arena_manager: 'idle.title',
+  other: 'tables.value_sections.other'
+}
+
+export function getHeaderFamilyTitle(family: HeaderFamily) {
+  return globalLocalize(HEADER_FAMILY_KEYS[family])
+}
+
 export function capitalize(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
@@ -45,13 +67,13 @@ export function getOptionLabel(block: TableBlock, name: BlockMenuName, variables
   })
 }
 
-function getRow(block: TableBlock, part: BlockPart, titleMenu: BlockMenuName | undefined): BlockFormRow | undefined {
+function getRow(part: BlockPart, titleMenu: BlockMenuName | undefined): BlockFormRow | undefined {
   if (part.kind === 'slot' && part.group === null) {
     return { fields: [{ label: part.label, index: part.index }] }
   } else if (part.kind === 'name') {
     return { fields: [{ label: part.label, name: true }] }
   } else if (part.kind === 'menu' && part.group === null && part.name !== titleMenu) {
-    return { fields: [{ label: globalLocalize(`tables.blocks.${block.type}.labels.${part.name}`), menu: part.name }] }
+    return { fields: [{ label: part.label ?? '', menu: part.name }] }
   }
 
   return undefined
@@ -76,7 +98,7 @@ export function getBlockForm(block: TableBlock, variables: TableVariable[]): Blo
       continue
     }
 
-    const row = getRow(block, part, titleMenu)
+    const row = getRow(part, titleMenu)
     if (!row) continue
 
     if (groups.length > 0) {
@@ -95,7 +117,7 @@ export function getBlockForm(block: TableBlock, variables: TableVariable[]): Blo
     title: titleMenu && titleMenu !== 'type' ? getOptionLabel(block, titleMenu, variables, null) : getBlockTitle(block.type),
     titleMenu,
     rows,
-    addLabel: definition.group && globalLocalize(`tables.blocks.${block.type}.add`),
+    addLabel: definition.group?.addLabel,
     canRemoveGroups: getGroupCount(block, variables) > (definition.group?.minimum ?? 0)
   }
 }

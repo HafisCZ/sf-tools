@@ -1,5 +1,5 @@
 <template>
-  <SFDialog :title="localize('title')" size="xl" height="70vh" column>
+  <SFDialog title="Simulator Configuration" size="xl" height="70vh" column>
     <div class="flex h-[70vh] min-h-0 gap-6">
       <SFTabs v-model="selectedGroup" :options="groupOptions" vertical class="w-48 shrink-0 overflow-y-auto border-r border-line pr-3">
         <template #option="{ option }">
@@ -17,11 +17,11 @@
         <div v-for="group in groups" v-show="group.key === selectedGroup" :key="group.key" class="flex flex-col gap-8">
           <section v-for="section in group.sections" :key="section.key" class="flex flex-col gap-4">
             <div v-if="section.title" class="border-b border-line pb-2">
-              <SFHeading level="6">{{ section.title() }}</SFHeading>
-              <SFParagraph v-if="section.description" type="muted" size="sm">{{ section.description() }}</SFParagraph>
+              <SFHeading level="6">{{ section.title }}</SFHeading>
+              <SFParagraph v-if="section.description" type="muted" size="sm">{{ section.description }}</SFParagraph>
             </div>
             <div v-for="block in section.blocks" :key="block.key" class="flex flex-col gap-4" :class="{ 'rounded-md border border-line p-4': block.title }">
-              <SFHeading v-if="block.title" level="6" type="accent">{{ block.title() }}</SFHeading>
+              <SFHeading v-if="block.title" level="6" type="accent">{{ block.title }}</SFHeading>
               <div class="grid grid-cols-3 items-start gap-x-3.5 gap-y-5">
                 <div v-for="field in block.fields" :key="field.key" class="relative" :class="{ 'col-span-full': field.list }">
                   <fieldset v-if="field.list" class="min-w-0">
@@ -29,29 +29,29 @@
                     <div class="grid grid-cols-3 items-start gap-3.5">
                       <SFNumber v-for="(input, index) in field.inputs" :key="input.path" ref="field-refs" v-model="numberValues[input.path]" :aria-label="`${field.label} ${index + 1}`" />
                     </div>
-                    <SFParagraph type="muted" size="sm" class="mt-1.5">{{ field.description() }}</SFParagraph>
+                    <SFParagraph type="muted" size="sm" class="mt-1.5">{{ field.description }}</SFParagraph>
                   </fieldset>
-                  <SFInput v-else-if="field.input.type === 'text'" ref="field-refs" v-model="textValues[field.input.path]" :description="field.description()">
+                  <SFInput v-else-if="field.input.type === 'text'" ref="field-refs" v-model="textValues[field.input.path]" :description="field.description">
                     <template #label>
                       <span :class="{ 'pr-8 text-accent': isFieldChanged(field) }">{{ field.label }}</span>
                     </template>
                   </SFInput>
-                  <SFCheckbox v-else-if="field.input.type === 'checkbox'" ref="field-refs" v-model="checkboxValues[field.input.path]" :description="field.description()" class="pt-9">
+                  <SFCheckbox v-else-if="field.input.type === 'checkbox'" ref="field-refs" v-model="checkboxValues[field.input.path]" :description="field.description" class="pt-9">
                     <span :class="{ 'text-accent': isFieldChanged(field) }">{{ field.label }}</span>
                   </SFCheckbox>
-                  <SFSelect v-else-if="field.input.type === 'select'" ref="field-refs" v-model="selectValues[field.input.path]" :options="field.input.options()" :description="field.description()">
+                  <SFSelect v-else-if="field.input.type === 'select'" ref="field-refs" v-model="selectValues[field.input.path]" :options="field.input.options()" :description="field.description">
                     <template #label>
                       <span :class="{ 'pr-8 text-accent': isFieldChanged(field) }">{{ field.label }}</span>
                     </template>
                   </SFSelect>
-                  <SFNumber v-else ref="field-refs" v-model="numberValues[field.input.path]" :description="field.description()">
+                  <SFNumber v-else ref="field-refs" v-model="numberValues[field.input.path]" :description="field.description">
                     <template #label>
                       <span :class="{ 'pr-8 text-accent': isFieldChanged(field) }">{{ field.label }}</span>
                     </template>
                   </SFNumber>
                   <div v-if="isFieldChanged(field)" class="absolute -top-0.5 right-0">
-                    <SFTooltip :content="localize('reset_field')">
-                      <SFButton variant="ghost" size="sm" icon :aria-label="localize('reset_field')" @click="resetField(field)">
+                    <SFTooltip content="Reset to default">
+                      <SFButton variant="ghost" size="sm" icon aria-label="Reset to default" @click="resetField(field)">
                         <SFIcon name="rotate-left" />
                       </SFButton>
                     </SFTooltip>
@@ -61,16 +61,16 @@
             </div>
             <div v-if="section.opponents" class="grid grid-cols-3 items-center gap-x-3.5 gap-y-2">
               <span />
-              <span v-for="column in OPPONENT_COLUMNS" :key="column" class="font-bold text-white">{{ localize(`opponents.${column}`) }}</span>
+              <span v-for="column in OPPONENT_COLUMNS" :key="column.key" class="font-bold text-white">{{ column.label }}</span>
               <template v-for="row in section.opponents" :key="row.key">
                 <span class="font-bold" :class="isRowChanged(row) ? 'text-accent' : 'text-white'">{{ row.label() }}</span>
-                <div v-for="column in OPPONENT_COLUMNS" :key="column" class="flex items-center gap-2">
+                <div v-for="column in OPPONENT_COLUMNS" :key="column.key" class="flex items-center gap-2">
                   <div class="min-w-0 flex-1">
-                    <SFNumber ref="field-refs" v-model="numberValues[row[column].path]" :aria-label="`${row.label()} ${localize(`opponents.${column}`)}`" />
+                    <SFNumber ref="field-refs" v-model="numberValues[row[column.key].path]" :aria-label="`${row.label()} ${column.label}`" />
                   </div>
                   <div class="w-6 shrink-0">
-                    <SFTooltip v-if="isInputChanged(row[column])" :content="localize('reset_field')">
-                      <SFButton variant="ghost" size="sm" icon :aria-label="localize('reset_field')" @click="resetInput(row[column])">
+                    <SFTooltip v-if="isInputChanged(row[column.key])" content="Reset to default">
+                      <SFButton variant="ghost" size="sm" icon aria-label="Reset to default" @click="resetInput(row[column.key])">
                         <SFIcon name="rotate-left" />
                       </SFButton>
                     </SFTooltip>
@@ -85,13 +85,11 @@
 
     <template #buttons>
       <SFButton block @click="emit('close')">
-        {{ localize.global('dialog.shared.cancel') }}
+        {{ globalLocalize('dialog.shared.cancel') }}
       </SFButton>
-      <SFButton block @click="reset">
-        {{ localize('reset') }}
-      </SFButton>
+      <SFButton block @click="reset">Reset all</SFButton>
       <SFButton variant="primary" block :disabled="!isValid" @click="apply">
-        {{ localize.global('dialog.shared.apply') }}
+        {{ globalLocalize('dialog.shared.apply') }}
       </SFButton>
     </template>
   </SFDialog>
@@ -112,11 +110,12 @@ import SFTabs from '@library/SFTabs.vue'
 import SFTooltip from '@library/SFTooltip.vue'
 import { type SelectOption } from '@utils/components'
 import { type IconName, isIconName } from '@utils/icons'
-import { useLocalize } from '@utils/localization'
+import { globalLocalize } from '@utils/localization'
 import { dig, getClassImageUrl } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
 import { DEFENSE_TYPE_BLOCK, DEFENSE_TYPE_BLOCK_HEAL, DEFENSE_TYPE_EVADE, DEFENSE_TYPE_MAGIC, DEFENSE_TYPE_NONE, SKIP_TYPE_CONTROL, SKIP_TYPE_DEFAULT } from '~/sim/workers/base'
 import { formatSimulatorConfigKey, getDefaultSimulatorConfig, type SimulatorConfig } from '../debug'
+import { FIELD_TEXTS, GROUP_TEXTS, ITEM_TEXTS, STATE_FIELD_TEXTS } from './simulator-config-texts'
 
 defineOptions({
   name: 'SimulatorConfigDialog'
@@ -164,7 +163,7 @@ type ConfigNumberInput = Extract<ConfigInput, { type: 'number' }>
 type ConfigField = {
   key: string
   label: string
-  description: () => string
+  description: string
 } & (
   | {
       list: false
@@ -178,7 +177,7 @@ type ConfigField = {
 
 type ConfigBlock = {
   key: string
-  title?: () => string
+  title?: string
   fields: ConfigField[]
 }
 
@@ -191,8 +190,8 @@ type OpponentRow = {
 
 type ConfigSection = {
   key: string
-  title?: () => string
-  description?: () => string
+  title?: string
+  description?: string
   blocks: ConfigBlock[]
   opponents?: OpponentRow[]
 }
@@ -207,9 +206,43 @@ type ConfigGroup = {
 
 type FieldCategory = 'general' | 'stats' | 'skip' | 'ability' | 'bugs' | 'opponents'
 
-const FIELD_CATEGORIES: FieldCategory[] = ['general', 'stats', 'skip', 'ability', 'bugs']
+type FieldCategoryEntry = {
+  key: FieldCategory
+  title?: string
+}
 
-const OPPONENT_COLUMNS = ['multiplier', 'bonus'] as const
+const FIELD_CATEGORIES: FieldCategoryEntry[] = [
+  {
+    key: 'general'
+  },
+  {
+    key: 'stats',
+    title: 'Stats'
+  },
+  {
+    key: 'skip',
+    title: 'Skip'
+  },
+  {
+    key: 'ability',
+    title: 'Ability'
+  },
+  {
+    key: 'bugs',
+    title: 'Bugs'
+  }
+]
+
+const OPPONENT_COLUMNS = [
+  {
+    key: 'multiplier',
+    label: 'Multiplier'
+  },
+  {
+    key: 'bonus',
+    label: 'Bonus (%)'
+  }
+] as const
 
 const HIDDEN_KEYS = new Set(['ID', 'Name', 'Disabled'])
 
@@ -255,14 +288,38 @@ const PERCENT_KEYS = new Set([
 const ATTRIBUTES = ['Strength', 'Dexterity', 'Intelligence']
 
 const SKIP_VARIANTS = [
-  { value: DEFENSE_TYPE_NONE, name: 'none' },
-  { value: DEFENSE_TYPE_BLOCK, name: 'block' },
-  { value: DEFENSE_TYPE_EVADE, name: 'evade' },
-  { value: DEFENSE_TYPE_MAGIC, name: 'magic' },
-  { value: DEFENSE_TYPE_BLOCK_HEAL, name: 'block_heal' }
+  {
+    value: DEFENSE_TYPE_NONE,
+    label: 'None'
+  },
+  {
+    value: DEFENSE_TYPE_BLOCK,
+    label: 'Block'
+  },
+  {
+    value: DEFENSE_TYPE_EVADE,
+    label: 'Evade'
+  },
+  {
+    value: DEFENSE_TYPE_MAGIC,
+    label: 'Magic'
+  },
+  {
+    value: DEFENSE_TYPE_BLOCK_HEAL,
+    label: 'Block and heal'
+  }
 ]
 
-const localize = useLocalize('dialog.simulator_debug')
+const SKIP_TYPES = [
+  {
+    value: SKIP_TYPE_DEFAULT,
+    label: 'Block or evade the attack'
+  },
+  {
+    value: SKIP_TYPE_CONTROL,
+    label: "Take the opponent's turn"
+  }
+]
 
 const defaultConfig = getDefaultSimulatorConfig()
 
@@ -303,12 +360,12 @@ function createGroup(key: string, group: Record<string, unknown>): ConfigGroup {
 
   const sections: ConfigSection[] = [
     ...FIELD_CATEGORIES.map((category): ConfigSection => ({
-      key: category,
-      title: category === 'general' ? undefined : () => localize(`sections.${category}`),
+      key: category.key,
+      title: category.title,
       blocks: [
         {
-          key: category,
-          fields: entries.filter(([fieldKey, value]) => !isNested(value) && getCategory(fieldKey, group) === category).map(([fieldKey, value]) => createField([key, fieldKey], value, group, () => localize(`fields.${fieldKey}`)))
+          key: category.key,
+          fields: entries.filter(([fieldKey, value]) => !isNested(value) && getCategory(fieldKey, group) === category.key).map(([fieldKey, value]) => createField([key, fieldKey], value, group, FIELD_TEXTS[fieldKey]))
         }
       ]
     })),
@@ -318,7 +375,7 @@ function createGroup(key: string, group: Record<string, unknown>): ConfigGroup {
 
   return {
     key,
-    label: typeof id === 'number' ? () => localize.global(`general.class${id}`) : () => localize('general'),
+    label: typeof id === 'number' ? () => globalLocalize(`general.class${id}`) : () => 'General',
     image: typeof id === 'number' ? getClassImageUrl(id as CharacterClass) : 'gear',
     sections,
     inputs: sections.flatMap((section) => [...section.blocks.flatMap((block) => block.fields.flatMap(getFieldInputs)), ...(section.opponents ?? []).flatMap((row) => [row.multiplier, row.bonus])])
@@ -328,12 +385,12 @@ function createGroup(key: string, group: Record<string, unknown>): ConfigGroup {
 function createOpponentSection(key: string, group: Record<string, unknown>): ConfigSection {
   return {
     key: 'opponents',
-    title: () => localize('sections.opponents'),
-    description: () => localize('opponents.description'),
+    title: 'Against classes',
+    description: 'Changes the damage dealt to each class. The bonus is added to the damage multiplier, then the result is multiplied by the multiplier.',
     blocks: [],
     opponents: Object.entries(classIds).map(([opponent, id]) => ({
       key: opponent,
-      label: () => localize.global(`general.class${id}`),
+      label: () => globalLocalize(`general.class${id}`),
       multiplier: { type: 'number', path: `${key}.${opponent}DamageMultiplier`, defaultValue: Number(group[`${opponent}DamageMultiplier`]), percent: false },
       bonus: { type: 'number', path: `${key}.${opponent}DamageBonus`, defaultValue: Number(group[`${opponent}DamageBonus`]), percent: true }
     }))
@@ -342,27 +399,26 @@ function createOpponentSection(key: string, group: Record<string, unknown>): Con
 
 function createNestedSection(path: string[], value: Record<string, unknown> | Record<string, unknown>[]): ConfigSection {
   const key = path[path.length - 1]
-  const title = formatSimulatorConfigKey(path)
 
   return {
     key: path.join('.'),
-    title: () => title,
-    description: () => localize(`groups.${key}`),
+    title: formatSimulatorConfigKey(path),
+    description: GROUP_TEXTS[key],
     blocks: Array.isArray(value) ? value.map((item, index) => createBlock([...path, String(index)], item, getItemTitle(key, item, index))) : [createBlock(path, value)]
   }
 }
 
-function createBlock(path: string[], item: Record<string, unknown>, title?: () => string): ConfigBlock {
+function createBlock(path: string[], item: Record<string, unknown>, title?: string): ConfigBlock {
   return {
     key: path.join('.'),
     title,
     fields: Object.entries(item)
       .filter(([key, value]) => !HIDDEN_KEYS.has(key) && !isNested(value))
-      .map(([key, value]) => createField([...path, key], value, item, () => localize(`state_fields.${key}`)))
+      .map(([key, value]) => createField([...path, key], value, item, STATE_FIELD_TEXTS[key]))
   }
 }
 
-function createField(path: string[], value: unknown, group: Record<string, unknown>, description: () => string): ConfigField {
+function createField(path: string[], value: unknown, group: Record<string, unknown>, description: string): ConfigField {
   const key = path[path.length - 1]
   const fieldPath = path.join('.')
   const percent = PERCENT_KEYS.has(key)
@@ -403,14 +459,11 @@ function createInput(path: string, key: string, value: unknown, group: Record<st
 
 function getSelectOptions(key: string, group: Record<string, unknown>): (() => SelectOption<SelectValue>[]) | undefined {
   if (key === 'Attribute') {
-    return () => ATTRIBUTES.map((attribute, index) => ({ value: attribute, label: localize.global(`general.attribute${index + 1}`) }))
+    return () => ATTRIBUTES.map((attribute, index) => ({ value: attribute, label: globalLocalize(`general.attribute${index + 1}`) }))
   } else if (key === 'SkipType') {
-    return () => [
-      { value: SKIP_TYPE_DEFAULT, label: localize('options.skip_type.default') },
-      { value: SKIP_TYPE_CONTROL, label: localize('options.skip_type.control') }
-    ]
+    return () => SKIP_TYPES
   } else if (key === 'SkipVariant') {
-    return () => SKIP_VARIANTS.map(({ value, name }) => ({ value, label: localize(`options.skip_variant.${name}`) }))
+    return () => SKIP_VARIANTS
   } else if (key === 'StanceInitial' && Array.isArray(group.Stances)) {
     const names = group.Stances.map((stance: unknown, index) => getItemName(stance) ?? String(index + 1))
 
@@ -437,9 +490,7 @@ function getCategory(key: string, group: Record<string, unknown>): FieldCategory
 }
 
 function getItemTitle(key: string, item: Record<string, unknown>, index: number) {
-  const name = getItemName(item)
-
-  return name ? () => name : () => localize(`items.${key}`, { index: index + 1 })
+  return getItemName(item) ?? `${ITEM_TEXTS[key]} ${index + 1}`
 }
 
 function getItemName(item: unknown) {

@@ -30,6 +30,7 @@ import { useLocalize } from '@utils/localization'
 import { type Rectangle } from '@utils/position'
 import { HEADER_FAMILIES, type HeaderFamily } from '~/script/expression-config'
 import type { BlockMenuOption } from '~/xun/configuration/types'
+import { getHeaderFamilyTitle } from '~/xun/editor/expression/forms'
 import ValueListHeading from '~/xun/editor/inputs/ValueListHeading.vue'
 import ValueListItem from '~/xun/editor/inputs/ValueListItem.vue'
 
@@ -127,7 +128,7 @@ const rows = computed((): OptionRow[] => {
       kind: 'heading',
       key: `family-${family}`,
       family,
-      title: localize(`value_sections.${family}`),
+      title: getHeaderFamilyTitle(family),
       count: options.length
     }
 

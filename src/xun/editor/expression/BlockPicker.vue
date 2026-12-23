@@ -23,14 +23,15 @@ import { usePagedList } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { type Rectangle } from '@utils/position'
 import { HEADER_FAMILIES, TABLE_EXPRESSION_CONFIG, type HeaderFamily } from '~/script/expression-config'
-import { fitsType, getBlockCategory, getBlockTitle, getNodeType, hasBlockTitle, isBlock } from '~/xun/configuration/blocks'
+import { fitsType, getBlockCategory, getBlockTitle, getNodeType, isBlock } from '~/xun/configuration/blocks'
 import { copyBlock, createLiteral, isComplete, readLiteral } from '~/xun/configuration/block-expression'
+import { getCategoryTitle } from '~/xun/configuration/definitions/categories'
 import type { BlockCategory, BlockExpressionScope, BlockMenuOption, BlockValueType, TableBlock, TableNode } from '~/xun/configuration/types'
 import { createAvailableBlocks } from '~/xun/editor/expression/available-blocks'
 import BlockPiece from '~/xun/editor/expression/BlockPiece.vue'
 import BlockSlot from '~/xun/editor/expression/BlockSlot.vue'
 import { startBlockDrag } from '~/xun/editor/expression/drag'
-import { describeValue, getBlockLabel } from '~/xun/editor/expression/forms'
+import { describeValue, getBlockLabel, getHeaderFamilyTitle } from '~/xun/editor/expression/forms'
 import type { BlockExpressionWorkspace } from '~/xun/editor/expression/workspace'
 import ValueListHeading from '~/xun/editor/inputs/ValueListHeading.vue'
 import ValueListItem from '~/xun/editor/inputs/ValueListItem.vue'
@@ -150,7 +151,7 @@ const blocks = computed((): PickerEntry[] => {
     category,
     node: block,
     label: getBlockLabel(block, variables, props.parameters ?? null).toLowerCase(),
-    title: hasBlockTitle(block.type) ? getBlockTitle(block.type).toLowerCase() : ''
+    title: getBlockTitle(block.type).toLowerCase()
   })
 
   const available = createAvailableBlocks(props.scope, variables, props.workspace.tableType.value, !!props.inList)
@@ -219,7 +220,7 @@ const rows = computed((): PickerRow[] => {
     } else {
       groups.push({
         section,
-        title: localize(family ? `value_sections.${family}` : `block_categories.${entry.category}`),
+        title: family ? getHeaderFamilyTitle(family) : getCategoryTitle(entry.category),
         entries: [entry]
       })
     }

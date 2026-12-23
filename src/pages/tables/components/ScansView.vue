@@ -15,8 +15,8 @@
                 <SFIcon name="download" />
               </SFButton>
             </SFTooltip>
-            <SFTooltip v-if="entryType" :content="localize('link')">
-              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize('link')" :disabled="selectedLinkIds.length < 2" @click="linkSelected">
+            <SFTooltip v-if="entryType" :content="localize.global('tables.link')">
+              <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('tables.link')" :disabled="selectedLinkIds.length < 2" @click="linkSelected">
                 <SFIcon name="link" />
               </SFButton>
             </SFTooltip>
@@ -129,7 +129,7 @@ const language = createScanQueryLanguage()
 const tabs: SelectOption<ScansTab>[] = [
   {
     value: 'scans',
-    label: localize('scans')
+    label: localize.global('tables.views.scans')
   },
   {
     value: 'players',
@@ -214,12 +214,12 @@ const countText = computed(() => {
 
 const addItems = computed((): DropdownItem[] => [
   {
-    label: localize('add_game'),
+    label: localize.global('integration.game'),
     image: 'desktop',
     action: importGame
   },
   {
-    label: localize('add_file'),
+    label: localize.global('integration.import'),
     image: 'file-import',
     action: pickFiles
   }

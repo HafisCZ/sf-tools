@@ -7,7 +7,7 @@
           <SFSelect ref="warrior-level-ref" v-model="warriorLevel" :label="localize('warrior_level')" :options="WARRIOR_LEVEL_OPTIONS" />
         </div>
         <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-2">
-          <SFSelect ref="fortifications-ref" v-model="fortificationsLevel" :label="localize.global('stats.player.fortress.building12')" :options="fortificationsOptions" />
+          <SFSelect ref="fortifications-ref" v-model="fortificationsLevel" :label="localize.global('general.buildings.fortress12')" :options="fortificationsOptions" />
           <div class="grid grid-cols-2 gap-3.5">
             <SFNumber ref="archer-count-ref" v-model="archerCount" :label="localize.global('general.buildings.archers')" placeholder="0 - 30" :min="0" :max="30" :step="1" centered />
             <SFSelect ref="archer-level-ref" v-model="archerLevel" :label="localize('archer_level')" :options="ARCHER_LEVEL_OPTIONS" />
@@ -43,7 +43,7 @@
           <template #header>
             <SFTableRow>
               <SFTableHeader align="center">{{ localize.global('general.buildings.warriors') }}</SFTableHeader>
-              <SFTableHeader align="center">{{ localize.global('stats.player.fortress.building12') }}</SFTableHeader>
+              <SFTableHeader align="center">{{ localize.global('general.buildings.fortress12') }}</SFTableHeader>
               <SFTableHeader align="center">{{ localize.global('general.buildings.archers') }}</SFTableHeader>
               <SFTableHeader align="center">{{ localize.global('general.buildings.mages') }}</SFTableHeader>
               <SFTableHeader align="center">{{ localize.global('simulator.win_chance') }}</SFTableHeader>

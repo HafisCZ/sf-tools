@@ -5,7 +5,7 @@
     </SFButton>
     <div class="relative isolate flex h-11 items-center justify-center gap-2.5" :class="part === 'empty' ? 'bg-surface' : 'border-b border-line'">
       <SFButton variant="ghost" class="static! min-h-0! rounded-none! border-0! p-0! text-sm! after:absolute after:inset-0 after:-z-10 enabled:hover:bg-transparent!" :class="part === 'empty' ? 'text-white!' : 'text-muted! enabled:hover:after:bg-surface-hover'" :disabled="!emptyShown" :aria-current="part === 'empty'" @click="part = 'empty'">
-        {{ localize('empty') }}
+        {{ localize.global('grid_editor.empty') }}
       </SFButton>
       <SFSwitch v-model="emptyShown" class="relative" :label="localize('empty_cells_shown')" />
     </div>

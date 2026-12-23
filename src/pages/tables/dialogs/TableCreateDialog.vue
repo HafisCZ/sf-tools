@@ -1,8 +1,8 @@
 <template>
   <SFDialog :title="localize('new_table')" size="sm">
     <form :id="formId" class="flex flex-col gap-4" @submit.prevent="submit">
-      <SFInput ref="name-ref" v-model="name" :label="localize('name')" required />
-      <SFTextarea v-model="description" :label="localize('description')" rows="3" />
+      <SFInput ref="name-ref" v-model="name" :label="localize.global('stats.player.name')" required />
+      <SFTextarea v-model="description" :label="localize.global('dialog.script_edit.description')" rows="3" />
       <SFSelect v-if="!props.type" ref="type-ref" v-model="type" :label="localize('table_for')" :options="typeOptions" :readonly="start === 'paste' && pasted !== null" required>
         <template #option="{ option }">
           <TypeLabel :type="option.value" />

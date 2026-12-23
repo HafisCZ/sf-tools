@@ -95,7 +95,7 @@ const padding = useModelField(style, 'padding')
 const foregroundFallback = computed(() => {
   const value = getInherited(props.parents.map((parent) => parent.foreground))
 
-  return value === EXPRESSION ? 'fx' : (value ?? localize('auto'))
+  return value === EXPRESSION ? 'fx' : (value ?? localize.global('editor.auto'))
 })
 
 const unsetOption = computed((): SelectOption<typeof INHERIT> => ({ value: INHERIT, label: props.base ? localize.global('general.default') : localize('inherit') }))
@@ -152,7 +152,7 @@ const inheritedAlignment = computed((): TableAlignment => ({
 }))
 
 function getFallback(values: (number | null)[]) {
-  return String(getFirstSet(values) ?? localize('auto'))
+  return String(getFirstSet(values) ?? localize.global('editor.auto'))
 }
 
 function resetFont() {

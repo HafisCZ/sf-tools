@@ -43,7 +43,7 @@ const rowTrack = computed(() => (slot.value?.rows === 1 ? layout.value.rows[slot
 const columnOptions = computed((): SelectOption<GridTrackSize>[] => [
   { value: 'fit', label: localize('fit'), image: 'arrows-left-right' },
   { value: 'fill', label: localize('fill'), image: 'arrows-left-right' },
-  { value: 'fixed', label: localize('fixed'), image: 'arrows-left-right' }
+  { value: 'fixed', label: localize('widths_fixed'), image: 'arrows-left-right' }
 ])
 
 const FIXED_PIXELS = 40

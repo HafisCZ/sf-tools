@@ -25,8 +25,8 @@
       <div class="grid auto-cols-fr grid-flow-col gap-2">
         <SFSelect v-model="imageFit" class="min-w-0" size="sm" :options="fitOptions" :aria-label="localize('image_size')" />
         <template v-if="content.fit === 'size'">
-          <NumberInput v-model="imageWidth" icon="arrows-left-right" :min="1" :label="localize('image_width')" :placeholder="localize('auto')" />
-          <NumberInput v-model="imageHeight" icon="arrows-up-down" :min="1" :label="localize('image_height')" :placeholder="content.width === null ? '22' : localize('auto')" />
+          <NumberInput v-model="imageWidth" icon="arrows-left-right" :min="1" :label="localize('image_width')" :placeholder="localize.global('editor.auto')" />
+          <NumberInput v-model="imageHeight" icon="arrows-up-down" :min="1" :label="localize('image_height')" :placeholder="content.width === null ? '22' : localize.global('editor.auto')" />
         </template>
       </div>
     </SettingsRow>
