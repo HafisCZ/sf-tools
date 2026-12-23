@@ -11,7 +11,7 @@
 }
 
 #app > header {
-  background-color: var(--color-page);
+  background-color: var(--color-surface);
   border-bottom: 1px solid rgb(255 255 255 / 0.07);
   box-shadow: none;
 }
@@ -35,9 +35,26 @@ button.font-bold.px-4 {
   font-size: 12px;
 }
 
+#app > header button.font-bold.px-4 {
+  font-size: 14px;
+}
+
 button.font-bold.bg-accent {
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+[role="group"].border-white\/60 {
+  border-color: var(--color-line);
+  background-color: #2a2b2c;
+}
+
+[role="group"].border-white\/60 > button {
+  border-color: var(--color-line);
+}
+
+[role="group"].border-white\/60 > button:not(.bg-accent):enabled:hover {
+  background-color: #333435;
 }
 
 .fixed[data-content-container] {

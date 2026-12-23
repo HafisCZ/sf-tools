@@ -15,13 +15,13 @@
     <SFTable fixed dense class="mt-3.5">
       <template #header>
         <SFTableRow>
-          <SFTableHeader align="center">{{ localize('table.runes') }}</SFTableHeader>
+          <SFTableHeader>{{ localize('table.runes') }}</SFTableHeader>
           <SFTableHeader />
-          <SFTableHeader align="center">{{ localize('table.money_spent') }}</SFTableHeader>
-          <SFTableHeader align="center">{{ localize('table.money_1h') }}</SFTableHeader>
-          <SFTableHeader align="center">{{ localize('table.money_8h') }}</SFTableHeader>
-          <SFTableHeader align="center">{{ localize('table.money_1d') }}</SFTableHeader>
-          <SFTableHeader align="center">{{ localize('table.money_7d') }}</SFTableHeader>
+          <SFTableHeader>{{ localize('table.money_spent') }}</SFTableHeader>
+          <SFTableHeader>{{ localize('table.money_1h') }}</SFTableHeader>
+          <SFTableHeader>{{ localize('table.money_8h') }}</SFTableHeader>
+          <SFTableHeader>{{ localize('table.money_1d') }}</SFTableHeader>
+          <SFTableHeader>{{ localize('table.money_7d') }}</SFTableHeader>
         </SFTableRow>
       </template>
       <SFTableRow>
@@ -40,15 +40,15 @@
     <SFTable fixed dense class="mt-3.5">
       <template #header>
         <SFTableRow>
-          <SFTableHeader align="center">{{ localize('table.building') }}</SFTableHeader>
-          <SFTableHeader align="center">{{ localize.global('general.upgrades') }}</SFTableHeader>
-          <SFTableHeader align="center" class="w-[8%]">{{ localize.global('general.level') }}</SFTableHeader>
-          <SFTableHeader align="center" class="w-[8%]">{{ localize('table.level_next') }}</SFTableHeader>
-          <SFTableHeader align="center">{{ localize('table.cycle_duration') }}</SFTableHeader>
-          <SFTableHeader align="center">{{ localize('table.cycle_money') }}</SFTableHeader>
-          <SFTableHeader align="center">{{ localize('table.money_share') }}</SFTableHeader>
-          <SFTableHeader align="center">{{ localize('table.upgrade_money') }}</SFTableHeader>
-          <SFTableHeader align="center">{{ localize('table.upgrade_estimation') }}</SFTableHeader>
+          <SFTableHeader class="w-[14%]">{{ localize('table.building') }}</SFTableHeader>
+          <SFTableHeader>{{ localize.global('general.upgrades') }}</SFTableHeader>
+          <SFTableHeader class="w-[8%]">{{ localize.global('general.level') }}</SFTableHeader>
+          <SFTableHeader class="w-[8%]">{{ localize('table.level_next') }}</SFTableHeader>
+          <SFTableHeader>{{ localize('table.cycle_duration') }}</SFTableHeader>
+          <SFTableHeader>{{ localize('table.cycle_money') }}</SFTableHeader>
+          <SFTableHeader>{{ localize('table.money_share') }}</SFTableHeader>
+          <SFTableHeader>{{ localize('table.upgrade_money') }}</SFTableHeader>
+          <SFTableHeader>{{ localize('table.upgrade_estimation') }}</SFTableHeader>
         </SFTableRow>
       </template>
       <SFTableRow v-for="({ name }, index) in BUILDINGS" :key="name">
@@ -64,7 +64,7 @@
         </SFTableCell>
         <SFTableCell :class="outputClasses">{{ results.rows[index].cycleDuration }}</SFTableCell>
         <SFTableCell :class="outputClasses">{{ results.rows[index].cycleMoney }}</SFTableCell>
-        <SFTableCell align="center" :class="outputClasses">{{ results.rows[index].moneyShare }}</SFTableCell>
+        <SFTableCell :class="outputClasses">{{ results.rows[index].moneyShare }}</SFTableCell>
         <SFTableCell :class="outputClasses">{{ results.rows[index].upgradeMoney }}</SFTableCell>
         <SFTableCell :class="outputClasses">{{ results.rows[index].upgradeEstimation }}</SFTableCell>
       </SFTableRow>
