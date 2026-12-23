@@ -37,19 +37,6 @@
         "delete": "Delete",
         "zoom_in": "Zoom in",
         "zoom_out": "Zoom out",
-        "class1": "Guerrier",
-        "class2": "Mage",
-        "class3": "Éclaireur",
-        "class4": "Assassin",
-        "class5": "Mage de combat",
-        "class6": "Berserker",
-        "class7": "Chasseur de démons",
-        "class8": "Druide",
-        "class9": "Barde",
-        "class10": "Nécromancien",
-        "class11": "Paladin",
-        "class12": "Docteur de la peste",
-        "class13": "Tisseur de sang",
         "mask0": "Aigle",
         "mask1": "Ours",
         "mask2": "Tigre",
@@ -57,16 +44,6 @@
         "instrument1": "Luth",
         "instrument2": "Flûte",
         "life_potion": "Vie éternelle",
-        "attribute1": "Force",
-        "attribute2": "Habileté",
-        "attribute3": "Intelligence",
-        "attribute4": "Endurance",
-        "attribute5": "Chance",
-        "potion1": "Force",
-        "potion2": "Habileté",
-        "potion3": "Intelligence",
-        "potion4": "Endurance",
-        "potion5": "Chance",
         "potion6": "Vie éternelle",
         "rank1": "Chef",
         "rank2": "Officier",
@@ -99,39 +76,9 @@
             "backpack_size": "Taille du sac à dos",
             "critical_bonus": "Bonus de dégâts critiques",
             "thirst_free": "Soif gratuite journalière",
-            "thirst_usable": "Soif journalière stockable",
-            "fortress1": "Forteresse",
-            "fortress2": "Quartier ouvrier",
-            "fortress3": "Camp de bûcherons",
-            "fortress4": "Carrière",
-            "fortress5": "Mine de gemmes",
-            "fortress6": "Académie",
-            "fortress7": "Guilde des archers",
-            "fortress8": "Caserne",
-            "fortress9": "Tour des mages",
-            "fortress10": "Banque",
-            "fortress11": "Forge",
-            "fortress12": "Fortifications",
-            "underworld1": "Cœur des Ténèbres",
-            "underworld2": "Porte des Enfers",
-            "underworld3": "Mine d'or",
-            "underworld4": "Extracteur d'âmes",
-            "underworld5": "Fosse aux gobelins",
-            "underworld6": "Salle de torture",
-            "underworld7": "Maître gladiateur",
-            "underworld8": "Bloc de trolls",
-            "underworld9": "Aventuromatique",
-            "underworld10": "Gardien"
+            "thirst_usable": "Soif journalière stockable"
         },
         "reduction": "Réduction",
-        "race1": "Humain",
-        "race2": "Elfe",
-        "race3": "Nain",
-        "race4": "Gnome",
-        "race5": "Orque",
-        "race6": "Elfe sombre",
-        "race7": "Gobelin",
-        "race8": "Démon",
         "gender1": "Homme",
         "gender2": "Femme",
         "attack0": "Normal",
@@ -197,11 +144,6 @@
         "action1": "En garde",
         "action2": "En quête",
         "action3": "Donjon",
-        "gem1": "Force",
-        "gem2": "Habileté",
-        "gem3": "Intelligence",
-        "gem4": "Endurance",
-        "gem5": "Chance",
         "gem6": "Noire",
         "gem7": "Légendaire",
         "companion1": "Bébert",
@@ -765,19 +707,7 @@
             "fortress": {
                 "title": "Forteresse",
                 "rank": "Rang",
-                "honor": "Honneur",
-                "building1": "Forteresse",
-                "building2": "Quartiers",
-                "building3": "Bûcheron",
-                "building4": "Carrière",
-                "building5": "Mine de gemmes",
-                "building6": "Académie",
-                "building7": "Guilde des archers",
-                "building8": "Caserne",
-                "building9": "Tour des mages",
-                "building10": "Banque",
-                "building11": "Forge",
-                "building12": "Fortifications"
+                "honor": "Honneur"
             }
         },
         "settings": {
@@ -852,13 +782,6 @@
                 "top": "25% et plus"
             }
         },
-        "types": {
-            "0": "Ombres",
-            "1": "Lumière",
-            "2": "Terre",
-            "3": "Feu",
-            "4": "Eau"
-        },
         "bulk": {
             "not_possible": "Impossible",
             "toast": {
@@ -901,17 +824,6 @@
             "theme": "Thème"
         },
         "element": "Élément",
-        "theme": {
-            "0": "Désir",
-            "1": "Trahison",
-            "2": "Fraude",
-            "3": "Gloutonnerie",
-            "4": "Cupidité",
-            "5": "Hérésie",
-            "6": "Limbes",
-            "7": "Violence",
-            "8": "Colère"
-        },
         "win": {
             "all": "Les #{count} étages ont été vaincus avec 100% de chance",
             "none": "Impossible de vaincre les #{count} étages",
@@ -1253,28 +1165,6 @@
             "health": "#{health}% PV restants",
             "fights_single": "#{count} combat",
             "fights_multiple": "#{count} combats"
-        },
-        "names": {
-            "1": "Hydre à une tête",
-            "2": "Hydre à deux têtes",
-            "3": "Hydre à trois têtes",
-            "4": "Hydre à quatre têtes",
-            "5": "Hydre à cinq têtes",
-            "6": "Hydre à six têtes",
-            "7": "Hydre à sept têtes",
-            "8": "Hydre à huit têtes",
-            "9": "Hydre à neuf têtes",
-            "10": "Hydre à dix têtes",
-            "11": "Hydre à onze têtes",
-            "12": "Hydre à douze têtes",
-            "13": "Hydre à treize têtes (faible précision)",
-            "14": "Hydre à quatorze têtes",
-            "15": "Hydre à quinze têtes",
-            "16": "Hydre à seize têtes (faible précision)",
-            "17": "Hydre à dix-sept têtes (faible précision)",
-            "18": "Hydre à dix-huit têtes",
-            "19": "Hydre à dix-neuf têtes",
-            "20": "Hydre à beaucoup trop de têtes"
         }
     },
     "integration": {
@@ -1342,22 +1232,6 @@
         "armor": "Armure",
         "snack": "Friandises",
         "snack_potency": "Force des friandises",
-        "snacks": {
-            "1": "Piments au chocolat",
-            "2": "Chocolat à la menthe",
-            "3": "Électrochoc",
-            "4": "Glace au piment",
-            "5": "Chewing-gum pétillant",
-            "6": "Chewing-gum à la menthe",
-            "7": "Biscuit à la bière",
-            "8": "Cœur en pain d'épices",
-            "9": "Biscuit chinois",
-            "10": "Épinards en conserve",
-            "11": "Biscuit de pierre",
-            "12": "Barre de céréales au granola (bio et végan)",
-            "13": "Pièce d'or en chocolat",
-            "14": "Boisson protéinée"
-        },
         "armor_placeholder": "Points d'armure",
         "min_placeholder": "Min objet",
         "max_placeholder": "Max objet",
@@ -1856,117 +1730,6 @@
                 "file": "Les fichiers suivants seront supprimés :"
             }
         },
-        "simulator_debug": {
-            "fields": {
-                "CritBase": "Multiplicateur de dégâts d'un coup critique avant tout bonus.",
-                "CritGladiatorBonus": "Dégâts critiques ajoutés pour chaque niveau de gladiateur supérieur à celui de l'adversaire.",
-                "CritEnchantmentBonus": "Dégâts critiques ajoutés quand une arme a l'enchantement de coup critique.",
-                "Attribute": "Attribut principal.",
-                "HealthMultiplier": "Points de vie par point d'endurance et par niveau. Ajuste aussi la puissance de la boule de feu du mage de combat contre cette classe.",
-                "WeaponMultiplier": "Ajuste les dégâts minimums de l'arme liés au niveau. Utilisé lorsque l'arme équipée est plus faible.",
-                "DamageMultiplier": "Multiplie tous les dégâts infligés par cette classe.",
-                "MaximumDamageReduction": "Réduction maximale des dégâts conférée par l'armure, en %.",
-                "MaximumDamageReductionMultiplier": "Multiplie la réduction des dégâts de l'armure, après la limite.",
-                "SkipChance": "Chance d'esquiver / bloquer une attaque.",
-                "SkipLimit": "Maximum d'attaques évitées consécutives. Le compteur redémarre quand une attaque touche.",
-                "SkipType": "Effet d'une attaque évitée.",
-                "SkipVariant": "Comment une attaque évitée apparaît dans les journaux de combat.",
-                "UseBlockChance": "Utilise la chance de blocage définie sur le joueur au lieu de la chance d'esquive.",
-                "BypassDamageReduction": "Ignore l'armure de l'adversaire.",
-                "BypassSkipChance": "Les attaques ne peuvent pas être évitées.",
-                "BypassSpecial": "Désactive les capacités de classe de l'adversaire, telles que résurrection, invocation et boule de feu.",
-                "ReviveChance": "Chance de ressusciter après la mort.",
-                "ReviveChanceDecay": "Chance de résurrection perdue après chaque résurrection.",
-                "ReviveHealth": "Santé après la première résurrection, en % de vie maximale.",
-                "ReviveHealthMin": "Santé minimum après une résurrection, en % de vie max.",
-                "ReviveHealthDecay": "Santé perdue après chaque résurrection, en % de vie max.",
-                "ReviveDamage": "Dégâts infligés avant toute résurrection, en % des dégâts normaux.",
-                "ReviveDamageMin": "Dégâts minimums infligés après résurrection, en % des dégâts normaux.",
-                "ReviveDamageDecay": "Dégâts perdus après chaque résurrection, en % des dégâts normaux.",
-                "ReviveMax": "Maximum de résurrections par combat.",
-                "SwoopChance": "Chance d'attaquer en piqué au début du combat (attaque supplémentaire avant l'attaque normale).",
-                "SwoopChanceMin": "Chance minimale d'attaque en piqué.",
-                "SwoopChanceMax": "Chance maximale d'attaque en piqué.",
-                "SwoopChanceDecay": "Chance d'attaque en piqué perdue après chaque piqué. Une valeur négative l'augmente.",
-                "SwoopBonus": "Ajouté au multiplicateur de dégâts lors d'une attaque en piqué.",
-                "CriticalSwoopBug": "Copie un bug du jeu : un piqué critique ajoute les bonus de critique à ceux de piqué au lieu de les multiplier.",
-                "EffectRounds": "Tours entre chaque mélodie. La première est jouée au premier tour.",
-                "EffectBaseDuration": "Nb d'attaques durant une mélodie (niv 1 à 3).",
-                "EffectBaseChance": "Fréquence de chaque niveau de mélodie, sous forme de poids (niv 1 à 3).",
-                "EffectValues": "Bonus de dégâts d'une mélodie (niv 1 à 3).",
-                "CriticalSongBug": "Copie un bug de jeu : un coup critique pendant une mélodie ajoute les bonus critiques à ceux de mélodie au lieu de les multiplier.",
-                "SummonChance": "Chance d'invoquer un serviteur quand il n'y en a pas.",
-                "SummonImmediateAttack": "Le serviteur attaque dès le tour où il est invoqué.",
-                "StanceInitial": "Posture au début du combat.",
-                "TinctureChance": "Chance de lancer une teinture au lieu d'une attaque normale, si aucune n'est active.",
-                "TinctureReviveBug": "Copie un bug du jeu : lorsque le poison de la teinture tue un adversaire qui ressuscite ou utilise Sceau de la mort, l'attaque normale suivante conserve les dégâts de la teinture.",
-                "DaggerChance": "Chance d'une attaque de dague après une attaque normale, jusqu'à l'utilisation du Sceau de la mort.",
-                "DaggerSacrifice": "Santé actuelle perdue à chaque attaque de dague, en %.",
-                "PactStacksMax": "Cumuls maximum de Pacte de sang. Chaque attaque de dague en ajoute un.",
-                "SealHealth": "Santé après la résurrection du Sceau de la mort, en % de vie max.",
-                "SealHealthPerStack": "Santé ajoutée pour chaque cumul de Pacte de sang, en % de vie max.",
-                "ScytheChance": "Chance d'une attaque à la faux au lieu d'une attaque normale après Sceau de la mort."
-            },
-            "general": "Général",
-            "groups": {
-                "Rage": "État du druide au tour suivant une attaque évitée.",
-                "Summons": "Serviteurs que le nécromancien peut invoquer. Un est choisi au hasard.",
-                "Stances": "Postures du paladin. Il alterne entre elles dans l'ordre.",
-                "TinctureThrow": "État utilisé pour le jet de teinture. Le Docteur de la Peste y reste après un jet bloqué jusqu'au prochain lancer.",
-                "TinctureRounds": "États du docteur de la peste quand une teinture est active, par tours restants. Un jet réussi débute à 3 tours restants.",
-                "Dagger": "État utilisé pour l'attaque de dague.",
-                "Scythe": "État utilisé pour l'attaque à la faux.",
-                "Revived": "État après résurrection du tisseur de sang par Sceau de la mort."
-            },
-            "items": {
-                "Summons": "Invocation de #{index}",
-                "TinctureRounds": "Tours restants : #{index}"
-            },
-            "opponents": {
-                "bonus": "Bonus (%)",
-                "description": "Change les dégâts infligés à chaque classe. Le bonus est ajouté au multiplicateur de dégâts, puis le résultat est multiplié par le multiplicateur.",
-                "multiplier": "Multiplicateur"
-            },
-            "options": {
-                "skip_type": {
-                    "default": "Bloquer ou esquiver l'attaque",
-                    "control": "Prendre le tour de l'adversaire"
-                },
-                "skip_variant": {
-                    "none": "Aucun",
-                    "block": "Blocage",
-                    "evade": "Esquive",
-                    "magic": "Magique",
-                    "block_heal": "Blocage et soins"
-                }
-            },
-            "reset": "Tout réinitialiser",
-            "reset_field": "Valeurs par défaut",
-            "sections": {
-                "stats": "Stats",
-                "skip": "Skip",
-                "ability": "Capacité",
-                "bugs": "Bugs",
-                "opponents": "Contre les classes"
-            },
-            "state_fields": {
-                "Duration": "Tours avec serviteur actif.",
-                "DamageBonus": "Ajouté au multiplicateur de dégâts dans cet état.",
-                "SkipChance": "Chance d'éviter une attaque dans cet état.",
-                "SkipVariant": "Comment une attaque évitée apparaît dans les journaux de combat dans cet état.",
-                "CriticalBonus": "Dégâts critiques ajoutés dans cet état.",
-                "CriticalChance": "Chance de critique max dans cet état.",
-                "CriticalChanceBonus": "Ajouté à la chance de critique conférée par la chance dans cet état, avant la limite.",
-                "ReviveCount": "Nombre de retours du serviteur.",
-                "ReviveDuration": "Nb de tours où le serviteur reste actif après son retour.",
-                "ReviveChance": "Chance de retour du serviteur quand son temps est écoulé.",
-                "DamageReductionBonus": "Réduction des dégâts ajoutée à l'armure dans cet état, en %, avant la limite.",
-                "MaximumDamageReductionBonus": "Ajouté à la réduction maximale des dégâts de l'armure dans cet état, en %.",
-                "StanceChangeChance": "Chance de passer à la posture suivante au début de chaque tour.",
-                "HealMultiplier": "Dégâts d'une attaque bloquée convertis en soins, en %."
-            },
-            "title": "Configuration du simulateur"
-        },
         "simulator_custom_preset": {
             "title": "Ajouter un préréglage personnalisé",
             "insert": "Insérer un préréglage"
@@ -2172,18 +1935,6 @@
             "money_1d": "1 Jour",
             "money_7d": "7 Jours",
             "runes": "Runes"
-        },
-        "building": {
-            "seat": "Siège",
-            "popcorn_stand": "Stand de pop-corn",
-            "parking_lot": "Place de parking",
-            "trap": "Piège",
-            "drinks": "Boissons",
-            "deadly_trap": "Piège mortel",
-            "vip_seat": "Siège VIP",
-            "snacks": "Snacks",
-            "straying_monsters": "Monstres errants",
-            "toilet": "Toilettes"
         },
         "upgrades": {
             "0": "Aucun",
@@ -2451,14 +2202,9 @@
             "filter": "Filter scans by player, guild, server or tag",
             "filter_short": "Filter scans",
             "found": "#{shown} of #{items}",
-            "scans": "Scans",
             "add": "Add scans",
-            "add_game": "Log in to the game",
-            "add_file": "Import a file",
-            "date": "Date",
             "servers": "Servers",
             "members": "Members",
-            "scan": "Scan",
             "select_all": "Select all",
             "guild_one": "1 guild",
             "guild_many": "#{count} guilds",
@@ -2478,8 +2224,6 @@
             "clear_selection": "Clear the selection",
             "delete_title": "Delete #{items}?",
             "delete_message": "They are removed from this browser. This cannot be undone.",
-            "link": "Link",
-            "unlink": "Unlink",
             "link_title": "Link #{items}?",
             "link_message": "They show as one from now on, with the name and server of the newest scan.",
             "unlink_title": "Unlink #{name}?",
@@ -2536,10 +2280,6 @@
         "example_data": "Example data",
         "imported_scans": "Imported scans",
         "general": "General",
-        "guild": "Guild",
-        "name": "Name",
-        "description": "Description",
-        "value": "Value",
         "format": "Format",
         "formats": {
             "default": "Default",
@@ -2579,7 +2319,6 @@
         "row_height": "Row height",
         "sections": "Sections",
         "headings": "Headings",
-        "auto": "Auto",
         "expression": "Use an expression for #{name}",
         "border_color": "#{name} color",
         "thin": "Thin",
@@ -2643,7 +2382,6 @@
         "add_level": "Add level",
         "remove_level": "Remove level",
         "move_level": "Move level",
-        "block_expression": "Expression",
         "columns": "Columns",
         "column_or_section": "Column or section",
         "direction": "Direction",
@@ -2652,7 +2390,6 @@
         "filter": "Filter",
         "show_row_if": "Show row if",
         "limit": "Limit",
-        "all_rows": "All rows",
         "no_compare_if": "No compare if",
         "never": "Never",
         "column_widths": "Column widths",
@@ -2681,16 +2418,13 @@
         "repeat_split": "Split",
         "items": "Items",
         "position_inline": "Inline",
-        "position_below": "Below",
         "change_brackets": "In brackets",
         "change_inverted": "Inverted",
         "change_zero": "Show ±0",
-        "empty": "Empty",
         "empty_cells_shown": "Show different cells when the value is empty",
         "text": "Text",
         "width": "Width",
         "wrap": "Wrap text",
-        "wrap_grow": "Grow",
         "wrap_wrap": "Wrap",
         "wrap_cut": "Cut off",
         "add_piece": "Add a piece",
@@ -2706,927 +2440,7 @@
         "duplicate": "Duplicate",
         "save_as_variable": "Save as variable",
         "save_as_function": "Save as function",
-        "block_categories": {
-            "literal": "Values",
-            "local": "Names",
-            "data": "Data",
-            "cell": "This cell",
-            "variable": "Variables",
-            "math": "Math",
-            "condition": "Conditions",
-            "branch": "Branches",
-            "text": "Text",
-            "color": "Colors",
-            "array": "Lists",
-            "other": "Other"
-        },
         "default_item_name": "item",
-        "blocks": {
-            "header_of": {
-                "words": {
-                    "of": "of"
-                },
-                "options": {
-                    "current": "this player",
-                    "compare": "the compare scan",
-                    "row": "this row's player",
-                    "item": "the repeat item",
-                    "table_guild": "this guild",
-                    "table_guild_compare": "this guild at the compare scan",
-                    "table_player": "the player",
-                    "table_player_compare": "the player one scan earlier"
-                }
-            },
-            "accessor": {
-                "words": {
-                    "of": "of"
-                },
-                "labels": {
-                    "of": "Of"
-                }
-            },
-            "variable": {
-                "options": {
-                    "entries": "all scans of this player",
-                    "table_array": "all players",
-                    "joined": "joined players",
-                    "missing": "missing players",
-                    "kicked": "kicked players",
-                    "current": "this player",
-                    "compare": "the compare scan",
-                    "row": "this row's player",
-                    "database": "all saved data",
-                    "table_timestamp": "scan time",
-                    "table_reference": "compare scan time",
-                    "table_guild": "this guild",
-                    "table_guild_compare": "this guild at the compare scan",
-                    "table_player": "the player",
-                    "table_player_compare": "the player one scan earlier"
-                }
-            },
-            "enumeration": {
-                "options": {
-                    "GoldCurve": "gold curve",
-                    "AchievementCount": "achievement count",
-                    "AchievementNames": "achievement names",
-                    "ItemTypes": "item types",
-                    "GroupRoles": "guild roles",
-                    "Classes": "class names",
-                    "FortressBuildings": "fortress buildings",
-                    "PlayerActions": "player actions",
-                    "PotionTypes": "potion types",
-                    "GemTypes": "gem types",
-                    "AttributeTypes": "attributes",
-                    "RuneTypes": "rune types",
-                    "UnderworldBuildings": "underworld buildings",
-                    "ExperienceCurve": "experience per level",
-                    "ExperienceTotal": "total experience per level",
-                    "SoulsCurve": "souls curve",
-                    "ScrapbookSize": "scrapbook size",
-                    "MountSizes": "mount sizes"
-                }
-            },
-            "this": {
-                "words": {
-                    "this": "this value"
-                }
-            },
-            "change": {
-                "words": {
-                    "change": "change"
-                }
-            },
-            "item": {
-                "words": {
-                    "item": "repeat item"
-                }
-            },
-            "index": {
-                "words": {
-                    "index": "repeat number"
-                }
-            },
-            "row_index": {
-                "words": {
-                    "row_index": "row number"
-                }
-            },
-            "let": {
-                "title": "Let",
-                "labels": {
-                    "name": "Name",
-                    "be": "Be",
-                    "then": "Then"
-                }
-            },
-            "add": {
-                "title": "Add",
-                "short": "+",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "subtract": {
-                "title": "Subtract",
-                "short": "−",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "multiply": {
-                "title": "Multiply",
-                "short": "×",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "divide": {
-                "title": "Divide",
-                "short": "÷",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "divide_integer": {
-                "title": "Integer divide",
-                "short": "integer divide",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "modulo": {
-                "title": "Modulo",
-                "short": "modulo",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "power": {
-                "title": "Power",
-                "short": "power",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "round": {
-                "title": "Round",
-                "short": "round",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "ceil": {
-                "title": "Ceil",
-                "short": "ceil",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "floor": {
-                "title": "Floor",
-                "short": "floor",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "trunc": {
-                "title": "Trunc",
-                "short": "trunc",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "abs": {
-                "title": "Abs",
-                "short": "abs",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "negate": {
-                "title": "Negate",
-                "short": "negate",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "sqrt": {
-                "title": "Sqrt",
-                "short": "sqrt",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "exp": {
-                "title": "Exp",
-                "short": "exp",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "get_day": {
-                "title": "Weekday number",
-                "short": "weekday number",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "number": {
-                "title": "Number",
-                "words": {
-                    "number": "number"
-                },
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "range": {
-                "title": "Lerp",
-                "labels": {
-                    "from": "From",
-                    "to": "To",
-                    "share": "Share"
-                }
-            },
-            "each": {
-                "title": "Sum by",
-                "labels": {
-                    "array": "List",
-                    "item_name": "Item name",
-                    "add": "Add"
-                }
-            },
-            "decimals": {
-                "title": "Round to",
-                "words": {
-                    "round": "round",
-                    "to": "to",
-                    "decimals": "decimals"
-                },
-                "labels": {
-                    "number": "Number",
-                    "decimals": "Decimals"
-                }
-            },
-            "average": {
-                "title": "Average",
-                "short": "average",
-                "words": {
-                    "of": "of"
-                },
-                "labels": {
-                    "array": "List"
-                }
-            },
-            "sum": {
-                "title": "Sum",
-                "short": "sum",
-                "words": {
-                    "of": "of"
-                },
-                "labels": {
-                    "array": "List"
-                }
-            },
-            "min": {
-                "title": "Min",
-                "short": "min",
-                "words": {
-                    "of": "of"
-                },
-                "labels": {
-                    "array": "List"
-                }
-            },
-            "max": {
-                "title": "Max",
-                "short": "max",
-                "words": {
-                    "of": "of"
-                },
-                "labels": {
-                    "array": "List"
-                }
-            },
-            "len": {
-                "title": "Length",
-                "short": "length",
-                "words": {
-                    "of": "of"
-                },
-                "labels": {
-                    "array": "List"
-                }
-            },
-            "clamp": {
-                "title": "Clamp",
-                "words": {
-                    "clamp": "clamp",
-                    "between": "between",
-                    "and": "and"
-                },
-                "labels": {
-                    "number": "Number",
-                    "minimum": "At least",
-                    "maximum": "At most"
-                }
-            },
-            "difference": {
-                "title": "Difference",
-                "words": {
-                    "difference": "difference"
-                },
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "seconds": {
-                "title": "Seconds",
-                "short": "seconds",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "minutes": {
-                "title": "Minutes",
-                "short": "minutes",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "hours": {
-                "title": "Hours",
-                "short": "hours",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "days": {
-                "title": "Days",
-                "short": "days",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "weeks": {
-                "title": "Weeks",
-                "short": "weeks",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "random": {
-                "words": {
-                    "random": "random"
-                }
-            },
-            "statcost": {
-                "title": "Attribute cost",
-                "short": "attribute cost",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "statsum": {
-                "title": "Total attribute cost",
-                "short": "total attribute cost",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "expneeded": {
-                "title": "Experience needed",
-                "short": "experience needed",
-                "labels": {
-                    "number": "Number"
-                }
-            },
-            "equal": {
-                "title": "Equal",
-                "short": "=",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "not_equal": {
-                "title": "Not equal",
-                "short": "≠",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "greater": {
-                "title": "Greater than",
-                "short": ">",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "greater_equal": {
-                "title": "Greater or equal",
-                "short": "≥",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "lower": {
-                "title": "Less than",
-                "short": "<",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "lower_equal": {
-                "title": "Less or equal",
-                "short": "≤",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "like": {
-                "title": "Matches",
-                "short": "matches",
-                "labels": {
-                    "first": "First",
-                    "second": "Second"
-                }
-            },
-            "and": {
-                "title": "And",
-                "short": "and",
-                "add": "Add condition"
-            },
-            "or": {
-                "title": "Or",
-                "short": "or",
-                "add": "Add condition"
-            },
-            "not": {
-                "title": "Not",
-                "words": {
-                    "not": "not"
-                },
-                "labels": {
-                    "condition": "Condition"
-                }
-            },
-            "includes": {
-                "title": "Includes",
-                "short": "includes",
-                "labels": {
-                    "array": "List",
-                    "value": "Value"
-                }
-            },
-            "excludes": {
-                "title": "Excludes",
-                "short": "excludes",
-                "labels": {
-                    "array": "List",
-                    "value": "Value"
-                }
-            },
-            "some": {
-                "title": "Some",
-                "short": "some",
-                "words": {
-                    "in": "in",
-                    "where": "where"
-                },
-                "labels": {
-                    "array": "List",
-                    "item_name": "Item name",
-                    "where": "Where"
-                }
-            },
-            "all": {
-                "title": "Every",
-                "short": "every",
-                "words": {
-                    "in": "in",
-                    "where": "where"
-                },
-                "labels": {
-                    "array": "List",
-                    "item_name": "Item name",
-                    "where": "Where"
-                }
-            },
-            "presence": {
-                "title": "Exists",
-                "words": {
-                    "exists": "exists"
-                },
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "if": {
-                "title": "If",
-                "words": {
-                    "when": "when",
-                    "or_when": "or when",
-                    "then": "then",
-                    "otherwise": "otherwise"
-                },
-                "labels": {
-                    "when": "When",
-                    "or_when": "Or when",
-                    "then": "then",
-                    "otherwise": "Otherwise"
-                },
-                "add": "Add condition"
-            },
-            "concat": {
-                "title": "Concat",
-                "words": {
-                    "concat": "concat"
-                },
-                "add": "Add text"
-            },
-            "date": {
-                "title": "Date",
-                "short": "date",
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "time": {
-                "title": "Time",
-                "short": "time",
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "datetime": {
-                "title": "Date and time",
-                "short": "date and time",
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "duration": {
-                "title": "Duration",
-                "short": "duration",
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "weekday": {
-                "title": "Weekday",
-                "short": "weekday",
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "nnumber": {
-                "title": "Short number",
-                "short": "short number",
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "fnumber": {
-                "title": "Spaced number",
-                "short": "spaced number",
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "small": {
-                "title": "Small text",
-                "short": "small text",
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "stringify": {
-                "title": "Text",
-                "short": "text",
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "sign": {
-                "title": "Sign",
-                "short": "sign",
-                "labels": {
-                    "value": "Value"
-                }
-            },
-            "fixed": {
-                "title": "Fixed",
-                "short": "fixed",
-                "labels": {
-                    "number": "Number",
-                    "decimals": "Decimals"
-                }
-            },
-            "enumber": {
-                "title": "Exponential",
-                "short": "exponential",
-                "labels": {
-                    "number": "Number",
-                    "decimals": "Decimals"
-                }
-            },
-            "truncate_string": {
-                "title": "Truncate",
-                "words": {
-                    "truncate": "truncate",
-                    "letters_of": "letters of"
-                },
-                "labels": {
-                    "letters": "Letters",
-                    "text": "Text"
-                }
-            },
-            "format": {
-                "title": "Format",
-                "words": {
-                    "format": "format"
-                },
-                "labels": {
-                    "text": "Text",
-                    "value_number": "Value #{number}"
-                },
-                "add": "Add value"
-            },
-            "join": {
-                "title": "Join",
-                "words": {
-                    "join": "join",
-                    "with": "with"
-                },
-                "labels": {
-                    "array": "List",
-                    "between": "Between"
-                }
-            },
-            "class_img": {
-                "title": "Class image",
-                "short": "class image",
-                "labels": {
-                    "value": "Value",
-                    "size": "Size"
-                }
-            },
-            "img": {
-                "title": "Image",
-                "short": "image",
-                "labels": {
-                    "value": "Value",
-                    "size": "Size"
-                }
-            },
-            "gradient": {
-                "title": "Gradient",
-                "words": {
-                    "gradient": "gradient"
-                },
-                "labels": {
-                    "value": "Value",
-                    "at": "At",
-                    "color": "Color"
-                },
-                "add": "Add step"
-            },
-            "rgb": {
-                "title": "RGB",
-                "short": "rgb",
-                "labels": {
-                    "red": "Red",
-                    "green": "Green",
-                    "blue": "Blue"
-                }
-            },
-            "rgba": {
-                "title": "RGBA",
-                "short": "rgba",
-                "labels": {
-                    "red": "Red",
-                    "green": "Green",
-                    "blue": "Blue",
-                    "opacity": "Opacity"
-                }
-            },
-            "hsl": {
-                "title": "HSL",
-                "short": "hsl",
-                "labels": {
-                    "hue": "Hue",
-                    "saturation": "Saturation",
-                    "lightness": "Lightness"
-                }
-            },
-            "dualcolor": {
-                "title": "Dual color",
-                "words": {
-                    "up_to": "up to",
-                    "percent_then": "% then"
-                },
-                "labels": {
-                    "color": "Color",
-                    "up_to": "Up to %",
-                    "then": "Then"
-                }
-            },
-            "lingradient": {
-                "title": "Linear gradient",
-                "words": {
-                    "linear_gradient": "linear gradient"
-                },
-                "labels": {
-                    "angle": "Angle",
-                    "color": "Color",
-                    "width": "Width"
-                },
-                "add": "Add stripe"
-            },
-            "array_of": {
-                "title": "List",
-                "words": {
-                    "array": "list"
-                },
-                "add": "Add entry"
-            },
-            "map": {
-                "title": "Map",
-                "words": {
-                    "map": "map",
-                    "take": "take"
-                },
-                "labels": {
-                    "array": "List",
-                    "item_name": "Item name",
-                    "take": "Take"
-                }
-            },
-            "filter": {
-                "title": "Filter",
-                "words": {
-                    "where": "where"
-                },
-                "labels": {
-                    "array": "List",
-                    "item_name": "Item name",
-                    "keep_when": "Keep when"
-                }
-            },
-            "loop_index": {
-                "words": {
-                    "loop_index": "index"
-                }
-            },
-            "sort": {
-                "title": "Sort",
-                "words": {
-                    "sort": "sort",
-                    "by": "by"
-                },
-                "labels": {
-                    "array": "List",
-                    "item_name": "Item name",
-                    "by": "By",
-                    "order": "Order"
-                },
-                "options": {
-                    "highest": "highest first",
-                    "lowest": "lowest first"
-                }
-            },
-            "distinct": {
-                "title": "Unique",
-                "short": "unique",
-                "labels": {
-                    "array": "List"
-                }
-            },
-            "flatten": {
-                "title": "Flatten",
-                "short": "flatten",
-                "labels": {
-                    "array": "List"
-                }
-            },
-            "array": {
-                "title": "To list",
-                "short": "to list",
-                "labels": {
-                    "array": "List"
-                }
-            },
-            "makearray": {
-                "title": "Repeat",
-                "labels": {
-                    "value": "Value",
-                    "times": "Times"
-                }
-            },
-            "makesequence": {
-                "title": "Sequence",
-                "words": {
-                    "sequence": "sequence",
-                    "to": "to"
-                },
-                "labels": {
-                    "from": "From",
-                    "to": "To"
-                }
-            },
-            "at": {
-                "title": "At",
-                "words": {
-                    "at": "at",
-                    "of": "of"
-                },
-                "labels": {
-                    "number": "Number",
-                    "array": "List"
-                }
-            },
-            "indexof": {
-                "title": "Index of",
-                "words": {
-                    "index_of": "index of",
-                    "in": "in"
-                },
-                "labels": {
-                    "value": "Value",
-                    "array": "List"
-                }
-            },
-            "slice": {
-                "title": "Slice",
-                "words": {
-                    "slice": "slice",
-                    "to": "to",
-                    "of": "of"
-                },
-                "labels": {
-                    "from": "From",
-                    "to": "To",
-                    "array": "List"
-                }
-            },
-            "now": {
-                "words": {
-                    "now": "now"
-                }
-            },
-            "property": {
-                "title": "Property",
-                "words": {
-                    "of": "of"
-                },
-                "labels": {
-                    "name": "Name",
-                    "of": "Of"
-                }
-            },
-            "object": {
-                "title": "Object",
-                "words": {
-                    "object": "object"
-                },
-                "labels": {
-                    "name": "Name",
-                    "value": "Value"
-                },
-                "add": "Add value"
-            },
-            "tracker": {
-                "title": "Tracker",
-                "words": {
-                    "tracker": "tracker"
-                },
-                "labels": {
-                    "name": "Name"
-                }
-            },
-            "log": {
-                "title": "Log",
-                "words": {
-                    "log": "log"
-                },
-                "labels": {
-                    "value": "Value"
-                }
-            }
-        },
         "shows": "Shows",
         "column_value": "Column value",
         "text_hint": "Typed text",
@@ -3643,19 +2457,9 @@
         "value_sections": {
             "table": "This table",
             "colors": "Colors",
-            "character": "Character",
-            "attributes": "Attributes",
             "equipment": "Equipment & Inventory",
             "dungeons": "Dungeons",
-            "fortress": "Fortress",
-            "underworld": "Underworld",
-            "pets": "Pets",
-            "guild": "Guild",
-            "scrapbook": "Scrapbook",
-            "deeds": "Deeds & Titles",
-            "resources": "Resources",
             "activity": "Activity",
-            "arena_manager": "Arena Manager",
             "other": "Other"
         },
         "image": "Image",
@@ -3667,7 +2471,6 @@
         "height": "Height",
         "fit": "Fit",
         "fill": "Fill",
-        "fixed": "Fixed",
         "appearance": "Appearance",
         "look": "Look",
         "page": "Page",
