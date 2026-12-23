@@ -59,8 +59,8 @@
         <SFTableCell>
           <SFNumber v-model="levels[index]" :required="index === 0" :min="index === 0 ? 1 : 0" :max="25000" :step="1" />
         </SFTableCell>
-        <SFTableCell :class="outputClasses">
-          <button type="button" class="cursor-pointer" @click="applyNextLevel(index)">{{ results.rows[index].levelNext }}</button>
+        <SFTableCell>
+          <SFButton block :disabled="results.rows[index].levelNext === levels[index]" @click="applyNextLevel(index)">{{ results.rows[index].levelNext }}</SFButton>
         </SFTableCell>
         <SFTableCell :class="outputClasses">{{ results.rows[index].cycleDuration }}</SFTableCell>
         <SFTableCell :class="outputClasses">{{ results.rows[index].cycleMoney }}</SFTableCell>
@@ -74,6 +74,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import SFButton from '@library/SFButton.vue'
 import SFHeading from '@library/SFHeading.vue'
 import SFNumber from '@library/SFNumber.vue'
 import SFSelect from '@library/SFSelect.vue'
