@@ -40,7 +40,7 @@
     <SFTable fixed dense class="mt-3.5">
       <template #header>
         <SFTableRow>
-          <SFTableHeader class="w-[14%]">{{ localize('table.building') }}</SFTableHeader>
+          <SFTableHeader class="w-[18%]">{{ localize('table.building') }}</SFTableHeader>
           <SFTableHeader>{{ localize.global('general.upgrades') }}</SFTableHeader>
           <SFTableHeader class="w-[8%]">{{ localize.global('general.level') }}</SFTableHeader>
           <SFTableHeader class="w-[8%]">{{ localize('table.level_next') }}</SFTableHeader>
@@ -52,7 +52,12 @@
         </SFTableRow>
       </template>
       <SFTableRow v-for="({ name }, index) in BUILDINGS" :key="name">
-        <SFTableCell class="text-sm font-bold" :class="{ 'text-accent': results.suggestedIndex === index }">{{ localize.global(`general.idle_building.${name}`) }}</SFTableCell>
+        <SFTableCell class="text-sm font-bold" :class="{ 'text-accent': results.suggestedIndex === index }">
+          <div class="flex items-center gap-5">
+            <BuildingPicture :image="`/res/idle/${index + 1}.webp`" :upgrade="Number(upgrades[index])" />
+            {{ localize.global(`general.idle_building.${name}`) }}
+          </div>
+        </SFTableCell>
         <SFTableCell>
           <SFSelect v-model="upgrades[index]" :options="upgradeOptions" />
         </SFTableCell>
@@ -91,6 +96,7 @@ import { SELF_PROFILE } from '~/core/profiles'
 import { DatabaseManager } from '~/data/database-manager'
 import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
+import BuildingPicture from '~/pages/idle/BuildingPicture.vue'
 import Page from '~/pages/Page.vue'
 import { BUILDINGS, Building, MULTIPLIERS } from '~/playa/idle'
 
