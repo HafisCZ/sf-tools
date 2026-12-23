@@ -3,6 +3,7 @@
     <ScanSelects v-if="props.options.length > 0" v-model:timestamp="timestamp" v-model:reference="reference" :options="props.options" :disabled="props.scanDisabled" @change="emit('change')" />
     <div class="flex items-center gap-1">
       <slot name="buttons" />
+      <TableButtons :workspace="workspace" :disabled="props.tableDisabled" />
       <TableDropdown :tables="workspace.tables.value" :active="workspace.table.value" :identifier="props.identifier" :disabled="props.tableDisabled" class="w-117" @select="workspace.select" @create="workspace.askCreate" @action="workspace.runAction" />
     </div>
   </div>
@@ -11,6 +12,7 @@
 <script setup lang="ts">
 import { type SelectOption } from '@utils/components'
 import ScanSelects from '~/pages/tables/components/ScanSelects.vue'
+import TableButtons from '~/pages/tables/components/TableButtons.vue'
 import TableDropdown from '~/pages/tables/components/TableDropdown.vue'
 import type { TableWorkspace } from '~/pages/tables/table-workspace'
 
@@ -50,7 +52,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   /**
-   * Buttons in front of the table dropdown
+   * Page's own buttons, in front of the ones of the table
    */
   buttons?: () => unknown
 }>()

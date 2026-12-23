@@ -24,7 +24,6 @@
                 <SFIcon name="box-archive" />
               </SFButton>
             </SFTooltip>
-            <TableButtons :workspace="workspace" />
           </template>
         </TableControls>
       </template>
@@ -55,7 +54,6 @@ import { useSuccessToast } from '@utils/toasts'
 import { copyJson, sum, useSubmit } from '@utils/utils'
 import { DatabaseManager, type GroupHistory } from '~/data/database-manager'
 import EntityHeader from '~/pages/tables/components/EntityHeader.vue'
-import TableButtons from '~/pages/tables/components/TableButtons.vue'
 import TableControls from '~/pages/tables/components/TableControls.vue'
 import TablePanel from '~/pages/tables/components/TablePanel.vue'
 import { getScanSearch } from '~/pages/tables/scans'

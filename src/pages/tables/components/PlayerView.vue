@@ -19,7 +19,6 @@
                 <SFIcon name="box-archive" />
               </SFButton>
             </SFTooltip>
-            <TableButtons :workspace="workspace" :disabled="tab !== 'table'" />
           </template>
         </TableControls>
       </template>
@@ -57,7 +56,6 @@ import PlayerDetailOverview from '~/pages/stats/components/PlayerDetailOverview.
 import PlayerDetailValue from '~/pages/stats/components/PlayerDetailValue.vue'
 import { getPlayerDetailHistory, PLAYER_DETAIL_KEY } from '~/pages/stats/stats'
 import EntityHeader from '~/pages/tables/components/EntityHeader.vue'
-import TableButtons from '~/pages/tables/components/TableButtons.vue'
 import TableControls from '~/pages/tables/components/TableControls.vue'
 import TablePanel from '~/pages/tables/components/TablePanel.vue'
 import { getScanSearch } from '~/pages/tables/scans'

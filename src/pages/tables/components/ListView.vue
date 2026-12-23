@@ -10,8 +10,6 @@
                 <SFIcon :name="toggle.icon" />
               </SFButton>
             </SFTooltip>
-            <span v-if="workspace.table.value && !workspace.editing.value" class="mx-1.5 h-5 w-px bg-line" />
-            <TableButtons :workspace="workspace" :disabled="grid" />
           </div>
         </div>
         <TableControls v-model:timestamp="source.timestamp" v-model:reference="source.reference" :workspace="workspace" :options="timestampOptions" :table-disabled="grid" class="gap-3" @change="load" />
@@ -37,7 +35,6 @@ import FilterInput from '~/pages/stats/components/FilterInput.vue'
 import { createGroupQueryLanguage, createGroupQueryTarget, createPlayerQueryLanguage, createPlayerQueryTarget } from '~/pages/stats/stats'
 import ListGrid from '~/pages/tables/components/ListGrid.vue'
 import ListHeader from '~/pages/tables/components/ListHeader.vue'
-import TableButtons from '~/pages/tables/components/TableButtons.vue'
 import TableControls from '~/pages/tables/components/TableControls.vue'
 import TablePanel from '~/pages/tables/components/TablePanel.vue'
 import { createEntries, getTimestampOptions, type TableSource } from '~/pages/tables/sources'
