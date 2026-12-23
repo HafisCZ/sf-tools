@@ -224,6 +224,10 @@
             "title": "Guild Activity",
             "desc": "See who joined guild fights and Hellevator attacks, day by day"
         },
+        "deeds": {
+            "title": "Deeds",
+            "desc": "See your deeds and their progress"
+        },
         "idle": {
             "title": "Arena Manager",
             "desc": "See how to optimize your Arena Manager progress"
@@ -2158,6 +2162,13 @@
             "attack": "Attack",
             "defense": "Defense"
         }
+    },
+    "deeds": {
+        "sort": {
+            "progress": "Closest to next trophy",
+            "name": "Name"
+        },
+        "completed": "Completed"
     },
     "bestiary": {
         "groups": {

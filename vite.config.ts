@@ -36,6 +36,7 @@ const VITE_PAGES = [
   'hell-raids',
   'portal',
   'guild-activity',
+  'deeds',
   'privacy',
   'terms',
   'tables'

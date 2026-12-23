@@ -174,7 +174,14 @@ export type PlayerDeeds = {
   EquippedTitleHot: boolean
   Shelf: number
   Trophies: { Type: number; Hot: boolean }[]
+  List?: PlayerDeed[]
   Progress?: PlayerDeedsProgress
+}
+
+export type PlayerDeed = {
+  Id: number
+  Unlocked: number
+  Count: number
 }
 
 export type PlayerDeedsProgress = {
@@ -912,19 +919,38 @@ export class PlayerModel {
     }
 
     if (data.deedProgress) {
+      this.Deeds.List = []
       this.Deeds.Progress = {}
 
       for (let i = 0; i < data.deedProgress.length; i += 3) {
         const trophy = data.deedProgress[i]
         const deed = Math.ceil(trophy / 3)
         const tier = (trophy - 1) % 3
+        const unlocked = data.deedProgress[i + 1]
 
         const key = DEED_KEYS[deed]
         if (!key) continue
 
-        let value = this.Deeds.Progress[key] ?? (deed === 17 || deed === 32 || deed === 37 ? data.deedProgress[i + 2] / 100 : data.deedProgress[i + 2])
+        const count = deed === 17 || deed === 32 || deed === 37 ? data.deedProgress[i + 2] / 100 : data.deedProgress[i + 2]
 
-        if (data.deedProgress[i + 1] && tier < 2 && !DEED_FULL_VALUES.includes(deed)) {
+        let entry = this.Deeds.List.find((item) => item.Id === deed)
+        if (!entry) {
+          entry = {
+            Id: deed,
+            Unlocked: 0,
+            Count: count
+          }
+
+          this.Deeds.List.push(entry)
+        }
+
+        if (unlocked) {
+          entry.Unlocked++
+        }
+
+        let value = this.Deeds.Progress[key] ?? count
+
+        if (unlocked && tier < 2 && !DEED_FULL_VALUES.includes(deed)) {
           value += DEED_REQUIREMENTS[deed][tier]
         }
 
