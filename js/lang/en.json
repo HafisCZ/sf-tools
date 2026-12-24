@@ -764,6 +764,7 @@
             "list": "Habitats",
             "next": "Next habitat",
             "show_next": "Show next habitat",
+            "fight_with": "Fight with",
             "remove": "Remove habitat",
             "defeated": "Defeated habitats"
         },
