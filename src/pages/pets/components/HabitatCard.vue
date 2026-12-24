@@ -5,7 +5,7 @@
       <div class="min-w-0 self-end @max-[680px]:order-last @max-[680px]:col-span-2">
         <slot />
       </div>
-      <span class="w-32 pr-4 text-right text-xl leading-8 font-bold whitespace-nowrap tabular-nums transition-opacity @max-[680px]:w-auto" :class="[props.chance ? 'text-white' : 'text-muted', { 'opacity-45': props.outdated }]">
+      <span class="flex h-30 w-32 items-end justify-end self-start pr-4 pb-3 text-xl leading-9.5 font-bold whitespace-nowrap tabular-nums transition-opacity @max-[680px]:w-auto @max-[680px]:items-center @max-[680px]:pb-0" :class="[props.chance ? 'text-white' : 'text-muted', { 'opacity-45': props.outdated }]">
         {{ props.chance === null ? '-' : formatPetChance(props.chance) }}
       </span>
     </div>
