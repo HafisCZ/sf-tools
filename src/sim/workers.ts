@@ -43,9 +43,12 @@ export class WorkerBatch<TResult, TParams extends object = object> {
 
   #resolve: (cancelled: boolean) => void = () => {}
 
-  constructor(type: keyof typeof WORKERS) {
+  #silent: boolean
+
+  constructor(type: keyof typeof WORKERS, options: { silent?: boolean } = {}) {
     this.type = type
     this.workers = []
+    this.#silent = options.silent ?? false
   }
 
   #nextWorker() {
@@ -69,7 +72,11 @@ export class WorkerBatch<TResult, TParams extends object = object> {
 
             callback(data, Date.now() - this.timestamp)
 
-            loader.progress(++this.workersDone / this.workersTotal)
+            this.workersDone++
+
+            if (!this.#silent) {
+              loader.progress(this.workersDone / this.workersTotal)
+            }
 
             this.activeParams.splice(this.activeParams.indexOf(params), 1)
 
@@ -133,12 +140,20 @@ export class WorkerBatch<TResult, TParams extends object = object> {
     this.instanceCondition = instanceCondition
 
     // Show loader
-    loader.start({ progress: true, onCancel: () => this.cancel() })
+    if (!this.#silent) {
+      loader.start({ progress: true, onCancel: () => this.cancel() })
+    }
 
     // Create promise
     return new Promise<number | null>((resolve) => {
       this.#resolve = (cancelled) => {
         const duration = Date.now() - this.timestamp
+
+        if (this.#silent) {
+          resolve(cancelled ? null : duration)
+
+          return
+        }
 
         loader.stop()
 

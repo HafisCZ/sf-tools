@@ -753,20 +753,25 @@
         }
     },
     "pets": {
-        "generate": {
-            "iterations": "Amount of iterations per thread when generating a pet map.",
-            "one": "Generate",
-            "five": "Generate next 5",
-            "ten": "Generate next 10"
+        "tabs": {
+            "habitats": "Habitats",
+            "pets": "Pets"
         },
-        "simulate_dungeons": "Simulate all remaining dungeons",
-        "results": "Results",
-        "details": {
-            "boss": "Habitat boss #{position}"
+        "habitats": {
+            "elements": "Elements",
+            "versus": "vs",
+            "stats": "Stats",
+            "list": "Habitats",
+            "next": "Next habitat",
+            "show_next": "Show next habitat",
+            "remove": "Remove habitat",
+            "defeated": "Defeated habitats"
         },
         "picker": {
+            "change": "Change pet",
             "search": "Search pets",
-            "empty": "No pets found"
+            "empty": "No pets found",
+            "not_found": "Not found"
         },
         "calendar": {
             "collected": "Collected",
@@ -774,50 +779,28 @@
             "locked": "Locked",
             "footer#": "Event times might not be accurate. Please verify within the game."
         },
-        "map": {
-            "gladiator": "Glad",
-            "description": "#{pet}, Level #{level}",
-            "versus": "vs",
-            "legend": {
-                "zero": "0%",
-                "low": "Under 5%",
-                "medium": "5 - 10%",
-                "high": "10 - 25%",
-                "top": "25% and more"
-            }
-        },
         "bulk": {
-            "not_possible": "Not possible",
-            "toast": {
-                "title": "Starting simulation",
-                "matches": "Matches:"
-            }
+            "not_possible": "Not possible"
         },
         "editor": {
-            "type": "Type",
             "pet": "Pet",
-            "habitat": "Habitat",
-            "habitat_boss": "Habitat boss",
+            "pets_at_100": "Pets at 100",
             "attribute": "Attribute",
             "defense": "Defense",
             "skip": "Skip Chance",
             "crit": "Critical Chance",
             "critical_bonus": "Critical",
             "at100": {
-                "title": "At 100 - 149",
-                "placeholder": "Pets at 100 - 149"
+                "title": "At 100 - 149"
             },
             "at150": {
-                "title": "At 150 - 199",
-                "placeholder": "Pets at 150 - 199"
+                "title": "At 150 - 199"
             },
             "at200": {
-                "title": "At 200",
-                "placeholder": "Pets at 200"
+                "title": "At 200"
             },
             "pack": {
-                "title": "Pack",
-                "placeholder": "Pets you caught"
+                "title": "Found pets"
             }
         }
     },

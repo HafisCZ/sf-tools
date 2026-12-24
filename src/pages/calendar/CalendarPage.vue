@@ -44,7 +44,7 @@ import CharacterSynchronization from '~/integration/CharacterSynchronization.vue
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
-import { PetData, type Pet } from '~/playa/pets'
+import { getPetAvailability, PetData, type Pet } from '~/playa/pets'
 
 defineOptions({
   name: 'CalendarPage'
@@ -73,19 +73,16 @@ const synchronization = useGameSynchronization({
 
 const pets = computed(() => {
   const entries = PetData.map((pet, index) => {
-    const [start, end] = pet.next() as [Date, Date]
-
     const owned = ownedPets.value[index]
     const locked = player.value !== null && isLocked(player.value, pet, index)
-    const waitTime = Math.ceil(Math.max(0, start.getTime() - now.value) / 60000) * 60000
+    const availability = getPetAvailability(index, now.value)
 
     return {
       index,
       owned,
       locked,
-      available: start.getTime() <= now.value && now.value <= end.getTime(),
-      waitTime,
-      order: owned ? COLLECTED_ORDER + index : locked ? LOCKED_ORDER + index : waitTime
+      ...availability,
+      order: owned ? COLLECTED_ORDER + index : locked ? LOCKED_ORDER + index : availability.waitTime
     }
   })
 

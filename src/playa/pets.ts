@@ -882,3 +882,12 @@ export const PetData: Pet[] = [
     condition: (player) => player.Pets?.Dungeons?.[4] === 20
   }
 ]
+
+export function getPetAvailability(index: number, now: number) {
+  const [start, end] = PetData[index].next() as [Date, Date]
+
+  return {
+    available: start.getTime() <= now && now <= end.getTime(),
+    waitTime: Math.ceil(Math.max(0, start.getTime() - now) / 60000) * 60000
+  }
+}

@@ -49,12 +49,14 @@ type ClassModel = SimulatorModel & {
   getFireballDamage?(target: SimulatorModel): number
 }
 
-const engine = fetch(engineUrl)
-  .then((response) => response.arrayBuffer())
-  .then((bytes) => WebAssembly.instantiate(bytes, {}))
-  .then(({ instance }) => instance.exports as unknown as Engine)
+let engine: Promise<Engine> | undefined
 
 export function loadEngine() {
+  engine ??= fetch(engineUrl)
+    .then((response) => response.arrayBuffer())
+    .then((bytes) => WebAssembly.instantiate(bytes, {}))
+    .then(({ instance }) => instance.exports as unknown as Engine)
+
   return engine
 }
 

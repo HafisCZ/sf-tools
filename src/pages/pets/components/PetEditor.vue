@@ -1,32 +1,16 @@
 <template>
-  <div class="flex flex-col">
-    <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-3">
-      <div class="grid grid-cols-2 gap-3.5">
-        <SFSelect ref="boss-ref" v-model="boss" :label="localize('editor.habitat')" :options="bossOptions" />
-        <div :inert="isBoss" :class="{ 'opacity-45': isBoss }">
-          <SFNumber ref="level-ref" v-model="level" :label="localize.global('general.level')" placeholder="1 - 200" :required="!isBoss" :min="1" :max="200" :step="1" centered />
-        </div>
-      </div>
+  <div class="rounded-lg bg-surface">
+    <div class="grid grid-cols-3 gap-3.5 p-4">
+      <SFNumber ref="level-ref" v-model="level" :label="localize.global('general.level')" placeholder="1 - 200" required :min="1" :max="200" :step="1" centered />
+      <SFNumber ref="pack-ref" v-model="pack" :label="localize('editor.pack.title')" placeholder="0 - 20" :min="0" :max="20" :step="1" centered />
+      <SFSelect ref="gladiator-ref" v-model="gladiator" :label="localize.global('editor.gladiator')" :options="gladiatorOptions" search />
+      <SFNumber ref="at100-ref" v-model="at100" :label="localize('editor.at100.title')" placeholder="0 - 20" :min="0" :max="20" :step="1" centered />
+      <SFNumber ref="at150-ref" v-model="at150" :label="localize('editor.at150.title')" placeholder="0 - 20" :min="0" :max="20" :step="1" centered />
+      <SFNumber ref="at200-ref" v-model="at200" :label="localize('editor.at200.title')" placeholder="0 - 20" :min="0" :max="20" :step="1" centered />
+    </div>
 
-      <div class="grid grid-cols-3 gap-3.5 border-t border-line pt-3.5" :inert="isBoss" :class="{ 'opacity-45': isBoss }">
-        <SFNumber ref="at100-ref" v-model="at100" :label="localize('editor.at100.title')" :placeholder="localize('editor.at100.placeholder')" :min="0" :max="20" :step="1" centered />
-        <SFNumber ref="at150-ref" v-model="at150" :label="localize('editor.at150.title')" :placeholder="localize('editor.at150.placeholder')" :min="0" :max="20" :step="1" centered />
-        <SFNumber ref="at200-ref" v-model="at200" :label="localize('editor.at200.title')" :placeholder="localize('editor.at200.placeholder')" :min="0" :max="20" :step="1" centered />
-        <SFNumber ref="pack-ref" v-model="pack" :label="localize('editor.pack.title')" :placeholder="localize('editor.pack.placeholder')" :min="0" :max="20" :step="1" centered />
-        <SFSelect ref="gladiator-ref" v-model="gladiator" :label="localize.global('editor.gladiator')" :options="gladiatorOptions" search />
-      </div>
-
-      <div v-show="props.model" class="grid grid-cols-3 gap-3.5 border-t border-line pt-3.5">
-        <SFInput :model-value="stats.class" :label="localize.global('general.class')" readonly class="text-center" />
-        <SFInput :model-value="stats.health" :label="localize.global('general.health')" readonly class="text-center" />
-        <SFInput :model-value="stats.attribute" :label="localize('editor.attribute')" readonly class="text-center" />
-        <SFInput :model-value="stats.defense" :label="localize('editor.defense')" readonly class="text-center" />
-        <SFInput :model-value="stats.luck" :label="localize.global('general.attribute5')" readonly class="text-center" />
-        <SFInput :model-value="stats.skip" :label="localize('editor.skip')" readonly class="text-center" />
-        <SFInput :model-value="stats.chance" :label="localize('editor.crit')" readonly class="text-center" />
-        <SFInput :model-value="stats.damage" :label="localize.global('general.damage')" readonly class="text-center" />
-        <SFInput :model-value="stats.critical" :label="localize('editor.critical_bonus')" readonly class="text-center" />
-      </div>
+    <div v-show="props.model" class="grid grid-cols-3 gap-3.5 border-t border-line p-4">
+      <SFInput v-for="stat in stats" :key="stat.label" :model-value="stat.value" :label="stat.label" readonly class="bg-transparent! text-center text-white/75!" />
     </div>
   </div>
 </template>
@@ -37,12 +21,12 @@ import SFInput from '@library/SFInput.vue'
 import SFNumber from '@library/SFNumber.vue'
 import SFSelect from '@library/SFSelect.vue'
 import { useEditDetection } from '@utils/edits'
-import { formatSpacedNumber } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { sequence } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
 import { CONFIG, type SimulatorModel } from '~/sim/workers/base'
 import { type SimulatorPet } from '~/sim/workers/pets'
+import { formatPetStats, getPetName, type PetPick } from '../pets'
 
 defineOptions({
   name: 'PetEditor'
@@ -50,9 +34,9 @@ defineOptions({
 
 const props = defineProps<{
   /**
-   * Habitat and pet picked for this side
+   * Element and pet picked for this side
    */
-  pet: Pick<SimulatorPet, 'Type' | 'Pet'>
+  pet: PetPick
   /**
    * Simulator model whose stats are shown
    */
@@ -80,7 +64,6 @@ defineExpose({
 
 const localize = useLocalize('pets')
 
-const boss = ref(0)
 const level = ref<number | null>(null)
 const at100 = ref<number | null>(null)
 const at150 = ref<number | null>(null)
@@ -89,85 +72,47 @@ const pack = ref<number | null>(null)
 const gladiator = ref(0)
 
 const { markFilled } = useEditDetection(
-  () => [boss.value, level.value, at100.value, at150.value, at200.value, pack.value, gladiator.value],
+  () => [level.value, at100.value, at150.value, at200.value, pack.value, gladiator.value],
   () => emit('change')
 )
 
-const isBoss = computed(() => boss.value === 1)
-
-const isHabitatValid = useComponentValidation(useTemplateRef('boss-ref'))
-
-const isPetValid = useComponentValidation(useTemplateRef('level-ref'), useTemplateRef('at100-ref'), useTemplateRef('at150-ref'), useTemplateRef('at200-ref'), useTemplateRef('pack-ref'), useTemplateRef('gladiator-ref'))
-
-const isValid = computed(() => isHabitatValid.value && (isBoss.value || isPetValid.value))
-
-const bossOptions = computed(() => [
-  { value: 0, label: localize.global('general.no') },
-  { value: 1, label: localize.global('general.yes') }
-])
+const isValid = useComponentValidation(useTemplateRef('level-ref'), useTemplateRef('at100-ref'), useTemplateRef('at150-ref'), useTemplateRef('at200-ref'), useTemplateRef('pack-ref'), useTemplateRef('gladiator-ref'))
 
 const gladiatorOptions = computed(() => [{ value: 0, label: localize.global('general.none') }, ...sequence(15, 1).map((value) => ({ value, label: `${value} (${100 * value * CONFIG.General.CritGladiatorBonus}%)` }))])
 
-const UNKNOWN_STATS = {
-  class: '?',
-  health: '?',
-  attribute: '?',
-  defense: '?',
-  luck: '?',
-  skip: '?',
-  damage: '?',
-  chance: '?',
-  critical: '?'
-}
-
-// The stats panel uses v-show, a v-model input that mounts and changes in one render keeps its first value
 const stats = computed(() => {
-  const model = props.model
+  const values = props.model ? formatPetStats(props.model, props.fightStats ? 'all' : 'basic') : null
 
-  if (!model) return UNKNOWN_STATS
-
-  const data = props.fightStats ? model.Data : null
-  const defense = model.Config.Attribute === 'Strength' ? 'Intelligence' : 'Strength'
-
-  return {
-    class: localize.global(`general.class${model.Player.Class}`),
-    health: formatSpacedNumber(model.TotalHealth),
-    attribute: formatSpacedNumber(model.Player[model.Config.Attribute].Total),
-    defense: formatSpacedNumber(model.Player[defense].Total),
-    luck: formatSpacedNumber(model.Player.Luck.Total),
-    skip: data ? formatChance(data.SkipChance) : '?',
-    damage: data ? formatSpacedNumber(data.Weapon1.Min) : '?',
-    chance: data ? formatChance(data.CriticalChance) : '?',
-    critical: data ? `${Math.round(100 * data.CriticalMultiplier)}%` : '?'
-  }
+  return [
+    { label: localize.global('general.class'), value: values?.class ?? '-' },
+    { label: localize.global('general.health'), value: values?.health ?? '-' },
+    { label: localize('editor.attribute'), value: values?.attribute ?? '-' },
+    { label: localize('editor.defense'), value: values?.defense ?? '-' },
+    { label: localize.global('general.attribute5'), value: values?.luck ?? '-' },
+    { label: localize('editor.skip'), value: values?.skip ?? '-' },
+    { label: localize('editor.crit'), value: values?.chance ?? '-' },
+    { label: localize.global('general.damage'), value: values?.damage ?? '-' },
+    { label: localize('editor.critical_bonus'), value: values?.critical ?? '-' }
+  ]
 })
-
-function getMonsterId(petType: number, index: number) {
-  return 800 + 20 * petType + index
-}
-
-function formatChance(value: number) {
-  return value > 0 ? `${(100 * value).toFixed(2)}%` : localize.global('general.none')
-}
 
 function read(): SimulatorPet {
   return {
     Type: props.pet.Type,
     Pet: props.pet.Pet,
-    Boss: boss.value,
+    Boss: 0,
     Level: level.value ?? 0,
     At100: at100.value ?? 0,
     At150: at150.value ?? 0,
     At200: at200.value ?? 0,
     Pack: pack.value ?? 0,
     Gladiator: gladiator.value,
-    Name: localize.global(`monsters.${getMonsterId(props.pet.Type, props.pet.Pet)}`)
+    Name: getPetName(props.pet)
   }
 }
 
 function fill(data: SimulatorPet | null) {
-  boss.value = data?.Boss ?? 0
-  level.value = data?.Level || (data?.Boss ? 0 : null)
+  level.value = data?.Level || null
   at100.value = data?.At100 ?? null
   at150.value = data?.At150 ?? null
   at200.value = data?.At200 ?? null
