@@ -29,7 +29,7 @@
             @activate="hoveredHabitat = row.habitat"
             @remove="removeHabitat"
           >
-            <HabitatChange ref="change-refs" v-model="plan.changes[row.step]" :type="type" :levels="savedLevels" :values="getValues(type, row.step + 1)" />
+            <HabitatChange ref="change-refs" v-model="plan.changes[row.step]" :type="type" :habitat="row.habitat" :levels="savedLevels" :values="getValues(type, row.step + 1)" />
           </HabitatCard>
           <button v-if="plan.next + plan.changes.length < 20" type="button" class="flex h-9.5 cursor-pointer items-center justify-center gap-2 rounded-md bg-surface text-white/75 transition outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent" @click="addHabitat">
             {{ localize('habitats.show_next') }}
@@ -55,7 +55,7 @@ import { type PetMatch, usePetSimulator } from '~/sim/pets'
 import { type SimulatorRun } from '~/sim/types'
 import { CONFIG } from '~/sim/workers/base'
 import { PetModel, type SimulatorPet } from '~/sim/workers/pets'
-import { applyPetChanges, createHabitat, dropReachedValues, formatPetStats, getHabitatPets, getPetName, getStrongestPet, type HabitatStatus, type PetChange, type PetStatsText } from '../pets'
+import { applyPetChanges, createHabitat, dropReachedValues, formatPetStats, getHabitatPets, getPetName, getStrongestPet, getUnlockedPetCount, type HabitatStatus, type PetChange, type PetStatsText } from '../pets'
 import ElementStrip from './ElementStrip.vue'
 import HabitatCard from './HabitatCard.vue'
 import HabitatChange from './HabitatChange.vue'
@@ -268,6 +268,13 @@ function getStats() {
 function pickNextHabitat(habitat: number) {
   plan.value.next = habitat
   plan.value.changes = plan.value.changes.slice(0, 1)
+
+  const change = plan.value.changes[0]
+
+  if (change.pet >= getUnlockedPetCount(habitat)) {
+    change.pet = 0
+    change.level = null
+  }
 }
 
 function addHabitat() {

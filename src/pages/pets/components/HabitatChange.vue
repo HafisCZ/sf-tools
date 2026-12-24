@@ -3,7 +3,7 @@
     <SFHeading level="5" class="col-span-full">{{ localize('habitats.fight_with') }}</SFHeading>
     <div class="flex min-w-0 flex-col gap-1.5 @max-[680px]:col-span-2">
       <span class="font-bold text-white">{{ localize('editor.pet') }}</span>
-      <PetSelector :model-value="{ Type: props.type, Pet: change.pet }" :element="props.type" :levels="props.levels" size="sm" @update:model-value="pickPet" />
+      <PetSelector :model-value="{ Type: props.type, Pet: change.pet }" :element="props.type" :levels="props.levels" :unlocked="getUnlockedPetCount(props.habitat)" size="sm" @update:model-value="pickPet" />
     </div>
     <SFNumber
       v-for="field in fields"
@@ -29,7 +29,7 @@ import SFHeading from '@library/SFHeading.vue'
 import SFNumber from '@library/SFNumber.vue'
 import { useLocalize } from '@utils/localization'
 import { useComponentValidation } from '@utils/validations'
-import { type PetChange, type PetPick, type PetValues } from '../pets'
+import { getUnlockedPetCount, type PetChange, type PetPick, type PetValues } from '../pets'
 import PetSelector from './PetSelector.vue'
 
 defineOptions({
@@ -41,6 +41,7 @@ const props = defineProps<{
    * Element of the offered pets
    */
   type: number
+  habitat: number
   /**
    * Level of every pet of the element shown in the pet selector
    */

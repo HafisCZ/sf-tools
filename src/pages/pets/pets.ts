@@ -90,6 +90,10 @@ export function getHabitatPets(player: PlayerModel, type: number): SimulatorPet[
   return levels.map((level, index) => ({ ...values, Pet: index, Level: level }))
 }
 
+export function getUnlockedPetCount(defeatedHabitats: number) {
+  return Math.max(3, defeatedHabitats)
+}
+
 export function getStrongestPet(pets: SimulatorPet[]) {
   const found = pets.filter((pet) => pet.Level > 0)
 

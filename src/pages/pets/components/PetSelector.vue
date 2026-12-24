@@ -21,8 +21,9 @@
             type="button"
             role="menuitem"
             :data-selected="isPicked(entry) || undefined"
-            class="flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-md px-0.5 py-1.5 text-xs outline-none"
-            :class="isPicked(entry) ? 'bg-tint-strong ring-1 ring-accent ring-inset' : 'bg-surface hover:bg-surface-hover focus-visible:bg-surface-hover'"
+            :disabled="props.unlocked !== undefined && entry.Pet >= props.unlocked"
+            class="flex min-w-0 flex-col items-center justify-center rounded-md px-0.5 py-1.5 text-xs outline-none enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            :class="isPicked(entry) ? 'bg-tint-strong ring-1 ring-accent ring-inset' : 'bg-surface enabled:hover:bg-surface-hover focus-visible:bg-surface-hover'"
             @click="select(entry)"
           >
             <img :src="getPetImageUrl(entry)" alt="" class="size-13 object-contain" :class="{ 'opacity-40 grayscale': props.levels && !props.levels[entry.Pet] }" />
@@ -60,6 +61,7 @@ const props = defineProps<{
    * Level of every pet of the element shown under its name, 0 shows the pet as not found
    */
   levels?: number[]
+  unlocked?: number
   /**
    * `sm` looks like an input and `lg` like a separate card
    */
