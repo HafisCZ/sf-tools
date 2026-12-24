@@ -37,6 +37,13 @@
             <template #label><SFPing color="green" /> {{ localize('gold.rune') }}</template>
           </SFNumber>
 
+          <SFSelect v-model="goldEvent" :label="localize('gold.event')" :options="yesNoOptions" />
+          <div class="hidden md:block" />
+          <div class="hidden md:block" />
+          <div class="hidden md:block" />
+          <div class="hidden md:block" />
+          <div class="hidden md:block" />
+
           <SFInput :model-value="gold.reward" :label="localize('gold.reward')" readonly />
           <SFInput :model-value="gold.guard" readonly>
             <template #label><SFPing color="blue" /> {{ localize('gold.guard_hr') }}</template>
@@ -84,9 +91,9 @@
 
           <SFInput :model-value="gold.bar3" :label="localize('gold.calendar_3')" readonly />
           <SFInput :model-value="gold.witchPotion" :label="localize('gold.pot_w')" readonly />
-          <div class="hidden md:block" />
-          <div class="hidden md:block" />
-          <div class="hidden md:block" />
+          <SFInput :model-value="gold.dailyTasks" :label="localize('gold.daily_tasks')" readonly />
+          <SFInput :model-value="gold.eventTasksLarge" :label="localize('gold.event_tasks_large')" readonly />
+          <SFInput :model-value="gold.eventTasksSmall" :label="localize('gold.event_tasks_small')" readonly />
           <SFInput :model-value="gold.lifePotion" readonly>
             <template #label><SFPing color="green" /> {{ localize('gold.pot_pm') }}</template>
           </SFInput>
@@ -95,10 +102,13 @@
           <SFInput :model-value="gold.reroll" :label="localize('gold.reroll')" readonly />
           <SFInput :model-value="gold.towerEnemy" :label="localize('gold.tower_reward')" readonly />
           <SFInput :model-value="gold.twisterEnemy" :label="localize('gold.twister_reward')" readonly />
-          <div class="hidden md:block" />
+          <SFInput :model-value="gold.eventTasksChristmas" :label="localize('gold.event_tasks_christmas')" readonly />
           <SFInput :model-value="gold.lifePotionGold" readonly>
             <template #label><SFPing color="green" /> {{ localize('gold.pot_pg') }}</template>
           </SFInput>
+
+          <SFInput :model-value="gold.arenaScroll" :label="localize('gold.arena_scroll')" readonly />
+          <SFInput :model-value="gold.petFood" :label="localize('gold.pet_food')" readonly />
         </div>
       </div>
 
@@ -112,7 +122,7 @@
           <SFNumber v-model="experienceAcademy" :min="1" :max="20" :step="1">
             <template #label><SFPing color="accent" /> {{ localize.global('general.buildings.fortress6') }}</template>
           </SFNumber>
-          <div class="hidden md:block" />
+          <SFSelect v-model="experienceEvent" :label="localize('experience.event')" :options="yesNoOptions" />
           <div class="hidden md:block" />
           <div class="hidden md:block" />
 
@@ -127,7 +137,7 @@
           <SFInput :model-value="experience.arena" :label="localize('experience.arena')" readonly />
           <SFInput :model-value="experience.dungeon" :label="localize('experience.dungeon')" readonly />
 
-          <div class="hidden md:block" />
+          <SFInput :model-value="experience.guildFight" :label="localize('experience.guild_fight')" readonly />
           <div class="hidden md:block" />
           <SFInput :model-value="experience.time" readonly>
             <template #label><SFPing color="accent" /> {{ localize('experience.academy_time') }}</template>
@@ -148,12 +158,67 @@
       </div>
 
       <div class="rounded-md border border-line bg-surface p-3.5">
+        <SFHeading level="5" class="mb-3.5">{{ localize('rewards.title') }}</SFHeading>
+        <div class="grid grid-cols-2 gap-3.5 md:grid-cols-4">
+          <SFNumber v-model="rewardLevel" :min="1" :max="999" :step="1">
+            <template #label><SFPing color="green" /> {{ localize.global('general.level') }}</template>
+          </SFNumber>
+          <SFNumber v-model="rewardFortress" :min="1" :max="20" :step="1">
+            <template #label><SFPing color="blue" /> {{ localize.global('general.buildings.fortress1') }}</template>
+          </SFNumber>
+          <SFNumber v-model="rewardExtractor" :min="1" :max="15" :step="1">
+            <template #label><SFPing color="red" /> {{ localize.global('general.buildings.underworld4') }}</template>
+          </SFNumber>
+          <div class="hidden md:block" />
+
+          <SFSelect v-model="rewardFortressEvent" :options="yesNoOptions">
+            <template #label><SFPing color="blue" /> {{ localize('rewards.event_fortress') }}</template>
+          </SFSelect>
+          <SFSelect v-model="rewardForgeEvent" :options="yesNoOptions">
+            <template #label><SFPing color="green" /> {{ localize('rewards.event_forge') }}</template>
+          </SFSelect>
+          <div class="hidden md:block" />
+          <div class="hidden md:block" />
+
+          <template v-for="dice in diceRewards" :key="dice.count">
+            <SFInput :model-value="dice.wood" readonly>
+              <template #label><SFPing color="blue" /> {{ localize('rewards.dice_wood', { count: dice.count }) }}</template>
+            </SFInput>
+            <SFInput :model-value="dice.stone" readonly>
+              <template #label><SFPing color="blue" /> {{ localize('rewards.dice_stone', { count: dice.count }) }}</template>
+            </SFInput>
+            <SFInput :model-value="dice.arcane" readonly>
+              <template #label><SFPing color="green" /> {{ localize('rewards.dice_arcane', { count: dice.count }) }}</template>
+            </SFInput>
+            <SFInput :model-value="dice.hourglasses" :label="localize('rewards.dice_glass', { count: dice.count })" readonly />
+          </template>
+
+          <SFInput :model-value="wheelRewards.wood" readonly>
+            <template #label><SFPing color="blue" /> {{ localize('rewards.wheel_wood') }}</template>
+          </SFInput>
+          <SFInput :model-value="wheelRewards.stone" readonly>
+            <template #label><SFPing color="blue" /> {{ localize('rewards.wheel_stone') }}</template>
+          </SFInput>
+          <SFInput :model-value="wheelRewards.arcane" readonly>
+            <template #label><SFPing color="green" /> {{ localize('rewards.wheel_arcane') }}</template>
+          </SFInput>
+          <SFInput :model-value="wheelRewards.souls" readonly>
+            <template #label><SFPing color="red" /> {{ localize('rewards.wheel_souls') }}</template>
+          </SFInput>
+        </div>
+      </div>
+
+      <div class="rounded-md border border-line bg-surface p-3.5">
         <SFHeading level="5" class="mb-3.5">{{ localize('expeditions.title') }}</SFHeading>
         <div class="grid grid-cols-2 gap-3.5 md:grid-cols-7">
           <SFNumber v-model="expeditionLevel" :label="localize.global('general.level')" :min="1" :max="999" :step="1" />
           <SFSelect v-model="expeditionMount" :label="localize('expeditions.mount.title')" :options="mountOptions" />
-          <div class="hidden md:block" />
-          <div class="hidden md:block" />
+          <SFSelect v-model="expeditionExperienceEvent" :options="yesNoOptions">
+            <template #label><SFPing color="green" /> {{ localize('experience.event') }}</template>
+          </SFSelect>
+          <SFSelect v-model="expeditionGoldEvent" :options="yesNoOptions">
+            <template #label><SFPing color="blue" /> {{ localize('gold.event') }}</template>
+          </SFSelect>
           <div class="hidden md:block" />
           <div class="hidden md:block" />
           <div class="hidden md:block" />
@@ -390,10 +455,18 @@ const goldTower = ref<number | null>(null)
 const goldMine = ref<number | null>(null)
 const goldPit = ref<number | null>(null)
 const goldRunes = ref<number | null>(null)
+const goldEvent = ref(0)
 
 const experienceLevel = ref<number | null>(null)
 const experienceHydra = ref<number | null>(null)
 const experienceAcademy = ref<number | null>(null)
+const experienceEvent = ref(0)
+
+const rewardLevel = ref<number | null>(null)
+const rewardFortress = ref<number | null>(null)
+const rewardExtractor = ref<number | null>(null)
+const rewardFortressEvent = ref(0)
+const rewardForgeEvent = ref(0)
 
 const expeditionLevel = ref<number | null>(null)
 const expeditionMount = ref(0)
@@ -406,6 +479,8 @@ const expeditionTower = ref<number | null>(null)
 const expeditionGuildGold = ref<number | null>(null)
 const expeditionGoldRune = ref<number | null>(null)
 const expeditionGoldScroll = ref(0)
+const expeditionExperienceEvent = ref(0)
+const expeditionGoldEvent = ref(0)
 
 const questLevel = ref<number | null>(null)
 const questBook = ref<number | null>(null)
@@ -429,6 +504,7 @@ const gameFields = [
   ...[fortressLevel, quartersLevel],
   ...[goldLevel, goldGuild, goldTower, goldMine, goldPit, goldRunes],
   ...[experienceLevel, experienceHydra, experienceAcademy],
+  ...[rewardLevel, rewardFortress, rewardExtractor],
   ...[expeditionLevel, expeditionMount, expeditionBook, expeditionGuildExperience, expeditionExperienceRune, expeditionExperienceScroll, expeditionTower, expeditionGuildGold, expeditionGoldRune, expeditionGoldScroll],
   ...[questLevel, questBook, questGuildExperience, questExperienceRune, questExperienceScroll, questTower, questGuildGold, questGoldRune, questGoldScroll],
   ...[miscGate, miscTorture]
@@ -465,9 +541,10 @@ const goldTableColumns = computed(() => [localize('gold_table.level'), localize(
 const characterLevel = computed(() => clamp(fortressLevel.value ?? 0, 1, 999))
 const quarters = computed(() => clamp(quartersLevel.value ?? 0, 0, 15))
 
-const goldTouched = useTouched([goldLevel, goldGuild, goldTower, goldMine, goldPit, goldRunes])
-const experienceTouched = useTouched([experienceLevel, experienceHydra, experienceAcademy])
-const expeditionTouched = useTouched([expeditionLevel, expeditionMount, expeditionBook, expeditionGuildExperience, expeditionExperienceRune, expeditionExperienceScroll, expeditionStars, expeditionTower, expeditionGuildGold, expeditionGoldRune, expeditionGoldScroll])
+const goldTouched = useTouched([goldLevel, goldGuild, goldTower, goldMine, goldPit, goldRunes, goldEvent])
+const experienceTouched = useTouched([experienceLevel, experienceHydra, experienceAcademy, experienceEvent])
+const rewardTouched = useTouched([rewardLevel, rewardFortress, rewardExtractor, rewardFortressEvent, rewardForgeEvent])
+const expeditionTouched = useTouched([expeditionLevel, expeditionMount, expeditionBook, expeditionGuildExperience, expeditionExperienceRune, expeditionExperienceScroll, expeditionStars, expeditionTower, expeditionGuildGold, expeditionGoldRune, expeditionGoldScroll, expeditionExperienceEvent, expeditionGoldEvent])
 const questTouched = useTouched([questLevel, questBook, questGuildExperience, questExperienceRune, questExperienceScroll, questTower, questGuildGold, questGoldRune, questGoldScroll])
 const priceAtTouched = useTouched([priceAtAttribute])
 const priceBetweenTouched = useTouched([priceFrom, priceTo])
@@ -480,21 +557,30 @@ const gold = computed(() => {
   const mine = Math.min(clamp(goldMine.value ?? 0, 1, 100), 14)
   const runes = clamp(goldRunes.value ?? 0, 0, 5)
   const pit = clamp(goldPit.value ?? 0, 1, 100)
+  const isEvent = goldEvent.value === 1
+  const diceMultiplier = isEvent ? 5 : 1
+  const task = Calculations.goldTask(level)
 
   const [capacity, hourly, time] = getGoldPitValues(level, pit)
 
   return blankUnless(goldTouched.value, {
     reward: formatValue(Calculations.goldEnvironmentalReward(level)),
-    guard: formatValue(Calculations.goldGuardDuty(level, tower, guild)),
+    guard: formatValue(Calculations.goldGuardDuty(level, tower, guild, isEvent)),
+    dailyTasks: formatValue(16 * task),
+    eventTasksLarge: formatValue(32 * task),
+    eventTasksSmall: formatValue(8 * task),
+    eventTasksChristmas: formatValue(6 * task),
+    petFood: formatValue(Calculations.goldPetFood(level)),
     scroll: formatValue(Calculations.goldWitchScroll(level)),
     witchPotion: formatValue(Calculations.goldWitchPotion(level)),
     reroll: formatValue(Calculations.goldFortressReroll(level)),
     arena: formatValue(Calculations.goldArena(level)),
+    arenaScroll: formatValue(Calculations.goldArena(level, true)),
     towerEnemy: formatValue(Calculations.goldTowerEnemy(level)),
     twisterEnemy: formatValue(Calculations.goldTwisterEnemy(level)),
-    dice1: formatValue(Calculations.goldDice(level, 0)),
-    dice2: formatValue(Calculations.goldDice(level, 1)),
-    dice3: formatValue(Calculations.goldDice(level, 2)),
+    dice1: formatValue(diceMultiplier * Calculations.goldDice(level, 0)),
+    dice2: formatValue(diceMultiplier * Calculations.goldDice(level, 1)),
+    dice3: formatValue(diceMultiplier * Calculations.goldDice(level, 2)),
     gem1: formatValue(Calculations.goldGem(level, mine, 0)),
     gem2: formatValue(Calculations.goldGem(level, mine, 1)),
     gem3: formatValue(Calculations.goldGem(level, mine, 2)),
@@ -518,19 +604,22 @@ const experience = computed(() => {
   const hydra = clamp(experienceHydra.value ?? 0, 0, 20)
   const academy = clamp(experienceAcademy.value ?? 0, 1, 20)
 
+  const multiplier = experienceEvent.value === 1 ? 2 : 1
+
   const [hourly, capacity, time] = getAcademyValues(level, academy)
 
   const calendar3 = Calculations.experienceCalendar(level, 2)
 
   return blankUnless(experienceTouched.value, {
     next: formatSpacedNumber(Calculations.experienceNextLevel(level)),
-    daily: formatSpacedNumber(Calculations.experienceSecretMission(level, hydra)),
-    arena: formatSpacedNumber(Calculations.experienceArena(level)),
+    daily: formatSpacedNumber(multiplier * Calculations.experienceSecretMission(level, hydra)),
+    arena: formatSpacedNumber(multiplier * Calculations.experienceArena(level)),
+    guildFight: formatSpacedNumber(Calculations.experienceGuildFight(level)),
     hourly: formatSpacedNumber(hourly),
     capacity: formatSpacedNumber(capacity),
     time: formatFancyTime(time),
-    wheel1: formatSpacedNumber(Calculations.experienceWheelBook(level)),
-    wheel2: formatSpacedNumber(Calculations.experienceWheelBooks(level)),
+    wheel1: formatSpacedNumber(multiplier * Calculations.experienceWheelBook(level)),
+    wheel2: formatSpacedNumber(multiplier * Calculations.experienceWheelBooks(level)),
     calendar1: formatSpacedNumber(Calculations.experienceCalendar(level, 0)),
     calendar2: formatSpacedNumber(Calculations.experienceCalendar(level, 1)),
     calendar3: formatSpacedNumber(calendar3),
@@ -539,6 +628,43 @@ const experience = computed(() => {
     twister: formatSpacedNumber(Calculations.experienceTwisterEnemy(level))
   })
 })
+
+const wheelValues = computed(() => {
+  const level = clamp(rewardLevel.value ?? 0, 1, 999)
+  const fortress = FORTRESS[clamp(rewardFortress.value ?? 0, 1, 20) - 1]
+  const extractor = EXTRACTOR[clamp(rewardExtractor.value ?? 0, 1, 15) - 1]
+  const fortressMultiplier = rewardFortressEvent.value === 1 ? 2 : 1
+  const forgeMultiplier = rewardForgeEvent.value === 1 ? 2 : 1
+
+  return {
+    wood: fortressMultiplier * Calculations.resourceWheel(fortress[2]),
+    stone: fortressMultiplier * Calculations.resourceWheel(fortress[3]),
+    arcane: forgeMultiplier * Calculations.arcaneWheel(level),
+    // Two hours of the Soul Extractor
+    souls: 2 * extractor[1]
+  }
+})
+
+const wheelRewards = computed(() =>
+  blankUnless(rewardTouched.value, {
+    wood: formatSpacedNumber(wheelValues.value.wood),
+    stone: formatSpacedNumber(wheelValues.value.stone),
+    arcane: formatSpacedNumber(Math.trunc(wheelValues.value.arcane)),
+    souls: formatSpacedNumber(wheelValues.value.souls)
+  })
+)
+
+const diceRewards = computed(() =>
+  [0, 1, 2].map((dices) => ({
+    count: dices + 3,
+    ...blankUnless(rewardTouched.value, {
+      wood: formatSpacedNumber(Calculations.resourceDice(wheelValues.value.wood, dices)),
+      stone: formatSpacedNumber(Calculations.resourceDice(wheelValues.value.stone, dices)),
+      arcane: formatSpacedNumber(Calculations.resourceDice(wheelValues.value.arcane, dices)),
+      hourglasses: String(5 * Math.pow(5, dices))
+    })
+  }))
+)
 
 const expedition = computed(() => {
   const level = clamp(expeditionLevel.value ?? 0, 1, 999)
@@ -551,8 +677,10 @@ const expedition = computed(() => {
   const stars = clamp(expeditionStars.value ?? 0, 0, 3)
   const mount = clamp(expeditionMount.value, 0, 4)
 
-  const experienceValue = Calculations.experienceExpedition(level, book, guildExperience, experienceRune, expeditionExperienceScroll.value === 1, stars, mount)
-  const goldValue = Calculations.goldExpedition(level, tower, guildGold, goldRune, expeditionGoldScroll.value === 1, mount)
+  const experienceMultiplier = expeditionExperienceEvent.value === 1 ? 2 : 1
+
+  const experienceValue = experienceMultiplier * Calculations.experienceExpedition(level, book, guildExperience, experienceRune, expeditionExperienceScroll.value === 1, stars, mount)
+  const goldValue = Calculations.goldExpedition(level, tower, guildGold, goldRune, expeditionGoldScroll.value === 1, mount, expeditionGoldEvent.value === 1)
 
   return blankUnless(expeditionTouched.value, {
     experience: formatSpacedNumber(experienceValue),
@@ -918,6 +1046,8 @@ function readValues(player: PlayerModel) {
     tower: Math.max(0, player.Dungeons.Tower),
     book: Math.min(Math.round(100 * player.BookPercentage), 100),
     mount: Math.min(player.Mount, 4),
+    fortress: player.Fortress.Fortress || null,
+    extractor: player.Underworld?.Extractor || null,
     gemMine: player.Fortress.GemMine || null,
     academy: player.Fortress.Academy || null,
     quarters: player.Fortress.LaborerQuarters,
@@ -948,6 +1078,10 @@ function fillFromPlayer(player: PlayerModel) {
   experienceLevel.value = values.level
   experienceHydra.value = values.hydra
   experienceAcademy.value = values.academy
+
+  rewardLevel.value = values.level
+  rewardFortress.value = values.fortress
+  rewardExtractor.value = values.extractor
 
   expeditionLevel.value = values.level
   expeditionMount.value = values.mount

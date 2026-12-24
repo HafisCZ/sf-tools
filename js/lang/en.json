@@ -1769,7 +1769,27 @@
             "arena": "Arena Max",
             "reroll": "Fortress Reroll",
             "tower_reward": "Tower (Level is enemy level)",
-            "twister_reward": "Twister (Level is enemy level)"
+            "twister_reward": "Twister (Level is enemy level)",
+            "event": "Gold event",
+            "arena_scroll": "Arena Max (Enchantment)",
+            "daily_tasks": "Daily tasks",
+            "event_tasks_large": "Event tasks (Large)",
+            "event_tasks_small": "Event tasks (Small)",
+            "event_tasks_christmas": "Event tasks (Christmas)",
+            "pet_food": "Sold pet fruit"
+        },
+        "rewards": {
+            "title": "Dice and Wheel",
+            "event_fortress": "Fortress event",
+            "event_forge": "Forge event",
+            "dice_wood": "Dice Wood (#{count} of a kind)",
+            "dice_stone": "Dice Stone (#{count} of a kind)",
+            "dice_arcane": "Dice Arcane splinters (#{count} of a kind)",
+            "dice_glass": "Dice Hourglasses (#{count} of a kind)",
+            "wheel_wood": "Wheel Wood",
+            "wheel_stone": "Wheel Stone",
+            "wheel_arcane": "Wheel Arcane splinters",
+            "wheel_souls": "Wheel Souls"
         },
         "experience": {
             "title": "Experience",
@@ -1787,7 +1807,9 @@
             "calendar_1": "Calendar 1 book",
             "calendar_2": "Calendar 2 books",
             "calendar_3": "Calendar 3 books",
-            "habitat": "Habitat Boss"
+            "habitat": "Habitat Boss",
+            "event": "Experience event",
+            "guild_fight": "Guild fight"
         },
         "quests": {
             "title": "Quests (Experimental)",

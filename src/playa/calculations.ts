@@ -93,6 +93,11 @@ export class Calculations {
     return this.experienceBase(level) / 10
   }
 
+  // Returns experience from guild fight
+  static experienceGuildFight(level: number) {
+    return Math.floor((15 * this.experienceNextLevel(level)) / 16 / (level + 5))
+  }
+
   // Returns experience from multiple wheel book
   static experienceWheelBooks(level: number) {
     return Math.trunc(this.experienceBase(level) / Calculations.experienceReducedBase(level))
@@ -248,8 +253,10 @@ export class Calculations {
   }
 
   // Returns maximum gold gained from arena fight
-  static goldArena(level: number) {
-    return level > 95 ? Math.trunc(this.goldTwisterEnemy(level) / this.goldArenaMultiplier(level)) : level
+  static goldArena(level: number, scroll = false) {
+    const base = level > 95 ? this.goldTwisterEnemy(level) / this.goldArenaMultiplier(level) : level
+
+    return Math.trunc(base * (scroll ? 1.2 : 1))
   }
 
   // Returns multiplier for arena gold
@@ -273,8 +280,33 @@ export class Calculations {
   }
 
   // Returns gold from guard duty
-  static goldGuardDuty(level: number, tower: number, guildTreasure: number) {
-    return Math.min(10e6, (this.goldBase(level) / 3) * (1 + clamp(tower, 0, 100) / 100 + clamp(guildTreasure, 0, 200) / 100))
+  static goldGuardDuty(level: number, tower: number, guildTreasure: number, event = false) {
+    return Math.min(10e6, (this.goldBase(level) / 3) * (1 + clamp(tower, 0, 100) / 100 + clamp(guildTreasure, 0, 200) / 100) * (event ? 5 : 1))
+  }
+
+  // Returns base gold that daily and event task rewards are multiples of
+  static goldTask(level: number) {
+    return this.gold(level) / 100
+  }
+
+  // Returns gold for a sold pet fruit
+  static goldPetFood(level: number) {
+    return level >= 632 ? 2e6 : 0
+  }
+
+  // Returns wood or stone from wheel
+  static resourceWheel(storage: number) {
+    return Math.trunc((3 * storage) / 100)
+  }
+
+  // Returns arcane splinters from wheel
+  static arcaneWheel(level: number) {
+    return (32 * level) / 5
+  }
+
+  // Returns resources from dices [0, 1, 2], based on the same reward from wheel
+  static resourceDice(wheel: number, dices: number) {
+    return Math.trunc((2 * wheel * Math.pow(5, clamp(dices, 0, 2))) / 5)
   }
 
   // Returns gold value of a mined gem of sizes [0, 1, 2]
@@ -402,8 +434,8 @@ export class Calculations {
   }
 
   // Returns expedition final gold reward for 25 thirst
-  static goldExpedition(level: number, tower: number, guildTreasure: number, runes: number, scroll: boolean, mount: number) {
-    const base = this.gold(level) / 60.38647
+  static goldExpedition(level: number, tower: number, guildTreasure: number, runes: number, scroll: boolean, mount: number, event = false) {
+    const base = Math.min(1e9, this.gold(level) * (event ? 5 : 1)) / 60.38647
     let goldMultiplier = 1 + clamp(clamp(guildTreasure, 0, 200) / 100 + (clamp(tower, 0, 100) * 2) / 100, 0, 3) + clamp(runes, 0, 50) / 100
     if (scroll) goldMultiplier *= 1.1
 
