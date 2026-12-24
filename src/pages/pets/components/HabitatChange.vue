@@ -1,5 +1,5 @@
 <template>
-  <div class="grid grid-cols-[minmax(0,2.1fr)_repeat(4,minmax(0,1fr))] items-start gap-2.5 py-3 pl-4 @max-[680px]:grid-cols-2 @max-[680px]:px-3.5 @max-[680px]:pb-4">
+  <div class="grid grid-cols-[minmax(0,2.1fr)_repeat(4,minmax(0,1fr))] items-start gap-x-2.5 gap-y-1 py-3 pl-4 @max-[680px]:gap-y-2.5 @max-[680px]:grid-cols-2 @max-[680px]:px-3.5 @max-[680px]:pb-4">
     <SFHeading level="5" class="col-span-full">{{ localize('habitats.fight_with') }}</SFHeading>
     <div class="flex min-w-0 flex-col gap-1.5 @max-[680px]:col-span-2">
       <span class="font-bold text-white">{{ localize('editor.pet') }}</span>
