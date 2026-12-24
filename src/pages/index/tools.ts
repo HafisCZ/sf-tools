@@ -19,7 +19,7 @@ export const TOOLS = [
   { key: 'build_planner', href: 'build-planner.html', group: 'planning', synchronization: true },
   { key: 'dungeon_break', href: 'dungeon-break.html', author: 'Borro', group: 'planning', synchronization: true },
   { key: 'hell_raids', href: 'hell-raids.html', group: 'planning' },
-  { key: 'portal', href: 'portal.html', group: 'simulators', synchronization: true, wip: true },
+  { key: 'portal', href: 'portal.html', group: 'simulators', synchronization: true },
   { key: 'guild_activity', href: 'guild-activity.html', group: 'planning', wip: true },
   { key: 'deeds', href: 'deeds.html', group: 'planning' },
   { key: 'hellevator_rewards', href: 'https://hellevatorrewards.12hp.de/', author: 'ÐonMuErte', icon: '/res/tools/hellevator-rewards.webp', group: 'community' },
