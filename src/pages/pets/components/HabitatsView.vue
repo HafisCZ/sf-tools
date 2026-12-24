@@ -29,7 +29,7 @@
             @activate="hoveredHabitat = row.habitat"
             @remove="removeHabitat"
           >
-            <HabitatChange ref="change-refs" v-model="plan.changes[row.step]" :type="type" :habitat="row.habitat" :levels="savedLevels" :values="getValues(type, row.step + 1)" />
+            <HabitatChange ref="changeRows" v-model="plan.changes[row.step]" :type="type" :habitat="row.habitat" :levels="savedLevels" :values="getValues(type, row.step + 1)" />
           </HabitatCard>
           <button v-if="plan.next + plan.changes.length < 20" type="button" class="flex h-9.5 cursor-pointer items-center justify-center gap-2 rounded-md bg-surface text-white/75 transition outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent" @click="addHabitat">
             {{ localize('habitats.show_next') }}
@@ -103,7 +103,10 @@ useInterval(() => {
   now.value = Date.now()
 }, 60000)
 
-const isValid = useComponentValidation(useTemplateRef('next-ref'), useTemplateRef('change-refs'))
+// Not useTemplateRef, it does not notice rows added later
+const changeRows = ref<{ isValid: boolean }[]>([])
+
+const isValid = useComponentValidation(useTemplateRef('next-ref'), changeRows)
 
 const plan = computed(() => plans.value[type.value])
 

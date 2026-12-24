@@ -16,6 +16,7 @@
       :min="change[field.key] === null ? props.values[field.key] : 0"
       :max="field.max"
       :step="1"
+      validation-trigger="immediate"
       centered
       class="disabled:cursor-not-allowed disabled:opacity-45"
       @update:model-value="change = { ...change, [field.key]: $event }"
@@ -73,12 +74,12 @@ const fields = computed(() => [
   {
     key: 'pack' as const,
     label: localize('editor.pack.title'),
-    max: 20
+    max: getUnlockedPetCount(props.habitat)
   },
   {
     key: 'at100' as const,
     label: localize('editor.pets_at_100'),
-    max: 20
+    max: props.values.pack
   },
   {
     key: 'gladiator' as const,
