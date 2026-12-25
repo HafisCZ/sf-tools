@@ -138,7 +138,7 @@
           <SFInput :model-value="experience.dungeon" :label="localize('experience.dungeon')" readonly />
 
           <SFInput :model-value="experience.guildFight" :label="localize('experience.guild_fight')" readonly />
-          <div class="hidden md:block" />
+          <SFInput :model-value="experience.dailyTasks" :label="localize('experience.daily_tasks')" readonly />
           <SFInput :model-value="experience.time" readonly>
             <template #label><SFPing color="accent" /> {{ localize('experience.academy_time') }}</template>
           </SFInput>
@@ -159,7 +159,7 @@
 
       <div class="rounded-md border border-line bg-surface p-3.5">
         <SFHeading level="5" class="mb-3.5">{{ localize('rewards.title') }}</SFHeading>
-        <div class="grid grid-cols-2 gap-3.5 md:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3.5 md:grid-cols-5">
           <SFNumber v-model="rewardLevel" :min="1" :max="999" :step="1">
             <template #label><SFPing color="green" /> {{ localize.global('general.level') }}</template>
           </SFNumber>
@@ -170,12 +170,16 @@
             <template #label><SFPing color="red" /> {{ localize.global('general.buildings.underworld4') }}</template>
           </SFNumber>
           <div class="hidden md:block" />
+          <div class="hidden md:block" />
 
           <SFSelect v-model="rewardFortressEvent" :options="yesNoOptions">
             <template #label><SFPing color="blue" /> {{ localize('rewards.event_fortress') }}</template>
           </SFSelect>
           <SFSelect v-model="rewardForgeEvent" :options="yesNoOptions">
             <template #label><SFPing color="green" /> {{ localize('rewards.event_forge') }}</template>
+          </SFSelect>
+          <SFSelect v-model="rewardArcaneMagnet" :options="yesNoOptions">
+            <template #label><SFPing color="green" /> {{ localize('rewards.arcane_magnet') }}</template>
           </SFSelect>
           <div class="hidden md:block" />
           <div class="hidden md:block" />
@@ -189,6 +193,9 @@
             </SFInput>
             <SFInput :model-value="dice.arcane" readonly>
               <template #label><SFPing color="green" /> {{ localize('rewards.dice_arcane', { count: dice.count }) }}</template>
+            </SFInput>
+            <SFInput :model-value="dice.souls" readonly>
+              <template #label><SFPing color="red" /> {{ localize('rewards.dice_souls', { count: dice.count }) }}</template>
             </SFInput>
             <SFInput :model-value="dice.hourglasses" :label="localize('rewards.dice_glass', { count: dice.count })" readonly />
           </template>
@@ -467,6 +474,7 @@ const rewardFortress = ref<number | null>(null)
 const rewardExtractor = ref<number | null>(null)
 const rewardFortressEvent = ref(0)
 const rewardForgeEvent = ref(0)
+const rewardArcaneMagnet = ref(0)
 
 const expeditionLevel = ref<number | null>(null)
 const expeditionMount = ref(0)
@@ -543,7 +551,7 @@ const quarters = computed(() => clamp(quartersLevel.value ?? 0, 0, 15))
 
 const goldTouched = useTouched([goldLevel, goldGuild, goldTower, goldMine, goldPit, goldRunes, goldEvent])
 const experienceTouched = useTouched([experienceLevel, experienceHydra, experienceAcademy, experienceEvent])
-const rewardTouched = useTouched([rewardLevel, rewardFortress, rewardExtractor, rewardFortressEvent, rewardForgeEvent])
+const rewardTouched = useTouched([rewardLevel, rewardFortress, rewardExtractor, rewardFortressEvent, rewardForgeEvent, rewardArcaneMagnet])
 const expeditionTouched = useTouched([expeditionLevel, expeditionMount, expeditionBook, expeditionGuildExperience, expeditionExperienceRune, expeditionExperienceScroll, expeditionStars, expeditionTower, expeditionGuildGold, expeditionGoldRune, expeditionGoldScroll, expeditionExperienceEvent, expeditionGoldEvent])
 const questTouched = useTouched([questLevel, questBook, questGuildExperience, questExperienceRune, questExperienceScroll, questTower, questGuildGold, questGoldRune, questGoldScroll])
 const priceAtTouched = useTouched([priceAtAttribute])
@@ -615,6 +623,7 @@ const experience = computed(() => {
     daily: formatSpacedNumber(multiplier * Calculations.experienceSecretMission(level, hydra)),
     arena: formatSpacedNumber(multiplier * Calculations.experienceArena(level)),
     guildFight: formatSpacedNumber(Calculations.experienceGuildFight(level)),
+    dailyTasks: formatSpacedNumber(multiplier * Calculations.experienceDailyTask(level)),
     hourly: formatSpacedNumber(hourly),
     capacity: formatSpacedNumber(capacity),
     time: formatFancyTime(time),
@@ -660,7 +669,8 @@ const diceRewards = computed(() =>
     ...blankUnless(rewardTouched.value, {
       wood: formatSpacedNumber(Calculations.resourceDice(wheelValues.value.wood, dices)),
       stone: formatSpacedNumber(Calculations.resourceDice(wheelValues.value.stone, dices)),
-      arcane: formatSpacedNumber(Calculations.resourceDice(wheelValues.value.arcane, dices)),
+      arcane: formatSpacedNumber(Calculations.resourceDice((rewardArcaneMagnet.value === 1 ? 1.1 : 1) * wheelValues.value.arcane, dices)),
+      souls: formatSpacedNumber(Calculations.soulsDice(wheelValues.value.souls, dices)),
       hourglasses: String(5 * Math.pow(5, dices))
     })
   }))

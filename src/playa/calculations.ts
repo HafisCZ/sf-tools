@@ -88,6 +88,11 @@ export class Calculations {
     return this.experienceBase(level) * (1 + 0.25 * clamp(hydra, 0, 20))
   }
 
+  // Returns experience from daily task reward
+  static experienceDailyTask(level: number) {
+    return Math.trunc(this.experienceBase(level) / 2)
+  }
+
   // Returns experience from arena fight
   static experienceArena(level: number) {
     return this.experienceBase(level) / 10
@@ -307,6 +312,11 @@ export class Calculations {
   // Returns resources from dices [0, 1, 2], based on the same reward from wheel
   static resourceDice(wheel: number, dices: number) {
     return Math.trunc((2 * wheel * Math.pow(5, clamp(dices, 0, 2))) / 5)
+  }
+
+  // Returns souls from dices [0, 1, 2], based on souls from wheel
+  static soulsDice(wheel: number, dices: number) {
+    return Math.trunc((3 * wheel * Math.pow(5, clamp(dices, 0, 2))) / 5)
   }
 
   // Returns gold value of a mined gem of sizes [0, 1, 2]
