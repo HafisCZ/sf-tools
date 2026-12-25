@@ -1,6 +1,6 @@
 <template>
   <header class="fixed inset-x-0 top-0 z-10 flex h-[50px] items-center gap-2 pr-3.5 pl-3.5" :class="props.opaque ? 'bg-surface shadow-lg shadow-black/30' : ''">
-    <a v-if="props.link" :href="withSynchronizationParameter('index.html')" class="rounded-md px-2 py-1 text-xl font-bold text-white transition hover:text-accent">SFTools</a>
+    <a v-if="props.link" :href="withSynchronizationParameter('index.html')" class="rounded-md px-2 py-1 text-xl font-bold text-white transition hover:text-accent" @click="emit('leave', $event)">SFTools</a>
     <span v-else class="px-2 py-1 text-xl font-bold text-white">SFTools</span>
     <nav class="flex items-center gap-1">
       <slot name="nav-left" />
@@ -55,6 +55,13 @@ const props = withDefaults(
     link: true
   }
 )
+
+const emit = defineEmits<{
+  /**
+   * The link to the index page was clicked
+   */
+  leave: [event: MouseEvent]
+}>()
 
 const slots = defineSlots<{
   /**

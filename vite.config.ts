@@ -37,6 +37,7 @@ const VITE_PAGES = [
   'portal',
   'guild-activity',
   'deeds',
+  'tally',
   'privacy',
   'terms',
   'tables'

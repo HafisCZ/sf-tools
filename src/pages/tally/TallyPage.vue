@@ -1,0 +1,177 @@
+<template>
+  <Page width="1280px" @leave="confirmLeave">
+    <div class="flex flex-col gap-3.5">
+      <div class="flex min-h-20 items-center gap-3.5 rounded bg-surface py-3 pr-4 pl-3">
+        <template v-if="shownPlayer">
+          <span class="size-14 shrink-0 overflow-hidden rounded bg-[#0c1a20] bg-[radial-gradient(closest-side,rgb(5_121_160/0.9),rgb(5_121_160/0))]">
+            <CharacterRenderer :data="shownPlayer" />
+          </span>
+          <div class="min-w-0">
+            <div class="truncate text-lg leading-6 font-bold text-white">{{ shownPlayer.Name }}</div>
+            <div class="text-xs leading-5 font-bold text-[#7fc8e0] uppercase">{{ formatWorldName(shownPlayer.Data.prefix) }}</div>
+          </div>
+        </template>
+        <template v-else-if="synchronization.isActive">
+          <span class="flex size-14 shrink-0 items-center justify-center">
+            <SFIcon name="spinner" class="animate-spin text-2xl" />
+          </span>
+          <span class="text-muted">{{ localize.global('dungeons.sync_waiting') }}</span>
+        </template>
+        <span v-else class="pl-1 text-muted">{{ localize('extension_required') }}</span>
+
+        <div class="ml-auto flex shrink-0 items-center gap-4">
+          <div v-if="startedAt" class="text-right">
+            <div role="timer" class="text-lg leading-6 font-bold text-white tabular-nums">{{ formatClock(elapsed) }}</div>
+            <div class="text-xs leading-5 text-muted">{{ period }}</div>
+          </div>
+          <SFButton v-if="isRunning" variant="primary" @click="end">{{ localize('end') }}</SFButton>
+          <SFButton v-else variant="primary" :disabled="!synchronization.player" @click="begin">{{ localize(startedAt ? 'start_again' : 'start') }}</SFButton>
+        </div>
+      </div>
+
+      <div class="grid gap-3.5 xl:grid-cols-2">
+        <ResourceTable :categories="leftCategories" />
+        <ResourceTable :categories="rightCategories" />
+      </div>
+
+      <ChangesTable :changes="changes" />
+    </div>
+  </Page>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, shallowRef } from 'vue'
+import SFButton from '@library/SFButton.vue'
+import SFIcon from '@library/SFIcon.vue'
+import { useSimpleDialog } from '@utils/dialogs'
+import { formatDate, formatWorldName } from '@utils/formatting'
+import { useLocalize } from '@utils/localization'
+import { useGameSynchronization } from '@utils/synchronization'
+import { useInterval } from '@utils/utils'
+import CharacterRenderer from '~/components/CharacterRenderer.vue'
+import { type PlayerModel } from '~/core/models/player'
+import Page from '~/pages/Page.vue'
+import ChangesTable from './ChangesTable.vue'
+import ResourceTable from './ResourceTable.vue'
+import { createFoundItemsCategory, createResourceCategory, createSoldItemsCategory, createTallyChange, getStateSnapshot, readTallyState, type TallyChange, type TallyState } from './tally'
+
+defineOptions({
+  name: 'TallyPage'
+})
+
+const localize = useLocalize('tally')
+
+const trackedPlayer = shallowRef<PlayerModel | null>(null)
+const startState = shallowRef<TallyState | null>(null)
+const currentState = shallowRef<TallyState | null>(null)
+const changes = shallowRef<TallyChange[]>([])
+
+const startedAt = ref<number | null>(null)
+const endedAt = ref<number | null>(null)
+const now = ref(Date.now())
+
+useInterval(() => {
+  now.value = Date.now()
+}, 1000)
+
+const synchronization = useGameSynchronization({
+  snapshot: getStateSnapshot,
+  onChange: updateState
+})
+
+const leftCategories = computed(() => [createResourceCategory('character', startState.value, currentState.value), createResourceCategory('blacksmith', startState.value, currentState.value), createResourceCategory('pets', startState.value, currentState.value)])
+
+const rightCategories = computed(() => [createResourceCategory('fortress', startState.value, currentState.value), createFoundItemsCategory(startState.value, currentState.value), createSoldItemsCategory(startState.value, changes.value)])
+
+const shownPlayer = computed(() => trackedPlayer.value ?? synchronization.player)
+
+const isRunning = computed(() => startedAt.value !== null && endedAt.value === null)
+
+const elapsed = computed(() => (startedAt.value === null ? 0 : Math.max(0, (endedAt.value ?? now.value) - startedAt.value)))
+
+const period = computed(() => {
+  if (startedAt.value === null) return ''
+
+  const start = formatDate(startedAt.value, false)
+
+  return endedAt.value === null ? localize('started', { time: start }) : localize('period', { start, end: formatDate(endedAt.value, false) })
+})
+
+window.addEventListener('beforeunload', function (event) {
+  if (isRunning.value) {
+    event.preventDefault()
+  }
+})
+
+function updateState(player: PlayerModel) {
+  if (endedAt.value !== null) return
+
+  const state = readTallyState(player)
+
+  if (!isRunning.value) {
+    startState.value = state
+    currentState.value = state
+
+    return
+  }
+
+  const previous = currentState.value
+  if (!startState.value || !previous || previous.identifier !== state.identifier) return
+
+  const change = createTallyChange(startState.value, previous, state)
+
+  currentState.value = state
+
+  if (change) {
+    changes.value = [change, ...changes.value]
+  }
+}
+
+function begin() {
+  if (!synchronization.player) return
+
+  const state = readTallyState(synchronization.player)
+
+  trackedPlayer.value = synchronization.player
+  startState.value = state
+  currentState.value = state
+  changes.value = []
+
+  now.value = Date.now()
+  startedAt.value = now.value
+  endedAt.value = null
+}
+
+function end() {
+  endedAt.value = Date.now()
+}
+
+function confirmLeave(event: MouseEvent) {
+  if (!isRunning.value || event.ctrlKey || event.metaKey || event.shiftKey) return
+
+  event.preventDefault()
+
+  const address = (event.currentTarget as HTMLAnchorElement).href
+
+  useSimpleDialog(
+    {
+      title: localize('leave.title'),
+      message: localize('leave.message')
+    },
+    {
+      onAccept: () => {
+        end()
+
+        window.location.href = address
+      }
+    }
+  )
+}
+
+function formatClock(milliseconds: number) {
+  const seconds = Math.trunc(milliseconds / 1000)
+  const minutes = Math.trunc(seconds / 60)
+
+  return [Math.trunc(minutes / 60), String(minutes % 60).padStart(2, '0'), String(seconds % 60).padStart(2, '0')].join(':')
+}
+</script>

@@ -228,6 +228,10 @@
             "title": "Deeds",
             "desc": "See your deeds and their progress"
         },
+        "tally": {
+            "title": "Tally",
+            "desc": "Track what you gain and spend while you play"
+        },
         "idle": {
             "title": "Arena Manager",
             "desc": "See how to optimize your Arena Manager progress"
@@ -2182,6 +2186,52 @@
             "name": "Name"
         },
         "completed": "Completed"
+    },
+    "tally": {
+        "start": "Start",
+        "start_again": "Start again",
+        "end": "End",
+        "started": "Started #{time}",
+        "period": "#{start} to #{end}",
+        "resource": "Resource",
+        "start_amount": "Start",
+        "difference": "Difference",
+        "current_amount": "Current",
+        "time": "Time",
+        "changes": "Changes",
+        "extension_required": "Synchronization with the game is required. Open Tally from the SFTools extension.",
+        "leave": {
+            "title": "Leave Tally?",
+            "message": "The running tally will be lost."
+        },
+        "categories": {
+            "character": "Character",
+            "pets": "Pet food",
+            "blacksmith": "Blacksmith",
+            "fortress": "Fortress and Underworld",
+            "found_items": "Items found",
+            "sold_items": "Found items sold or dismantled"
+        },
+        "resources": {
+            "items": "Items",
+            "gold": "Gold",
+            "mushrooms": "Mushrooms",
+            "lucky_coins": "Lucky coins",
+            "hourglasses": "Hourglasses",
+            "experience": "Experience",
+            "honor": "Honor",
+            "wood": "Wood",
+            "stone": "Stone",
+            "metal": "Metal",
+            "arcane": "Arcane splinters",
+            "souls": "Souls",
+            "shadow_food": "Shadow food",
+            "light_food": "Light food",
+            "earth_food": "Earth food",
+            "fire_food": "Fire food",
+            "water_food": "Water food",
+            "runes": "Arena Manager runes"
+        }
     },
     "bestiary": {
         "groups": {
