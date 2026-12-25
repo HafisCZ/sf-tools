@@ -75,6 +75,7 @@ export type RawPlayer = RawEntry & {
 export type RawGroup = RawEntry & {
   // Read with mixed(), every index the models use holds a number
   save: number[]
+  coa?: string
   rank: number
   knights?: number[]
   names: string[]

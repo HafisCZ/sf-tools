@@ -2,7 +2,7 @@
   <li class="group relative" :role="props.menu ? 'none' : undefined">
     <button type="button" :role="props.menu ? 'menuitem' : undefined" class="flex w-full cursor-pointer items-center gap-2.5 rounded-md p-1.5 text-left outline-none hover:bg-surface-hover focus-visible:bg-surface-hover" @click="emit('select')">
       <span class="relative size-11 shrink-0 overflow-hidden rounded-md bg-[#0c1a20] bg-[radial-gradient(closest-side,rgb(5_121_160/0.9),rgb(5_121_160/0))] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]">
-        <img v-if="props.guild" src="/res/group.png" alt="" class="size-full object-contain p-1" />
+        <CoatOfArmsRenderer v-if="props.guild" :data="(props.entry as GroupModel).Data" />
         <template v-else>
           <CharacterRenderer :data="player" />
           <img :src="getClassImageUrl(player.Class)" alt="" class="absolute bottom-px left-px size-4" />
@@ -32,6 +32,7 @@ import { formatWorldName } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { getClassImageUrl } from '@utils/utils'
 import CharacterRenderer from '~/components/CharacterRenderer.vue'
+import CoatOfArmsRenderer from '~/components/CoatOfArmsRenderer.vue'
 import { type GroupModel } from '~/core/models/group'
 import { type PlayerModel } from '~/core/models/player'
 

@@ -3,7 +3,7 @@
     <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
       <li v-for="entry in visibleItems" :key="entry.current.LinkId" @contextmenu.prevent="openMenu(entry, $event)">
         <CharacterTile v-if="props.type === 'players'" :name="entry.current.Name" :level="entry.current.Level" :character-class="entry.current.Class" :world="formatWorldName(entry.current.Data.prefix)" :portrait="entry.current" hoverable @click="emit('open', entry)" />
-        <GuildTile v-else :name="entry.current.Name" :world="formatWorldName(entry.current.Data.prefix)" @click="emit('open', entry)" />
+        <GuildTile v-else :name="entry.current.Name" :world="formatWorldName(entry.current.Data.prefix)" :coat-of-arms="entry.current.Data" @click="emit('open', entry)" />
         <div class="mt-1 flex justify-between gap-2 px-1 text-xs leading-4 text-muted max-sm:flex-col max-sm:gap-0">
           <span class="truncate">{{ getCaption(entry.current) }}</span>
           <span class="shrink-0 tabular-nums">{{ formatDate(entry.current.Timestamp) }}</span>

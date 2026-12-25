@@ -138,6 +138,7 @@ export class PlayaResponse {
           data.rank = (r.owngrouprank as PlayaResponse).number
           data.knights = (r.owngroupknights as PlayaResponse).numbers(',')
           data.save = r.owngroupsave.mixed() as number[]
+          data.coa = r.owngroupsave.strings()[1]
           data.names = (r.owngroupmember as PlayaResponse).strings(',')
 
           const description = (r.owngroupdescription as PlayaResponse).string
@@ -152,6 +153,7 @@ export class PlayaResponse {
           data.rank = (r.othergrouprank as PlayaResponse).number
           data.knights = undefined
           data.save = (r.othergroup as PlayaResponse).mixed() as number[]
+          data.coa = (r.othergroup as PlayaResponse).strings()[1]
           data.names = (r.othergroupmember as PlayaResponse).strings(',')
 
           const description = (r.othergroupdescription as PlayaResponse).string

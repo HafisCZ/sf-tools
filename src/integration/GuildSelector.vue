@@ -1,7 +1,7 @@
 <template>
   <SelectorScreen :selector="guildSelector" :title="localize('choose_guild')">
     <template #default="{ entry }">
-      <GuildTile :name="entry.Name" :members="entry.MembersTotal" :world="formatWorldName(entry.Data.prefix)" @click="emit('select', entry)" />
+      <GuildTile :name="entry.Name" :members="entry.MembersTotal" :world="formatWorldName(entry.Data.prefix)" :coat-of-arms="entry.Data" @click="emit('select', entry)" />
     </template>
   </SelectorScreen>
 </template>

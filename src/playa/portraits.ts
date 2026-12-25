@@ -148,7 +148,7 @@ function toLayer(folder: string, name: string, box: PortraitBox | null | undefin
 
 const IMAGES = new Map<string, Promise<HTMLImageElement | null>>()
 
-function loadImage(url: string) {
+export function loadImage(url: string) {
   let image = IMAGES.get(url)
 
   if (!image) {

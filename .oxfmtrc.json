@@ -5,7 +5,7 @@
   "trailingComma": "none",
   "useTabs": false,
   "printWidth": 320,
-  "ignorePatterns": ["js/**", "css/**", "res/**", "vendor/**", "endpoint/**", "*.html", "src/playa/portraits.json", "src/core/changelog.ts", "src/sim/data/dungeons.ts"],
+  "ignorePatterns": ["js/**", "css/**", "res/**", "vendor/**", "endpoint/**", "*.html", "src/playa/portraits.json", "src/playa/coats-of-arms.json","src/core/changelog.ts", "src/sim/data/dungeons.ts"],
   "overrides": [
     {
       "files": ["*.css"],

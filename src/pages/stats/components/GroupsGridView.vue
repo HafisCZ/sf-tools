@@ -35,7 +35,6 @@
         v-for="group in visibleItems"
         :key="group.Latest.LinkId"
         v-model:selected="selection[group.Latest.LinkId]"
-        image="/res/group.png"
         :date="formatDate(getDisplayTimestamp(group))"
         :prefix="group.Latest.Prefix"
         :name="group.Latest.Name"
@@ -43,6 +42,9 @@
         :hidden="DatabaseManager.isIdentifierHidden(group.Latest.LinkId)"
         @open="navigation.show('group', { identifier: group.Latest.LinkId })"
       >
+        <template #image>
+          <CoatOfArmsRenderer :data="group.Latest.Data" />
+        </template>
         <span class="flex items-center gap-1">
           <SFIcon name="users" />
           {{ group.Latest.MembersTotal }}
@@ -63,6 +65,7 @@ import { useDialog } from '@utils/dialogs'
 import { formatDate } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { copyJson, unique } from '@utils/utils'
+import CoatOfArmsRenderer from '~/components/CoatOfArmsRenderer.vue'
 import { type PlayerModel } from '~/core/models/player'
 import { ModelUtils } from '~/core/models/utils'
 import { Site } from '~/core/site'

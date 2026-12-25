@@ -3,7 +3,7 @@
     <EntityHeader image="/res/backgrounds/guild.webp" :world="formatWorldName(group.Data.prefix)" :name="group.Name" :percent="percent" :identifier="props.identifier">
       <template #tile>
         <div class="flex size-[84px] shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-[radial-gradient(closest-side,rgb(150_84_40/0.75),rgb(34_16_9/0.92))]">
-          <img src="/res/group.png" alt="" class="size-[68px] object-contain" />
+          <CoatOfArmsRenderer :data="group.Data" />
         </div>
       </template>
       <template #details>
@@ -52,6 +52,7 @@ import { formatSpacedNumber, formatWorldName } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { useSuccessToast } from '@utils/toasts'
 import { copyJson, sum, useSubmit } from '@utils/utils'
+import CoatOfArmsRenderer from '~/components/CoatOfArmsRenderer.vue'
 import { DatabaseManager, type GroupHistory } from '~/data/database-manager'
 import EntityHeader from '~/pages/tables/components/EntityHeader.vue'
 import TableControls from '~/pages/tables/components/TableControls.vue'

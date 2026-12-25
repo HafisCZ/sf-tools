@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Extracts item, portrait, endpoint and monster pictures from the game asset bundles into res/items, res/portraits, res/endpoint and res/monsters
+# Extracts item, portrait, endpoint, monster and coat of arms pictures from the game asset bundles into res/items, res/portraits, res/endpoint, res/monsters and res/coats-of-arms
 # Requires: pip install UnityPy Pillow
 
 import json
@@ -8,6 +8,7 @@ import os
 import re
 
 import PIL.Image
+import PIL.ImageChops
 import UnityPy
 
 STREAMING_ASSETS_PATH = '/mnt/c/Program Files (x86)/Steam/steamapps/common/Shakes & Fidget/shakesandfidget_Data/StreamingAssets'
@@ -52,6 +53,13 @@ ENDPOINT_SPRITES = {'portrait_glow_background': 'tile', 'ovl_portrait_sso_noface
 MONSTER_SIZE = 256
 
 MONSTER_NAME = re.compile(r'^m(\d+)$')
+
+COAT_OF_ARMS_SIZE = 240
+
+COAT_OF_ARMS_FIELDS = {'helm': 'helmSprites', 'supporter': 'supporterSprites', 'shield': 'shieldSprites', 'emblem': 'emblemSprites', 'banner': 'bannerSprites', 'helmet': 'helmetSprites', 'order': 'orderSprites'}
+
+# The shield mask marks the area of the first colour green and the area of the second colour blue
+COAT_OF_ARMS_COLOR_CHANNELS = {'shieldcolor1': 'G', 'shieldcolor2': 'B'}
 
 
 def target_name(name):
@@ -277,11 +285,66 @@ def extract_monsters():
     print(f'{"monsters":20} done')
 
 
+def save_coat_of_arms_part(sprite, image, folder, name):
+    # Shields without this colour have an empty mask
+    if image.getchannel('A').getbbox() is None:
+        return None
+
+    file = os.path.join(folder, f'{name}.webp')
+
+    if not os.path.exists(file):
+        image.save(file, 'WEBP', quality=90)
+
+    return portrait_box(sprite, image, COAT_OF_ARMS_SIZE)
+
+
+def coat_of_arms_mask(image, channel):
+    mask = PIL.Image.new('RGBA', image.size, (255, 255, 255, 0))
+    mask.putalpha(PIL.ImageChops.multiply(image.getchannel(channel), image.getchannel('A')))
+
+    return mask
+
+
+def extract_coats_of_arms():
+    target = os.path.join(ROOT_PATH, 'res', 'coats-of-arms')
+
+    os.makedirs(target, exist_ok=True)
+
+    env = UnityPy.load(os.path.join(STREAMING_ASSETS_PATH, 'coasprites'))
+    sprites = {entry.path_id: entry for entry in env.objects if entry.type.name == 'Sprite'}
+    table = next(entry.read_typetree() for entry in env.objects if entry.type.name == 'MonoBehaviour')
+
+    parts = {}
+
+    for part, field in COAT_OF_ARMS_FIELDS.items():
+        parts[part] = []
+
+        for index, pointer in enumerate(table[field]):
+            sprite = sprites[pointer['m_PathID']].read()
+
+            parts[part].append(save_coat_of_arms_part(sprite, sprite.image.convert('RGBA'), target, f'{part}_{index}'))
+
+    for part, channel in COAT_OF_ARMS_COLOR_CHANNELS.items():
+        parts[part] = []
+
+        for index, pointer in enumerate(table['shieldColorSprites']):
+            sprite = sprites[pointer['m_PathID']].read()
+
+            parts[part].append(save_coat_of_arms_part(sprite, coat_of_arms_mask(sprite.image.convert('RGBA'), channel), target, f'{part}_{index}'))
+
+    with open(os.path.join(ROOT_PATH, 'src', 'playa', 'coats-of-arms.json'), 'w') as file:
+        json.dump({'size': COAT_OF_ARMS_SIZE, 'parts': parts}, file, separators=(',', ':'))
+        file.write('\n')
+
+    print(f'{"coats of arms":20} done')
+
+
 def main():
     extract_items()
     extract_portraits()
     extract_endpoint()
     extract_monsters()
+    extract_coats_of_arms()
 
 
 if __name__ == '__main__':
