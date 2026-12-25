@@ -1736,6 +1736,10 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       const layer = settings[row]
 
       lines.push(layer.borders.columns)
+
+      if (next.section !== shown.section) {
+        lines.push(settings.sections.borders.columns)
+      }
     }
 
     lines.push(next ? settings.table.borders.columns : settings.table.borders.right)

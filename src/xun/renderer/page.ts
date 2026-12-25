@@ -34,6 +34,7 @@ function toPixels(sides: TableSides) {
 }
 
 const SCROLLBAR_PADDING = 12
+const MIN_PAGE_WIDTH = 640
 
 export class PageRenderer extends SignalSource<PageRendererSignals> {
   root: HTMLDivElement
@@ -121,6 +122,7 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
     host.style.position = 'fixed'
     host.style.top = '0'
     host.style.left = '-100000px'
+    host.style.width = '100000px'
 
     document.body.append(host)
 
@@ -298,6 +300,7 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
     style.gridTemplateRows = [...strip, ...rows].join(' ')
     style.gap = `${page.rowGap}px ${page.columnGap}px`
     style.padding = toPixels(page.padding)
+    style.minWidth = this.#editing || page.boxes.length > 0 ? `min(100%, ${MIN_PAGE_WIDTH}px)` : ''
     style.background = page.background.dynamic ? getCSSBackground(this.tableRenderer.evaluateTable(page.background.expression)) : (page.background.value ?? '')
 
     if (this.#editing) {
