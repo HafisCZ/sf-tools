@@ -1,6 +1,7 @@
 import { getCSSBackground, getCSSColor, invertColor, parseColor } from '@utils/colors'
 import { SignalSource } from '@utils/signals'
 import { clamp, escapeHtml } from '@utils/utils'
+import { getPictureHtml, renderLazyImages } from '~/playa/pictures'
 import { ARG_FORMATTERS } from '~/script/commands'
 import { ExpressionCache, ExpressionScope, type Expression, type SegmentedArray } from '~/script/expression'
 import { ScriptContainer, type ScriptEntity } from '~/script/script'
@@ -330,6 +331,8 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     this.#drawnRowCount = Math.min(ROW_BATCH, this.#shownRowCount)
     this.tableElement.innerHTML = `<tbody>${headings}${this.#renderSummaries('above')}${this.#renderRows(0, this.#drawnRowCount)}</tbody>${below ? `<tfoot>${below}</tfoot>` : ''}`
     this.tableElement.style.fontFamily = this.#table.settings.table.font ?? ''
+
+    void renderLazyImages(this.tableElement)
 
     this.applyStickyRows()
     this.#watchLastRow()
@@ -661,6 +664,8 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
 
     this.tableElement.tBodies[0].insertAdjacentHTML('beforeend', this.#renderRows(this.#drawnRowCount, end))
     this.#drawnRowCount = end
+
+    void renderLazyImages(this.tableElement)
 
     this.#watchLastRow()
     this.emit('render')
@@ -1226,7 +1231,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
     const size = content.fit === 'size' ? [width !== null && `width: ${width}px`, height !== null && `height: ${height}px`, 'object-fit: contain'] : ['position: absolute', 'inset: 0', 'width: 100%', 'height: 100%', `object-fit: ${content.fit}`]
     const style = [...size, 'vertical-align: middle'].filter(Boolean).join('; ')
 
-    return link ? `<img src="${escapeHtml(link)}" alt="" style="${style}">` : ''
+    return link ? getPictureHtml(link, style) : ''
   }
 
   #renderLayout(layout: Grid<TableSlotContent>, layers: TableLayer[], render: (content: TableSlotContent) => RenderedSlot, preview = false) {

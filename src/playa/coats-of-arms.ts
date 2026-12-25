@@ -32,6 +32,8 @@ const DATA = COATS_OF_ARMS as unknown as CoatOfArmsData
 
 export const COAT_OF_ARMS_SIZE = DATA.size
 
+export const COAT_OF_ARMS_NAME_MIN_SIZE = 64
+
 const CODE_LENGTH = 22
 const CODE_PATTERN = /^[0-9A-F]{22}$/
 

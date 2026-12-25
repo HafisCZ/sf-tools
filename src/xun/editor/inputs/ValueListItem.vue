@@ -9,16 +9,18 @@
         <slot>{{ props.label }}</slot>
       </span>
       <span v-if="props.swatch" class="size-3 shrink-0 rounded-xs border border-white/35" :style="{ background: props.swatch }" />
-      <img v-else-if="props.image" :src="props.image" alt="" class="size-5 shrink-0 object-contain" />
+      <img v-else-if="imageUrl" :src="imageUrl" alt="" class="size-5 shrink-0 object-contain" />
       <span v-else-if="props.value" class="max-w-32 shrink-0 truncate text-faint">{{ props.value }}</span>
     </SFButton>
   </li>
 </template>
 
 <script setup lang="ts">
+import { shallowRef, watch } from 'vue'
 import SFButton from '@library/SFButton.vue'
 import SFIcon from '@library/SFIcon.vue'
 import type { IconName } from '@utils/icons'
+import { getPictureUrl } from '~/playa/pictures'
 
 defineOptions({
   name: 'ValueListItem'
@@ -68,4 +70,20 @@ defineSlots<{
    */
   default?(): unknown
 }>()
+
+const imageUrl = shallowRef<string>()
+
+const IMAGE_SIZE = 20
+
+watch(
+  () => props.image,
+  async (image) => {
+    const url = image ? await getPictureUrl(image, IMAGE_SIZE) : undefined
+
+    if (image === props.image) {
+      imageUrl.value = url
+    }
+  },
+  { immediate: true }
+)
 </script>

@@ -4,6 +4,7 @@ import { globalLocalize } from '@utils/localization'
 import { SignalSource } from '@utils/signals'
 import { captureElement } from '@utils/snapshot'
 import { escapeHtml } from '@utils/utils'
+import { renderLazyImages } from '~/playa/pictures'
 import { type TableArray } from '~/script/table'
 import { getPageGridRows } from '~/xun/configuration/page-grid'
 import { getFirstTable, getTables, replaceTableContent } from '~/xun/configuration/structure'
@@ -147,6 +148,7 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
       }
 
       await document.fonts.ready
+      await renderLazyImages(page.root, scale)
       await Promise.all(Array.from(page.root.querySelectorAll('img'), (image) => image.decode().catch(() => undefined)))
 
       return await captureElement(page.root, scale)
@@ -177,6 +179,8 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
 
     this.#stylePage()
     this.#padScrollbars()
+
+    void renderLazyImages(this.root)
 
     const bottom = this.root.getBoundingClientRect().bottom
 

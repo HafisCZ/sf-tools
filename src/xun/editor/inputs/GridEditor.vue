@@ -64,6 +64,7 @@ import { type DropdownItem } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { type Rectangle } from '@utils/position'
 import { cloneData } from '@utils/utils'
+import { renderLazyImages } from '~/playa/pictures'
 import { addSlot, addSpanningSlot, addTrack, mergeSlots, removeSlot, splitSlot } from '~/xun/configuration/grid'
 import type { Grid, GridAxis, GridSide } from '~/xun/configuration/types'
 import InsertButton from '~/xun/editor/InsertButton.vue'
@@ -251,6 +252,8 @@ async function measure() {
 
   const part = partElement.value
   if (!part) return
+
+  void renderLazyImages(part)
 
   const origin = part.getBoundingClientRect()
   const elements = Array.from(part.querySelectorAll<HTMLElement>('[data-slot]'))

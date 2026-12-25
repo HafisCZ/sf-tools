@@ -2,11 +2,13 @@ import { getColorFromGradient, getColorFromGradientObject, getColorFromHSLA, get
 import { formatDate, formatDigitGroups, formatDurationClock, formatNamedNumber } from '@utils/formatting'
 import { globalLocalize } from '@utils/localization'
 import { arrayFromIndexes, clamp, getClassImageUrl, maximum, minimum, sequence, sum, toArray, truncate } from '@utils/utils'
+import { type GroupModel } from '~/core/models/group'
 import { type ItemModel } from '~/core/models/item'
 import { PlayerModel, type PlayerPotion } from '~/core/models/player'
 import { ModelUtils } from '~/core/models/utils'
 import { DatabaseManager } from '~/data/database-manager'
 import { Calculations } from '~/playa/calculations'
+import { getCoatOfArmsPicture, getPortraitPicture } from '~/playa/pictures'
 import { Playa } from '~/playa/servers'
 import { getAverageItemLevel, getMaximumItemLevel } from '~/sim/equipment'
 import { CONFIG } from '~/sim/workers/base'
@@ -54,6 +56,7 @@ export type HeaderFamily = (typeof HEADER_FAMILIES)[number]
 type ExpressionConfigFlags = {
   syntax?: string
   isInternal?: boolean
+  isTablesOnly?: boolean
   noCache?: boolean
   isComputed?: boolean
   isDeprecated?: string
@@ -144,7 +147,7 @@ export class ExpressionConfig {
   all(type: string, meta: string | true = true) {
     const keys: string[] = []
     for (const [name, data] of this.#data.entries()) {
-      if (data.type === type && (meta === true || data.meta === meta) && !data.isInternal) {
+      if (data.type === type && (meta === true || data.meta === meta) && !data.isInternal && !data.isTablesOnly) {
         keys.push(name)
       }
     }
@@ -3753,6 +3756,19 @@ TABLE_EXPRESSION_CONFIG.register(
 TABLE_EXPRESSION_CONFIG.register(
   'header',
   'public',
+  'Portrait',
+  {
+    expr: (p) => getPortraitPicture(p),
+    format: 'image',
+    difference: false,
+    statistics: false
+  },
+  { value: 'image', family: 'character', isTablesOnly: true }
+)
+
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'public',
   'Race',
   {
     expr: (p) => p.Race,
@@ -4865,6 +4881,27 @@ TABLE_EXPRESSION_CONFIG.register(
     statistics: false
   },
   { value: 'text', compat: ['player', 'group'], family: 'guild' }
+)
+
+TABLE_EXPRESSION_CONFIG.register(
+  'header',
+  'group',
+  'Coat of Arms',
+  {
+    expr: (obj) => {
+      const group = fetchPlayerGroupValue(
+        obj,
+        () => obj.Group?.Group,
+        () => obj
+      ) as GroupModel | undefined
+
+      return group?.Data.coa ? getCoatOfArmsPicture(group.Data) : undefined
+    },
+    format: 'image',
+    difference: false,
+    statistics: false
+  },
+  { value: 'image', compat: ['player', 'group'], family: 'guild', isTablesOnly: true }
 )
 
 TABLE_EXPRESSION_CONFIG.register(

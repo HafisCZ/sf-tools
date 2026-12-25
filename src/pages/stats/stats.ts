@@ -318,7 +318,7 @@ export function createScriptSuggestions(scriptType: ScriptType): ExpressionSugge
       .filter((command) => command.type & scriptType && command.metadata.isDeprecated === undefined)
       .map((command) => ({ value: command.syntax.fieldText, label: command.syntax.text, icon: 'code' as const, line: true })),
     ...Array.from(TABLE_EXPRESSION_CONFIG.entries())
-      .filter(([, entry]) => !entry.isInternal)
+      .filter(([, entry]) => !entry.isInternal && !entry.isTablesOnly)
       .map(([name, entry]) => ({ value: entry.syntax.fieldText, label: name, icon: SUGGESTION_ICONS[entry.type] })),
     ...Array.from(Constants.DEFAULT_CONSTANTS_VALUES.keys()).map((name) => ({ value: name, label: name.slice(1), icon: 'at' as const }))
   ]

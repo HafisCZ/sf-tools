@@ -5,7 +5,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue'
-import { COAT_OF_ARMS_SIZE, drawCoatOfArms, getCoatOfArms, loadCoatOfArmsImages, type CoatOfArmsSource } from '~/playa/coats-of-arms'
+import { COAT_OF_ARMS_NAME_MIN_SIZE, COAT_OF_ARMS_SIZE, drawCoatOfArms, getCoatOfArms, loadCoatOfArmsImages, type CoatOfArmsSource } from '~/playa/coats-of-arms'
 
 defineOptions({
   name: 'CoatOfArmsRenderer'
@@ -21,9 +21,6 @@ const props = defineProps<{
 const canvasElement = useTemplateRef<HTMLCanvasElement>('canvas-ref')
 
 const pixelSize = shallowRef(COAT_OF_ARMS_SIZE)
-
-// The name is unreadable on smaller pictures
-const NAME_MIN_SIZE = 64
 
 let drawCount = 0
 
@@ -53,7 +50,7 @@ watch(
     const images = await loadCoatOfArmsImages(value)
 
     if (current === drawCount) {
-      drawCoatOfArms(canvas, value, images, size >= NAME_MIN_SIZE * window.devicePixelRatio)
+      drawCoatOfArms(canvas, value, images, size >= COAT_OF_ARMS_NAME_MIN_SIZE * window.devicePixelRatio)
     }
   },
   { immediate: true, flush: 'post' }
