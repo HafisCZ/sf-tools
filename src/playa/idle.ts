@@ -9,7 +9,9 @@ const MULTIPLIER_BINDING: Record<number, number> = {
   100: 4
 }
 
-const PRICE_TABLE_LEVELS = 25001
+export const MAX_LEVEL = 25000
+
+const PRICE_TABLE_LEVELS = MAX_LEVEL + 1
 
 const PRICE_TABLE = INITIAL_COSTS.map((initialCost) => {
   const prices = MULTIPLIERS.map((): number[] => [])
@@ -66,6 +68,18 @@ export class Building {
     }
 
     return price
+  }
+
+  getAffordableLevel(level: number, money: number) {
+    let target = level
+    let cost = 0
+
+    while (target < MAX_LEVEL && cost + PRICE_TABLE[this.id][0][target] <= money) {
+      cost += PRICE_TABLE[this.id][0][target]
+      target++
+    }
+
+    return target
   }
 
   getCycleDuration(level: number) {

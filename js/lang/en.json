@@ -1930,6 +1930,9 @@
     "idle": {
         "title": "Arena Manager",
         "topbar": {
+            "upgrade": {
+                "max": "Max"
+            },
             "suggest": {
                 "0": "Next 1 + BP",
                 "1": "Only next 1",
@@ -1948,6 +1951,7 @@
             "money_share": "Share",
             "upgrade_money": "Cost",
             "upgrade_estimation": "Estimation",
+            "money_current": "Current money",
             "money_spent": "Spent money",
             "money_1h": "1 Hour",
             "money_8h": "8 Hours",

@@ -6,7 +6,7 @@
     </template>
 
     <div class="grid grid-cols-16 items-center gap-3.5">
-      <SFToggleGroup v-model="upgradeMode" :options="UPGRADE_MODES" class="col-span-5" />
+      <SFToggleGroup v-model="upgradeMode" :options="upgradeModeOptions" class="col-span-5" />
       <SFHeading level="1" class="col-span-6 text-center">{{ localize('title') }}</SFHeading>
       <SFSelect v-model="suggestMode" :options="suggestOptions" class="col-span-3" />
       <SFSelect v-model="numberMode" :options="numberOptions" class="col-span-2" />
@@ -16,6 +16,8 @@
       <template #header>
         <SFTableRow>
           <SFTableHeader>{{ localize('table.runes') }}</SFTableHeader>
+          <SFTableHeader />
+          <SFTableHeader>{{ localize('table.money_current') }}</SFTableHeader>
           <SFTableHeader />
           <SFTableHeader>{{ localize('table.money_spent') }}</SFTableHeader>
           <SFTableHeader>{{ localize('table.money_1h') }}</SFTableHeader>
@@ -29,6 +31,10 @@
           <SFNumber v-model="runes" :placeholder="localize('table.runes')" :min="0" :step="1" />
         </SFTableCell>
         <SFTableCell>{{ results.totals.runes }}</SFTableCell>
+        <SFTableCell>
+          <SFNumber v-model="money" :placeholder="localize('table.money_current')" :min="0" :step="1" />
+        </SFTableCell>
+        <SFTableCell>{{ results.totals.money }}</SFTableCell>
         <SFTableCell>{{ results.totals.spent }}</SFTableCell>
         <SFTableCell>{{ results.totals.hour }}</SFTableCell>
         <SFTableCell>{{ results.totals.eightHours }}</SFTableCell>
@@ -98,19 +104,11 @@ import CharacterSynchronization from '~/integration/CharacterSynchronization.vue
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import BuildingPicture from '~/pages/idle/BuildingPicture.vue'
 import Page from '~/pages/Page.vue'
-import { BUILDINGS, Building, MULTIPLIERS } from '~/playa/idle'
+import { BUILDINGS, Building, MAX_LEVEL, MULTIPLIERS } from '~/playa/idle'
 
 defineOptions({
   name: 'IdlePage'
 })
-
-const UPGRADE_MODES = [
-  { value: '1', label: '1' },
-  { value: '2', label: '10' },
-  { value: '3', label: '25' },
-  { value: '4', label: '100' },
-  { value: '5', label: 'BP' }
-]
 
 const localize = useLocalize('idle')
 
@@ -119,14 +117,42 @@ const suggestMode = ref('0')
 const numberMode = ref('0')
 
 const runes = ref<number | null>(0)
+const money = ref<number | null>(0)
 const levels = ref<(number | null)[]>(BUILDINGS.map((_, index) => (index === 0 ? 1 : 0)))
 const upgrades = ref(BUILDINGS.map(() => '0'))
 
 const synchronization = useGameSynchronization({
   snapshot: (player) => [player.Identifier, readValues(player)],
   onChange: load,
-  fields: () => [runes.value, levels.value, upgrades.value]
+  fields: () => [runes.value, money.value, levels.value, upgrades.value]
 })
+
+const upgradeModeOptions = computed(() => [
+  {
+    value: '1',
+    label: '1'
+  },
+  {
+    value: '2',
+    label: '10'
+  },
+  {
+    value: '3',
+    label: '25'
+  },
+  {
+    value: '4',
+    label: '100'
+  },
+  {
+    value: '5',
+    label: localize('topbar.upgrade.max')
+  },
+  {
+    value: '6',
+    label: 'BP'
+  }
+])
 
 const suggestOptions = computed(() => ['0', '1', '2'].map((value) => ({ value, label: localize(`topbar.suggest.${value}`) })))
 
@@ -135,8 +161,6 @@ const numberOptions = computed(() => ['0', '1'].map((value) => ({ value, label: 
 const upgradeOptions = computed(() => ['0', '1', '2', '3', '4'].map((value) => ({ value, label: localize(`upgrades.${value}`) })))
 
 const outputClasses = computed(() => ({ 'text-accent': upgradeMode.value !== null }))
-
-const MAX_LEVEL = 25000
 
 // One value per second of a day
 const CURVE_LENGTH = 86401
@@ -148,6 +172,7 @@ const results = computed(() => {
   const modeSuggest = Number(suggestMode.value)
   const runeCount = runes.value ?? 0
   const runeMultiplier = Math.trunc(1 + runeCount * 0.05)
+  const currentMoney = money.value ?? 0
 
   let moneySpent = 0
   let productionApproximate = 0
@@ -170,11 +195,26 @@ const results = computed(() => {
       productionCurve[i] += runeMultiplier * boost.money * building.getProductionReduced(level, i, boost.duration)
     }
 
-    const amortization = building.getAmortisation(level, modeUpgrade > 0 && modeUpgrade < 5 ? MULTIPLIERS[modeUpgrade - 1] : 1) / boost.rate
-    const amortizationBreakpoint = building.getBreakpointAmortisation(level) / boost.rate
+    let amortization = Infinity
+    let amortizationBreakpoint = Infinity
+
+    if (modeUpgrade === 5) {
+      const affordableLevel = building.getAffordableLevel(level, currentMoney)
+
+      if (affordableLevel > level) {
+        amortization = building.getAmortisation(level, affordableLevel - level) / boost.rate
+
+        if (affordableLevel >= Building.getBreakpointLevel(Building.getNearestBreakpoint(level) + 1)) {
+          amortizationBreakpoint = building.getBreakpointAmortisation(level) / boost.rate
+        }
+      }
+    } else {
+      amortization = building.getAmortisation(level, modeUpgrade > 0 && modeUpgrade < 5 ? MULTIPLIERS[modeUpgrade - 1] : 1) / boost.rate
+      amortizationBreakpoint = building.getBreakpointAmortisation(level) / boost.rate
+    }
 
     if (modeSuggest === 1) {
-      if (index === 0 || (modeUpgrade < 5 && amortization < amortizationValue)) {
+      if (index === 0 || (modeUpgrade < 6 && amortization < amortizationValue)) {
         amortizationIndex = index
         amortizationValue = amortization
       }
@@ -183,9 +223,9 @@ const results = computed(() => {
         amortizationIndex = index
         amortizationValue = amortizationBreakpoint
       }
-    } else if (index === 0 || (modeUpgrade < 5 && amortization < amortizationValue) || amortizationBreakpoint < amortizationValue) {
+    } else if (index === 0 || (modeUpgrade < 6 && amortization < amortizationValue) || amortizationBreakpoint < amortizationValue) {
       amortizationIndex = index
-      amortizationValue = modeUpgrade < 5 ? Math.min(amortization, amortizationBreakpoint) : amortizationBreakpoint
+      amortizationValue = modeUpgrade < 6 ? Math.min(amortization, amortizationBreakpoint) : amortizationBreakpoint
     }
   })
 
@@ -196,6 +236,8 @@ const results = computed(() => {
     let target = 0
 
     if (modeUpgrade === 5) {
+      target = building.getAffordableLevel(level, currentMoney)
+    } else if (modeUpgrade === 6) {
       target = Math.min(MAX_LEVEL, Building.getBreakpointLevel(Building.getNearestBreakpoint(level) + 1))
     } else if (modeUpgrade > 0) {
       target = Math.min(MAX_LEVEL, level + MULTIPLIERS[modeUpgrade - 1])
@@ -212,15 +254,17 @@ const results = computed(() => {
       cycleMoney = formatNumber(building.getCycleProduction(level) * boost.money * runeMultiplier)
     }
 
+    let upgradeCost = 0
     let upgradeMoney = ''
     let upgradeEstimation = ''
 
     if (level < MAX_LEVEL) {
-      const upgradeCost = building.getUpgradePrice(level, target ? target - level : 1)
+      upgradeCost = building.getUpgradePrice(level, target > level ? target - level : 1)
       upgradeMoney = formatNumber(upgradeCost)
 
-      const estimationPrecise = productionCurve.findIndex((value) => value >= upgradeCost)
-      const estimationApproximate = upgradeCost / productionApproximate
+      const missingMoney = Math.max(0, upgradeCost - currentMoney)
+      const estimationPrecise = productionCurve.findIndex((value) => value >= missingMoney)
+      const estimationApproximate = missingMoney / productionApproximate
 
       if (estimationPrecise !== -1) {
         upgradeEstimation = getFormattedDuration(estimationPrecise)
@@ -236,15 +280,17 @@ const results = computed(() => {
       cycleDuration: getFormattedDuration(boost.duration * building.getCycleDuration(target || level)),
       cycleMoney,
       moneyShare,
+      upgradeCost,
       upgradeMoney,
       upgradeEstimation
     }
   })
 
   return {
-    suggestedIndex: amortizationIndex,
+    suggestedIndex: amortizationValue === Infinity ? -1 : amortizationIndex,
     totals: {
       runes: formatNumber(runeCount),
+      money: formatNumber(currentMoney),
       spent: formatNumber(moneySpent),
       hour: formatNumber(productionCurve[3600]),
       eightHours: formatNumber(productionCurve[28800]),
@@ -292,7 +338,10 @@ function upgradeToModifiers(upgrade: number) {
 }
 
 function applyNextLevel(index: number) {
-  levels.value[index] = results.value.rows[index].levelNext
+  const row = results.value.rows[index]
+
+  money.value = Math.max(0, (money.value ?? 0) - row.upgradeCost)
+  levels.value[index] = row.levelNext
 }
 
 function listIdlePlayers() {
@@ -311,6 +360,7 @@ function readValues(player: PlayerModel) {
 
   return {
     runes: idle?.Runes ?? 0,
+    money: idle?.Money ?? 0,
     levels: BUILDINGS.map((_, index) => idle?.Buildings[index] ?? (index === 0 ? 1 : 0)),
     upgrades: BUILDINGS.map((_, index) => readUpgrade(idle, index))
   }
@@ -320,6 +370,7 @@ function load(player: PlayerModel) {
   const values = readValues(player)
 
   runes.value = values.runes
+  money.value = values.money
   levels.value = values.levels
   upgrades.value = values.upgrades
 }
