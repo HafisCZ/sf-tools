@@ -2,7 +2,7 @@
   <Page width="80vw">
     <template #nav-left>
       <CharacterSynchronization v-if="synchronization.isAvailable" :synchronization="synchronization" :pausable="false" />
-      <StatisticsIntegration v-if="!synchronization.isActive" type="players" :profile="SELF_PROFILE" :scope="listPlayers" @select="loadPlayer" />
+      <StatisticsIntegration v-if="!synchronization.isActive" type="players" :profile="SELF_PROFILE" :scope="() => DatabaseManager.getLatestPlayers(true)" @select="loadPlayer" />
       <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SFTabs v-model="tab" :options="tabOptions" />
     </template>
@@ -175,10 +175,6 @@ function validateLevel(building: number, value: number | null) {
   if (!requirement || (plan.value.levels[requirement.building] ?? 0) >= requirement.level) return null
 
   return validationError(localize('needs', { building: localize.global(config.value.buildings[requirement.building].name), level: requirement.level }))
-}
-
-function listPlayers() {
-  return DatabaseManager.getLatestPlayers(true)
 }
 
 function loadPlayer(player: PlayerModel) {

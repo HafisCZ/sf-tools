@@ -6,7 +6,7 @@
         <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       </template>
       <template v-if="!synchronization.isActive">
-        <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="listPlayers" cheats @select="insertPlayer" />
+        <StatisticsIntegration type="players" :profile="SELF_PROFILE" :scope="() => DatabaseManager.getLatestPlayers(true)" cheats @select="insertPlayer" />
         <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       </template>
       <SFButton variant="ghost" @click="openOptions">
@@ -392,10 +392,6 @@ function selectOpenBoss(value: string) {
 function findBoss(dungeon: string, boss: string) {
   selectDungeon(dungeon)
   selectBoss(boss)
-}
-
-function listPlayers() {
-  return DatabaseManager.getLatestPlayers(true)
 }
 
 function hasClass(value: unknown) {

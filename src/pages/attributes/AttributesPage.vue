@@ -1,10 +1,9 @@
 <template>
   <Page>
     <template #nav-left>
-      <template v-if="synchronization.isAvailable">
-        <CharacterSynchronization :synchronization="synchronization" />
-        <span class="mx-1.5 h-5 w-px bg-tint-strong" />
-      </template>
+      <CharacterSynchronization v-if="synchronization.isAvailable" :synchronization="synchronization" />
+      <StatisticsIntegration v-if="!synchronization.isActive" type="players" :profile="SELF_PROFILE_WITH_GROUP" :scope="() => DatabaseManager.getLatestPlayers(true)" @select="fillFromPlayer" />
+      <span class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SFTabs v-model="tab" :options="tabOptions" />
     </template>
 
@@ -424,7 +423,10 @@ import { useGameSynchronization } from '@utils/synchronization'
 import { copyElement } from '@utils/utils'
 import BuildingTable from './components/BuildingTable.vue'
 import { type PlayerModel } from '~/core/models/player'
+import { SELF_PROFILE_WITH_GROUP } from '~/core/profiles'
+import { DatabaseManager } from '~/data/database-manager'
 import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
+import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
 import { ACADEMY, ARCHERY, BARRACKS, buildTime, EXTRACTOR, FORTRESS, GATE, gemTime, GEMMINE, GEMTIME, GLADIATOR_TRAINER, GOBLIN_PIT, GOLD_PIT, HEART, KEEPER, KNIGHTS, MAGES, QUARRY, QUARTERS, SMITHY, TIME_MACHINE, TORTURE_CHAMBER, TREASURY, TROLL_BLOCK, WALL, WOODCUTTER } from '~/playa/buildings'

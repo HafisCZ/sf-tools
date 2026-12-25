@@ -2,7 +2,7 @@
   <Page>
     <template #nav-left>
       <CharacterSynchronization v-if="synchronization.isAvailable" :synchronization="synchronization" />
-      <StatisticsIntegration v-if="!synchronization.isActive" type="players" :profile="SELF_PROFILE" :scope="listOwnPlayers" cheats @select="insertPlayer" />
+      <StatisticsIntegration v-if="!synchronization.isActive" type="players" :profile="SELF_PROFILE" :scope="() => DatabaseManager.getLatestPlayers(true)" cheats @select="insertPlayer" />
       <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs @log="runLogged" />
     </template>
@@ -228,10 +228,6 @@ function createMessageRow(kind: 'all' | 'none' | 'first' | 'last', count: number
 
 function getElement(enemy: HellevatorEnemy) {
   return enemy.Items.Wpn1.AttributeTypes[2] - RUNE_FIRE_DAMAGE
-}
-
-function listOwnPlayers() {
-  return DatabaseManager.getLatestPlayers(true)
 }
 
 function insertPlayer(entry: PlayerModel, cheats?: Cheats) {

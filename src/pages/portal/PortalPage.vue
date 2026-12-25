@@ -2,7 +2,7 @@
   <Page>
     <template #nav-left>
       <CharacterSynchronization v-if="synchronization.isAvailable" :synchronization="synchronization" />
-      <StatisticsIntegration v-if="!synchronization.isActive" type="players" :profile="SELF_PROFILE" :scope="listOwnPlayers" cheats @select="insertPlayer" />
+      <StatisticsIntegration v-if="!synchronization.isActive" type="players" :profile="SELF_PROFILE" :scope="() => DatabaseManager.getLatestPlayers(true)" cheats @select="insertPlayer" />
       <span v-if="isSimulatorDebug" class="mx-1.5 h-5 w-px bg-tint-strong" />
       <SimulatorDebug logs @log="runLogged" />
     </template>
@@ -266,10 +266,6 @@ function formatChance(chance: number) {
   } else {
     return `${Number((100 * chance).toFixed(1))}%`
   }
-}
-
-function listOwnPlayers() {
-  return DatabaseManager.getLatestPlayers(true)
 }
 
 function insertPlayer(entry: PlayerModel, cheats?: Cheats) {
