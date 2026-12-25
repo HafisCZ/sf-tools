@@ -6,6 +6,7 @@ import { captureElement } from '@utils/snapshot'
 import { escapeHtml } from '@utils/utils'
 import { renderLazyImages } from '~/playa/pictures'
 import { type TableArray } from '~/script/table'
+import { showsImage } from '~/xun/configuration/defaults'
 import { getPageGridRows } from '~/xun/configuration/page-grid'
 import { getFirstTable, getTables, replaceTableContent } from '~/xun/configuration/structure'
 import type { PageGridRow, TableBox, TableConfiguration, TableItem, TableSides, TableVertical } from '~/xun/configuration/types'
@@ -378,7 +379,7 @@ export class PageRenderer extends SignalSource<PageRendererSignals> {
   #getBoxHtml(box: TableBox) {
     const html = this.tableRenderer.renderBoxContent(box)
 
-    if (box.kind === 'image') {
+    if (showsImage(box)) {
       const shown = html || (this.#editing ? `<span style="display: inline-flex; opacity: 0.4">${getIcon('image')}</span>` : '')
 
       return `<div style="min-height: 0; line-height: 0">${shown}</div>`

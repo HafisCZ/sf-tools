@@ -82,6 +82,16 @@ export function showsValue(content: TableSlotContent) {
   return content.kind === 'value' || (content.kind === 'text' && content.text.dynamic)
 }
 
+export function showsImage(content: TableSlotContent, columnValue?: BlockExpression) {
+  if (content.kind === 'image') return true
+  if (!showsValue(content) || content.format.dynamic) return false
+  if (content.format.value !== null) return content.format.value === 'image'
+
+  const expression = content.kind === 'text' ? content.text.expression : columnValue
+
+  return !!expression && getHeaderMapping(expression)?.format === 'image'
+}
+
 function createPart(kind: TableSlotKind = 'value'): TablePart {
   return {
     layout: createGrid(createSlotContent(kind)),

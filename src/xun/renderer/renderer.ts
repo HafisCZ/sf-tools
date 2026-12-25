@@ -7,7 +7,7 @@ import { ExpressionCache, ExpressionScope, type Expression, type SegmentedArray 
 import { ScriptContainer, type ScriptEntity } from '~/script/script'
 import { CellGenerator, type TableArray, type TableEntry } from '~/script/table'
 import { getNodeLabel, isBlock } from '~/xun/configuration/blocks'
-import { createDynamicValue, getDefaultWidth, getHeaderMapping, showsValue } from '~/xun/configuration/defaults'
+import { createDynamicValue, getDefaultWidth, getHeaderMapping, showsImage, showsValue } from '~/xun/configuration/defaults'
 import { getVariableKey } from '~/xun/configuration/definitions/variables'
 import { compileBlockExpression, createBlock, createBlockExpression, createLiteral, isRowIndex } from '~/xun/configuration/block-expression'
 import { getTrackTemplate } from '~/xun/configuration/grid'
@@ -120,6 +120,7 @@ type EvaluatedCell = {
 
 type RenderedSlot = {
   html: string
+  image: boolean
   scope: EvaluationScope
 }
 
@@ -219,8 +220,8 @@ function compareClicked(a: unknown, b: unknown, order: 1 | 2, flip: boolean) {
   return (order === 1) !== flip ? natural : -natural
 }
 
-function fillsSlot(content: TableSlotContent) {
-  return content.kind === 'image' && content.fit !== 'size'
+function fillsSlot(content: TableSlotContent, image: boolean) {
+  return image && content.fit !== 'size'
 }
 
 function toLine(line: TableLine | null) {
@@ -1102,9 +1103,11 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
 
     const container = this.#getSlotContainer(content, expression)
     const scope = this.#getValueScope(content, cell, container)
+    const image = showsImage(content, expression)
 
     return {
-      html: scope.value == undefined ? '' : this.#formatValue(container, content.change, scope),
+      html: scope.value == undefined ? '' : image ? this.#getImage(content, toLink(scope.value)) : this.#formatValue(container, content.change, scope),
+      image,
       scope
     }
   }
@@ -1112,6 +1115,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
   #renderPlainSlot(content: TableSlotContent, scope: EvaluationScope, name: string): RenderedSlot {
     return {
       html: this.#getSlotContent(content, scope, name),
+      image: showsImage(content),
       scope
     }
   }
@@ -1216,6 +1220,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
 
       const value = this.#evaluate(content.text.expression, scope)
       if (value == undefined) return ''
+      if (showsImage(content)) return this.#getImage(content, toLink(value))
 
       const valueScope = {
         ...scope,
@@ -1225,7 +1230,10 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       return this.#formatValue(this.#getSlotContainer(content, content.text.expression), content.change, valueScope)
     }
 
-    const link = this.#resolveDynamicValue([content.image], scope, toLink)
+    return this.#getImage(content, this.#resolveDynamicValue([content.image], scope, toLink))
+  }
+
+  #getImage(content: TableSlotContent, link: string | undefined) {
     const width = content.width
     const height = content.height ?? (width === null ? 22 : null)
     const size = content.fit === 'size' ? [width !== null && `width: ${width}px`, height !== null && `height: ${height}px`, 'object-fit: contain'] : ['position: absolute', 'inset: 0', 'width: 100%', 'height: 100%', `object-fit: ${content.fit}`]
@@ -1255,11 +1263,11 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
         parts.push('min-width: 12px', 'min-height: 12px')
       }
 
-      if (fillsSlot(slot.content)) {
+      if (fillsSlot(slot.content, rendered.image)) {
         parts.push('position: relative')
       }
 
-      const inner = slot.content.kind === 'image' ? '<div style="line-height: 0">' : '<div>'
+      const inner = rendered.image ? '<div style="line-height: 0">' : '<div>'
 
       return `<div${preview ? ` data-slot="${slot.id}"` : ''} style="${parts.join('; ')}">${inner}${rendered.html}</div></div>`
     })
@@ -1346,7 +1354,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
       const inner = blank || !layout ? '' : grid ? this.#renderLayout(layout, layers, (slot) => this.#renderPlainSlot(slot, scope, name)) : this.#getSlotContent(layout.slots[0].content, scope, name)
       const content = blank ? '' : this.#wrap(column.heading.wrap, inner, width, grid ? 0 : this.#getSidePadding([...own, ...layers]))
 
-      const place = !blank && layout && !grid && fillsSlot(layout.slots[0].content) ? 'position: relative; ' : ''
+      const place = !blank && layout && !grid && fillsSlot(layout.slots[0].content, showsImage(layout.slots[0].content)) ? 'position: relative; ' : ''
 
       html += `<td colspan="${shown.span}"${this.#getSortAttributes(this.#getColumnKey(shown))} style="width: ${width}px; cursor: ${column && this.#editing ? 'grab' : 'pointer'}; ${place}${shown.dimmed ? 'opacity: 0.35; ' : ''}${style} ${borders.join('; ')}">${content}</td>`
     })
@@ -1389,7 +1397,7 @@ export class TableRenderer extends SignalSource<TableRendererSignals> {
         const inner = single ? single.html : layout ? this.#renderLayout(layout, layers, (slot) => this.#renderSlot(slot, shown, cell)) : ''
         const content = shownPart ? this.#wrap(shownPart.wrap, inner, width, grid ? 0 : this.#getSidePadding([...own, ...layers])) : ''
 
-        const place = single && layout && fillsSlot(layout.slots[0].content) ? 'position: relative; ' : ''
+        const place = single && layout && fillsSlot(layout.slots[0].content, single.image) ? 'position: relative; ' : ''
 
         html += `<td style="${shown.span > 1 ? `width: ${width}px; ` : ''}cursor: pointer; ${place}${shown.dimmed ? 'opacity: 0.35; ' : ''}${style} ${borders.join('; ')}">${content}</td>`
       })

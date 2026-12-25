@@ -1,10 +1,11 @@
 <template>
   <div>
     <div class="flex flex-col gap-2.5 px-5 py-3.5">
-      <SlotSettings v-model="slotContent" :scope="TABLE_SCOPE" :editor="props.editor" />
-      <SettingsRow v-if="showsValue(box)" :label="localize('format')">
-        <FormatSelect v-model="format" :scope="TABLE_SCOPE" :editor="props.editor" />
-      </SettingsRow>
+      <SlotSettings v-model="slotContent" :scope="TABLE_SCOPE" :editor="props.editor">
+        <SettingsRow v-if="showsValue(box)" :label="localize('format')">
+          <FormatSelect v-model="format" :scope="TABLE_SCOPE" :editor="props.editor" />
+        </SettingsRow>
+      </SlotSettings>
     </div>
     <SettingsGroup id="box-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
       <TextSettings v-model="style" :parents="[defaults, props.base]" :scope="TABLE_SCOPE" :editor="props.editor" include-alignment>

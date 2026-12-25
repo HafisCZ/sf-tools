@@ -15,22 +15,21 @@
   <SettingsRow v-if="content.kind === 'text' && !isExpression" :label="localize('text')">
     <SFInput v-model="textValue" size="sm" :aria-label="localize('text')" />
   </SettingsRow>
-  <template v-else-if="content.kind === 'image'">
-    <SettingsRow :label="localize('link')">
-      <ValueOrExpression v-model="image" :label="localize('link')" :accepts="['image']" :scope="props.scope" :editor="props.editor">
-        <SFInput v-model="link" size="sm" placeholder="https://" :aria-label="localize('link')" />
-      </ValueOrExpression>
-    </SettingsRow>
-    <SettingsRow :label="localize('image_size')" :changed="content.fit !== 'size' || content.width !== null || content.height !== null" @reset="resetImageSize">
-      <div class="grid auto-cols-fr grid-flow-col gap-2">
-        <SFSelect v-model="imageFit" class="min-w-0" size="sm" :options="fitOptions" :aria-label="localize('image_size')" />
-        <template v-if="content.fit === 'size'">
-          <NumberInput v-model="imageWidth" icon="arrows-left-right" :min="1" :label="localize('image_width')" :placeholder="localize.global('editor.auto')" />
-          <NumberInput v-model="imageHeight" icon="arrows-up-down" :min="1" :label="localize('image_height')" :placeholder="content.width === null ? '22' : localize.global('editor.auto')" />
-        </template>
-      </div>
-    </SettingsRow>
-  </template>
+  <SettingsRow v-else-if="content.kind === 'image'" :label="localize('link')">
+    <ValueOrExpression v-model="image" :label="localize('link')" :accepts="['image']" :scope="props.scope" :editor="props.editor">
+      <SFInput v-model="link" size="sm" placeholder="https://" :aria-label="localize('link')" />
+    </ValueOrExpression>
+  </SettingsRow>
+  <slot />
+  <SettingsRow v-if="showsImage(content, props.valueExpression)" :label="localize('image_size')" :changed="content.fit !== 'size' || content.width !== null || content.height !== null" @reset="resetImageSize">
+    <div class="grid auto-cols-fr grid-flow-col gap-2">
+      <SFSelect v-model="imageFit" class="min-w-0" size="sm" :options="fitOptions" :aria-label="localize('image_size')" />
+      <template v-if="content.fit === 'size'">
+        <NumberInput v-model="imageWidth" icon="arrows-left-right" :min="1" :label="localize('image_width')" :placeholder="localize.global('editor.auto')" />
+        <NumberInput v-model="imageHeight" icon="arrows-up-down" :min="1" :label="localize('image_height')" :placeholder="content.width === null ? '22' : localize.global('editor.auto')" />
+      </template>
+    </div>
+  </SettingsRow>
 </template>
 
 <script setup lang="ts">
@@ -44,6 +43,7 @@ import type { IconName } from '@utils/icons'
 import { useLocalize } from '@utils/localization'
 import { useModelField } from '@utils/vue'
 import { createBlockExpression } from '~/xun/configuration/block-expression'
+import { showsImage } from '~/xun/configuration/defaults'
 import { getCategoryColor } from '~/xun/configuration/definitions/categories'
 import type { BlockExpression, BlockExpressionScope, TableSlotContent, TableSlotKind } from '~/xun/configuration/types'
 import type { TableEditorState } from '~/xun/editor/editor-state'
@@ -75,6 +75,13 @@ const props = defineProps<{
    * The editor the settings are in
    */
   editor: TableEditorState
+}>()
+
+defineSlots<{
+  /**
+   * Settings of the shown value, like its format
+   */
+  default?(): unknown
 }>()
 
 const content = defineModel<TableSlotContent>({ required: true })

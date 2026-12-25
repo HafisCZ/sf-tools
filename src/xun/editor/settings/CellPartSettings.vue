@@ -6,10 +6,11 @@
   <GridEditor v-model="layout" v-model:selected="selected" class="border-t border-line" :preview="preview" :create="createSlotContent" />
   <template v-if="slot">
     <div class="flex flex-col gap-2.5 border-t border-line px-5 py-3.5">
-      <SlotSettings v-model="content" :value-label="ownValue && localize('column_value')" :value-expression="ownValue" :scope="partScope" :editor="props.editor" />
-      <SettingsRow v-if="valueShown" :label="localize('format')">
-        <FormatSelect v-model="format" :column-id="column.id" :scope="slotScope" :editor="props.editor" />
-      </SettingsRow>
+      <SlotSettings v-model="content" :value-label="ownValue && localize('column_value')" :value-expression="ownValue" :scope="partScope" :editor="props.editor">
+        <SettingsRow v-if="valueShown" :label="localize('format')">
+          <FormatSelect v-model="format" :column-id="column.id" :scope="slotScope" :editor="props.editor" />
+        </SettingsRow>
+      </SlotSettings>
     </div>
     <SettingsGroup id="part-appearance" :title="localize('appearance')" :summary="localize(isAppearanceChanged ? 'changed' : 'table_default')" :editor="props.editor">
       <SlotSizeRow v-model="layout" :slot-id="slot.id" />
