@@ -1302,7 +1302,7 @@ export class PlayerModel {
       this.Idle = {
         Sacrifices: data.idle[2],
         Buildings: sliceLength(data.idle, 3, 10),
-        Money: data.idle[73],
+        Money: data.idle[72],
         ReadyRunes: data.idle[75],
         Runes: data.idle[76],
         Upgrades: {
