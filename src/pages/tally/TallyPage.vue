@@ -91,7 +91,9 @@ const synchronization = useGameSynchronization({
   onChange: updateState
 })
 
-const leftCategories = computed(() => hideUnchanged([createResourceCategory('character', startState.value, currentState.value, changes.value), createResourceCategory('blacksmith', startState.value, currentState.value, changes.value), createResourceCategory('pets', startState.value, currentState.value, changes.value)]))
+const LEFT_CATEGORIES = ['character', 'attributes', 'blacksmith', 'pets'] as const
+
+const leftCategories = computed(() => hideUnchanged(LEFT_CATEGORIES.map((key) => createResourceCategory(key, startState.value, currentState.value, changes.value))))
 
 const rightCategories = computed(() => hideUnchanged([createResourceCategory('fortress', startState.value, currentState.value, changes.value), createFoundItemsCategory(startState.value, currentState.value), createSoldItemsCategory(startState.value, changes.value)]))
 

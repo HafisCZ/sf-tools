@@ -2208,6 +2208,7 @@
         },
         "categories": {
             "character": "Character",
+            "attributes": "Attributes",
             "pets": "Pet food",
             "blacksmith": "Blacksmith",
             "fortress": "Fortress and Underworld",

@@ -1,18 +1,21 @@
 import { formatDate, formatSpacedNumber } from '@utils/formatting'
+import { type useLocalize } from '@utils/localization'
 import { compact, sum } from '@utils/utils'
 import { type ItemModel } from '~/core/models/item'
 import { type PlayerModel } from '~/core/models/player'
 
-type ResourceKey = 'gold' | 'mushrooms' | 'lucky_coins' | 'hourglasses' | 'experience' | 'honor' | 'wood' | 'stone' | 'metal' | 'arcane' | 'souls' | 'shadow_food' | 'light_food' | 'earth_food' | 'fire_food' | 'water_food' | 'runes'
+type AttributeKey = 'strength' | 'dexterity' | 'intelligence' | 'constitution' | 'luck'
 
-type ResourceCategoryKey = 'character' | 'pets' | 'blacksmith' | 'fortress'
+type ResourceKey = 'gold' | 'mushrooms' | 'lucky_coins' | 'hourglasses' | 'experience' | 'honor' | AttributeKey | 'wood' | 'stone' | 'metal' | 'arcane' | 'souls' | 'shadow_food' | 'light_food' | 'earth_food' | 'fire_food' | 'water_food' | 'runes'
+
+type ResourceCategoryKey = 'character' | 'attributes' | 'pets' | 'blacksmith' | 'fortress'
 
 export type TallyFilter = 'all' | 'items' | 'epics' | ResourceKey
 
 export type TallyResource = {
   key: ResourceKey
   category?: ResourceCategoryKey
-  image: `/${string}`
+  image?: `/${string}`
   read: (player: PlayerModel) => number | undefined
 }
 
@@ -43,7 +46,7 @@ type ItemsWorth = {
 
 type TallyRow = {
   key: ResourceKey | 'items'
-  image: string
+  image?: string
   start?: number
   current?: number
   earned?: number
@@ -103,6 +106,41 @@ export const RESOURCES: TallyResource[] = [
     image: '/res/player/honor.webp',
     read: function (player) {
       return player.Honor
+    }
+  },
+  {
+    key: 'strength',
+    category: 'attributes',
+    read: function (player) {
+      return player.Strength.Base
+    }
+  },
+  {
+    key: 'dexterity',
+    category: 'attributes',
+    read: function (player) {
+      return player.Dexterity.Base
+    }
+  },
+  {
+    key: 'intelligence',
+    category: 'attributes',
+    read: function (player) {
+      return player.Intelligence.Base
+    }
+  },
+  {
+    key: 'constitution',
+    category: 'attributes',
+    read: function (player) {
+      return player.Constitution.Base
+    }
+  },
+  {
+    key: 'luck',
+    category: 'attributes',
+    read: function (player) {
+      return player.Luck.Base
     }
   },
   {
@@ -193,6 +231,19 @@ export const RESOURCES: TallyResource[] = [
     }
   }
 ]
+
+const ATTRIBUTE_LABELS: Record<AttributeKey, string> = {
+  strength: 'general.attribute1',
+  dexterity: 'general.attribute2',
+  intelligence: 'general.attribute3',
+  constitution: 'general.attribute4',
+  luck: 'general.attribute5'
+}
+
+// Full translation key, the game's own texts already name the attributes
+export function getResourceLabel(key: ResourceKey | 'items') {
+  return key in ATTRIBUTE_LABELS ? ATTRIBUTE_LABELS[key as AttributeKey] : `tally.resources.${key}`
+}
 
 export function readTallyState(player: PlayerModel): TallyState {
   const amounts = {} as Record<ResourceKey, number>
@@ -344,11 +395,11 @@ function getAmount(change: TallyChange, key: ResourceKey) {
   return change.amounts.find((amount) => amount.resource.key === key)?.value ?? 0
 }
 
-export function createTallyCSV(start: TallyState, current: TallyState, changes: TallyChange[], localize: (key: string) => string) {
+export function createTallyCSV(start: TallyState, current: TallyState, changes: TallyChange[], localize: ReturnType<typeof useLocalize>) {
   const amounts = RESOURCES.map((resource) => changes.map((change) => getAmount(change, resource.key)))
 
   const rows = [
-    [localize('time'), ...RESOURCES.map((resource) => localize(`resources.${resource.key}`)), localize('csv.items_gained'), localize('csv.items_lost')],
+    [localize('time'), ...RESOURCES.map((resource) => localize.global(getResourceLabel(resource.key))), localize('csv.items_gained'), localize('csv.items_lost')],
     [localize('start_amount'), ...RESOURCES.map((resource) => start.amounts[resource.key]), '', ''],
     [localize('difference'), ...amounts.map((values) => sum(values)), '', ''],
     [localize('csv.plus'), ...amounts.map((values) => sum(values.filter((value) => value > 0))), '', ''],

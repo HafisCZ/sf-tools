@@ -21,7 +21,8 @@
         <ul class="flex flex-wrap items-center gap-x-5.5 gap-y-1">
           <li v-for="(entry, index) in row.entries" :key="index" :title="entry.name" class="flex items-center gap-1.5 whitespace-nowrap" :class="[entry.value > 0 ? 'text-success' : 'text-danger', { 'opacity-45': !entry.matches }]">
             {{ formatDifference(entry.value) }}
-            <img :src="entry.image" :alt="entry.name" class="size-6.5 object-contain" />
+            <img v-if="entry.image" :src="entry.image" :alt="entry.name" class="size-6.5 object-contain" />
+            <template v-else>{{ entry.name }}</template>
           </li>
         </ul>
       </SFTableCell>
@@ -39,7 +40,7 @@ import SFTableRow from '@library/SFTableRow.vue'
 import { type SelectOption } from '@utils/components'
 import { useLocalize } from '@utils/localization'
 import { type ItemModel } from '~/core/models/item'
-import { formatDifference, formatTime, RESOURCES, type TallyChange, type TallyFilter } from './tally'
+import { formatDifference, formatTime, getResourceLabel, RESOURCES, type TallyChange, type TallyFilter } from './tally'
 
 defineOptions({
   name: 'ChangesTable'
@@ -47,7 +48,7 @@ defineOptions({
 
 type ChangeEntry = {
   name: string
-  image: string
+  image?: string
   value: number
   matches: boolean
 }
@@ -86,7 +87,7 @@ const filterOptions = computed((): SelectOption<TallyFilter>[] => {
     },
     ...changed.map((resource) => ({
       value: resource.key,
-      label: localize(`resources.${resource.key}`),
+      label: localize.global(getResourceLabel(resource.key)),
       image: resource.image
     }))
   ]
@@ -105,7 +106,7 @@ const rows = computed(() =>
 function listEntries(change: TallyChange): ChangeEntry[] {
   return [
     ...change.amounts.map((amount) => ({
-      name: localize(`resources.${amount.resource.key}`),
+      name: localize.global(getResourceLabel(amount.resource.key)),
       image: amount.resource.image,
       value: amount.value,
       matches: filter.value === 'all' || filter.value === amount.resource.key

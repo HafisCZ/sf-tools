@@ -21,12 +21,12 @@
       <SFTableRow v-for="row in category.rows" :key="row.key" :class="{ 'bg-tint-strong': category.hasStart && filter === row.key }">
         <SFTableCell class="max-md:px-2!">
           <button v-if="row.earned || row.spent" type="button" class="flex cursor-pointer items-center gap-2.5 text-left hover:text-white" :aria-pressed="filter === row.key" @click="toggleFilter(row.key)">
-            <img :src="row.image" alt="" class="size-6 object-contain" />
-            <span class="max-md:sr-only">{{ localize(`resources.${row.key}`) }}</span>
+            <img v-if="row.image" :src="row.image" alt="" class="size-6 object-contain" />
+            <span class="whitespace-nowrap" :class="{ 'max-md:sr-only': row.image }">{{ localize.global(getResourceLabel(row.key)) }}</span>
           </button>
           <div v-else class="flex items-center gap-2.5">
-            <img :src="row.image" alt="" class="size-6 object-contain" />
-            <span class="max-md:sr-only">{{ localize(`resources.${row.key}`) }}</span>
+            <img v-if="row.image" :src="row.image" alt="" class="size-6 object-contain" />
+            <span class="whitespace-nowrap" :class="{ 'max-md:sr-only': row.image }">{{ localize.global(getResourceLabel(row.key)) }}</span>
           </div>
         </SFTableCell>
         <SFTableCell align="right" class="whitespace-nowrap text-white max-md:px-1.5! max-md:text-[13px]">{{ category.hasStart ? formatAmount(row.start) : '' }}</SFTableCell>
@@ -50,7 +50,7 @@ import SFTableHeader from '@library/SFTableHeader.vue'
 import SFTableRow from '@library/SFTableRow.vue'
 import { formatSpacedNumber } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
-import { formatDifference, type TallyCategory, type TallyFilter } from './tally'
+import { formatDifference, getResourceLabel, type TallyCategory, type TallyFilter } from './tally'
 
 defineOptions({
   name: 'ResourceTable'
