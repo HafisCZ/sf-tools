@@ -4070,6 +4070,9 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'warrior_guild',
     world: 'class',
+    conditions: {
+      level: 250
+    },
     intl: '300',
     pos: 134,
     companions: false,
@@ -4089,6 +4092,9 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'mage_guild',
     world: 'class',
+    conditions: {
+      level: 255
+    },
     intl: '301',
     pos: 135,
     companions: false,
@@ -4108,6 +4114,9 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'scout_guild',
     world: 'class',
+    conditions: {
+      level: 260
+    },
     intl: '302',
     pos: 136,
     companions: false,
@@ -4127,6 +4136,9 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'necromancer_guild',
     world: 'class',
+    conditions: {
+      level: 265
+    },
     intl: '303',
     pos: 137,
     companions: false,
