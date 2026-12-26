@@ -39,7 +39,7 @@ export type DungeonClassBoss = {
   health: number
   min: number
   max: number
-  armor?: number
+  armor: number
   block?: number
   runes?: DungeonRunes
   reward?: DungeonReward
@@ -237,7 +237,7 @@ export function createBoss(entry: DungeonEntry, player: PlayerModel) {
   const resistances = boss.runes?.res ?? [0, 0, 0]
 
   return {
-    Armor: boss.armor || boss.level * CONFIG.fromID(boss.class).MaximumDamageReduction,
+    Armor: boss.armor,
     Class: boss.class,
     Name: getBossName(entry),
     Level: boss.level,

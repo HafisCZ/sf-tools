@@ -46,7 +46,7 @@
         </div>
       </div>
       <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3.5">
-        <BestiaryEnemyCard v-for="enemy in enemies" :key="enemy.key" :background="enemy.background ?? background" :monster="enemy.monster" :name="enemy.name" :description="enemy.description" :boss="enemy.boss" :armor="enemy.armor" :rewards="enemy.rewards" :experience="enemy.experience" @copy="copyEnemy" />
+        <BestiaryEnemyCard v-for="enemy in enemies" :key="enemy.key" :background="enemy.background ?? background" :monster="enemy.monster" :name="enemy.name" :description="enemy.description" :boss="enemy.boss" :rewards="enemy.rewards" :experience="enemy.experience" @copy="copyEnemy" />
       </div>
     </div>
 
@@ -76,7 +76,6 @@ import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
 import { CLASS_DUNGEONS, createSimulatorBoss, DUNGEON_DATA, getBossName, getDungeonExperience, getDungeonName, REWARD_GOLD, REWARD_ITEM_EPIC, SANDSTORM, TOWER, TWISTER, YOUTUBE, type Dungeon, type DungeonBossReward, type DungeonClassBoss } from '~/sim/data/dungeons'
 import { createPortalBoss, PORTAL_BOSSES } from '~/sim/data/portal'
-import { CONFIG } from '~/sim/workers/base'
 import BestiaryDungeonCard from './components/BestiaryDungeonCard.vue'
 import BestiaryEnemyCard from './components/BestiaryEnemyCard.vue'
 
@@ -270,7 +269,7 @@ const enemies = computed(() => {
   const current = selected.value
   const query = search.value.trim().toLowerCase()
 
-  let list: { key: number; monster: number; name: string; description?: string; boss?: DungeonClassBoss; armor?: number; rewards?: DungeonBossReward[]; experience?: number; background?: string }[] = []
+  let list: { key: number; monster: number; name: string; description?: string; boss?: DungeonClassBoss; rewards?: DungeonBossReward[]; experience?: number; background?: string }[] = []
 
   switch (current?.type) {
     case 'dungeon': {
@@ -280,10 +279,9 @@ const enemies = computed(() => {
         .filter((boss): boss is DungeonClassBoss => boss.id !== undefined)
         .map((boss) => {
           const key = `dungeons.${dungeon.intl}.floors.${boss.pos}`
-          const armor = boss.armor || boss.level * CONFIG.fromID(boss.class).MaximumDamageReduction
           const rewards = boss.rewards ?? (boss.reward ? [{ type: boss.reward }] : undefined)
 
-          return { key: boss.pos, monster: boss.id, name: getBossName({ dungeon, boss }), description: hasTranslation(key) ? localize.global(key) : undefined, boss, armor, rewards, experience: getDungeonExperience({ dungeon, boss }) }
+          return { key: boss.pos, monster: boss.id, name: getBossName({ dungeon, boss }), description: hasTranslation(key) ? localize.global(key) : undefined, boss, rewards, experience: getDungeonExperience({ dungeon, boss }) }
         })
       break
     }
@@ -298,7 +296,7 @@ const enemies = computed(() => {
       })
       break
     case 'portal':
-      list = PORTAL_BOSSES.map((boss) => ({ key: boss.pos, monster: boss.id, name: localize.global(`monsters.${boss.id}`), boss, armor: boss.armor, background: `/res/monsters/backgrounds/portal${Math.ceil(boss.pos / 5)}.webp` }))
+      list = PORTAL_BOSSES.map((boss) => ({ key: boss.pos, monster: boss.id, name: localize.global(`monsters.${boss.id}`), boss, background: `/res/monsters/backgrounds/portal${Math.ceil(boss.pos / 5)}.webp` }))
       break
   }
 

@@ -85,10 +85,6 @@ const props = defineProps<{
    */
   boss?: DungeonClassBoss
   /**
-   * Floor armor, the stored value or the one the sim generates from class and level
-   */
-  armor?: number
-  /**
    * Rewards for beating the enemy, shown with their amount when it has one
    */
   rewards?: DungeonBossReward[]
@@ -149,12 +145,9 @@ const rows = computed(() => {
     { label: localize.global('general.attribute4'), value: formatSpacedNumber(boss.con) },
     { label: localize.global('general.attribute5'), value: formatSpacedNumber(boss.lck) },
     { label: localize.global('general.health'), value: formatSpacedNumber(boss.health) },
-    { label: localize('weapon_range'), value: `${formatSpacedNumber(boss.min)}-${formatSpacedNumber(boss.max)}` }
+    { label: localize('weapon_range'), value: `${formatSpacedNumber(boss.min)}-${formatSpacedNumber(boss.max)}` },
+    { label: localize.global('editor.armor'), value: formatSpacedNumber(boss.armor) }
   ]
-
-  if (props.armor) {
-    list.push({ label: localize.global('general.item3'), value: formatSpacedNumber(props.armor) })
-  }
 
   if (boss.block) {
     list.push({ label: localize.global('general.defense3'), value: `${boss.block}%` })

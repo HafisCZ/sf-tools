@@ -29,7 +29,7 @@ import { getClassImageUrl } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
 import { type AnalyzerPlayer, type FighterEditorData } from '~/pages/analyzer/analyzer'
 import { createBossWeapon, DUNGEON_DATA, getBossName, getDungeonName, type DungeonEntry, type DungeonRunes } from '~/sim/data/dungeons'
-import { CONFIG, RUNE_FIRE_DAMAGE } from '~/sim/workers/base'
+import { RUNE_FIRE_DAMAGE } from '~/sim/workers/base'
 
 defineOptions({
   name: 'AnalyzerAutofillDialog'
@@ -132,7 +132,7 @@ function convert({ boss }: DungeonEntry) {
   }
 
   return {
-    Armor: boss.armor || boss.level * CONFIG.fromID(boss.class).MaximumDamageReduction,
+    Armor: boss.armor,
     Dungeons: { Group: 0 },
     Fortress: { Gladiator: 0 },
     Runes: getBossRunes(boss.runes),
