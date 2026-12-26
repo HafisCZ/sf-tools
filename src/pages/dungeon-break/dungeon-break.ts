@@ -5,12 +5,12 @@ import { ItemModel } from '~/core/models/item'
 import { PlayerModel } from '~/core/models/player'
 import { ModelUtils, type SimulatorData } from '~/core/models/utils'
 import { Calculations } from '~/playa/calculations'
-import { copyDungeonSharedValues, DUNGEON_COMPANION_CLASSES, DUNGEON_DATA, getDungeonExperience, getDungeonName, getDungeonTries, PREVIOUS_DUNGEONS, SANDSTORM, TOWER, TWISTER, YOUTUBE, type Dungeon, type DungeonEntry, type DungeonResult } from '~/sim/data/dungeons'
+import { copyDungeonSharedValues, DUNGEON_COMPANION_CLASSES, DUNGEON_DATA, getDungeon, getDungeonExperience, getDungeonName, getDungeonTries, isDungeonUnlocked, PREVIOUS_DUNGEONS, type Dungeon, type DungeonEntry, type DungeonId, type DungeonProgress, type DungeonResult, type DungeonWorld } from '~/sim/data/dungeons'
 import { preparePlayerData } from '~/sim/debug'
 import { applyEquipmentSwaps, EQUIPMENT_SLOTS, getArmorValue, LIFE_POTION_SIZE, LIFE_POTION_TYPE, type CharacterState, type EquipmentSwaps } from '~/sim/equipment'
 import { ASSASSIN, CONFIG } from '~/sim/workers/base'
 
-export type BreakGroup = 'light' | 'shadow' | 'idols' | 'twister' | 'sandstorm'
+export type BreakGroup = Exclude<DungeonWorld, 'tower' | 'class'>
 
 export type BreakStatus = 'win' | 'blocked' | 'never' | 'none' | 'locked'
 
@@ -52,11 +52,11 @@ export type BreakFight = {
 
 export type BreakOptions = {
   threshold: number
-  excluded: Set<number>
+  excluded: Set<DungeonId>
   cost: MushroomCost
   level: number
   xp: number
-  progress: Map<number, number>
+  progress: DungeonProgress
 }
 
 export type BreakModifiers = {
@@ -73,86 +73,6 @@ export type BreakEquipment = {
 }
 
 export const FIGHTER_NAME_KEYS = ['dungeons.player', 'general.companion1', 'general.companion2', 'general.companion3']
-
-type DungeonUnlock = {
-  level?: number
-  after?: number[]
-  floors?: [id: number, count: number]
-  open?: number
-}
-
-const DUNGEON_UNLOCKS: Record<number, DungeonUnlock> = {
-  1: { level: 10 },
-  2: { level: 20 },
-  3: { level: 30 },
-  4: { level: 40 },
-  5: { level: 50 },
-  6: { level: 70 },
-  7: { level: 80 },
-  8: { level: 95 },
-  9: { level: 110 },
-  10: { after: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
-  11: { after: [10] },
-  12: { after: [11] },
-  22: { level: 210 },
-  23: { level: 240 },
-  13: { after: [12] },
-  24: { level: 280 },
-  16: { level: 200 },
-  17: { floors: [11, 5] },
-  14: { open: 11 },
-  25: { level: 340 },
-  21: { level: 270 },
-  27: { after: [14] },
-  28: { after: [16] },
-  19: { level: 180 },
-  29: { after: [17] },
-  30: { after: [13] },
-  20: { level: 200 },
-  26: { level: 480 },
-  31: { level: 500 },
-  32: { level: 520 },
-  33: { level: 540 },
-  34: { level: 560 },
-  35: { level: 580 },
-  [TOWER]: { level: 125, after: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
-  [TWISTER]: { level: 130, open: TOWER },
-  [YOUTUBE]: { level: 222, open: TOWER },
-  [SANDSTORM]: { level: 500, after: [26] },
-  101: { level: 140, open: TOWER },
-  102: { floors: [101, 5] },
-  103: { floors: [102, 5] },
-  104: { floors: [103, 5] },
-  105: { floors: [104, 5] },
-  106: { floors: [105, 5] },
-  107: { floors: [106, 5] },
-  108: { floors: [107, 5] },
-  109: { floors: [108, 5] },
-  110: { floors: [109, 5] },
-  111: { floors: [110, 5] },
-  112: { floors: [111, 5] },
-  122: { level: 320 },
-  123: { level: 350 },
-  113: { floors: [112, 5] },
-  124: { level: 370 },
-  116: { level: 350 },
-  117: { floors: [112, 5] },
-  114: { floors: [113, 5] },
-  125: { level: 500 },
-  121: { level: 350 },
-  127: { after: [114] },
-  128: { after: [116] },
-  119: { level: 280 },
-  129: { after: [117] },
-  130: { after: [113] },
-  120: { level: 300 },
-  126: { level: 600 },
-  131: { level: 620 },
-  132: { level: 640 },
-  133: { level: 660 },
-  134: { level: 680 },
-  135: { level: 700 }
-}
 
 export function formatExperience(value: number) {
   if (value >= 1e9) return `${(value / 1e9).toFixed(2)} B`
@@ -171,33 +91,31 @@ export function formatChance(chance: number) {
   return chance >= 0.99995 ? '100%' : `${(chance * 100).toFixed(2)}%`
 }
 
-export function getBreakGroup({ id }: Dungeon): BreakGroup {
-  if (id === YOUTUBE) return 'idols'
-  if (id === TWISTER) return 'twister'
-  if (id === SANDSTORM) return 'sandstorm'
-
-  return id < 100 ? 'light' : 'shadow'
-}
-
 export function getFightKey({ dungeon, boss }: DungeonEntry) {
   return `${dungeon.id}:${boss.pos}`
 }
 
-function getUnlockName(id: number) {
-  const name = getDungeonName(DUNGEON_DATA[id])
+function getUnlockName(dungeon: Dungeon) {
+  const name = getDungeonName(dungeon)
 
-  return id > 100 && id < TOWER ? `${globalLocalize('general.dungeon_shadow')} ${name}` : name
+  return dungeon.world === 'shadow' ? `${globalLocalize('general.dungeon_shadow')} ${name}` : name
 }
 
-export function getUnlockText(id: number) {
-  const { level, after = [], floors, open } = DUNGEON_UNLOCKS[id] ?? {}
+export function getUnlockText(dungeon: Dungeon) {
+  const level = dungeon.conditions?.level
+  const dungeons = dungeon.conditions?.dungeons ?? []
 
-  if (floors) return globalLocalize('dungeon_break.unlock.floors', { count: floors[1], name: getUnlockName(floors[0]) })
-  if (after.length > 1) return globalLocalize('dungeon_break.unlock.after_range', { from: DUNGEON_DATA[after[0]].pos, to: DUNGEON_DATA[after[after.length - 1]].pos })
-  if (after.length === 1) return level ? globalLocalize('dungeon_break.unlock.level_after', { level, name: getUnlockName(after[0]) }) : globalLocalize('dungeon_break.unlock.after', { name: getUnlockName(after[0]) })
-  if (open !== undefined) return level ? globalLocalize('dungeon_break.unlock.level_open', { level, name: getUnlockName(open) }) : globalLocalize('dungeon_break.unlock.open', { name: getUnlockName(open) })
+  if (dungeons.length === 0) return level ? globalLocalize('general.level_value', { level }) : ''
+  if (dungeons.length > 1) return globalLocalize('dungeon_break.unlock.after_range', { from: getDungeon(dungeons[0].id).pos, to: getDungeon(dungeons[dungeons.length - 1].id).pos })
 
-  return level ? globalLocalize('general.level_value', { level }) : ''
+  const floor = dungeons[0].floor
+  const required = getDungeon(dungeons[0].id)
+  const name = getUnlockName(required)
+
+  if (floor === 0) return level ? globalLocalize('dungeon_break.unlock.level_open', { level, name }) : globalLocalize('dungeon_break.unlock.open', { name })
+  if (floor < Object.keys(required.floors).length) return globalLocalize('dungeon_break.unlock.floors', { count: floor, name })
+
+  return level ? globalLocalize('dungeon_break.unlock.level_after', { level, name }) : globalLocalize('dungeon_break.unlock.after', { name })
 }
 
 export function createBreakFighters(character: PlayerModel): (PlayerModel | null)[] {
@@ -353,10 +271,10 @@ function changeFighter(fighter: PlayerModel, before: SimulatorData, after: Simul
   return result
 }
 
-export function listRemainingDungeons(progress: Map<number, number>) {
+export function listRemainingDungeons(progress: DungeonProgress) {
   const dungeons: RemainingDungeon[] = []
 
-  for (const dungeon of Object.values(DUNGEON_DATA).sort((a, b) => a.pos - b.pos)) {
+  for (const dungeon of [...DUNGEON_DATA].sort((a, b) => a.pos - b.pos)) {
     const floors = Object.values(dungeon.floors)
     const value = progress.get(dungeon.id) ?? -1
     const done = Math.max(0, value)
@@ -369,30 +287,8 @@ export function listRemainingDungeons(progress: Map<number, number>) {
   return dungeons
 }
 
-type UnlockState = {
-  level: number
-  progress: Map<number, number>
-  done: Map<number, number>
-}
-
-function getSavedFloors(progress: Map<number, number>) {
+function getSavedFloors(progress: DungeonProgress): DungeonProgress {
   return new Map([...progress].map(([id, value]) => [id, Math.max(0, value)]))
-}
-
-function isCleared(id: number, done: Map<number, number>) {
-  return (done.get(id) ?? 0) >= Object.keys(DUNGEON_DATA[id].floors).length
-}
-
-function isUnlocked(id: number, state: UnlockState): boolean {
-  if ((state.progress.get(id) ?? -1) >= 0) return true
-
-  const unlock = DUNGEON_UNLOCKS[id]
-
-  if (!unlock) return false
-
-  const { level = 0, after = [], floors, open } = unlock
-
-  return state.level >= level && after.every((other) => isCleared(other, state.done)) && (!floors || (state.done.get(floors[0]) ?? 0) >= floors[1]) && (open === undefined || isUnlocked(open, state))
 }
 
 const CLEAN_HEALTH = 0.9
@@ -412,7 +308,7 @@ function getTries(chance: number, cost: MushroomCost) {
 }
 
 function planDungeon(source: RemainingDungeon, results: Map<string, DungeonResult>, threshold: number, locked: boolean, cost: MushroomCost) {
-  const hasFreeFights = source.dungeon.id === TWISTER || source.dungeon.id === SANDSTORM
+  const hasFreeFights = source.dungeon.id === 'twister' || source.dungeon.id === 'sandstorm'
 
   let stopped = false
   let previousClean = 0
@@ -449,7 +345,7 @@ function planDungeon(source: RemainingDungeon, results: Map<string, DungeonResul
 }
 
 export function planBreak(dungeons: RemainingDungeon[], results: Map<string, DungeonResult>, { threshold, excluded, cost, level, xp, progress }: BreakOptions) {
-  const plans = new Map<number, BreakBoss[]>()
+  const plans = new Map<DungeonId, BreakBoss[]>()
   const done = getSavedFloors(progress)
 
   let experience = 0
@@ -463,7 +359,7 @@ export function planBreak(dungeons: RemainingDungeon[], results: Map<string, Dun
     for (const source of dungeons) {
       const { id } = source.dungeon
 
-      if (plans.has(id) || !isUnlocked(id, state)) continue
+      if (plans.has(id) || !isDungeonUnlocked(source.dungeon, state)) continue
 
       const bosses = planDungeon(source, results, threshold, false, cost)
 
@@ -485,7 +381,7 @@ export function planBreak(dungeons: RemainingDungeon[], results: Map<string, Dun
 
     return {
       ...source,
-      group: getBreakGroup(source.dungeon),
+      group: source.dungeon.world as BreakGroup,
       bosses,
       reachable: plans.has(source.dungeon.id),
       included: !excluded.has(source.dungeon.id),
@@ -498,13 +394,14 @@ export function planBreak(dungeons: RemainingDungeon[], results: Map<string, Dun
   })
 }
 
-export function orderFights(dungeons: BreakDungeon[], progress: Map<number, number>, level: number, xp: number) {
-  const chains = new Map<number, BreakFight[]>()
+export function orderFights(dungeons: BreakDungeon[], progress: DungeonProgress, level: number, xp: number) {
+  const chains = new Map<DungeonId, BreakFight[]>()
 
   for (const dungeon of dungeons) {
     if (!dungeon.included) continue
 
-    const chain = chains.get(PREVIOUS_DUNGEONS[dungeon.dungeon.id]) || []
+    const previous = PREVIOUS_DUNGEONS[dungeon.dungeon.id]
+    const chain = (previous && chains.get(previous)) || []
 
     for (const boss of dungeon.bosses) {
       if (boss.status === 'win') {
@@ -527,7 +424,7 @@ export function orderFights(dungeons: BreakDungeon[], progress: Map<number, numb
     let best = { chain: -1, length: 0, ratio: -1 }
 
     for (const [index, chain] of pending.entries()) {
-      if (!isUnlocked(chain[0].dungeon.dungeon.id, state)) continue
+      if (!isDungeonUnlocked(chain[0].dungeon.dungeon, state)) continue
 
       let chainExperience = 0
       let cost = 0

@@ -179,7 +179,7 @@ import { characterSelector } from '~/integration/selector'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
 import SimulatorSettings from '~/sim/components/SimulatorSettings.vue'
-import { createDungeonFight, getBossName, getDungeonName, getDungeonProgress, type DungeonResult } from '~/sim/data/dungeons'
+import { createDungeonFight, getBossName, getDungeonName, getDungeonProgress, type DungeonId, type DungeonProgress, type DungeonResult } from '~/sim/data/dungeons'
 import { useDungeonSimulator } from '~/sim/dungeons'
 import { createCharacterState } from '~/sim/equipment'
 import DungeonBreakCard from './components/DungeonBreakCard.vue'
@@ -235,7 +235,7 @@ const character = shallowRef<PlayerModel | null>(null)
 const fighters = shallowRef<(PlayerModel | null)[]>([])
 const results = shallowRef<Map<string, DungeonResult> | null>(null)
 const plannedInputs = ref('')
-const excluded = shallowRef(new Set<number>())
+const excluded = shallowRef(new Set<DungeonId>())
 const selectedGroup = ref<BreakGroup | null>(null)
 const selectedFighter = ref(0)
 const selectionCount = ref(0)
@@ -272,7 +272,7 @@ const xp = computed(() => (character.value && level.value === character.value.Le
 
 const startLevel = computed(() => getLevelAfter(level.value, xp.value, 0))
 
-const progress = computed(() => (character.value?.Dungeons ? getDungeonProgress(character.value.Dungeons) : new Map<number, number>()))
+const progress = computed((): DungeonProgress => (character.value?.Dungeons ? getDungeonProgress(character.value) : new Map()))
 
 const remainingDungeons = computed(() => (character.value?.Dungeons ? listRemainingDungeons(progress.value) : []))
 
@@ -286,7 +286,7 @@ const canPlan = computed(() => {
 
 const openDungeons = computed(() => remainingDungeons.value.filter(({ open }) => open).map(({ dungeon }) => dungeon.id))
 
-const runInputs = computed(() => JSON.stringify([threshold.value, [...excluded.value].sort((a, b) => a - b), openDungeons.value, fighters.value, modifiers.value, settings.value?.threads, settings.value?.iterations]))
+const runInputs = computed(() => JSON.stringify([threshold.value, [...excluded.value].sort(), openDungeons.value, fighters.value, modifiers.value, settings.value?.threads, settings.value?.iterations]))
 
 const planOptions = computed(() => ({
   threshold: (threshold.value ?? 0) / 100,
@@ -459,7 +459,7 @@ function selectGroup(group: BreakGroup) {
   selectedGroup.value = selectedGroup.value === group ? null : group
 }
 
-function toggleDungeon(id: number) {
+function toggleDungeon(id: DungeonId) {
   const next = new Set(excluded.value)
 
   if (next.has(id)) {
@@ -498,7 +498,7 @@ function getGroupSubtitle(group: BreakGroup, list: BreakDungeon[]) {
 
   const open = list.filter((dungeon) => dungeon.open).length
 
-  if (open === 0) return getUnlockText(first.dungeon.id)
+  if (open === 0) return getUnlockText(first.dungeon)
   if (group === 'light' || group === 'shadow') return localize(open < list.length ? 'card.open_locked' : 'card.open', { count: open, locked: list.length - open })
 
   return localize('card.floor', { position: first.done + 1, total: first.done + first.bosses.length })
@@ -515,7 +515,7 @@ async function runPlan() {
   }
 
   const collected = new Map<string, DungeonResult>()
-  const simulated = new Set<number>()
+  const simulated = new Set<DungeonId>()
   const roundOptions = planOptions.value
   const inputs = runInputs.value
   const runFighters = applyBreakModifiers(fighters.value, editor.value?.equipment ?? { source: player, swaps: [], state: createCharacterState(player) }, modifiers.value)

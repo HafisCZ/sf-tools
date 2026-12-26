@@ -2,7 +2,7 @@
   <section :aria-labelledby="titleId" class="min-w-0 rounded-md border border-line bg-surface">
     <div class="flex flex-wrap items-baseline gap-x-3.5 gap-y-1.5 border-b border-line px-4 py-3">
       <SFHeading :id="titleId" level="6">{{ localize(`groups.${props.group}`) }}</SFHeading>
-      <span v-if="single && !single.open" class="text-xs text-muted">{{ getUnlockText(single.dungeon.id) }}</span>
+      <span v-if="single && !single.open" class="text-xs text-muted">{{ getUnlockText(single.dungeon) }}</span>
       <span v-if="!single" class="ml-auto flex flex-wrap items-center gap-3 text-xs text-muted">
         <span v-for="item in legend" :key="item.dot" class="flex items-center gap-1.5">
           <span :class="DOT_CLASSES[item.dot]" />
@@ -59,7 +59,7 @@
             <button type="button" class="flex cursor-pointer items-center font-bold outline-none focus-visible:underline" :class="{ 'min-h-9': dungeon.open }" :aria-expanded="openId === dungeon.dungeon.id" @click="toggleOpen(dungeon.dungeon.id)">
               {{ getDungeonName(dungeon.dungeon) }}
             </button>
-            <span v-if="!dungeon.open" class="block text-xs text-muted">{{ getUnlockText(dungeon.dungeon.id) }}</span>
+            <span v-if="!dungeon.open" class="block text-xs text-muted">{{ getUnlockText(dungeon.dungeon) }}</span>
           </SFTableCell>
           <SFTableCell class="max-w-[220px] truncate">{{ formatBoss(dungeon.bosses[0]) }}</SFTableCell>
           <SFTableCell>
@@ -103,7 +103,7 @@ import SFTableRow from '@library/SFTableRow.vue'
 import { useLocalize } from '@utils/localization'
 import { sum } from '@utils/utils'
 import { formatChance, formatExperience, formatMushrooms, getFightKey, getLevelAfter, getUnlockText, type BreakBoss, type BreakDungeon, type BreakGroup, type BreakStatus } from '~/pages/dungeon-break/dungeon-break'
-import { getBossName, getDungeonName } from '~/sim/data/dungeons'
+import { getBossName, getDungeonName, type DungeonId } from '~/sim/data/dungeons'
 
 defineOptions({
   name: 'DungeonBreakTable'
@@ -137,7 +137,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  toggle: [id: number]
+  toggle: [id: DungeonId]
 }>()
 
 type Dot = BreakStatus | 'done' | 'pending' | 'budget'
@@ -165,13 +165,13 @@ const localize = useLocalize('dungeon_break')
 
 const titleId = useId()
 
-const openId = ref<number | null>(null)
+const openId = ref<DungeonId | null>(null)
 
 const single = computed(() => (props.group === 'light' || props.group === 'shadow' ? null : props.dungeons[0]))
 
 const legend = computed(() => LEGEND.filter((item) => item.dot !== 'budget' || props.bought !== null))
 
-function toggleOpen(id: number) {
+function toggleOpen(id: DungeonId) {
   openId.value = openId.value === id ? null : id
 }
 

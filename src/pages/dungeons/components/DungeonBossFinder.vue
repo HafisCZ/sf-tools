@@ -45,14 +45,14 @@ import { usePagedList } from '@utils/components'
 import { useDropdown } from '@utils/interactions'
 import { useLocalize } from '@utils/localization'
 import { compact, getClassImageUrl } from '@utils/utils'
-import { DUNGEON_DATA, formatRunes, getBossName, getDungeonName } from '~/sim/data/dungeons'
+import { DUNGEON_DATA, formatRunes, getBossName, getDungeonName, type DungeonId } from '~/sim/data/dungeons'
 
 defineOptions({
   name: 'DungeonBossFinder'
 })
 
 type BossEntry = {
-  dungeon: string
+  dungeon: DungeonId
   boss: string
   key: string
   label: string
@@ -65,7 +65,7 @@ const props = defineProps<{
   /**
    * Dungeon of the boss shown as picked
    */
-  dungeonId: string
+  dungeonId: DungeonId
   /**
    * Key of the boss shown as picked within its dungeon's floors
    */
@@ -73,7 +73,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  select: [dungeon: string, boss: string]
+  select: [dungeon: DungeonId, boss: string]
 }>()
 
 const localize = useLocalize('dungeons')
@@ -85,14 +85,12 @@ const listElement = useTemplateRef('list-ref')
 
 const SHADOW_COLOR = '#dec0ff'
 
-const DUNGEONS = Object.values(DUNGEON_DATA)
-  .filter((dungeon) => Object.keys(dungeon.floors).length > 0)
-  .sort((a, b) => a.pos - b.pos)
+const DUNGEONS = DUNGEON_DATA.filter((dungeon) => Object.keys(dungeon.floors).length > 0).sort((a, b) => a.pos - b.pos)
 
 const entries = computed((): BossEntry[] =>
   DUNGEONS.flatMap((dungeon) =>
     Object.entries(dungeon.floors).map(([id, boss]) => ({
-      dungeon: String(dungeon.id),
+      dungeon: dungeon.id,
       boss: id,
       key: `${dungeon.id}-${id}`,
       label: `${boss.pos}. ${getBossName({ dungeon, boss })}`,

@@ -109,7 +109,6 @@ import SimulatorDebugLink from '~/sim/components/SimulatorDebugLink.vue'
 import SimulatorPasteTarget from '~/sim/components/SimulatorPasteTarget.vue'
 import SimulatorSettings from '~/sim/components/SimulatorSettings.vue'
 import {
-  CLASS_DUNGEONS,
   copyDungeonSharedValues,
   createDungeonFight,
   createSimulatorBoss,
@@ -118,16 +117,14 @@ import {
   DUNGEON_SHARED_PATHS,
   formatRunes,
   getBossName,
+  getDungeon,
   getDungeonExperience,
   getDungeonName,
   getOpenBosses,
   getRemainingBosses,
-  PREVIOUS_DUNGEONS,
-  SANDSTORM,
-  TOWER,
-  TWISTER,
   type Dungeon,
   type DungeonEntry,
+  type DungeonId,
   type DungeonResult
 } from '~/sim/data/dungeons'
 import { copySimulatorData, handleSimulatorPaste, preparePlayerData, type SimulatorLogTarget } from '~/sim/debug'
@@ -172,8 +169,8 @@ const dungeonSimulator = useDungeonSimulator()
 
 const options = new OptionsHandler<DungeonsOptions>('dungeons', { threshold_min: 5, threshold_max: 100, include_twister: false, include_sandstorm: false, include_tower: true, include_class_dungeons: true, twister_floors: 1000, sandstorm_floors: 1000, decimals: 2, show_mushrooms: false, image_background: 'dark' })
 
-const dungeonId = ref('1')
-const bossId = ref(getFirstBossId('1'))
+const dungeonId = ref<DungeonId>('desecrated_catacombs')
+const bossId = ref(getFirstBossId('desecrated_catacombs'))
 const openIndex = ref('')
 
 const openBosses = shallowRef<DungeonEntry[]>([])
@@ -215,7 +212,7 @@ const fighter = computed({
   }
 })
 
-const selectedDungeon = computed(() => DUNGEON_DATA[dungeonId.value])
+const selectedDungeon = computed(() => getDungeon(dungeonId.value))
 
 const selectedEntry = computed((): DungeonEntry => ({ dungeon: selectedDungeon.value, boss: selectedDungeon.value.floors[bossId.value] }))
 
@@ -236,11 +233,9 @@ const { submit: rerun, isSubmitting: isRerunning } = useSubmit(rerunResults)
 
 const isRunning = computed(() => isSimulating.value || isSimulatingRemaining.value || isSimulatingAll.value || isSimulatingNext.value || isLogging.value || isRerunning.value)
 
-const DUNGEONS = Object.values(DUNGEON_DATA)
-  .filter((dungeon) => Object.keys(dungeon.floors).length > 0)
-  .sort((a, b) => a.pos - b.pos)
+const DUNGEONS = DUNGEON_DATA.filter((dungeon) => Object.keys(dungeon.floors).length > 0).sort((a, b) => a.pos - b.pos)
 
-const dungeonOptions = computed<SelectOption[]>(() => DUNGEONS.map((dungeon) => ({ value: String(dungeon.id), label: getDungeonName(dungeon), color: dungeon.companions ? SHADOW_COLOR : undefined })))
+const dungeonOptions = computed<SelectOption<DungeonId>[]>(() => DUNGEONS.map((dungeon) => ({ value: dungeon.id, label: getDungeonName(dungeon), color: dungeon.companions ? SHADOW_COLOR : undefined })))
 
 const bossOptions = computed<SelectOption[]>(() => Object.entries(selectedDungeon.value.floors).map(([id, boss]) => createBossOption(id, { dungeon: selectedDungeon.value, boss }, formatRunes(boss.runes))))
 
@@ -279,8 +274,8 @@ Site.data = {
   currentDungeon: () => Object.values(selectedDungeon.value.floors).map((boss) => createSimulatorBoss({ dungeon: selectedDungeon.value, boss }, getMainPlayer()))
 }
 
-function getFirstBossId(id: string) {
-  return Object.keys(DUNGEON_DATA[id].floors)[0]
+function getFirstBossId(id: DungeonId) {
+  return Object.keys(getDungeon(id).floors)[0]
 }
 
 function getMainPlayer() {
@@ -364,7 +359,7 @@ async function selectFighter(index: number) {
   }
 }
 
-function selectDungeon(value: string) {
+function selectDungeon(value: DungeonId) {
   dungeonId.value = value
   bossId.value = getFirstBossId(value)
   openIndex.value = ''
@@ -383,13 +378,13 @@ function selectOpenBoss(value: string) {
   const entry = openBosses.value[Number(value)]
 
   openIndex.value = value
-  dungeonId.value = String(entry.dungeon.id)
+  dungeonId.value = entry.dungeon.id
   bossId.value = Object.keys(entry.dungeon.floors).find((id) => entry.dungeon.floors[id] === entry.boss) ?? getFirstBossId(dungeonId.value)
 
   isChartOutdated.value = true
 }
 
-function findBoss(dungeon: string, boss: string) {
+function findBoss(dungeon: DungeonId, boss: string) {
   selectDungeon(dungeon)
   selectBoss(boss)
 }
@@ -428,7 +423,7 @@ function insertPlayer(entry: PlayerModel, cheats?: Cheats) {
 
   characterState.value = createCharacterState(entry)
 
-  openBosses.value = entry.Dungeons ? getOpenBosses(entry.Dungeons) : []
+  openBosses.value = entry.Dungeons ? getOpenBosses(entry) : []
   openIndex.value = ''
 }
 
@@ -563,7 +558,7 @@ function sortByDungeonOrder(results: DungeonResult[]) {
       for (let i = sorted.length - 1; i >= 0; i--) {
         const other = sorted[i]
 
-        if ((other.dungeon.id === dungeon.id && other.boss.pos < boss.pos) || (dungeon.id in PREVIOUS_DUNGEONS && other.dungeon.id === PREVIOUS_DUNGEONS[dungeon.id])) {
+        if ((other.dungeon.id === dungeon.id && other.boss.pos < boss.pos) || other.dungeon.next === dungeon.id) {
           sameDungeonIndex = i
 
           break
@@ -633,8 +628,8 @@ async function runBosses(entries: DungeonEntry[]) {
 function getLimitedRemainingBosses(entry: DungeonEntry) {
   const entries = getRemainingBosses(entry)
 
-  if (entry.dungeon.id === TWISTER) return entries.slice(0, options.twister_floors)
-  if (entry.dungeon.id === SANDSTORM) return entries.slice(0, options.sandstorm_floors)
+  if (entry.dungeon.id === 'twister') return entries.slice(0, options.twister_floors)
+  if (entry.dungeon.id === 'sandstorm') return entries.slice(0, options.sandstorm_floors)
 
   return entries
 }
@@ -670,7 +665,7 @@ async function findNextResults() {
   if (!canSimulateOpen.value) return null
 
   const entries = openBosses.value
-    .filter(({ dungeon }) => (dungeon.id !== TWISTER || options.include_twister) && (dungeon.id !== SANDSTORM || options.include_sandstorm) && (dungeon.id !== TOWER || options.include_tower) && (dungeon.id < CLASS_DUNGEONS || options.include_class_dungeons))
+    .filter(({ dungeon }) => (dungeon.world !== 'twister' || options.include_twister) && (dungeon.world !== 'sandstorm' || options.include_sandstorm) && (dungeon.world !== 'tower' || options.include_tower) && (dungeon.world !== 'class' || options.include_class_dungeons))
     .flatMap(getLimitedRemainingBosses)
 
   const run = readSettings()

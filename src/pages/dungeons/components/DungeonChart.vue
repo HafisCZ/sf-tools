@@ -32,7 +32,7 @@ import { computed } from 'vue'
 import { formatSpacedNumber } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { compact } from '@utils/utils'
-import { getBossName, getDungeonExperience, getDungeonName, TOWER, type DungeonResult } from '~/sim/data/dungeons'
+import { getBossName, getDungeonExperience, getDungeonName, type DungeonResult } from '~/sim/data/dungeons'
 
 defineOptions({
   name: 'DungeonChart'
@@ -64,7 +64,7 @@ const lines = computed(() => {
 
   const { dungeon, score, iterations } = result
 
-  const shadow = dungeon.id !== TOWER && dungeon.companions ? `${localize.global('general.dungeon_shadow')} ` : ''
+  const shadow = dungeon.id !== 'tower' && dungeon.companions ? `${localize.global('general.dungeon_shadow')} ` : ''
   const experience = getDungeonExperience(result)
 
   return compact([`${shadow}${getDungeonName(dungeon)}: ${getBossName(result)}`, experience > 0 && `${formatSpacedNumber(experience)} XP`, localize('graph.winrate', { rate: ((100 * score) / iterations).toFixed(props.decimals), score: formatSpacedNumber(score), tries: formatSpacedNumber(iterations) })])

@@ -15,8 +15,8 @@
           </div>
           <div class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3.5">
             <BestiaryDungeonCard v-for="entry in group.dungeons" :key="entry.id" :image="`/res/dungeons/cards/${entry.id}.webp`" :name="getDungeonName(entry)" @select="open({ type: 'dungeon', dungeon: entry })" />
-            <BestiaryDungeonCard v-if="group.key === 'class'" image="/res/dungeons/cards/304.webp" :name="localize.global('dungeons.304.name')" @select="open({ type: 'class_world_portal' })" />
-            <BestiaryDungeonCard v-if="group.key === 'portal'" image="/res/dungeons/cards/205.webp" :name="localize.global('dungeons.205.name')" @select="open({ type: 'portal' })" />
+            <BestiaryDungeonCard v-if="group.key === 'class'" image="/res/dungeons/cards/class_portal.webp" :name="localize.global('dungeons.304.name')" @select="open({ type: 'class_world_portal' })" />
+            <BestiaryDungeonCard v-if="group.key === 'portal'" image="/res/dungeons/cards/demon_portal.webp" :name="localize.global('dungeons.205.name')" @select="open({ type: 'portal' })" />
           </div>
         </section>
       </div>
@@ -74,7 +74,7 @@ import { copyJson } from '@utils/utils'
 import { PlayerModel } from '~/core/models/player'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
-import { CLASS_DUNGEONS, createSimulatorBoss, DUNGEON_DATA, getBossName, getDungeonExperience, getDungeonName, REWARD_GOLD, REWARD_ITEM_EPIC, SANDSTORM, TOWER, TWISTER, YOUTUBE, type Dungeon, type DungeonBossReward, type DungeonClassBoss } from '~/sim/data/dungeons'
+import { createSimulatorBoss, DUNGEON_DATA, getBossName, getDungeonExperience, getDungeonName, getDungeonTwin, REWARD_GOLD, REWARD_ITEM_EPIC, type Dungeon, type DungeonBossReward, type DungeonClassBoss, type DungeonId, type DungeonWorld } from '~/sim/data/dungeons'
 import { createPortalBoss, PORTAL_BOSSES } from '~/sim/data/portal'
 import BestiaryDungeonCard from './components/BestiaryDungeonCard.vue'
 import BestiaryEnemyCard from './components/BestiaryEnemyCard.vue'
@@ -85,18 +85,12 @@ defineOptions({
 
 const localize = useLocalize('bestiary')
 
-const DUNGEONS = Object.values(DUNGEON_DATA).sort((a, b) => a.pos - b.pos)
+const WORLDS: (DungeonWorld | 'portal')[] = ['light', 'shadow', 'tower', 'idols', 'twister', 'sandstorm', 'portal', 'class']
 
-const GROUPS: { key: 'light' | 'shadow' | 'tower' | 'idols' | 'twister' | 'sandstorm' | 'portal' | 'class'; dungeons: Dungeon[] }[] = [
-  { key: 'light', dungeons: DUNGEONS.filter((entry) => entry.id < 100) },
-  { key: 'shadow', dungeons: DUNGEONS.filter((entry) => entry.id > 100 && entry.id < TOWER) },
-  { key: 'tower', dungeons: [DUNGEON_DATA[TOWER]] },
-  { key: 'idols', dungeons: [DUNGEON_DATA[YOUTUBE]] },
-  { key: 'twister', dungeons: [DUNGEON_DATA[TWISTER]] },
-  { key: 'sandstorm', dungeons: [DUNGEON_DATA[SANDSTORM]] },
-  { key: 'portal', dungeons: [] },
-  { key: 'class', dungeons: DUNGEONS.filter((entry) => entry.id >= CLASS_DUNGEONS) }
-]
+const GROUPS = WORLDS.map((world) => ({
+  key: world,
+  dungeons: DUNGEON_DATA.filter((entry) => entry.world === world).sort((a, b) => a.pos - b.pos)
+}))
 
 const GROUP_ROWS = [[GROUPS[0]], [GROUPS[1]], GROUPS.slice(2, 7), [GROUPS[7]]]
 
@@ -159,9 +153,9 @@ const image = computed(() => {
     case 'expedition':
       return `/res/expeditions/${current.expedition.location}.webp`
     case 'class_world_portal':
-      return '/res/dungeons/cards/304.webp'
+      return '/res/dungeons/cards/class_portal.webp'
     case 'portal':
-      return '/res/dungeons/cards/205.webp'
+      return '/res/dungeons/cards/demon_portal.webp'
     default:
       return undefined
   }
@@ -184,26 +178,26 @@ const name = computed(() => {
   }
 })
 
-const BACKGROUNDS: Record<number, string> = {
-  14: 'easteros',
-  16: 'academy',
-  17: 'ring',
-  19: 'nordic',
-  20: 'greek',
-  21: 'birthday',
-  22: 'dragons',
-  23: 'horror',
-  24: 'superheroes',
-  25: 'anime',
-  26: 'giantmonsters',
-  27: 'easteros',
-  28: 'academy',
-  29: 'ring',
-  201: 'tower',
-  300: 'guild',
-  301: 'guild',
-  302: 'guild',
-  303: 'guild'
+const BACKGROUNDS: Partial<Record<DungeonId, string>> = {
+  easteros: 'easteros',
+  school_of_magic: 'academy',
+  hemorridor: 'ring',
+  nordic_gods: 'nordic',
+  mount_olympus: 'greek',
+  dark_doppelgangers: 'birthday',
+  dragons_hoard: 'dragons',
+  house_of_horrors: 'horror',
+  league_of_superheroes: 'superheroes',
+  dojo_of_childhood_heroes: 'anime',
+  monster_grotto: 'giantmonsters',
+  city_of_intrigues: 'easteros',
+  school_of_magic_express: 'academy',
+  ash_mountain: 'ring',
+  tower: 'tower',
+  warrior_guild: 'guild',
+  mage_guild: 'guild',
+  scout_guild: 'guild',
+  necromancer_guild: 'guild'
 }
 
 const background = computed(() => {
@@ -211,9 +205,9 @@ const background = computed(() => {
 
   switch (current?.type) {
     case 'dungeon': {
-      const id = current.dungeon.id
+      const dungeon = current.dungeon.world === 'shadow' ? (twin.value ?? current.dungeon) : current.dungeon
 
-      return `/res/monsters/backgrounds/${BACKGROUNDS[id > 100 && id < TOWER ? id - 100 : id] ?? 'general'}.webp`
+      return `/res/monsters/backgrounds/${BACKGROUNDS[dungeon.id] ?? 'general'}.webp`
     }
     case 'expedition':
       return `/res/expeditions/${current.expedition.location}.webp`
@@ -227,13 +221,7 @@ const background = computed(() => {
 const twin = computed(() => {
   const current = selected.value
 
-  if (current?.type !== 'dungeon' || current.dungeon.id >= TOWER) {
-    return undefined
-  }
-
-  const id = current.dungeon.id
-
-  return DUNGEON_DATA[id < 100 ? id + 100 : id - 100]
+  return current?.type === 'dungeon' ? getDungeonTwin(current.dungeon) : undefined
 })
 
 const description = computed(() => {

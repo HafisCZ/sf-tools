@@ -1,5 +1,5 @@
 import { compact, sequence, sum } from '@utils/utils'
-import { NEXT_DUNGEONS, PREVIOUS_DUNGEONS, type DungeonEntry, type DungeonResult } from './data/dungeons'
+import { PREVIOUS_DUNGEONS, type DungeonEntry, type DungeonId, type DungeonResult } from './data/dungeons'
 import { isLegacyEngine, saveSimulatorLog, simulatorConfig, type SimulatorLogTarget } from './debug'
 import { type FightLog, type SimulatorPlayerInput, type SimulatorRun } from './types'
 import { WorkerBatch } from './workers'
@@ -91,7 +91,7 @@ export function useDungeonSimulator() {
   async function simulateNext(fights: DungeonFight[], threshold: { min: number; max: number }, { instances, iterations }: SimulatorRun) {
     const results: DungeonResult[] = []
 
-    const batch = new WorkerBatch<DungeonsResponse, DungeonsMessage & { id: number }>('dungeons')
+    const batch = new WorkerBatch<DungeonsResponse, DungeonsMessage & { id: DungeonId }>('dungeons')
 
     fights.forEach(({ entry, players, boss }, index) => {
       batch.add(
@@ -99,7 +99,7 @@ export function useDungeonSimulator() {
           const score = data.results.score
 
           if (score < (threshold.min * iterations) / 100 || score > (threshold.max * iterations) / 100) {
-            batch.skip(({ id }) => id === entry.dungeon.id || id === NEXT_DUNGEONS[entry.dungeon.id])
+            batch.skip(({ id }) => id === entry.dungeon.id || id === entry.dungeon.next)
           } else {
             results[index] = { ...entry, ...data.results }
           }
@@ -127,7 +127,7 @@ export function useDungeonSimulator() {
   async function simulateUntilNotPossible(fights: DungeonFight[], { instances, iterations }: SimulatorRun) {
     const results: DungeonResult[] = []
 
-    const batch = new WorkerBatch<DungeonsResponse, DungeonsMessage & { id: number }>('dungeons')
+    const batch = new WorkerBatch<DungeonsResponse, DungeonsMessage & { id: DungeonId }>('dungeons')
 
     fights.forEach(({ entry, players, boss }, index) => {
       batch.add(
@@ -135,7 +135,7 @@ export function useDungeonSimulator() {
           results[index] = { ...entry, ...data.results }
 
           if (data.results.score === 0) {
-            batch.skip(({ id }) => id === entry.dungeon.id || id === NEXT_DUNGEONS[entry.dungeon.id])
+            batch.skip(({ id }) => id === entry.dungeon.id || id === entry.dungeon.next)
           }
         },
         {

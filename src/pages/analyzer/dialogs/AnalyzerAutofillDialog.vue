@@ -52,9 +52,7 @@ const emit = defineEmits<{
 
 type AutofillType = 'enemies' | 'players'
 
-const DUNGEONS = Object.values(DUNGEON_DATA)
-  .filter((dungeon) => Object.keys(dungeon.floors).length > 0)
-  .sort((a, b) => a.pos - b.pos)
+const DUNGEONS = DUNGEON_DATA.filter((dungeon) => Object.keys(dungeon.floors).length > 0).sort((a, b) => a.pos - b.pos)
 
 const ENTRIES: DungeonEntry[] = DUNGEONS.flatMap((dungeon) => Object.values(dungeon.floors).map((boss) => ({ dungeon, boss })))
 
