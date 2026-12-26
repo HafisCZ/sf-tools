@@ -112,12 +112,18 @@ export type DungeonConditions = {
   }[]
 }
 
+export type DungeonKey = 'quest' | 'gem_mine' | 'magic_shop' | 'weapon_shop'
+
 export type Dungeon = {
   /**
    * Unique name of the dungeon
    */
   id: DungeonId
   world: DungeonWorld
+  /**
+   * Places where the key of the dungeon can be found
+   */
+  key?: DungeonKey[]
   /**
    * What the player needs to unlock the dungeon
    */
@@ -431,6 +437,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'mines_of_gloria',
     world: 'light',
+    key: ['quest'],
     conditions: {
       level: 20
     },
@@ -453,6 +460,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'ruins_of_gnark',
     world: 'light',
+    key: ['quest'],
     conditions: {
       level: 30
     },
@@ -475,6 +483,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'cutthroat_grotto',
     world: 'light',
+    key: ['quest'],
     conditions: {
       level: 40
     },
@@ -497,6 +506,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'emerald_scale_altar',
     world: 'light',
+    key: ['quest'],
     conditions: {
       level: 50
     },
@@ -519,6 +529,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'toxic_tree',
     world: 'light',
+    key: ['magic_shop', 'quest'],
     conditions: {
       level: 70
     },
@@ -541,6 +552,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'magma_stream',
     world: 'light',
+    key: ['quest'],
     conditions: {
       level: 80
     },
@@ -563,6 +575,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'frost_blood_temple',
     world: 'light',
+    key: ['quest'],
     conditions: {
       level: 95
     },
@@ -585,6 +598,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'pyramid_of_madness',
     world: 'light',
+    key: ['weapon_shop', 'quest'],
     conditions: {
       level: 110
     },
@@ -706,6 +720,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'easteros',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'circus_of_terror', floor: 0 }]
     },
@@ -875,6 +890,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'hemorridor',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'circus_of_terror', floor: 5 }]
     },
@@ -898,6 +914,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'nordic_gods',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 180
     },
@@ -920,6 +937,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'mount_olympus',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 200
     },
@@ -942,6 +960,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'dark_doppelgangers',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 270
     },
@@ -964,6 +983,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'dragons_hoard',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 210
     },
@@ -986,6 +1006,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'house_of_horrors',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 240
     },
@@ -1008,6 +1029,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'league_of_superheroes',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 280
     },
@@ -1030,6 +1052,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'dojo_of_childhood_heroes',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 340
     },
@@ -1052,6 +1075,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'monster_grotto',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 480
     },
@@ -1162,6 +1186,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'pixel_icons',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 500
     },
@@ -1184,6 +1209,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'server_room',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 520
     },
@@ -1206,6 +1232,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'hunters_of_the_undead',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 540
     },
@@ -1228,6 +1255,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'retro_tv_legends',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 560
     },
@@ -1250,6 +1278,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'meeting_room',
     world: 'light',
+    key: ['gem_mine'],
     conditions: {
       level: 580
     },
@@ -3319,6 +3348,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_mines_of_gloria',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_desecrated_catacombs', floor: 5 }]
     },
@@ -3341,6 +3371,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_ruins_of_gnark',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_mines_of_gloria', floor: 5 }]
     },
@@ -3363,6 +3394,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_cutthroat_grotto',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_ruins_of_gnark', floor: 5 }]
     },
@@ -3385,6 +3417,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_emerald_scale_altar',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_cutthroat_grotto', floor: 5 }]
     },
@@ -3407,6 +3440,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_toxic_tree',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_emerald_scale_altar', floor: 5 }]
     },
@@ -3429,6 +3463,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_magma_stream',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_toxic_tree', floor: 5 }]
     },
@@ -3451,6 +3486,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_frost_blood_temple',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_magma_stream', floor: 5 }]
     },
@@ -3473,6 +3509,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_pyramid_of_madness',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_frost_blood_temple', floor: 5 }]
     },
@@ -3495,6 +3532,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_black_skull_fortress',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_pyramid_of_madness', floor: 5 }]
     },
@@ -3517,6 +3555,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_circus_of_terror',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_black_skull_fortress', floor: 5 }]
     },
@@ -3539,6 +3578,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_hell',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_circus_of_terror', floor: 5 }]
     },
@@ -3561,6 +3601,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_13th_floor',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_hell', floor: 5 }]
     },
@@ -3584,6 +3625,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_easteros',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_13th_floor', floor: 5 }]
     },
@@ -3630,6 +3672,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_hemorridor',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       dungeons: [{ id: 'shadow_hell', floor: 5 }]
     },
@@ -3653,6 +3696,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_nordic_gods',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 280
     },
@@ -3675,6 +3719,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_mount_olympus',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 300
     },
@@ -3697,6 +3742,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_dark_doppelgangers',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 350
     },
@@ -3719,6 +3765,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_dragons_hoard',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 320
     },
@@ -3741,6 +3788,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_house_of_horrors',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 350
     },
@@ -3763,6 +3811,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_league_of_superheroes',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 370
     },
@@ -3785,6 +3834,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_dojo_of_childhood_heroes',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 500
     },
@@ -3807,6 +3857,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_monster_grotto',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 600
     },
@@ -3917,6 +3968,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_pixel_icons',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 620
     },
@@ -3939,6 +3991,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_server_room',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 640
     },
@@ -3961,6 +4014,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_hunters_of_the_undead',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 660
     },
@@ -3983,6 +4037,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_retro_tv_legends',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 680
     },
@@ -4005,6 +4060,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'shadow_meeting_room',
     world: 'shadow',
+    key: ['gem_mine'],
     conditions: {
       level: 700
     },
@@ -4092,6 +4148,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'mage_guild',
     world: 'class',
+    key: ['quest'],
     conditions: {
       level: 255
     },
@@ -4114,6 +4171,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'scout_guild',
     world: 'class',
+    key: ['quest'],
     conditions: {
       level: 260
     },
@@ -4136,6 +4194,7 @@ export const DUNGEON_DATA: Dungeon[] = [
   {
     id: 'necromancer_guild',
     world: 'class',
+    key: ['quest'],
     conditions: {
       level: 265
     },
