@@ -1223,7 +1223,7 @@ class AssassinModel extends SimulatorModel {
   }
 
   getWeaponRange(weapon: Pick<SimulatorWeapon, 'DamageMin' | 'DamageMax'>, secondary = false) {
-    const range = super.getWeaponRange(weapon, secondary)
+    const range = secondary && weapon.DamageMax > 0 ? weapon : super.getWeaponRange(weapon, secondary)
     const multiplier = this.Config.DamageMultiplier
 
     return {
