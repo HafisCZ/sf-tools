@@ -121,7 +121,7 @@ function getBossRunes(runes: DungeonRunes | undefined) {
   }
 }
 
-function convert({ dungeon, boss }: DungeonEntry) {
+function convert({ boss }: DungeonEntry) {
   // Mirror bosses copy the other fighter
   if (boss.class === undefined) {
     return {
@@ -132,7 +132,7 @@ function convert({ dungeon, boss }: DungeonEntry) {
   }
 
   return {
-    Armor: boss.armor || (dungeon.armor_multiplier || 1) * (boss.level * CONFIG.fromID(boss.class).MaximumDamageReduction),
+    Armor: boss.armor || boss.level * CONFIG.fromID(boss.class).MaximumDamageReduction,
     Dungeons: { Group: 0 },
     Fortress: { Gladiator: 0 },
     Runes: getBossRunes(boss.runes),

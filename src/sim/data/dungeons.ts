@@ -53,7 +53,6 @@ export type Dungeon = {
   intl: string
   pos: number
   companions?: boolean
-  armor_multiplier?: number
   floors: Record<string, DungeonBoss>
 }
 
@@ -229,7 +228,7 @@ export function createBossWeapon(boss: DungeonClassBoss) {
 }
 
 export function createBoss(entry: DungeonEntry, player: PlayerModel) {
-  const { dungeon, boss } = entry
+  const boss = entry.boss
 
   if (boss.class === undefined) {
     return createMirrorBoss(entry, player)
@@ -238,7 +237,7 @@ export function createBoss(entry: DungeonEntry, player: PlayerModel) {
   const resistances = boss.runes?.res ?? [0, 0, 0]
 
   return {
-    Armor: boss.armor || (dungeon.armor_multiplier || 1) * (boss.level * CONFIG.fromID(boss.class).MaximumDamageReduction),
+    Armor: boss.armor || boss.level * CONFIG.fromID(boss.class).MaximumDamageReduction,
     Class: boss.class,
     Name: getBossName(entry),
     Level: boss.level,
@@ -585,7 +584,6 @@ export const DUNGEON_DATA: Record<string, Dungeon> = {
     intl: '201',
     pos: 34,
     companions: true,
-    armor_multiplier: 1.5,
     floors: {
       '1': { pos: 1, id: 400, class: 1, level: 200, str: 4194, dex: 1697, int: 1665, con: 15940, lck: 2589, health: 16019700, min: 268, max: 536, block: 0, armor: 15000, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '2': { pos: 2, id: 401, class: 2, level: 202, str: 1714, dex: 1678, int: 4242, con: 16140, lck: 2622, health: 6552840, min: 610, max: 1218, armor: 3030, reward: REWARD_ITEM_EPIC_UNIVERSAL },
@@ -770,7 +768,6 @@ export const DUNGEON_DATA: Record<string, Dungeon> = {
     intl: '21',
     pos: 21,
     companions: false,
-    armor_multiplier: 0.5,
     floors: {
       '1': { pos: 1, id: 1120, class: 2, level: 410, str: 7000, dex: 7000, int: 20000, con: 12165, lck: 4000, health: 10000000, min: 1400, max: 2300, armor: 2050, reward: REWARD_GOLD },
       '2': { pos: 2, id: 1121, class: 1, level: 420, str: 24000, dex: 8500, int: 8500, con: 14252, lck: 5000, health: 30000000, min: 650, max: 1050, armor: 10500, reward: REWARD_GOLD },

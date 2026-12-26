@@ -280,7 +280,7 @@ const enemies = computed(() => {
         .filter((boss): boss is DungeonClassBoss => boss.id !== undefined)
         .map((boss) => {
           const key = `dungeons.${dungeon.intl}.floors.${boss.pos}`
-          const armor = boss.armor || (dungeon.armor_multiplier || 1) * (boss.level * CONFIG.fromID(boss.class).MaximumDamageReduction)
+          const armor = boss.armor || boss.level * CONFIG.fromID(boss.class).MaximumDamageReduction
           const rewards = boss.rewards ?? (boss.reward ? [{ type: boss.reward }] : undefined)
 
           return { key: boss.pos, monster: boss.id, name: getBossName({ dungeon, boss }), description: hasTranslation(key) ? localize.global(key) : undefined, boss, armor, rewards, experience: getDungeonExperience({ dungeon, boss }) }
