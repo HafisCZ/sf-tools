@@ -299,7 +299,9 @@ export const CONFIG = Object.defineProperties<ClassConfigData>(
       SkipChance: 0.5,
       SkipLimit: 999,
       SkipType: SKIP_TYPE_DEFAULT,
-      SkipVariant: DEFENSE_TYPE_EVADE
+      SkipVariant: DEFENSE_TYPE_EVADE,
+
+      WeaponRuneSwapBug: true
     },
     Battlemage: {
       ID: BATTLEMAGE,
@@ -1227,6 +1229,24 @@ class AssassinModel extends SimulatorModel {
     return {
       DamageMin: Math.floor(range.DamageMin * multiplier) / multiplier,
       DamageMax: Math.floor(range.DamageMax * multiplier) / multiplier
+    }
+  }
+
+  getDamageRange(weapon: SimulatorWeapon, target: SimulatorModel, secondary = false) {
+    if (this.Config.WeaponRuneSwapBug) {
+      const runeWeapon = secondary ? this.Player.Items.Wpn1 : this.Player.Items.Wpn2
+
+      return super.getDamageRange(
+        {
+          ...weapon,
+          AttributeTypes: runeWeapon.AttributeTypes,
+          Attributes: runeWeapon.Attributes
+        },
+        target,
+        secondary
+      )
+    } else {
+      return super.getDamageRange(weapon, target, secondary)
     }
   }
 

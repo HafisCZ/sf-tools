@@ -98,6 +98,7 @@ export type ClassConfig = {
   SkipLimit: number
   SkipType: number
   SkipVariant: number
+  WeaponRuneSwapBug?: boolean
   ReviveChance?: number
   ReviveChanceDecay?: number
   ReviveHealth?: number

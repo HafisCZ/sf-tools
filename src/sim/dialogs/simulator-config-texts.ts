@@ -16,6 +16,7 @@ export const FIELD_TEXTS: Record<string, string> = {
   BypassDamageReduction: "Ignores the opponent's armor.",
   BypassSkipChance: "Attacks can't be blocked or evaded.",
   BypassSpecial: "Turns off the opponent's class abilities, such as revives, summons and the fireball.",
+  WeaponRuneSwapBug: "Copies a game bug: each weapon uses the other weapon's rune.",
   ReviveChance: 'Chance to revive after dying.',
   ReviveChanceDecay: 'Revive chance lost after each revive.',
   ReviveHealth: 'Health after the first revive, in % of max health.',
