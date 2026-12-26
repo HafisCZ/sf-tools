@@ -7,10 +7,12 @@ type ResourceKey = 'gold' | 'mushrooms' | 'lucky_coins' | 'hourglasses' | 'exper
 
 type ResourceCategoryKey = 'character' | 'pets' | 'blacksmith' | 'fortress'
 
+export type TallyFilter = 'all' | 'items' | 'epics' | ResourceKey
+
 export type TallyResource = {
   key: ResourceKey
   category?: ResourceCategoryKey
-  image: string
+  image: `/${string}`
   read: (player: PlayerModel) => number | undefined
 }
 
@@ -44,6 +46,8 @@ type TallyRow = {
   image: string
   start?: number
   current?: number
+  earned?: number
+  spent?: number
 }
 
 export type TallyCategory = {
@@ -233,17 +237,33 @@ export function createTallyChange(start: TallyState, previous: TallyState, curre
   }
 }
 
-export function createResourceCategory(key: ResourceCategoryKey, start: TallyState | null, current: TallyState | null): TallyCategory {
+export function createResourceCategory(key: ResourceCategoryKey, start: TallyState | null, current: TallyState | null, changes: TallyChange[]): TallyCategory {
   return {
     key,
     hasStart: true,
-    rows: RESOURCES.filter((resource) => resource.category === key).map((resource) => ({
-      key: resource.key,
-      image: resource.image,
-      start: start?.amounts[resource.key],
-      current: current?.amounts[resource.key]
-    }))
+    rows: RESOURCES.filter((resource) => resource.category === key).map((resource) => {
+      const values = changes.flatMap((change) => change.amounts.filter((amount) => amount.resource.key === resource.key).map((amount) => amount.value))
+
+      return {
+        key: resource.key,
+        image: resource.image,
+        start: start?.amounts[resource.key],
+        current: current?.amounts[resource.key],
+        earned: sum(values.filter((value) => value > 0)),
+        spent: sum(values.filter((value) => value < 0))
+      }
+    })
   }
+}
+
+export function hideUnchanged(categories: TallyCategory[]) {
+  return categories
+    .map((category) => ({
+      ...category,
+      // A resource that was earned and spent again stays, even when its difference is 0
+      rows: category.rows.filter((row) => (category.hasStart ? row.earned || row.spent : row.current))
+    }))
+    .filter((category) => category.rows.length > 0)
 }
 
 export function createFoundItemsCategory(start: TallyState | null, current: TallyState | null) {

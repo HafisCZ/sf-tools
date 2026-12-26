@@ -2199,6 +2199,8 @@
         "current_amount": "Current",
         "time": "Time",
         "changes": "Changes",
+        "all_changes": "All changes",
+        "epics": "Epics",
         "extension_required": "Synchronization with the game is required. Open Tally from the SFTools extension.",
         "leave": {
             "title": "Leave Tally?",

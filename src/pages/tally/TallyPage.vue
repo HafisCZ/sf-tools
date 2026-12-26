@@ -30,11 +30,11 @@
       </div>
 
       <div class="grid gap-3.5 xl:grid-cols-2">
-        <ResourceTable :categories="leftCategories" />
-        <ResourceTable :categories="rightCategories" />
+        <ResourceTable v-model:filter="filter" :categories="leftCategories" />
+        <ResourceTable v-model:filter="filter" :categories="rightCategories" />
       </div>
 
-      <ChangesTable :changes="changes" />
+      <ChangesTable v-model:filter="filter" :changes="changes" />
     </div>
   </Page>
 </template>
@@ -53,7 +53,7 @@ import { type PlayerModel } from '~/core/models/player'
 import Page from '~/pages/Page.vue'
 import ChangesTable from './ChangesTable.vue'
 import ResourceTable from './ResourceTable.vue'
-import { createFoundItemsCategory, createResourceCategory, createSoldItemsCategory, createTallyChange, getStateSnapshot, readTallyState, type TallyChange, type TallyState } from './tally'
+import { createFoundItemsCategory, createResourceCategory, createSoldItemsCategory, createTallyChange, getStateSnapshot, hideUnchanged, readTallyState, type TallyChange, type TallyFilter, type TallyState } from './tally'
 
 defineOptions({
   name: 'TallyPage'
@@ -65,6 +65,7 @@ const trackedPlayer = shallowRef<PlayerModel | null>(null)
 const startState = shallowRef<TallyState | null>(null)
 const currentState = shallowRef<TallyState | null>(null)
 const changes = shallowRef<TallyChange[]>([])
+const filter = ref<TallyFilter>('all')
 
 const startedAt = ref<number | null>(null)
 const endedAt = ref<number | null>(null)
@@ -79,9 +80,9 @@ const synchronization = useGameSynchronization({
   onChange: updateState
 })
 
-const leftCategories = computed(() => [createResourceCategory('character', startState.value, currentState.value), createResourceCategory('blacksmith', startState.value, currentState.value), createResourceCategory('pets', startState.value, currentState.value)])
+const leftCategories = computed(() => hideUnchanged([createResourceCategory('character', startState.value, currentState.value, changes.value), createResourceCategory('blacksmith', startState.value, currentState.value, changes.value), createResourceCategory('pets', startState.value, currentState.value, changes.value)]))
 
-const rightCategories = computed(() => [createResourceCategory('fortress', startState.value, currentState.value), createFoundItemsCategory(startState.value, currentState.value), createSoldItemsCategory(startState.value, changes.value)])
+const rightCategories = computed(() => hideUnchanged([createResourceCategory('fortress', startState.value, currentState.value, changes.value), createFoundItemsCategory(startState.value, currentState.value), createSoldItemsCategory(startState.value, changes.value)]))
 
 const shownPlayer = computed(() => trackedPlayer.value ?? synchronization.player)
 
@@ -136,6 +137,7 @@ function begin() {
   startState.value = state
   currentState.value = state
   changes.value = []
+  filter.value = 'all'
 
   now.value = Date.now()
   startedAt.value = now.value
