@@ -2189,8 +2189,8 @@
     },
     "tally": {
         "start": "Start",
-        "start_again": "Start again",
         "end": "End",
+        "not_started": "Not started",
         "started": "Started #{time}",
         "period": "#{start} to #{end}",
         "resource": "Resource",
@@ -2213,6 +2213,12 @@
             "fortress": "Fortress and Underworld",
             "found_items": "Items found",
             "sold_items": "Found items sold or dismantled"
+        },
+        "csv": {
+            "plus": "Plus",
+            "minus": "Minus",
+            "items_gained": "Items gained",
+            "items_lost": "Items lost"
         },
         "resources": {
             "items": "Items",

@@ -1,4 +1,4 @@
-import { formatSpacedNumber } from '@utils/formatting'
+import { formatDate, formatSpacedNumber } from '@utils/formatting'
 import { compact, sum } from '@utils/utils'
 import { type ItemModel } from '~/core/models/item'
 import { type PlayerModel } from '~/core/models/player'
@@ -242,7 +242,7 @@ export function createResourceCategory(key: ResourceCategoryKey, start: TallySta
     key,
     hasStart: true,
     rows: RESOURCES.filter((resource) => resource.category === key).map((resource) => {
-      const values = changes.flatMap((change) => change.amounts.filter((amount) => amount.resource.key === resource.key).map((amount) => amount.value))
+      const values = changes.map((change) => getAmount(change, resource.key))
 
       return {
         key: resource.key,
@@ -338,6 +338,35 @@ function getItemsWorth(items: ItemModel[]): ItemsWorth {
     metal: sum(items.map((item) => item.DismantlePrice.Metal)),
     arcane: sum(items.map((item) => item.DismantlePrice.Crystal))
   }
+}
+
+function getAmount(change: TallyChange, key: ResourceKey) {
+  return change.amounts.find((amount) => amount.resource.key === key)?.value ?? 0
+}
+
+export function createTallyCSV(start: TallyState, current: TallyState, changes: TallyChange[], localize: (key: string) => string) {
+  const amounts = RESOURCES.map((resource) => changes.map((change) => getAmount(change, resource.key)))
+
+  const rows = [
+    [localize('time'), ...RESOURCES.map((resource) => localize(`resources.${resource.key}`)), localize('csv.items_gained'), localize('csv.items_lost')],
+    [localize('start_amount'), ...RESOURCES.map((resource) => start.amounts[resource.key]), '', ''],
+    [localize('difference'), ...amounts.map((values) => sum(values)), '', ''],
+    [localize('csv.plus'), ...amounts.map((values) => sum(values.filter((value) => value > 0))), '', ''],
+    [localize('csv.minus'), ...amounts.map((values) => sum(values.filter((value) => value < 0))), '', ''],
+    [localize('current_amount'), ...RESOURCES.map((resource) => current.amounts[resource.key]), '', ''],
+    [],
+    ...[...changes].reverse().map((change) => [formatTime(change.time), ...RESOURCES.map((resource) => getAmount(change, resource.key) || ''), listItemNames(change.gained), listItemNames(change.lost)])
+  ]
+
+  return rows.map((row) => JSON.stringify(row).slice(1, -1)).join('\n')
+}
+
+function listItemNames(items: ItemModel[]) {
+  return items.map((item) => item.Name).join(', ')
+}
+
+export function formatTime(time: number) {
+  return `${formatDate(time, true, false)} ${new Date(time).toLocaleTimeString('en-GB')}`
 }
 
 export function formatDifference(value: number) {

@@ -37,10 +37,9 @@ import SFTableCell from '@library/SFTableCell.vue'
 import SFTableHeader from '@library/SFTableHeader.vue'
 import SFTableRow from '@library/SFTableRow.vue'
 import { type SelectOption } from '@utils/components'
-import { formatDate } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { type ItemModel } from '~/core/models/item'
-import { formatDifference, RESOURCES, type TallyChange, type TallyFilter } from './tally'
+import { formatDifference, formatTime, RESOURCES, type TallyChange, type TallyFilter } from './tally'
 
 defineOptions({
   name: 'ChangesTable'
@@ -128,9 +127,5 @@ function listEntries(change: TallyChange): ChangeEntry[] {
 
 function isItemShown(item: ItemModel) {
   return filter.value === 'all' || filter.value === 'items' || (filter.value === 'epics' && item.IsEpic)
-}
-
-function formatTime(time: number) {
-  return `${formatDate(time, true, false)} ${new Date(time).toLocaleTimeString('en-GB')}`
 }
 </script>

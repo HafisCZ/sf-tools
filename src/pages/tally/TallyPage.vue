@@ -1,31 +1,40 @@
 <template>
   <Page width="1280px" @leave="confirmLeave">
     <div class="flex flex-col gap-3.5">
-      <div class="flex min-h-20 items-center gap-3.5 rounded bg-surface py-3 pr-4 pl-3">
-        <template v-if="shownPlayer">
-          <span class="size-14 shrink-0 overflow-hidden rounded bg-[#0c1a20] bg-[radial-gradient(closest-side,rgb(5_121_160/0.9),rgb(5_121_160/0))]">
-            <CharacterRenderer :data="shownPlayer" />
-          </span>
-          <div class="min-w-0">
-            <div class="truncate text-lg leading-6 font-bold text-white">{{ shownPlayer.Name }}</div>
-            <div class="text-xs leading-5 font-bold text-[#7fc8e0] uppercase">{{ formatWorldName(shownPlayer.Data.prefix) }}</div>
+      <div class="grid min-h-20 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3.5 rounded bg-surface py-3 pr-4 pl-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <template v-if="shownPlayer || synchronization.isActive">
+          <div class="flex items-center gap-3.5 max-md:pl-1">
+            <template v-if="shownPlayer">
+              <span class="size-14 shrink-0 overflow-hidden rounded bg-[#0c1a20] bg-[radial-gradient(closest-side,rgb(5_121_160/0.9),rgb(5_121_160/0))] max-md:hidden">
+                <CharacterRenderer :data="shownPlayer" />
+              </span>
+              <div class="min-w-0">
+                <div class="truncate text-lg leading-6 font-bold text-white">{{ shownPlayer.Name }}</div>
+                <div class="text-xs leading-5 font-bold text-[#7fc8e0] uppercase">{{ formatWorldName(shownPlayer.Data.prefix) }}</div>
+              </div>
+            </template>
+            <template v-else>
+              <span class="flex size-14 shrink-0 items-center justify-center max-md:size-10">
+                <SFIcon name="spinner" class="animate-spin text-2xl" />
+              </span>
+              <span class="text-muted max-md:sr-only">{{ localize.global('dungeons.sync_waiting') }}</span>
+            </template>
           </div>
-        </template>
-        <template v-else-if="synchronization.isActive">
-          <span class="flex size-14 shrink-0 items-center justify-center">
-            <SFIcon name="spinner" class="animate-spin text-2xl" />
-          </span>
-          <span class="text-muted">{{ localize.global('dungeons.sync_waiting') }}</span>
-        </template>
-        <span v-else class="pl-1 text-muted">{{ localize('extension_required') }}</span>
-
-        <div class="ml-auto flex shrink-0 items-center gap-4">
-          <div v-if="startedAt" class="text-right">
-            <div role="timer" class="text-lg leading-6 font-bold text-white tabular-nums">{{ formatClock(elapsed) }}</div>
+          <div class="min-w-25 text-center">
+            <div role="timer" class="text-lg leading-6 font-bold tabular-nums" :class="startedAt ? 'text-white' : 'text-muted'">{{ formatClock(elapsed) }}</div>
             <div class="text-xs leading-5 text-muted">{{ period }}</div>
           </div>
-          <SFButton v-if="isRunning" variant="primary" @click="end">{{ localize('end') }}</SFButton>
-          <SFButton v-else variant="primary" :disabled="!synchronization.player" @click="begin">{{ localize(startedAt ? 'start_again' : 'start') }}</SFButton>
+        </template>
+        <span v-else class="col-span-2 pl-1 text-muted">{{ localize('extension_required') }}</span>
+
+        <div class="flex items-center justify-end gap-2">
+          <SFTooltip :content="localize.global('stats.copy.csv')">
+            <SFButton variant="ghost" icon class="min-h-9.5 min-w-9.5" :aria-label="localize.global('stats.copy.csv')" :disabled="!startedAt" @click="saveCSV">
+              <SFIcon name="file-excel" />
+            </SFButton>
+          </SFTooltip>
+          <SFButton v-if="isRunning" variant="primary" class="min-w-22" @click="end">{{ localize('end') }}</SFButton>
+          <SFButton v-else variant="primary" class="min-w-22" :disabled="!synchronization.player" @click="begin">{{ localize('start') }}</SFButton>
         </div>
       </div>
 
@@ -43,17 +52,19 @@
 import { computed, ref, shallowRef } from 'vue'
 import SFButton from '@library/SFButton.vue'
 import SFIcon from '@library/SFIcon.vue'
+import SFTooltip from '@library/SFTooltip.vue'
 import { useSimpleDialog } from '@utils/dialogs'
 import { formatDate, formatWorldName } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { useGameSynchronization } from '@utils/synchronization'
 import { useInterval } from '@utils/utils'
 import CharacterRenderer from '~/components/CharacterRenderer.vue'
+import { Exporter } from '~/core/exporter'
 import { type PlayerModel } from '~/core/models/player'
 import Page from '~/pages/Page.vue'
 import ChangesTable from './ChangesTable.vue'
 import ResourceTable from './ResourceTable.vue'
-import { createFoundItemsCategory, createResourceCategory, createSoldItemsCategory, createTallyChange, getStateSnapshot, hideUnchanged, readTallyState, type TallyChange, type TallyFilter, type TallyState } from './tally'
+import { createFoundItemsCategory, createResourceCategory, createSoldItemsCategory, createTallyChange, createTallyCSV, getStateSnapshot, hideUnchanged, readTallyState, type TallyChange, type TallyFilter, type TallyState } from './tally'
 
 defineOptions({
   name: 'TallyPage'
@@ -91,7 +102,7 @@ const isRunning = computed(() => startedAt.value !== null && endedAt.value === n
 const elapsed = computed(() => (startedAt.value === null ? 0 : Math.max(0, (endedAt.value ?? now.value) - startedAt.value)))
 
 const period = computed(() => {
-  if (startedAt.value === null) return ''
+  if (startedAt.value === null) return localize('not_started')
 
   const start = formatDate(startedAt.value, false)
 
@@ -146,6 +157,12 @@ function begin() {
 
 function end() {
   endedAt.value = Date.now()
+}
+
+function saveCSV() {
+  if (!startState.value || !currentState.value) return
+
+  Exporter.csv(createTallyCSV(startState.value, currentState.value, changes.value, localize), `tally_${Date.now()}`)
 }
 
 function confirmLeave(event: MouseEvent) {
