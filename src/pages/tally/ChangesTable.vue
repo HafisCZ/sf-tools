@@ -2,7 +2,7 @@
   <SFTable dense fixed>
     <template #header>
       <tr>
-        <SFTableHeader class="w-20 md:w-32">{{ localize('time') }}</SFTableHeader>
+        <SFTableHeader class="w-28 md:w-48">{{ localize('time') }}</SFTableHeader>
         <SFTableHeader>{{ localize('changes') }}</SFTableHeader>
       </tr>
     </template>
@@ -29,6 +29,7 @@ import SFTable from '@library/SFTable.vue'
 import SFTableCell from '@library/SFTableCell.vue'
 import SFTableHeader from '@library/SFTableHeader.vue'
 import SFTableRow from '@library/SFTableRow.vue'
+import { formatDate } from '@utils/formatting'
 import { useLocalize } from '@utils/localization'
 import { formatDifference, type TallyChange } from './tally'
 
@@ -72,6 +73,6 @@ function listEntries(change: TallyChange): ChangeEntry[] {
 }
 
 function formatTime(time: number) {
-  return new Date(time).toLocaleTimeString('en-GB')
+  return `${formatDate(time, true, false)} ${new Date(time).toLocaleTimeString('en-GB')}`
 }
 </script>
