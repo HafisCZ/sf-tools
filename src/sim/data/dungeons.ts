@@ -927,11 +927,11 @@ export const DUNGEON_DATA: Dungeon[] = [
       '3': { pos: 3, id: 1402, class: 2, level: 270, str: 4000, dex: 4000, int: 11500, con: 57963, lck: 7500, health: 31416000, runes: { type: 40, res: [30, 30, 30], damage: 30 }, min: 2126, max: 3645, armor: 2700, reward: REWARD_ITEM },
       '4': { pos: 4, id: 1403, class: 1, level: 305, str: 15000, dex: 3500, int: 3500, con: 66243, lck: 8000, health: 101351250, runes: { type: 42, res: [15, 15, 60], damage: 30 }, min: 1067, max: 1830, armor: 15250, reward: REWARD_GOLD },
       '5': { pos: 5, id: 1404, class: 1, level: 330, str: 12500, dex: 6000, int: 6000, con: 83048, lck: 9000, health: 137445000, runes: { type: 40, res: [60, 25, 25], damage: 40 }, min: 1155, max: 1980, armor: 16500, reward: REWARD_ITEM_EPIC },
-      '6': { pos: 6, id: 1405, class: 4, level: 360, str: 6500, dex: 18500, int: 6500, con: 94140, lck: 11500, health: 135938000, runes: { type: 41, res: [40, 40, 40], damage: 45 }, min: 1575, max: 2700, armor: 9000, reward: REWARD_GOLD },
-      '7': { pos: 7, id: 1406, class: 6, level: 390, str: 22500, dex: 6500, int: 6500, con: 91714, lck: 10500, health: 143440000, runes: { type: 41, res: [20, 60, 20], damage: 45 }, min: 1365, max: 2340, armor: 19500, reward: REWARD_ITEM },
+      '6': { pos: 6, id: 1405, class: 4, level: 360, str: 6500, dex: 18500, int: 6500, con: 94140, lck: 11500, health: 135938000, runes: { type: 41, res: [40, 40, 40], damage: 45 }, min: 2520, max: 4320, armor: 9000, reward: REWARD_GOLD },
+      '7': { pos: 7, id: 1406, class: 6, level: 390, str: 22500, dex: 6500, int: 6500, con: 91714, lck: 10500, health: 143440000, runes: { type: 41, res: [20, 60, 20], damage: 45 }, min: 1092, max: 1872, armor: 19500, reward: REWARD_ITEM },
       '8': { pos: 8, id: 1407, class: 3, level: 420, str: 10500, dex: 22500, int: 10500, con: 126395, lck: 15500, health: 212850000, runes: { type: 42, res: [50, 50, 50], damage: 50 }, min: 1837, max: 3150, armor: 10500, reward: REWARD_GOLD },
-      '9': { pos: 9, id: 1408, class: 6, level: 455, str: 29500, dex: 7000, int: 7000, con: 128997, lck: 16000, health: 235290000, runes: { type: 42, res: [50, 50, 50], damage: 55 }, min: 1592, max: 2730, armor: 22750, reward: REWARD_GOLD },
-      '10': { pos: 10, id: 1409, class: 6, level: 500, str: 38500, dex: 10500, int: 10500, con: 176922, lck: 23000, health: 354552000, runes: { type: 40, res: [60, 30, 30], damage: 60 }, min: 1750, max: 3000, armor: 25000, reward: REWARD_ITEM_EPIC }
+      '9': { pos: 9, id: 1408, class: 6, level: 455, str: 29500, dex: 7000, int: 7000, con: 128997, lck: 16000, health: 235290000, runes: { type: 42, res: [50, 50, 50], damage: 55 }, min: 1274, max: 2184, armor: 22750, reward: REWARD_GOLD },
+      '10': { pos: 10, id: 1409, class: 6, level: 500, str: 38500, dex: 10500, int: 10500, con: 176922, lck: 23000, health: 354552000, runes: { type: 40, res: [60, 30, 30], damage: 60 }, min: 1400, max: 2400, armor: 25000, reward: REWARD_ITEM_EPIC }
     }
   },
   {
@@ -1152,7 +1152,7 @@ export const DUNGEON_DATA: Dungeon[] = [
       '1': { pos: 1, id: 1210, class: 5, level: 348, str: 17737, dex: 3446, int: 3446, con: 82644, lck: 9591, health: 115370675, min: 1186, max: 2008, armor: 17400, reward: REWARD_GOLD },
       '2': { pos: 2, id: 1211, class: 1, level: 362, str: 18561, dex: 6602, int: 6602, con: 83598, lck: 11886, health: 151730370, min: 1234, max: 2088, armor: 18100, reward: REWARD_GOLD },
       '3': { pos: 3, id: 1212, class: 2, level: 377, str: 5718, dex: 5813, int: 20594, con: 88667, lck: 13464, health: 67032252, min: 2892, max: 4890, armor: 3770, reward: REWARD_ITEM },
-      '4': { pos: 4, id: 1213, class: 4, level: 392, str: 6639, dex: 22792, int: 6633, con: 81699, lck: 10532, health: 128430828, min: 1670, max: 2822, armor: 9800, reward: REWARD_GOLD },
+      '4': { pos: 4, id: 1213, class: 4, level: 392, str: 6639, dex: 22792, int: 6633, con: 81699, lck: 10532, health: 128430828, min: 2672, max: 4516, armor: 9800, reward: REWARD_GOLD },
       '5': { pos: 5, id: 1214, class: 2, level: 408, str: 6497, dex: 6606, int: 22857, con: 99498, lck: 14397, health: 81389364, min: 3128, max: 5290, armor: 4080, reward: REWARD_ITEM_EPIC },
       '6': { pos: 6, id: 1215, class: 1, level: 424, str: 22421, dex: 10797, int: 10620, con: 112800, lck: 15630, health: 239700000, min: 1446, max: 2442, armor: 21200, reward: REWARD_GOLD },
       '7': { pos: 7, id: 1216, class: 3, level: 440, str: 9250, dex: 23036, int: 9250, con: 108665, lck: 15697, health: 191685060, min: 1874, max: 3168, armor: 11000, reward: REWARD_ITEM },
@@ -3709,11 +3709,11 @@ export const DUNGEON_DATA: Dungeon[] = [
       '3': { pos: 3, id: 1402, class: 2, level: 435, str: 25000, dex: 25000, int: 70500, con: 259345, lck: 45000, health: 226149000, runes: { type: 40, res: [30, 30, 30], damage: 60 }, min: 3424, max: 5872, armor: 21750, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '4': { pos: 4, id: 1403, class: 1, level: 485, str: 90000, dex: 19000, int: 18500, con: 296898, lck: 48500, health: 721462500, runes: { type: 42, res: [60, 60, 60], damage: 60 }, min: 1697, max: 2910, armor: 24250, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '5': { pos: 5, id: 1404, class: 1, level: 525, str: 76500, dex: 37000, int: 37000, con: 369770, lck: 53500, health: 972496250, runes: { type: 40, res: [60, 25, 25], damage: 60 }, min: 1837, max: 3150, armor: 26250, reward: REWARD_ITEM_EPIC_UNIVERSAL },
-      '6': { pos: 6, id: 1405, class: 4, level: 565, str: 39500, dex: 111000, int: 39500, con: 420177, lck: 71500, health: 951280000, runes: { type: 41, res: [40, 40, 40], damage: 60 }, min: 2471, max: 4237, armor: 14125, reward: REWARD_ITEM_EPIC_UNIVERSAL },
-      '7': { pos: 7, id: 1406, class: 6, level: 600, str: 136500, dex: 39500, int: 39500, con: 466127, lck: 63000, health: 1120570000, runes: { type: 41, res: [20, 60, 20], damage: 60 }, min: 2100, max: 3600, armor: 30000, reward: REWARD_ITEM_EPIC_UNIVERSAL },
+      '6': { pos: 6, id: 1405, class: 4, level: 565, str: 39500, dex: 111000, int: 39500, con: 420177, lck: 71500, health: 951280000, runes: { type: 41, res: [40, 40, 40], damage: 60 }, min: 3955, max: 6780, armor: 14125, reward: REWARD_ITEM_EPIC_UNIVERSAL },
+      '7': { pos: 7, id: 1406, class: 6, level: 600, str: 136500, dex: 39500, int: 39500, con: 466127, lck: 63000, health: 1120570000, runes: { type: 41, res: [20, 60, 20], damage: 60 }, min: 1680, max: 2880, armor: 30000, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '8': { pos: 8, id: 1407, class: 3, level: 625, str: 63500, dex: 163000, int: 63500, con: 566276, lck: 93500, health: 1417955000, runes: { type: 42, res: [50, 50, 50], damage: 60 }, min: 2733, max: 4687, armor: 15625, reward: REWARD_ITEM_EPIC_UNIVERSAL },
-      '9': { pos: 9, id: 1408, class: 6, level: 645, str: 182000, dex: 42000, int: 42000, con: 641312, lck: 100000, health: 1657150000, runes: { type: 42, res: [50, 50, 50], damage: 60 }, min: 2257, max: 3870, armor: 32250, reward: REWARD_ITEM_EPIC_UNIVERSAL },
-      '10': { pos: 10, id: 1409, class: 6, level: 660, str: 229500, dex: 62500, int: 62500, con: 792749, lck: 137000, health: 2096028000, runes: { type: 40, res: [60, 30, 30], damage: 60 }, min: 2310, max: 3960, armor: 33000, reward: REWARD_ITEM_EPIC_UNIVERSAL }
+      '9': { pos: 9, id: 1408, class: 6, level: 645, str: 182000, dex: 42000, int: 42000, con: 641312, lck: 100000, health: 1657150000, runes: { type: 42, res: [50, 50, 50], damage: 60 }, min: 1806, max: 3096, armor: 32250, reward: REWARD_ITEM_EPIC_UNIVERSAL },
+      '10': { pos: 10, id: 1409, class: 6, level: 660, str: 229500, dex: 62500, int: 62500, con: 792749, lck: 137000, health: 2096028000, runes: { type: 40, res: [60, 30, 30], damage: 60 }, min: 1848, max: 3168, armor: 33000, reward: REWARD_ITEM_EPIC_UNIVERSAL }
     }
   },
   {
@@ -3933,7 +3933,7 @@ export const DUNGEON_DATA: Dungeon[] = [
     floors: {
       '1': { pos: 1, id: 1210, class: 5, level: 546, str: 106424, dex: 20679, int: 20679, con: 434399, lck: 57549, health: 950464465, min: 1860, max: 3145, armor: 27300, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '2': { pos: 2, id: 1211, class: 1, level: 567, str: 111363, dex: 39613, int: 39613, con: 376189, lck: 71319, health: 1068376760, min: 1932, max: 3265, armor: 28350, reward: REWARD_ITEM_EPIC_UNIVERSAL },
-      '3': { pos: 3, id: 1212, class: 4, level: 588, str: 34306, dex: 123563, int: 34306, con: 399001, lck: 80786, health: 940046356, min: 2502, max: 4232, armor: 14700, reward: REWARD_ITEM_EPIC_UNIVERSAL },
+      '3': { pos: 3, id: 1212, class: 4, level: 588, str: 34306, dex: 123563, int: 34306, con: 399001, lck: 80786, health: 940046356, min: 4004, max: 6772, armor: 14700, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '4': { pos: 4, id: 1213, class: 2, level: 600, str: 39832, dex: 39832, int: 136753, con: 417645, lck: 63190, health: 502009290, min: 4596, max: 7775, armor: 6000, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '5': { pos: 5, id: 1214, class: 1, level: 612, str: 137144, dex: 39634, int: 39634, con: 447741, lck: 86381, health: 1372326165, min: 2084, max: 3525, armor: 30000, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '6': { pos: 6, id: 1215, class: 1, level: 624, str: 163224, dex: 64781, int: 63721, con: 507599, lck: 93780, health: 1586246875, min: 2126, max: 3592, armor: 30000, reward: REWARD_ITEM_EPIC_UNIVERSAL },
