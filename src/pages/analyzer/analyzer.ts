@@ -351,7 +351,7 @@ const FIGHT_EQUIPMENT_TYPE_MAPPING: Record<number, number> = {
 
 const PALADIN_STANCE_STATES: number[] = [FIGHTER_STATE_NORMAL, FIGHTER_STATE_PALADIN_DEFENSIVE, FIGHTER_STATE_PALADIN_OFFENSIVE]
 
-const CHANCE_TYPES = ['first_strike', 'critical', 'skip', 'chain', 'revive', 'swoop', 'stance_change', 'song_1', 'song_2', 'song_3', 'summon', 'minion_1', 'minion_2', 'minion_3', 'minion_revive', 'tincture', 'dagger', 'scythe'] as const
+const CHANCE_TYPES = ['first_strike', 'critical', 'critical_secondary', 'skip', 'chain', 'revive', 'swoop', 'stance_change', 'song_1', 'song_2', 'song_3', 'summon', 'minion_1', 'minion_2', 'minion_3', 'minion_revive', 'tincture', 'dagger', 'scythe'] as const
 
 const SKIP_DEFENSE_TYPES: number[] = [DEFENSE_TYPE_BLOCK, DEFENSE_TYPE_EVADE, DEFENSE_TYPE_BLOCK_HEAL]
 
@@ -1303,7 +1303,7 @@ function countRoundChances(counters: ChanceCounters, rounds: FightRound[], fight
       const state = findAttackerState(round, model)
 
       if (state) {
-        countChance(counters, 'critical', state.CriticalChance, round.attackTypeCritical)
+        countChance(counters, round.attackTypeSecondary ? 'critical_secondary' : 'critical', state.CriticalChance, round.attackTypeCritical)
       }
     } else if (round.target.ID === fighter.ID) {
       if (SKIPPABLE_ATTACK_TYPES.includes(round.attackType)) {

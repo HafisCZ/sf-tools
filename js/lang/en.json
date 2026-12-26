@@ -1089,6 +1089,7 @@
             "chances": {
                 "first_strike": "First strike",
                 "critical": "Critical chance",
+                "critical_secondary": "Critical chance (secondary)",
                 "skip": "Block / evade chance",
                 "chain": "Extra attack chance",
                 "revive": "Revive chance",
