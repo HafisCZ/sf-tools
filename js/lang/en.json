@@ -1835,7 +1835,7 @@
         },
         "expeditions": {
             "title": "Expeditions (Experimental)",
-            "notice": "* Values represent 25 thirst expedition rewards",
+            "thirst": "Thirst",
             "album": "Scrapbook %",
             "group_exp": "Guild XP %",
             "group_gold": "Guild Gold %",

@@ -219,13 +219,13 @@
         <div class="grid grid-cols-2 gap-3.5 md:grid-cols-7">
           <SFNumber v-model="expeditionLevel" :label="localize.global('general.level')" :min="1" :max="999" :step="1" />
           <SFSelect v-model="expeditionMount" :label="localize('expeditions.mount.title')" :options="mountOptions" />
+          <SFNumber v-model="expeditionThirst" :label="localize('expeditions.thirst')" :min="1" :max="100" :step="1" />
           <SFSelect v-model="expeditionExperienceEvent" :options="yesNoOptions">
             <template #label><SFPing color="green" /> {{ localize('experience.event') }}</template>
           </SFSelect>
           <SFSelect v-model="expeditionGoldEvent" :options="yesNoOptions">
             <template #label><SFPing color="blue" /> {{ localize('gold.event') }}</template>
           </SFSelect>
-          <div class="hidden md:block" />
           <div class="hidden md:block" />
           <div class="hidden md:block" />
 
@@ -271,7 +271,6 @@
             <template #label><SFPing color="blue" /> {{ localize('expeditions.gold') }}</template>
           </SFInput>
         </div>
-        <SFParagraph class="mt-3.5 font-bold text-white">{{ localize('expeditions.notice') }}</SFParagraph>
       </div>
 
       <div class="rounded-md border border-line bg-surface p-3.5">
@@ -480,6 +479,7 @@ const rewardArcaneMagnet = ref(0)
 
 const expeditionLevel = ref<number | null>(null)
 const expeditionMount = ref(0)
+const expeditionThirst = ref<number | null>(25)
 const expeditionBook = ref<number | null>(null)
 const expeditionGuildExperience = ref<number | null>(null)
 const expeditionExperienceRune = ref<number | null>(null)
@@ -554,7 +554,22 @@ const quarters = computed(() => clamp(quartersLevel.value ?? 0, 0, 15))
 const goldTouched = useTouched([goldLevel, goldGuild, goldTower, goldMine, goldPit, goldRunes, goldEvent])
 const experienceTouched = useTouched([experienceLevel, experienceHydra, experienceAcademy, experienceEvent])
 const rewardTouched = useTouched([rewardLevel, rewardFortress, rewardExtractor, rewardFortressEvent, rewardForgeEvent, rewardArcaneMagnet])
-const expeditionTouched = useTouched([expeditionLevel, expeditionMount, expeditionBook, expeditionGuildExperience, expeditionExperienceRune, expeditionExperienceScroll, expeditionStars, expeditionTower, expeditionGuildGold, expeditionGoldRune, expeditionGoldScroll, expeditionExperienceEvent, expeditionGoldEvent])
+const expeditionTouched = useTouched([
+  expeditionLevel,
+  expeditionMount,
+  expeditionThirst,
+  expeditionBook,
+  expeditionGuildExperience,
+  expeditionExperienceRune,
+  expeditionExperienceScroll,
+  expeditionStars,
+  expeditionTower,
+  expeditionGuildGold,
+  expeditionGoldRune,
+  expeditionGoldScroll,
+  expeditionExperienceEvent,
+  expeditionGoldEvent
+])
 const questTouched = useTouched([questLevel, questBook, questGuildExperience, questExperienceRune, questExperienceScroll, questTower, questGuildGold, questGoldRune, questGoldScroll])
 const priceAtTouched = useTouched([priceAtAttribute])
 const priceBetweenTouched = useTouched([priceFrom, priceTo])
@@ -689,10 +704,11 @@ const expedition = computed(() => {
   const stars = clamp(expeditionStars.value ?? 0, 0, 3)
   const mount = clamp(expeditionMount.value, 0, 4)
 
+  const thirstMultiplier = clamp(expeditionThirst.value ?? 0, 0, 100) / 25
   const experienceMultiplier = expeditionExperienceEvent.value === 1 ? 2 : 1
 
-  const experienceValue = experienceMultiplier * Calculations.experienceExpedition(level, book, guildExperience, experienceRune, expeditionExperienceScroll.value === 1, stars, mount)
-  const goldValue = Calculations.goldExpedition(level, tower, guildGold, goldRune, expeditionGoldScroll.value === 1, mount, expeditionGoldEvent.value === 1)
+  const experienceValue = thirstMultiplier * experienceMultiplier * Calculations.experienceExpedition(level, book, guildExperience, experienceRune, expeditionExperienceScroll.value === 1, stars, mount)
+  const goldValue = thirstMultiplier * Calculations.goldExpedition(level, tower, guildGold, goldRune, expeditionGoldScroll.value === 1, mount, expeditionGoldEvent.value === 1)
 
   return blankUnless(expeditionTouched.value, {
     experience: formatSpacedNumber(experienceValue),
