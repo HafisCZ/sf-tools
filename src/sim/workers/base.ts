@@ -970,11 +970,11 @@ export class SimulatorModel {
         multiplier = secondary ? 1.25 : 0.875
       }
 
-      const num = multiplier * (this.Player.Level - 9) * this.getWeaponMultiplier()
+      const num = (multiplier * 10 * (this.Player.Level - 9) * this.getWeaponMultiplier()) / 10
 
       return {
-        DamageMin: Math.max(1, Math.ceil((num * 2) / 3)),
-        DamageMax: Math.max(2, Math.round((num * 4) / 3))
+        DamageMin: Math.max(1, Math.floor((num * 2) / 3) + (secondary ? 1 : 0)),
+        DamageMax: Math.max(2, Math.floor((num * 4) / 3))
       }
     } else {
       return {
