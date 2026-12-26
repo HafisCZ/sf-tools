@@ -122,7 +122,6 @@ export type FighterEditorData = {
 }
 
 export type AnalyzerPlayer = PlayerModel & {
-  model?: SimulatorModel
   hash?: string
   hashWithoutDamage?: string
 }
@@ -299,7 +298,6 @@ type HashSource = Pick<Fighter, 'Class' | 'Level' | 'Strength' | 'Dexterity' | '
     Wpn1: FighterWeapon
     Wpn2?: FighterWeapon
   }
-  model?: SimulatorModel
 }
 
 type ChanceCounter = {
@@ -476,14 +474,6 @@ function computeItemHash(item: FighterWeapon, player: HashSource, secondary = fa
     if (!damage) {
       json[0] = 0
       json[1] = 0
-    } else if (player.model) {
-      // Fix weapon damage (is not clamped by fist damage only if min is below min)
-      const baseDamage = player.model.getBaseDamage(secondary)
-
-      if (json[0] < baseDamage.DamageMin) {
-        json[0] = baseDamage.DamageMin
-        json[1] = baseDamage.DamageMax
-      }
     }
 
     return JSON.stringify(json)
@@ -931,7 +921,6 @@ export function groupFights(fights: Fight[], allPlayers: AnalyzerPlayer[], sort:
   })
 
   for (const player of allPlayers) {
-    player.model = SimulatorModel.create(null, player)
     player.hash = computePlayerHash(player)
     player.hashWithoutDamage = computePlayerHash(player, false)
   }
