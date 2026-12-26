@@ -2258,6 +2258,13 @@
         "switch_shadow": "Switch to Shadow World",
         "switch_light": "Switch to Light World",
         "search_placeholder": "Search #{name}",
+        "unlock": {
+            "cleared": "Cleared",
+            "floor_cleared": "Floor #{floor} cleared",
+            "unlocked": "Unlocked",
+            "key": "Key",
+            "quests": "Quests"
+        },
         "weapon_range": "Weapon Range",
         "rewards": {
             "gold": "Gold",
