@@ -1019,12 +1019,16 @@ export class SimulatorModel {
     return base
   }
 
+  getWeaponRange(weapon: Pick<SimulatorWeapon, 'DamageMin' | 'DamageMax'>, secondary = false) {
+    const baseDamage = this.getBaseDamage(secondary)
+
+    return weapon.DamageMin >= baseDamage.DamageMin || weapon.DamageMax >= baseDamage.DamageMax ? weapon : baseDamage
+  }
+
   // Get damage range
   getDamageRange(weapon: SimulatorWeapon, target: SimulatorModel, secondary = false): SimulatorDamage {
-    let base = this.getDamageBase(weapon, target)
-    let baseDamage = this.getBaseDamage(secondary)
-
-    const range = weapon.DamageMin >= baseDamage.DamageMin || weapon.DamageMax >= baseDamage.DamageMax ? weapon : baseDamage
+    const base = this.getDamageBase(weapon, target)
+    const range = this.getWeaponRange(weapon, secondary)
 
     return {
       Base: base,
@@ -1214,6 +1218,16 @@ class AssassinModel extends SimulatorModel {
     super.initializeData(target)
 
     this.Data.Weapon2 = this.getDamageRange(this.Player.Items.Wpn2, target, true)
+  }
+
+  getWeaponRange(weapon: Pick<SimulatorWeapon, 'DamageMin' | 'DamageMax'>, secondary = false) {
+    const range = super.getWeaponRange(weapon, secondary)
+    const multiplier = this.Config.DamageMultiplier
+
+    return {
+      DamageMin: Math.floor(range.DamageMin * multiplier) / multiplier,
+      DamageMax: Math.floor(range.DamageMax * multiplier) / multiplier
+    }
   }
 
   control(instance: SimulatorBase, target: SimulatorModel) {

@@ -1560,8 +1560,16 @@ export function analyzeGroup(group: FightGroup, editorA: FighterEditorData, edit
   fighterB.editor = editorB
 
   // Fetch data and initialize models
-  const model1 = SimulatorModel.create(0, { ...editorA, BlockChance: fighterA.player?.BlockChance })
-  const model2 = SimulatorModel.create(1, { ...editorB, BlockChance: fighterB.player?.BlockChance })
+  const model1 = SimulatorModel.create(0, {
+    ...editorA,
+    BlockChance: fighterA.player?.BlockChance,
+    NoBaseDamage: fighterA.Boss
+  })
+  const model2 = SimulatorModel.create(1, {
+    ...editorB,
+    BlockChance: fighterB.player?.BlockChance,
+    NoBaseDamage: fighterB.Boss
+  })
 
   // Initialize models
   SimulatorModel.initializeFighters(model1, model2)
@@ -1639,7 +1647,9 @@ export function analyzeGroup(group: FightGroup, editorA: FighterEditorData, edit
     const weapon = round.attackTypeSecondary ? getEditor(round.attacker).Items.Wpn2 : getEditor(round.attacker).Items.Wpn1
 
     if (round.hasBase && !round.defenseType && weapon && round.attackBase !== undefined) {
-      round.hasError = compareWithin(round.attackBase, weapon.DamageMin - variance, weapon.DamageMax + variance)
+      const range = getModel(round.attacker).getWeaponRange(weapon, round.attackTypeSecondary)
+
+      round.hasError = compareWithin(round.attackBase, Math.trunc(range.DamageMin) - variance, range.DamageMax + variance)
     }
   }
 
