@@ -54,7 +54,6 @@ export type Dungeon = {
   pos: number
   companions?: boolean
   armor_multiplier?: number
-  verified?: boolean
   floors: Record<string, DungeonBoss>
 }
 
@@ -3175,7 +3174,6 @@ export const DUNGEON_DATA: Record<string, Dungeon> = {
     intl: '7',
     pos: 107,
     companions: true,
-    verified: true,
     floors: {
       '1': { pos: 1, id: 66, class: 3, level: 292, str: 1381, dex: 5422, int: 1355, con: 25806, lck: 1994, health: 30244632, min: 3907, max: 7813, armor: 2800, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '2': { pos: 2, id: 97, class: 3, level: 294, str: 1393, dex: 5474, int: 1368, con: 26202, lck: 2014, health: 30918360, min: 3933, max: 7867, armor: 2900, reward: REWARD_ITEM_EPIC_UNIVERSAL },
@@ -3194,7 +3192,6 @@ export const DUNGEON_DATA: Record<string, Dungeon> = {
     intl: '8',
     pos: 108,
     companions: true,
-    verified: true,
     floors: {
       '1': { pos: 1, id: 38, class: 1, level: 312, str: 5861, dex: 2009, int: 1950, con: 28600, lck: 1536, health: 44759000, min: 3339, max: 6677, armor: 6600, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '2': { pos: 2, id: 143, class: 3, level: 314, str: 1502, dex: 5921, int: 1480, con: 29112, lck: 2186, health: 36681120, min: 4200, max: 8400, armor: 3500, reward: REWARD_ITEM_EPIC_UNIVERSAL },
@@ -3213,7 +3210,6 @@ export const DUNGEON_DATA: Record<string, Dungeon> = {
     intl: '9',
     pos: 109,
     companions: true,
-    verified: true,
     floors: {
       '1': { pos: 1, id: 136, class: 1, level: 332, str: 6290, dex: 2184, int: 2129, con: 31229, lck: 1638, health: 51996284, min: 3552, max: 7104, armor: 7600, reward: REWARD_ITEM_EPIC_UNIVERSAL },
       '2': { pos: 2, id: 125, class: 2, level: 334, str: 1562, dex: 1605, int: 6508, con: 30613, lck: 2333, health: 20510710, min: 8040, max: 16080, armor: 1560, reward: REWARD_ITEM_EPIC_UNIVERSAL },
