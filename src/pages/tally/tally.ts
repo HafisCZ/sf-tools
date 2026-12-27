@@ -268,7 +268,7 @@ export function getStateSnapshot(player: PlayerModel) {
   }
 }
 
-export function createTallyChange(start: TallyState, previous: TallyState, current: TallyState): TallyChange | null {
+export function createTallyChange(start: TallyState, previous: TallyState, current: TallyState, time: number): TallyChange | null {
   const amounts = RESOURCES.map((resource): TallyAmount => ({
     resource,
     value: current.amounts[resource.key] - previous.amounts[resource.key]
@@ -280,7 +280,7 @@ export function createTallyChange(start: TallyState, previous: TallyState, curre
   if (amounts.length === 0 && gained.length === 0 && lost.length === 0) return null
 
   return {
-    time: Date.now(),
+    time,
     amounts,
     gained,
     lost,

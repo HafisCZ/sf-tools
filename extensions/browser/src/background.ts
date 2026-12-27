@@ -1,18 +1,29 @@
-import { type GameData } from '../../../src/utils/extension'
+import { getResponseKey, type GameData, type TallyRequest, type TallyStatus } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 import { getOrigin, getSynchronizationOrigin, onSettingsChange } from './sites'
 import { readStorage, removeStorage, writeStorage } from './storage'
+import { addToTally, endTally, readTally, startTally } from './tally'
 import { type GameState, type Settings } from './types'
 
 const gameMessage = useExtensionMessage('game')
+const tallyMessage = useExtensionMessage('tally')
+const tallyLookMessage = useExtensionMessage('tally-look')
 
-let queue = Promise.resolve()
+let queue: Promise<unknown> = Promise.resolve()
+
+function enqueue<TResult>(task: () => Promise<TResult>) {
+  const result = queue.then(task)
+
+  queue = result.catch((error: unknown) => console.error(error))
+
+  return result
+}
 
 useExtensionMessage('response').receive((data, sender) => {
   const gameTab = sender.tab?.id
   if (gameTab === undefined) return
 
-  queue = queue.then(() => storeResponse(data.url, data.text, gameTab)).catch((error: unknown) => console.error(error))
+  void enqueue(() => storeResponse(data.url, data.text, gameTab))
 })
 
 useExtensionMessage('open').receive(() => {
@@ -21,12 +32,16 @@ useExtensionMessage('open').receive(() => {
 
 useExtensionMessage('read').receive((_data, sender) => readGameFor(sender))
 
+useExtensionMessage('tally-request').receive((request, sender) => enqueue(() => answerTallyRequest(request, sender)))
+
+useExtensionMessage('tally-look-request').receive(async () => ({ isRunning: (await readTally()) !== null }))
+
 onSettingsChange((settings) => {
-  queue = queue.then(() => applySettings(settings)).catch((error: unknown) => console.error(error))
+  void enqueue(() => applySettings(settings))
 })
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  queue = queue.then(() => removeGame(tabId)).catch((error: unknown) => console.error(error))
+  void enqueue(() => removeGame(tabId))
 })
 
 function getGameData(game: GameState): GameData {
@@ -36,7 +51,6 @@ function getGameData(game: GameState): GameData {
   }
 }
 
-// The game in the given tab, otherwise the one updated last
 async function readGame(tabId?: number) {
   const games = (await readStorage('games')) ?? {}
   const latestGame = Object.values(games).sort((first, second) => second.updatedAt - first.updatedAt)[0] as GameState | undefined
@@ -46,7 +60,6 @@ async function readGame(tabId?: number) {
   return game ? getGameData(game) : null
 }
 
-// The last save stays after its game is closed, open SFTools pages still read it
 async function removeGame(tabId: number) {
   const games = await readStorage('games')
   if (!games?.[tabId] || Object.keys(games).length === 1) return
@@ -56,17 +69,70 @@ async function removeGame(tabId: number) {
   await writeStorage('games', games)
 }
 
-async function readGameFor(sender: ChromeSender) {
+async function getOriginFor(sender: ChromeSender) {
   const origin = await getSynchronizationOrigin()
 
-  if (!origin || !sender.url || new URL(sender.url).origin !== origin) return null
+  return origin && sender.url && new URL(sender.url).origin === origin ? origin : null
+}
 
-  // A page in the panel has the tab of the game around it
+async function readGameFor(sender: ChromeSender) {
+  if (!(await getOriginFor(sender))) return null
+
   return readGame(sender.tab?.id)
+}
+
+async function answerTallyRequest(request: TallyRequest, sender: ChromeSender): Promise<TallyStatus | null> {
+  const origin = await getOriginFor(sender)
+  if (!origin) return null
+
+  if (request.action === 'read') return { recording: await readTally() }
+
+  const status: TallyStatus = { recording: null }
+
+  if (request.action === 'start') {
+    status.recording = await startTally(await readOpenGames())
+  } else {
+    await endTally()
+  }
+
+  await sendTally(origin, status)
+  await sendTallyLook(status.recording !== null)
+
+  return status
+}
+
+async function readOpenGames() {
+  const games = (await readStorage('games')) ?? {}
+  const tabs = await chrome.tabs.query({})
+
+  return tabs.flatMap((tab) => (tab.id !== undefined && tab.id in games ? [games[tab.id]] : []))
+}
+
+async function sendTally(origin: string, status: TallyStatus) {
+  const tabs = await findSynchronizationTabs(origin)
+  const games = (await readStorage('games')) ?? {}
+
+  for (const tabId of [...tabs.flatMap((tab) => tab.id ?? []), ...Object.keys(games).map(Number)]) {
+    void tallyMessage.send(status, tabId)
+  }
+}
+
+async function sendTallyLook(isRunning: boolean) {
+  for (const tab of await chrome.tabs.query({})) {
+    if (tab.id !== undefined) {
+      void tallyLookMessage.send({ isRunning }, tab.id)
+    }
+  }
 }
 
 async function applySettings(settings: Settings) {
   if (!settings.enabled) {
+    if (await readTally()) {
+      await endTally()
+      await sendTally(getOrigin(settings), { recording: null })
+      await sendTallyLook(false)
+    }
+
     await removeStorage('games')
 
     return
@@ -135,35 +201,25 @@ const KEPT_KEYS = new Set([
   'gtraidparticipantsyesterday'
 ])
 
-// Same keys as PlayaResponse.fromText, so achievement(284) and achievement(285) are one entry
-function getKey(item: string) {
-  return item
-    .split(':')[0]
-    .replace(/\(\d+?\)| /g, '')
-    .split('.')[0]
-    .toLowerCase()
-}
-
 async function storeResponse(url: string, text: string, gameTab: number) {
   const origin = await getSynchronizationOrigin()
   const items = text.split('&').filter((item) => item.length > 0)
 
   if (!origin || items.length === 0) return
 
-  const keys = items.map(getKey)
+  const keys = items.map(getResponseKey)
 
   const games = (await readStorage('games')) ?? {}
 
   // Only the login response has the server version, it holds the whole save
   const entries = keys.includes('serverversion') ? {} : Object.assign({}, games[gameTab]?.entries)
 
-  items.forEach((item, index) => {
-    if (KEPT_KEYS.has(keys[index])) {
-      entries[keys[index]] = item
-    }
-  })
+  const changedItems = items.filter((item, index) => KEPT_KEYS.has(keys[index]) && entries[keys[index]] !== item)
 
-  // Nobody is logged in yet
+  for (const item of changedItems) {
+    entries[getResponseKey(item)] = item
+  }
+
   if (!entries.ownplayername) return
 
   // The request address carries the session id, the site only needs the server from it
@@ -180,6 +236,12 @@ async function storeResponse(url: string, text: string, gameTab: number) {
   await writeStorage('games', games)
 
   await sendGame(origin, getGameData(game), gameTab)
+
+  const recording = await addToTally(game, changedItems)
+
+  if (recording) {
+    await sendTally(origin, { recording })
+  }
 }
 
 async function sendGame(origin: string, game: GameData, gameTab?: number) {

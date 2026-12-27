@@ -10,6 +10,7 @@ type DragStart = {
 
 type PenguinLook = {
   isVisible: boolean
+  isTallyRunning: boolean
 }
 
 const PENGUIN_WIDTH = 36
@@ -21,12 +22,24 @@ let dragStart: DragStart | null = null
 let isDragging = false
 let clickListener: (() => void) | null = null
 
-export const penguin = document.createElement('img')
+export const penguin = document.createElement('div')
 
-penguin.src = chrome.runtime.getURL('icon.png')
-penguin.alt = ''
-penguin.draggable = false
-penguin.style.cssText = `display: none; position: fixed; z-index: 2147483647; width: ${PENGUIN_WIDTH}px; height: ${PENGUIN_HEIGHT}px; object-fit: contain; cursor: pointer; user-select: none; touch-action: none;`
+penguin.style.cssText = `display: none; position: fixed; z-index: 2147483647; width: ${PENGUIN_WIDTH}px; height: ${PENGUIN_HEIGHT}px; cursor: pointer; user-select: none; touch-action: none;`
+
+function createPicture(file: string, style: string) {
+  const picture = document.createElement('img')
+
+  picture.src = chrome.runtime.getURL(file)
+  picture.alt = ''
+  picture.draggable = false
+  picture.style.cssText = `position: absolute; object-fit: contain; pointer-events: none; ${style}`
+
+  return picture
+}
+
+const tallyPicture = createPicture('tally.png', 'right: -8px; bottom: -6px; width: 24px; height: 24px;')
+
+penguin.append(createPicture('icon.png', 'inset: 0; width: 100%; height: 100%;'), tallyPicture)
 
 export async function loadPenguinPlace() {
   place = await readStorage('penguin')
@@ -43,6 +56,7 @@ export function placePenguin() {
 
 export function setPenguinLook(look: PenguinLook) {
   penguin.style.display = look.isVisible ? 'block' : 'none'
+  tallyPicture.style.display = look.isTallyRunning ? 'block' : 'none'
 }
 
 // A press that did not drag the penguin

@@ -1,3 +1,4 @@
+import { type TallyRecording } from '../../../src/utils/extension'
 import { type PanelState, type Place, type Settings, type StoredGames } from './types'
 
 type StoredItems = {
@@ -5,6 +6,7 @@ type StoredItems = {
   penguin: Place
   panel: PanelState
   games: StoredGames
+  tally: TallyRecording
 }
 
 // Session storage is gone after a browser start, an install, an update or a reload
@@ -12,7 +14,8 @@ const AREAS: Record<keyof StoredItems, 'local' | 'session'> = {
   settings: 'local',
   penguin: 'local',
   panel: 'local',
-  games: 'session'
+  games: 'session',
+  tally: 'session'
 }
 
 export async function readStorage<TKey extends keyof StoredItems>(key: TKey) {

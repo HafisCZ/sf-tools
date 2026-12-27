@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SFTools",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "minimum_chrome_version": "121",
   "description": "Keeps SFTools in sync with your character in the game",
   "icons": {
@@ -41,7 +41,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["icon.png"],
+      "resources": ["icon.png", "tally.png"],
       "matches": ["https://sfgame.net/*", "https://play.sfgame.net/*", "https://preview.sfgame.net/*"]
     }
   ],

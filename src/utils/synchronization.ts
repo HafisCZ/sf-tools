@@ -38,6 +38,24 @@ export function withSynchronizationParameter(page: string) {
   return source.value === '' ? `${page}?sync` : `${page}?sync=${source.value}`
 }
 
+export function hasExtensionSynchronization() {
+  return source.value === ''
+}
+
+export function readOwnPlayer(game: GameData, time: number) {
+  const data = PlayaResponse.importData({ log: { entries: [{ startedDateTime: new Date(time).toISOString(), request: { url: game.url }, response: { content: { text: game.text } } }] } })
+
+  const raw = data.players.find((entry) => entry.own)
+  if (!raw) return null
+
+  const model = new PlayerModel(raw)
+  const group = data.groups.find((entry) => entry.identifier === raw.group)
+
+  model.injectGroup(group && new GroupModel(group))
+
+  return model
+}
+
 export function useGameSynchronization(options: GameSynchronizationOptions) {
   const player = shallowRef<PlayerModel | null>(null)
 
@@ -79,15 +97,8 @@ export function useGameSynchronization(options: GameSynchronizationOptions) {
   }
 
   function readGame(game: GameData) {
-    const data = PlayaResponse.importData({ log: { entries: [{ startedDateTime: new Date().toISOString(), request: { url: game.url }, response: { content: { text: game.text } } }] } })
-
-    const raw = data.players.find((entry) => entry.own)
-    if (!raw) return
-
-    const model = new PlayerModel(raw)
-    const group = data.groups.find((entry) => entry.identifier === raw.group)
-
-    model.injectGroup(group && new GroupModel(group))
+    const model = readOwnPlayer(game, Date.now())
+    if (!model) return
 
     const current = JSON.stringify(options.snapshot(model))
     if (current === lastSnapshot) return

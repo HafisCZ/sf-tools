@@ -7,6 +7,7 @@ import { getOrigin, onSettingsChange, readSettings } from './sites'
 let isEnabled: boolean | null = null
 let isOverlay = true
 let isTab = true
+let isTallyRunning = false
 let origin: string | null = null
 
 const responseMessage = useExtensionMessage('response')
@@ -56,10 +57,19 @@ window.addEventListener(
 function update() {
   placePenguin()
 
-  setPenguinLook({ isVisible: !!isEnabled })
+  setPenguinLook({
+    isVisible: !!isEnabled,
+    isTallyRunning
+  })
 
   placePanel()
 }
+
+useExtensionMessage('tally-look').receive((look) => {
+  isTallyRunning = look.isRunning
+
+  update()
+})
 
 function isolateMouse(element: HTMLElement) {
   let isPressed = false
@@ -99,6 +109,8 @@ async function start() {
   isTab = settings.tab
 
   origin = getOrigin(settings)
+
+  isTallyRunning = !!(await useExtensionMessage('tally-look-request').send())?.isRunning
 
   await loadPenguinPlace()
   await loadPanel()

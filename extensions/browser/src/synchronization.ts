@@ -1,4 +1,4 @@
-import { useWindowMessage, type GameData } from '../../../src/utils/extension'
+import { useWindowMessage, type GameData, type TallyStatus } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 
 const pageMessage = useWindowMessage('sftools-extension')
@@ -10,9 +10,23 @@ function forward(data: GameData | null | undefined) {
   }
 }
 
-
 useWindowMessage('sftools-page').receive(() => {
   void readMessage.send().then(forward)
 })
 
 useExtensionMessage('game').receive(forward)
+
+const pageTallyMessage = useWindowMessage('sftools-tally')
+const tallyRequestMessage = useExtensionMessage('tally-request')
+
+function forwardTally(status: TallyStatus | null | undefined) {
+  if (status) {
+    pageTallyMessage.send(status)
+  }
+}
+
+useWindowMessage('sftools-tally-request').receive((request) => {
+  void tallyRequestMessage.send(request).then(forwardTally)
+})
+
+useExtensionMessage('tally').receive(forwardTally)

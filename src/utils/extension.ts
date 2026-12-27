@@ -3,16 +3,50 @@ export type GameData = {
   text: string
 }
 
+/**
+ * The first update of a character is its whole save, later ones hold only what changed
+ */
+export type TallyUpdate = {
+  time: number
+  character: string
+  url: string
+  text: string
+}
+
+export type TallyRecording = {
+  startedAt: number
+  updates: TallyUpdate[]
+}
+
+export type TallyStatus = {
+  recording: TallyRecording | null
+}
+
+export type TallyRequest = {
+  action: 'read' | 'start' | 'end'
+}
+
 type WindowMessages = {
   'sftools-hook': GameData
   'sftools-page': null
   'sftools-dungeons': null
   'sftools-extension': GameData
+  'sftools-tally-request': TallyRequest
+  'sftools-tally': TallyStatus
 }
 
 type WindowMessageEnvelope<TData> = {
   source?: unknown
   data: TData
+}
+
+// Same keys as PlayaResponse.fromText, so achievement(284) and achievement(285) are one entry
+export function getResponseKey(item: string) {
+  return item
+    .split(':')[0]
+    .replace(/\(\d+?\)| /g, '')
+    .split('.')[0]
+    .toLowerCase()
 }
 
 export function useWindowMessage<TName extends keyof WindowMessages>(name: TName) {

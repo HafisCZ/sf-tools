@@ -1,4 +1,8 @@
-import { type GameData } from '../../../src/utils/extension'
+import { type GameData, type TallyRequest, type TallyStatus } from '../../../src/utils/extension'
+
+type TallyLook = {
+  isRunning: boolean
+}
 
 type ExtensionMessages = {
   response: {
@@ -15,6 +19,22 @@ type ExtensionMessages = {
   }
   game: {
     data: GameData
+    reply: void
+  }
+  'tally-request': {
+    data: TallyRequest
+    reply: TallyStatus | null
+  }
+  tally: {
+    data: TallyStatus
+    reply: void
+  }
+  'tally-look-request': {
+    data: null
+    reply: TallyLook
+  }
+  'tally-look': {
+    data: TallyLook
     reply: void
   }
 }

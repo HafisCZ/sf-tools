@@ -24,6 +24,7 @@ await build({
 
 fs.copyFileSync(path.join(directory, 'manifest.json'), path.join(output, 'manifest.json'))
 fs.copyFileSync(path.join(directory, '..', '..', 'res', 'favicon.png'), path.join(output, 'icon.png'))
+fs.copyFileSync(path.join(directory, '..', 'tally.png'), path.join(output, 'tally.png'))
 
 fs.mkdirSync(path.join(output, 'res', 'fonts'), { recursive: true })
 
