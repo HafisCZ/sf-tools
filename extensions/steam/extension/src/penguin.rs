@@ -104,10 +104,6 @@ unsafe extern "system" fn check_browser_window(window: HWND, search: LPARAM) -> 
 
 // The SFTools browser window used last, the index in the browser when there is none
 unsafe fn open_site() {
-    let Some(origin) = settings::get_origin(&settings::read()) else {
-        return;
-    };
-
     if server::has_clients() {
         // Windows are listed from the top, and the space leaves out a folder named SFTools
         let mut search = BrowserSearch {
@@ -130,6 +126,8 @@ unsafe fn open_site() {
             return;
         }
     }
+
+    let origin = settings::get_origin(&settings::read());
 
     open_address(&format!("{origin}/index.html?sync={}", server::ADDRESS));
 }

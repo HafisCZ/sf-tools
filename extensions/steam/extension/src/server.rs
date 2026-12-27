@@ -87,9 +87,7 @@ fn serve(mut stream: TcpStream) -> std::io::Result<()> {
         .unwrap_or_default();
 
     // Only the selected site may read the game data
-    if !request.starts_with("GET / ")
-        || settings::get_origin(&settings::read()) != Some(origin.clone())
-    {
+    if !request.starts_with("GET / ") || settings::get_origin(&settings::read()) != origin {
         return stream.write_all(
             b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
         );
@@ -121,7 +119,7 @@ fn stream_game(stream: &mut TcpStream, origin: &str) -> std::io::Result<()> {
             (state.version, state.game.clone())
         };
 
-        if settings::get_origin(&settings::read()).as_deref() != Some(origin) {
+        if settings::get_origin(&settings::read()) != origin {
             return Ok(());
         }
 

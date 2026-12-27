@@ -324,9 +324,9 @@ unsafe fn create_panel() -> Option<Panel> {
         return None;
     }
 
-    let origin = settings::get_origin(&settings::read())?;
+    let origin = settings::get_origin(&settings::read());
     let url = format!("{origin}/index.html?sync={}", server::ADDRESS);
-    let browser = Browser::start(&origin, &url)?;
+    let browser = Browser::start(origin, &url)?;
 
     let layout = get_layout();
     let scale = layout.scale;

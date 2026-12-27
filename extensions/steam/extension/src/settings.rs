@@ -29,7 +29,6 @@ pub struct Size {
 pub struct Settings {
     pub enabled: bool,
     pub site: Site,
-    pub local: String,
     pub overlay: bool,
     pub tab: bool,
     pub place: Option<Place>,
@@ -44,7 +43,6 @@ fn load() -> Settings {
     let mut settings = Settings {
         enabled: true,
         site: Site::Live,
-        local: "http://localhost:5173".to_string(),
         overlay: true,
         tab: true,
         place: None,
@@ -73,7 +71,6 @@ fn load() -> Settings {
                     _ => Site::Live,
                 }
             }
-            "local" => settings.local = value.1,
             "overlay" => settings.overlay = value.1 == "true",
             "tab" => settings.tab = value.1 == "true",
             "top" => top = value.1.parse().ok(),
@@ -112,7 +109,6 @@ fn write(settings: &Settings) {
     let mut values = vec![
         ("enabled", settings.enabled.to_string()),
         ("site", site.to_string()),
-        ("local", settings.local.clone()),
         ("overlay", settings.overlay.to_string()),
         ("tab", settings.tab.to_string()),
         ("popup", settings.popup.to_string()),
@@ -153,27 +149,11 @@ pub fn update(change: impl FnOnce(&mut Settings)) {
     write(settings);
 }
 
-pub fn get_origin(settings: &Settings) -> Option<String> {
+pub fn get_origin(settings: &Settings) -> &'static str {
     match settings.site {
-        Site::Live => Some("https://sftools.mar21.eu".to_string()),
-        Site::Beta => Some("https://beta.sftools.mar21.eu".to_string()),
-        Site::Local => {
-            let address = settings.local.trim().to_lowercase();
-            let address = if address.contains("://") {
-                address
-            } else {
-                format!("http://{address}")
-            };
-
-            let (protocol, rest) = address.split_once("://")?;
-            let host = rest.split(['/', '?', '#']).next()?;
-
-            if (protocol == "http" || protocol == "https") && !host.is_empty() {
-                Some(format!("{protocol}://{host}"))
-            } else {
-                None
-            }
-        }
+        Site::Live => "https://sftools.mar21.eu",
+        Site::Beta => "https://beta.sftools.mar21.eu",
+        Site::Local => "http://localhost:5173",
     }
 }
 

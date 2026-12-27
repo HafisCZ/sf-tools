@@ -4,27 +4,18 @@ import { type Settings } from './types'
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   site: 'live',
-  local: 'http://localhost:5173',
   overlay: true,
   tab: true
 }
 
 const ORIGINS = {
   live: 'https://sftools.mar21.eu',
-  beta: 'https://beta.sftools.mar21.eu'
+  beta: 'https://beta.sftools.mar21.eu',
+  local: 'http://localhost:5173'
 }
 
 export function getOrigin(settings: Settings) {
-  if (settings.site !== 'local') return ORIGINS[settings.site]
-
-  const address = settings.local.trim()
-
-  try {
-    const url = new URL(address.includes('://') ? address : `http://${address}`)
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.origin : null
-  } catch {
-    return null
-  }
+  return ORIGINS[settings.site]
 }
 
 export async function readSettings(): Promise<Settings> {

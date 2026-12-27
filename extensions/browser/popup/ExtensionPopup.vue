@@ -21,9 +21,6 @@
         {{ option.label }}
       </button>
     </div>
-    <div v-if="settings.site === 'local'" class="px-4 py-3" :class="{ 'opacity-50': !settings.enabled }">
-      <SFInput :model-value="settings.local" aria-label="Local address" :disabled="!settings.enabled" @update:model-value="save({ local: $event })" />
-    </div>
     <div class="flex flex-col gap-2 px-4 py-3" :inert="!settings.enabled" :class="{ 'opacity-50': !settings.enabled }">
       <SFCheckbox :model-value="settings.overlay" label="Open tools in the game" @update:model-value="save({ overlay: $event })" />
       <SFCheckbox :model-value="settings.tab" label="Open with Tab" @update:model-value="save({ tab: $event })" />
@@ -36,7 +33,6 @@ import { computed, onMounted, shallowRef } from 'vue'
 import SFButton from '@library/SFButton.vue'
 import SFCheckbox from '@library/SFCheckbox.vue'
 import SFIcon from '@library/SFIcon.vue'
-import SFInput from '@library/SFInput.vue'
 import { type IconName } from '@utils/icons'
 import { getOrigin, readSettings } from '../src/sites'
 import { writeStorage } from '../src/storage'
@@ -72,13 +68,7 @@ const SITE_OPTIONS: SiteOption[] = [
 
 const settings = shallowRef<Settings | null>(null)
 
-const host = computed(() => {
-  if (!settings.value) return ''
-
-  const origin = getOrigin(settings.value)
-
-  return origin ? origin.replace(/^https?:\/\//, '') : settings.value.local
-})
+const host = computed(() => (settings.value ? new URL(getOrigin(settings.value)).host : ''))
 
 onMounted(async () => {
   settings.value = await readSettings()

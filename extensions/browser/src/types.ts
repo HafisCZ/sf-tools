@@ -3,7 +3,6 @@ export type Site = 'live' | 'beta' | 'local'
 export type Settings = {
   enabled: boolean
   site: Site
-  local: string
   overlay: boolean
   tab: boolean
 }

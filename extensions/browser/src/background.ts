@@ -45,11 +45,10 @@ async function applySettings(settings: Settings) {
     return
   }
 
-  const origin = getOrigin(settings)
   const game = await readGame()
 
-  if (origin && game) {
-    await sendGame(origin, game)
+  if (game) {
+    await sendGame(getOrigin(settings), game)
   }
 }
 
