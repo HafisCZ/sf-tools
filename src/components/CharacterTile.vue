@@ -12,8 +12,8 @@
     <span class="absolute top-[10px] left-[10px] truncate text-[length:max(9px,8.5cqw)] leading-none font-bold text-[#7fc8e0] uppercase text-shadow-[0_1px_2px_rgb(0_0_0/0.9)]" :class="props.favorite ? 'right-[calc(10px+1.5em)]' : 'right-[10px]'">{{ props.world }}</span>
     <SFIcon v-if="props.favorite" name="star-solid" class="absolute top-[10px] right-[10px] text-[length:max(9px,8.5cqw)] text-[#f0c042] opacity-75 drop-shadow-[0_1px_0_rgb(0_0_0/0.6)]" />
     <img :src="getClassImageUrl(props.characterClass)" :alt="localize(`class${props.characterClass}`)" class="absolute bottom-[8px] left-[8px] size-[22%]" />
-    <span class="absolute right-[8px] bottom-[25px] left-[56px] truncate leading-tight font-bold text-shadow-[0_2px_0_rgb(0_0_0/0.6)]" :style="{ fontSize: `${nameSize}px` }">{{ props.name }}</span>
-    <span class="absolute right-[8px] bottom-[10px] left-[56px] truncate text-[length:max(8px,6.5cqw)] leading-none font-bold text-[#f0c042] uppercase text-shadow-[0_1px_0_rgb(0_0_0/0.6)]">{{ localize('level') }} {{ props.level }}</span>
+    <span class="absolute right-[8px] bottom-[25px] left-[min(56px,22%+14px)] truncate leading-tight font-bold text-shadow-[0_2px_0_rgb(0_0_0/0.6)]" :style="{ fontSize: nameSize }">{{ props.name }}</span>
+    <span class="absolute right-[8px] bottom-[10px] left-[min(56px,22%+14px)] truncate text-[length:max(8px,6.5cqw)] leading-none font-bold text-[#f0c042] uppercase text-shadow-[0_1px_0_rgb(0_0_0/0.6)]">{{ localize('level') }} {{ props.level }}</span>
   </button>
 </template>
 
@@ -71,7 +71,7 @@ const localize = useLocalize('general')
 // Names are measured in the tile font, which might not be loaded yet
 const isFontLoaded = shallowRef(document.fonts.check(NAME_FONT))
 
-const nameSize = computed(() => (isFontLoaded.value ? getNameSize(props.name) : 16))
+const nameSize = computed(() => (isFontLoaded.value ? getNameSize(props.name) : '16px'))
 
 if (!isFontLoaded.value) {
   void loadFont()
@@ -86,13 +86,16 @@ async function loadFont() {
 function getNameSize(name: string) {
   const context = document.createElement('canvas').getContext('2d')
 
-  if (!context) return 16
+  if (!context) return '16px'
 
   context.font = NAME_FONT
 
-  // The name has 128px on a 192px tile, right of the class icon
-  const fittingSize = Math.floor((16 * 128) / context.measureText(name).width)
+  // Font size that makes the name 1px wide
+  const ratio = 16 / context.measureText(name).width
 
-  return Math.max(10, Math.min(16, fittingSize))
+  // The name has 128px on a 192px tile, right of the class icon
+  const largestSize = Math.max(10, Math.min(16, Math.floor(ratio * 128)))
+
+  return `clamp(10px, ${ratio} * (100cqw - 8px - min(56px, 22cqw + 14px)), ${largestSize}px)`
 }
 </script>
