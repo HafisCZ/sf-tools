@@ -2,13 +2,14 @@ use std::collections::HashMap;
 use std::ffi::{c_char, CStr};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use retour::RawDetour;
 use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleA, GetProcAddress};
 
 use crate::game::Game;
 use crate::settings::{self, log};
+use crate::tally::Tally;
 use crate::{health, server};
 
 static GAME_CODE: AtomicUsize = AtomicUsize::new(0);
@@ -24,6 +25,7 @@ static GET_HANDLER: AtomicUsize = AtomicUsize::new(0);
 static PENDING: Mutex<Option<HashMap<usize, String>>> = Mutex::new(None);
 
 static GAME: Mutex<Option<Game>> = Mutex::new(None);
+static TALLY: Mutex<Option<Tally>> = Mutex::new(None);
 
 pub unsafe fn export(name: &CStr) -> usize {
     std::mem::transmute(GetProcAddress(
@@ -321,8 +323,14 @@ unsafe extern "C" fn get_text_hook(handler: usize, method: usize) -> usize {
             let mut guard = GAME.lock().unwrap();
             let game = guard.get_or_insert_with(Game::default);
 
-            if game.store(&url, &read_string(result)) {
-                server::publish(Some(game.to_json()));
+            if let Some(changed_items) = game.store(&url, &read_string(result)) {
+                let mut tally = TALLY.lock().unwrap();
+
+                if let Some(tally) = tally.as_mut() {
+                    tally.add(game, &changed_items, get_time());
+                }
+
+                server::publish(Some(game.to_json()), tally.clone());
             }
         }
     }
@@ -332,6 +340,35 @@ unsafe extern "C" fn get_text_hook(handler: usize, method: usize) -> usize {
 
 pub fn clear() {
     *GAME.lock().unwrap() = None;
+    *TALLY.lock().unwrap() = None;
 
-    server::publish(None);
+    server::publish(None, None);
+}
+
+fn get_time() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64
+}
+
+pub fn has_tally() -> bool {
+    TALLY.lock().unwrap().is_some()
+}
+
+pub fn start_tally() {
+    let game = GAME.lock().unwrap();
+    let tally = Tally::start(game.as_ref(), get_time());
+
+    *TALLY.lock().unwrap() = Some(tally.clone());
+
+    server::publish_tally(Some(tally));
+}
+
+pub fn end_tally() {
+    let _game = GAME.lock().unwrap();
+
+    *TALLY.lock().unwrap() = None;
+
+    server::publish_tally(None);
 }

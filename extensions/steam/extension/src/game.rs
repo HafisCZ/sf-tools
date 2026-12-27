@@ -61,11 +61,11 @@ pub struct Game {
 }
 
 impl Game {
-    pub fn store(&mut self, url: &str, text: &str) -> bool {
+    pub fn store(&mut self, url: &str, text: &str) -> Option<Vec<String>> {
         let items: Vec<&str> = text.split('&').filter(|item| !item.is_empty()).collect();
 
         if items.is_empty() {
-            return false;
+            return None;
         }
 
         let keys: Vec<String> = items.iter().map(|item| get_key(item)).collect();
@@ -74,21 +74,41 @@ impl Game {
             self.entries.clear();
         }
 
+        let mut changed_items = Vec::new();
+
         for (item, key) in items.iter().zip(keys) {
             if !KEPT_KEYS.contains(&key.as_str()) {
                 continue;
             }
 
             match self.entries.iter_mut().find(|entry| entry.0 == key) {
+                Some(entry) if entry.1 == *item => continue,
                 Some(entry) => entry.1 = item.to_string(),
                 None => self.entries.push((key, item.to_string())),
             }
+
+            changed_items.push(item.to_string());
         }
 
         // The query holds the session id, which must not leave the game
         self.url = url.split(['?', '#']).next().unwrap_or_default().to_string();
 
-        true
+        Some(changed_items)
+    }
+
+    pub fn url(&self) -> &str {
+        &self.url
+    }
+
+    pub fn character(&self) -> Option<String> {
+        let entry = self
+            .entries
+            .iter()
+            .find(|entry| entry.0 == "ownplayername")?;
+        let name = entry.1.split_once(':')?.1;
+        let host = self.url.split('/').nth(2)?;
+
+        Some(format!("{host}/{name}"))
     }
 
     pub fn text(&self) -> String {
@@ -106,7 +126,7 @@ impl Game {
     }
 }
 
-fn get_key(item: &str) -> String {
+pub(crate) fn get_key(item: &str) -> String {
     let name = item.split(':').next().unwrap_or_default();
     let characters: Vec<char> = name.chars().collect();
 
@@ -138,7 +158,7 @@ fn get_key(item: &str) -> String {
     key.split('.').next().unwrap_or_default().to_lowercase()
 }
 
-fn quote(text: &str) -> String {
+pub(crate) fn quote(text: &str) -> String {
     let mut quoted = String::with_capacity(text.len() + 2);
 
     quoted.push('"');

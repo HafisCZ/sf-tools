@@ -1,6 +1,6 @@
 import { computed, onMounted, reactive, ref, shallowRef } from 'vue'
 import { getResponseKey, useWindowMessage, type TallyRecording, type TallyRequest, type TallyStatus, type TallyUpdate } from '@utils/extension'
-import { hasExtensionSynchronization, readOwnPlayer } from '@utils/synchronization'
+import { readOwnPlayer, requestTally } from '@utils/synchronization'
 import { type PlayerModel } from '~/core/models/player'
 import { createTallyChange, readTallyState, type TallyChange, type TallyState } from './tally'
 
@@ -24,8 +24,6 @@ export function useTallyRecording() {
 
   const isRunning = computed(() => startedAt.value !== null && endedAt.value === null)
 
-  const requestMessage = useWindowMessage('sftools-tally-request')
-
   let updateCount = 0
   let answerTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -36,9 +34,7 @@ export function useTallyRecording() {
       isUnanswered.value = true
     }, ANSWER_TIMEOUT)
 
-    if (hasExtensionSynchronization()) {
-      requestMessage.send({ action })
-    }
+    requestTally(action)
   }
 
   function receiveStatus(status: TallyStatus) {

@@ -35,7 +35,11 @@ use crate::{health, hook, overlay, panel, server};
 
 struct Penguin {
     picture: Picture,
+    tally_picture: Picture,
+    is_visible: bool,
+    is_tally_visible: bool,
     _texture: Texture,
+    _tally_texture: Texture,
 }
 
 struct State {
@@ -164,9 +168,14 @@ unsafe fn click() {
 }
 
 const ICON: &[u8] = include_bytes!("../../../../res/favicon.png");
+const TALLY_ICON: &[u8] = include_bytes!("../../../tally.png");
 
 pub(crate) fn draw(width: i32, height: i32) -> Canvas {
-    let picture = paint::decode_png(ICON).unwrap();
+    draw_icon(ICON, width, height)
+}
+
+fn draw_icon(icon: &[u8], width: i32, height: i32) -> Canvas {
+    let picture = paint::decode_png(icon).unwrap();
     let side = width.min(height);
 
     let mut canvas = Canvas::new(width as usize, height as usize);
@@ -199,6 +208,10 @@ unsafe fn render() {
 const PENGUIN_WIDTH: i32 = 36;
 const PENGUIN_HEIGHT: i32 = 40;
 const PENGUIN_EDGE: i32 = 16;
+
+const TALLY_SIDE: i32 = 24;
+const TALLY_RIGHT: i32 = 8;
+const TALLY_BOTTOM: i32 = 6;
 
 unsafe fn get_game_area(game: usize) -> RECT {
     let mut area: RECT = std::mem::zeroed();
@@ -239,6 +252,13 @@ unsafe fn place() {
         penguin
             .picture
             .set_position(corner.x as f32, corner.y as f32);
+
+        let side = TALLY_SIDE as f32 * state.scale;
+
+        penguin.tally_picture.set_position(
+            (corner.x + state.width) as f32 + TALLY_RIGHT as f32 * state.scale - side,
+            (corner.y + state.height) as f32 + TALLY_BOTTOM as f32 * state.scale - side,
+        );
     }
 }
 
@@ -285,10 +305,30 @@ pub(crate) unsafe fn get_spot() -> Spot {
 }
 
 pub(crate) unsafe fn set_visible(is_visible: bool) {
-    let guard = STATE.lock().unwrap();
+    let mut guard = STATE.lock().unwrap();
 
-    if let Some(penguin) = guard.as_ref().and_then(|state| state.penguin.as_ref()) {
+    if let Some(penguin) = guard.as_mut().and_then(|state| state.penguin.as_mut()) {
         penguin.picture.set_visible(is_visible);
+        penguin.is_visible = is_visible;
+    }
+
+    drop(guard);
+
+    update_tally_picture();
+}
+
+unsafe fn update_tally_picture() {
+    let mut guard = STATE.lock().unwrap();
+
+    let Some(penguin) = guard.as_mut().and_then(|state| state.penguin.as_mut()) else {
+        return;
+    };
+
+    let is_visible = penguin.is_visible && hook::has_tally();
+
+    if is_visible != penguin.is_tally_visible {
+        penguin.tally_picture.set_visible(is_visible);
+        penguin.is_tally_visible = is_visible;
     }
 }
 
@@ -609,9 +649,16 @@ unsafe fn create_penguin() -> Option<()> {
 
     let texture = Texture::new(&draw(state.width, state.height))?;
 
+    let tally_side = (TALLY_SIDE as f32 * state.scale).round() as i32;
+    let tally_texture = Texture::new(&draw_icon(TALLY_ICON, tally_side, tally_side))?;
+
     state.penguin = Some(Penguin {
         picture: Picture::new(&texture, Point::default())?,
+        tally_picture: Picture::new(&tally_texture, Point::default())?,
+        is_visible: true,
+        is_tally_visible: true,
         _texture: texture,
+        _tally_texture: tally_texture,
     });
 
     Some(())
@@ -661,6 +708,8 @@ unsafe extern "system" fn update(window: HWND, _message: u32, timer: usize, _tim
         render();
         place();
     }
+
+    update_tally_picture();
 
     unity::update_scale(get_game_area(window as usize).right);
 

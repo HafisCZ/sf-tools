@@ -77,7 +77,18 @@ export function useServerMessage(address: string) {
         listener(JSON.parse(event.data) as GameData)
       })
 
+      source.addEventListener('tally', (event: MessageEvent<string>) => {
+        useWindowMessage('sftools-tally').send(JSON.parse(event.data) as TallyStatus)
+      })
+
       return () => source.close()
+    },
+    async requestTally(action: TallyRequest['action']) {
+      try {
+        await fetch(`http://${address}/tally/${action}`, { method: 'POST' })
+      } catch (error) {
+        console.warn(error)
+      }
     }
   }
 }

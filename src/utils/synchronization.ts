@@ -1,6 +1,6 @@
 import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { useEditDetection } from '@utils/edits'
-import { useServerMessage, useWindowMessage, type GameData } from '@utils/extension'
+import { useServerMessage, useWindowMessage, type GameData, type TallyRequest } from '@utils/extension'
 import { GroupModel } from '~/core/models/group'
 import { PlayerModel } from '~/core/models/player'
 import { PlayaResponse } from '~/data/playa-response'
@@ -38,8 +38,12 @@ export function withSynchronizationParameter(page: string) {
   return source.value === '' ? `${page}?sync` : `${page}?sync=${source.value}`
 }
 
-export function hasExtensionSynchronization() {
-  return source.value === ''
+export function requestTally(action: TallyRequest['action']) {
+  if (source.value === '') {
+    useWindowMessage('sftools-tally-request').send({ action })
+  } else if (source.value && action !== 'read') {
+    void useServerMessage(source.value).requestTally(action)
+  }
 }
 
 export function readOwnPlayer(game: GameData, time: number) {
