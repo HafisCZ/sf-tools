@@ -68,17 +68,22 @@ export function useWindowMessage<TName extends keyof WindowMessages>(name: TName
   }
 }
 
+type ServerListeners = {
+  game: (data: GameData) => void
+  tally: (status: TallyStatus) => void
+}
+
 export function useServerMessage(address: string) {
   return {
-    receive(listener: (data: GameData) => void) {
+    receive(listeners: ServerListeners) {
       const source = new EventSource(`http://${address}`)
 
       source.addEventListener('message', (event: MessageEvent<string>) => {
-        listener(JSON.parse(event.data) as GameData)
+        listeners.game(JSON.parse(event.data) as GameData)
       })
 
       source.addEventListener('tally', (event: MessageEvent<string>) => {
-        useWindowMessage('sftools-tally').send(JSON.parse(event.data) as TallyStatus)
+        listeners.tally(JSON.parse(event.data) as TallyStatus)
       })
 
       return () => source.close()

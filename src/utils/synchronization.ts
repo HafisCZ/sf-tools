@@ -167,7 +167,10 @@ export function useGameSynchronization(options: GameSynchronizationOptions) {
 
   function listen() {
     if (source.value) {
-      closeServer = useServerMessage(source.value).receive(receiveGame)
+      closeServer = useServerMessage(source.value).receive({
+        game: receiveGame,
+        tally: useWindowMessage('sftools-tally').send
+      })
     } else if (!isListening) {
       isListening = true
 

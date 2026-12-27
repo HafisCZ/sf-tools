@@ -25,6 +25,7 @@ export function useTallyRecording() {
   const isRunning = computed(() => startedAt.value !== null && endedAt.value === null)
 
   let updateCount = 0
+  let lastUpdateTime: number | undefined
   let answerTimer: ReturnType<typeof setTimeout> | undefined
 
   function request(action: TallyRequest['action']) {
@@ -50,13 +51,14 @@ export function useTallyRecording() {
   }
 
   function readRecording(recording: TallyRecording) {
-    const isContinued = recording.startedAt === startedAt.value && recording.updates.length >= updateCount
+    const isContinued = recording.startedAt === startedAt.value && recording.updates[updateCount - 1]?.time === lastUpdateTime
 
     characters.value = recording.updates.slice(isContinued ? updateCount : 0).reduce(addUpdate, isContinued ? characters.value : [])
 
     startedAt.value = recording.startedAt
     endedAt.value = null
     updateCount = recording.updates.length
+    lastUpdateTime = recording.updates.at(-1)?.time
   }
 
   function start() {
