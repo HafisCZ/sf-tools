@@ -9,6 +9,7 @@ use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
 use windows_sys::Win32::System::SystemServices::MK_LBUTTON;
 use windows_sys::Win32::System::Threading::GetCurrentProcessId;
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_LWIN, VK_RWIN, VK_TAB};
 use windows_sys::Win32::UI::Input::{
     GetRawInputData, HRAWINPUT, RAWINPUT, RAWINPUTHEADER, RID_INPUT, RIM_TYPEKEYBOARD,
     RIM_TYPEMOUSE,
@@ -306,6 +307,7 @@ const MENU_LIVE: usize = 2;
 const MENU_BETA: usize = 3;
 const MENU_LOCAL: usize = 4;
 const MENU_OVERLAY: usize = 5;
+const MENU_TAB: usize = 6;
 
 unsafe fn open_menu(window: HWND) {
     let current = settings::read();
@@ -349,6 +351,16 @@ unsafe fn open_menu(window: HWND) {
         },
         MENU_OVERLAY,
         wide("Open tools in the game").as_ptr(),
+    );
+    AppendMenuW(
+        menu,
+        if current.tab {
+            MF_STRING | MF_CHECKED
+        } else {
+            MF_STRING
+        },
+        MENU_TAB,
+        wide("Open with Tab").as_ptr(),
     );
 
     let cursor = get_cursor();
@@ -398,6 +410,7 @@ unsafe fn open_menu(window: HWND) {
                 panel::clear();
             }
         }
+        MENU_TAB => settings::update(|settings| settings.tab = !current.tab),
         _ => {}
     }
 }
@@ -533,6 +546,21 @@ unsafe fn handle_input(window: HWND, message: u32, wparam: WPARAM, lparam: LPARA
                 IS_CLICKED.store(true, Ordering::SeqCst);
 
                 SetTimer(window, CLICK_TIMER, 10, Some(finish_click));
+            }
+        }
+        // Bit 30 is set while the key is held down
+        WM_KEYDOWN if wparam == VK_TAB as WPARAM && lparam & (1 << 30) == 0 => {
+            let has_penguin = STATE.lock().unwrap().as_ref().unwrap().penguin.is_some();
+            let has_windows_key =
+                GetKeyState(VK_LWIN as i32) < 0 || GetKeyState(VK_RWIN as i32) < 0;
+
+            if has_penguin
+                && settings::read().tab
+                && panel::get_modifiers() == 0
+                && !has_windows_key
+                && !panel::is_open()
+            {
+                click();
             }
         }
         _ => {}

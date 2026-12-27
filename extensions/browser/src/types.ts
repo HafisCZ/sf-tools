@@ -5,6 +5,7 @@ export type Settings = {
   site: Site
   local: string
   overlay: boolean
+  tab: boolean
 }
 
 export type Place = {

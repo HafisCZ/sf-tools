@@ -755,7 +755,7 @@ unsafe fn get_point(window: HWND, message: u32, lparam: LPARAM) -> POINT {
     point
 }
 
-unsafe fn get_modifiers() -> i32 {
+pub unsafe fn get_modifiers() -> i32 {
     let is_down = |key: u16| GetKeyState(key as i32) < 0;
 
     is_down(VK_MENU) as i32 | (is_down(VK_CONTROL) as i32) << 1 | (is_down(VK_SHIFT) as i32) << 2

@@ -6,6 +6,7 @@ import { getOrigin, onSettingsChange, readSettings } from './sites'
 
 let isEnabled: boolean | null = null
 let isOverlay = true
+let isTab = true
 let origin: string | null = null
 
 const responseMessage = useExtensionMessage('response')
@@ -18,17 +19,39 @@ useWindowMessage('sftools-hook').receive((data) => {
 
 const openMessage = useExtensionMessage('open')
 
+function open() {
+  if (isOverlay && origin) {
+    openPanel(penguin, origin)
+  } else {
+    void openMessage.send()
+  }
+}
+
 onPenguinClick(() => {
   if (!isEnabled) return
 
   if (isPanelOpen()) {
     closePanel()
-  } else if (isOverlay && origin) {
-    openPanel(penguin, origin)
   } else {
-    void openMessage.send()
+    open()
   }
 })
+
+window.addEventListener(
+  'keydown',
+  function (event) {
+    if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
+    if (!isEnabled || !isTab || isPanelOpen()) return
+
+    event.preventDefault()
+    event.stopImmediatePropagation()
+
+    if (!event.repeat) {
+      open()
+    }
+  },
+  true
+)
 
 function update() {
   placePenguin()
@@ -73,6 +96,7 @@ async function start() {
 
   isEnabled = settings.enabled
   isOverlay = settings.overlay
+  isTab = settings.tab
 
   origin = getOrigin(settings)
 
@@ -100,6 +124,7 @@ onSettingsChange((settings) => {
 
   isEnabled = settings.enabled
   isOverlay = settings.overlay
+  isTab = settings.tab
 
   origin = getOrigin(settings)
 

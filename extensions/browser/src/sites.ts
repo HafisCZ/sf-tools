@@ -5,7 +5,8 @@ export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   site: 'live',
   local: 'http://localhost:5173',
-  overlay: true
+  overlay: true,
+  tab: true
 }
 
 const ORIGINS = {
