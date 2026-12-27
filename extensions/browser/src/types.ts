@@ -26,4 +26,7 @@ export type PanelState = {
 export type GameState = {
   url: string
   entries: Record<string, string>
+  updatedAt: number
 }
+
+export type StoredGames = Record<number, GameState>

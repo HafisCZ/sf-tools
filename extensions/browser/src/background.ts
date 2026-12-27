@@ -2,7 +2,7 @@ import { type GameData } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 import { getOrigin, getSynchronizationOrigin, onSettingsChange } from './sites'
 import { readStorage, removeStorage, writeStorage } from './storage'
-import { type Settings } from './types'
+import { type GameState, type Settings } from './types'
 
 const gameMessage = useExtensionMessage('game')
 
@@ -10,6 +10,7 @@ let queue = Promise.resolve()
 
 useExtensionMessage('response').receive((data, sender) => {
   const gameTab = sender.tab?.id
+  if (gameTab === undefined) return
 
   queue = queue.then(() => storeResponse(data.url, data.text, gameTab)).catch((error: unknown) => console.error(error))
 })
@@ -24,10 +25,35 @@ onSettingsChange((settings) => {
   queue = queue.then(() => applySettings(settings)).catch((error: unknown) => console.error(error))
 })
 
-async function readGame(): Promise<GameData | null> {
-  const game = await readStorage('game')
+chrome.tabs.onRemoved.addListener((tabId) => {
+  queue = queue.then(() => removeGame(tabId)).catch((error: unknown) => console.error(error))
+})
 
-  return game ? { url: game.url, text: Object.values(game.entries).join('&') } : null
+function getGameData(game: GameState): GameData {
+  return {
+    url: game.url,
+    text: Object.values(game.entries).join('&')
+  }
+}
+
+// The game in the given tab, otherwise the one updated last
+async function readGame(tabId?: number) {
+  const games = (await readStorage('games')) ?? {}
+  const latestGame = Object.values(games).sort((first, second) => second.updatedAt - first.updatedAt)[0] as GameState | undefined
+
+  const game = (tabId === undefined ? undefined : games[tabId]) ?? latestGame
+
+  return game ? getGameData(game) : null
+}
+
+// The last save stays after its game is closed, open SFTools pages still read it
+async function removeGame(tabId: number) {
+  const games = await readStorage('games')
+  if (!games?.[tabId] || Object.keys(games).length === 1) return
+
+  delete games[tabId]
+
+  await writeStorage('games', games)
 }
 
 async function readGameFor(sender: ChromeSender) {
@@ -35,12 +61,13 @@ async function readGameFor(sender: ChromeSender) {
 
   if (!origin || !sender.url || new URL(sender.url).origin !== origin) return null
 
-  return readGame()
+  // A page in the panel has the tab of the game around it
+  return readGame(sender.tab?.id)
 }
 
 async function applySettings(settings: Settings) {
   if (!settings.enabled) {
-    await removeStorage('game')
+    await removeStorage('games')
 
     return
   }
@@ -117,7 +144,7 @@ function getKey(item: string) {
     .toLowerCase()
 }
 
-async function storeResponse(url: string, text: string, gameTab: number | undefined) {
+async function storeResponse(url: string, text: string, gameTab: number) {
   const origin = await getSynchronizationOrigin()
   const items = text.split('&').filter((item) => item.length > 0)
 
@@ -125,10 +152,10 @@ async function storeResponse(url: string, text: string, gameTab: number | undefi
 
   const keys = items.map(getKey)
 
-  const game = await readStorage('game')
+  const games = (await readStorage('games')) ?? {}
 
   // Only the login response has the server version, it holds the whole save
-  const entries = keys.includes('serverversion') ? {} : Object.assign({}, game?.entries)
+  const entries = keys.includes('serverversion') ? {} : Object.assign({}, games[gameTab]?.entries)
 
   items.forEach((item, index) => {
     if (KEPT_KEYS.has(keys[index])) {
@@ -136,13 +163,23 @@ async function storeResponse(url: string, text: string, gameTab: number | undefi
     }
   })
 
+  // Nobody is logged in yet
+  if (!entries.ownplayername) return
+
   // The request address carries the session id, the site only needs the server from it
   const address = new URL(url)
-  const serverUrl = `${address.origin}${address.pathname}`
 
-  await writeStorage('game', { url: serverUrl, entries })
+  const game: GameState = {
+    url: `${address.origin}${address.pathname}`,
+    entries,
+    updatedAt: Date.now()
+  }
 
-  await sendGame(origin, { url: serverUrl, text: Object.values(entries).join('&') }, gameTab)
+  games[gameTab] = game
+
+  await writeStorage('games', games)
+
+  await sendGame(origin, getGameData(game), gameTab)
 }
 
 async function sendGame(origin: string, game: GameData, gameTab?: number) {

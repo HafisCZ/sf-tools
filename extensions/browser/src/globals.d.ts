@@ -34,6 +34,9 @@ declare const chrome: {
     create(properties: { url: string }): Promise<ChromeTab>
     update(tabId: number, properties: { active: boolean }): Promise<ChromeTab>
     sendMessage(tabId: number, message: unknown): Promise<unknown>
+    onRemoved: {
+      addListener(listener: (tabId: number) => void): void
+    }
   }
   windows: {
     update(windowId: number, properties: { focused: boolean }): Promise<unknown>
