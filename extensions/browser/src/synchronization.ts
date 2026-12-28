@@ -1,5 +1,6 @@
 import { useWindowMessage, type GameData, type TallyStatus } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
+import { isShortcut } from './sites'
 
 const pageMessage = useWindowMessage('sftools-extension')
 const readMessage = useExtensionMessage('read')
@@ -30,3 +31,17 @@ useWindowMessage('sftools-tally-request').receive((request) => {
 })
 
 useExtensionMessage('tally').receive(forwardTally)
+
+const toggleMessage = useExtensionMessage('toggle')
+
+if (window !== window.top) {
+  window.addEventListener(
+    'keydown',
+    function (event) {
+      if (isShortcut(event) && !event.repeat) {
+        void toggleMessage.send()
+      }
+    },
+    true
+  )
+}

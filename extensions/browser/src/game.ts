@@ -2,11 +2,11 @@ import { useWindowMessage } from '../../../src/utils/extension'
 import { useExtensionMessage } from './messages'
 import { clearPanel, closePanel, isPanelOpen, loadPanel, mountPanel, openPanel, placePanel } from './panel'
 import { loadPenguinPlace, onPenguinClick, penguin, placePenguin, setPenguinLook } from './penguin'
-import { getOrigin, onSettingsChange, readSettings } from './sites'
+import { getOrigin, isShortcut, onSettingsChange, readSettings } from './sites'
 
 let isEnabled: boolean | null = null
 let isOverlay = true
-let isTab = true
+let isShortcutEnabled = true
 let isTallyRunning = false
 let origin: string | null = null
 
@@ -28,7 +28,7 @@ function open() {
   }
 }
 
-onPenguinClick(() => {
+function toggle() {
   if (!isEnabled) return
 
   if (isPanelOpen()) {
@@ -36,23 +36,30 @@ onPenguinClick(() => {
   } else {
     open()
   }
-})
+}
+
+onPenguinClick(toggle)
 
 window.addEventListener(
   'keydown',
   function (event) {
-    if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
-    if (!isEnabled || !isTab || isPanelOpen()) return
+    if (!isShortcut(event) || !isEnabled || !isShortcutEnabled) return
 
     event.preventDefault()
     event.stopImmediatePropagation()
 
     if (!event.repeat) {
-      open()
+      toggle()
     }
   },
   true
 )
+
+useExtensionMessage('toggle').receive(() => {
+  if (isShortcutEnabled) {
+    toggle()
+  }
+})
 
 function update() {
   placePenguin()
@@ -106,7 +113,7 @@ async function start() {
 
   isEnabled = settings.enabled
   isOverlay = settings.overlay
-  isTab = settings.tab
+  isShortcutEnabled = settings.shortcut
 
   origin = getOrigin(settings)
 
@@ -136,7 +143,7 @@ onSettingsChange((settings) => {
 
   isEnabled = settings.enabled
   isOverlay = settings.overlay
-  isTab = settings.tab
+  isShortcutEnabled = settings.shortcut
 
   origin = getOrigin(settings)
 

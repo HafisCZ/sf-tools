@@ -13,6 +13,10 @@ type ExtensionMessages = {
     data: null
     reply: void
   }
+  toggle: {
+    data: null
+    reply: void
+  }
   read: {
     data: null
     reply: GameData | null
@@ -49,7 +53,7 @@ export function useExtensionMessage<TName extends keyof ExtensionMessages>(name:
   type Reply = ExtensionMessages[TName]['reply']
 
   return {
-    async send(...args: Data extends null ? [] : [data: Data, tabId?: number]): Promise<Reply | undefined> {
+    async send(...args: Data extends null ? [data?: null, tabId?: number] : [data: Data, tabId?: number]): Promise<Reply | undefined> {
       const message = { name, data: args[0] ?? null }
       const tabId = args[1]
 

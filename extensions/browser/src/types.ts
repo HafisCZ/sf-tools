@@ -4,7 +4,7 @@ export type Settings = {
   enabled: boolean
   site: Site
   overlay: boolean
-  tab: boolean
+  shortcut: boolean
 }
 
 export type Place = {

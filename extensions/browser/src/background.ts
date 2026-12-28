@@ -1,11 +1,23 @@
 import './games'
 import './tally'
 import { useExtensionMessage } from './messages'
-import { findSynchronizationTabs, getSynchronizationOrigin } from './sites'
+import { findSynchronizationTabs, getOriginFor, getSynchronizationOrigin } from './sites'
+
+const toggleMessage = useExtensionMessage('toggle')
 
 useExtensionMessage('open').receive(() => {
   void openSite()
 })
+
+toggleMessage.receive((_data, sender) => {
+  void forwardToggle(sender)
+})
+
+async function forwardToggle(sender: ChromeSender) {
+  if (sender.tab?.id === undefined || !(await getOriginFor(sender))) return
+
+  await toggleMessage.send(null, sender.tab.id)
+}
 
 async function openSite() {
   const origin = await getSynchronizationOrigin()

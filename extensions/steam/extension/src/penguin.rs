@@ -9,7 +9,7 @@ use windows_sys::Win32::Graphics::Gdi::ScreenToClient;
 use windows_sys::Win32::System::SystemServices::MK_LBUTTON;
 use windows_sys::Win32::System::Threading::GetCurrentProcessId;
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_LWIN, VK_RWIN, VK_TAB};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_F2, VK_LWIN, VK_RWIN};
 use windows_sys::Win32::UI::Input::{
     GetRawInputData, HRAWINPUT, RAWINPUT, RAWINPUTHEADER, RID_INPUT, RIM_TYPEKEYBOARD,
     RIM_TYPEMOUSE,
@@ -345,7 +345,7 @@ const MENU_LIVE: usize = 2;
 const MENU_BETA: usize = 3;
 const MENU_LOCAL: usize = 4;
 const MENU_OVERLAY: usize = 5;
-const MENU_TAB: usize = 6;
+const MENU_SHORTCUT: usize = 6;
 
 unsafe fn open_menu(window: HWND) {
     let current = settings::read();
@@ -392,13 +392,13 @@ unsafe fn open_menu(window: HWND) {
     );
     AppendMenuW(
         menu,
-        if current.tab {
+        if current.shortcut {
             MF_STRING | MF_CHECKED
         } else {
             MF_STRING
         },
-        MENU_TAB,
-        wide("Open with Tab").as_ptr(),
+        MENU_SHORTCUT,
+        wide("Toggle with F2").as_ptr(),
     );
 
     let cursor = get_cursor();
@@ -448,7 +448,7 @@ unsafe fn open_menu(window: HWND) {
                 panel::clear();
             }
         }
-        MENU_TAB => settings::update(|settings| settings.tab = !current.tab),
+        MENU_SHORTCUT => settings::update(|settings| settings.shortcut = !current.shortcut),
         _ => {}
     }
 }
@@ -586,23 +586,24 @@ unsafe fn handle_input(window: HWND, message: u32, wparam: WPARAM, lparam: LPARA
                 SetTimer(window, CLICK_TIMER, 10, Some(finish_click));
             }
         }
-        // Bit 30 is set while the key is held down
-        WM_KEYDOWN if wparam == VK_TAB as WPARAM && lparam & (1 << 30) == 0 => {
-            let has_penguin = STATE.lock().unwrap().as_ref().unwrap().penguin.is_some();
-            let has_windows_key =
-                GetKeyState(VK_LWIN as i32) < 0 || GetKeyState(VK_RWIN as i32) < 0;
-
-            if has_penguin
-                && settings::read().tab
-                && panel::get_modifiers() == 0
-                && !has_windows_key
-                && !panel::is_open()
-            {
-                click();
-            }
-        }
         _ => {}
     }
+}
+
+unsafe fn is_shortcut(message: u32, wparam: WPARAM) -> bool {
+    if message != WM_KEYDOWN || wparam != VK_F2 as WPARAM || overlay::is_open() {
+        return false;
+    }
+
+    let current = settings::read();
+    let has_penguin = STATE.lock().unwrap().as_ref().unwrap().penguin.is_some();
+    let has_windows_key = GetKeyState(VK_LWIN as i32) < 0 || GetKeyState(VK_RWIN as i32) < 0;
+
+    current.enabled
+        && current.shortcut
+        && has_penguin
+        && panel::get_modifiers() == 0
+        && !has_windows_key
 }
 
 pub fn run() {
@@ -818,6 +819,15 @@ unsafe extern "system" fn handle_game_message(
         return 0;
     }
 
+    if is_shortcut(message, wparam) {
+        // Bit 30 is set while the key is held down
+        if lparam & (1 << 30) == 0 {
+            click();
+        }
+
+        return 0;
+    }
+
     let is_mouse = (WM_MOUSEFIRST..=WM_MOUSELAST).contains(&message);
     let is_panel_open = panel::is_open() && !overlay::is_open();
 
@@ -834,8 +844,7 @@ unsafe extern "system" fn handle_game_message(
         return 1;
     }
 
-    let is_input = message == WM_KEYDOWN || is_mouse;
-    let is_ours = is_input && !overlay::is_open();
+    let is_ours = is_mouse && !overlay::is_open();
 
     if is_ours {
         handle_input(window, message, wparam, lparam);

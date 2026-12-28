@@ -5,7 +5,7 @@ export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   site: 'live',
   overlay: true,
-  tab: true
+  shortcut: true
 }
 
 const ORIGINS = {
@@ -24,6 +24,10 @@ export async function readSettings(): Promise<Settings> {
 
 export function onSettingsChange(listener: (settings: Settings) => void) {
   onStorageChange('settings', (settings) => listener(Object.assign({}, DEFAULT_SETTINGS, settings)))
+}
+
+export function isShortcut(event: KeyboardEvent) {
+  return event.key === 'F2' && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey
 }
 
 export async function getSynchronizationOrigin() {

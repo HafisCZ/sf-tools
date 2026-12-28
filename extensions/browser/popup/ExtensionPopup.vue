@@ -23,7 +23,7 @@
     </div>
     <div class="flex flex-col gap-2 px-4 py-3" :inert="!settings.enabled" :class="{ 'opacity-50': !settings.enabled }">
       <SFCheckbox :model-value="settings.overlay" label="Open tools in the game" @update:model-value="save({ overlay: $event })" />
-      <SFCheckbox :model-value="settings.tab" label="Open with Tab" @update:model-value="save({ tab: $event })" />
+      <SFCheckbox :model-value="settings.shortcut" label="Toggle with F2" @update:model-value="save({ shortcut: $event })" />
     </div>
   </div>
 </template>
