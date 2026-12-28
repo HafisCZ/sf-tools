@@ -1,5 +1,6 @@
 pub mod game;
 pub mod settings;
+pub mod state;
 pub mod tally;
 
 #[cfg(windows)]

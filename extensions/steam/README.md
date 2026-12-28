@@ -45,6 +45,7 @@ If the penguin does not appear, `%APPDATA%\SFTools\steam.log` says whether the g
 - `launcher/src/app/start.rs` copies `sftools.dll` out of the Store package into the package's own data folder first, because the game cannot load it from the package folder.
 - `extension/src/hook.rs` hooks the game's web request functions only to read the text of responses from the game's `cmd.php` and `req.php`. The game's own requests and responses are not changed.
 - `extension/src/game.rs` keeps only the character and guild keys listed in `KEPT_KEYS` and cuts the request URL down to the server address. The game session id is never stored or passed on.
+- `extension/src/state.rs` holds the save and the Tally recording in memory. Each has its own version, so the server only sends the one that changed.
 - `extension/src/server.rs` serves the kept data on `127.0.0.1:47810` and answers only the SFTools site picked in the menu. Tool pages are opened with `?sync=127.0.0.1:47810` and read it from there. The Tally page starts and ends its recording there too.
 - `extension/src/tally.rs` records the changes of every character that logs in while a tally runs. The recording holds the same keys as the save, stays in memory and is gone when the tally ends, the extension is turned off or the game closes. The penguin shows a parchment while it runs.
 - `extension/src/penguin.rs` draws the penguin and reads the mouse from the game window's messages. Only the right-click menu is a normal Windows menu.

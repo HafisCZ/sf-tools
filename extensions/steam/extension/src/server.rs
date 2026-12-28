@@ -1,58 +1,17 @@
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Condvar, Mutex};
 use std::time::Duration;
 
-use crate::hook;
 use crate::settings::{self, log};
-use crate::tally::Tally;
+use crate::state;
 
 pub const ADDRESS: &str = "127.0.0.1:47810";
-
-struct State {
-    version: u64,
-    game: Option<String>,
-    tally: Option<Tally>,
-}
-
-static STATE: Mutex<State> = Mutex::new(State {
-    version: 0,
-    game: None,
-    tally: None,
-});
-
-static CHANGED: Condvar = Condvar::new();
 
 static CLIENTS: AtomicUsize = AtomicUsize::new(0);
 
 pub fn has_clients() -> bool {
     CLIENTS.load(Ordering::SeqCst) > 0
-}
-
-pub fn publish(game: Option<String>, tally: Option<Tally>) {
-    let mut state = STATE.lock().unwrap();
-
-    state.version += 1;
-    state.game = game;
-    state.tally = tally;
-
-    CHANGED.notify_all();
-}
-
-pub fn publish_tally(tally: Option<Tally>) {
-    let mut state = STATE.lock().unwrap();
-
-    state.version += 1;
-    state.tally = tally;
-
-    CHANGED.notify_all();
-}
-
-pub fn refresh() {
-    STATE.lock().unwrap().version += 1;
-
-    CHANGED.notify_all();
 }
 
 pub fn run() {
@@ -113,9 +72,9 @@ fn serve(mut stream: TcpStream) -> std::io::Result<()> {
 
     if !is_stream {
         if is_start && settings::read().enabled {
-            hook::start_tally();
+            state::start_tally();
         } else if is_end {
-            hook::end_tally();
+            state::end_tally();
         }
 
         return stream.write_all(format!("HTTP/1.1 204 No Content\r\nAccess-Control-Allow-Origin: {origin}\r\nConnection: close\r\n\r\n").as_bytes());
@@ -133,39 +92,37 @@ fn serve(mut stream: TcpStream) -> std::io::Result<()> {
 }
 
 fn stream_game(stream: &mut TcpStream, origin: &str) -> std::io::Result<()> {
-    let mut seen = u64::MAX;
+    let mut seen = 0;
 
     loop {
-        let (version, game, tally) = {
-            let state = STATE.lock().unwrap();
-            let (state, _) = CHANGED
-                .wait_timeout_while(state, Duration::from_secs(15), |state| {
-                    state.version == seen
-                })
-                .unwrap();
-
-            (state.version, state.game.clone(), state.tally.clone())
-        };
+        let state = state::wait_for_change(seen);
 
         if settings::get_origin(&settings::read()) != origin {
             return Ok(());
         }
 
-        if version == seen {
+        if state.version == seen {
             stream.write_all(b": waiting\n\n")?;
             continue;
         }
 
-        if let Some(game) = game {
-            stream.write_all(format!("data: {game}\n\n").as_bytes())?;
+        if state.game_version > seen {
+            if let Some(game) = &state.game {
+                stream.write_all(format!("data: {}\n\n", game.to_json()).as_bytes())?;
+            }
         }
 
-        let recording = tally.map_or("null".to_string(), |tally| tally.to_json());
+        if state.tally_version > seen {
+            let recording = state
+                .tally
+                .as_ref()
+                .map_or("null".to_string(), |tally| tally.to_json());
 
-        stream.write_all(
-            format!("event: tally\ndata: {{\"recording\":{recording}}}\n\n").as_bytes(),
-        )?;
+            stream.write_all(
+                format!("event: tally\ndata: {{\"recording\":{recording}}}\n\n").as_bytes(),
+            )?;
+        }
 
-        seen = version;
+        seen = state.version;
     }
 }

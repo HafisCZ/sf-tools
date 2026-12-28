@@ -31,7 +31,7 @@ use steam_shared::wide;
 use crate::paint::{self, Canvas, Point};
 use crate::settings::{self, Place, Site};
 use crate::unity::{self, Picture, Texture};
-use crate::{health, hook, overlay, panel, server};
+use crate::{health, hook, overlay, panel, server, state};
 
 struct Penguin {
     picture: Picture,
@@ -324,7 +324,7 @@ unsafe fn update_tally_picture() {
         return;
     };
 
-    let is_visible = penguin.is_visible && hook::has_tally();
+    let is_visible = penguin.is_visible && state::has_tally();
 
     if is_visible != penguin.is_tally_visible {
         penguin.tally_picture.set_visible(is_visible);
@@ -423,7 +423,7 @@ unsafe fn open_menu(window: HWND) {
             settings::update(|settings| settings.enabled = !current.enabled);
 
             if current.enabled {
-                hook::clear();
+                state::clear();
                 panel::clear();
             }
 
@@ -438,7 +438,7 @@ unsafe fn open_menu(window: HWND) {
                 }
             });
 
-            server::refresh();
+            state::refresh();
             panel::clear();
         }
         MENU_OVERLAY => {

@@ -54,7 +54,7 @@ const KEPT_KEYS: [&str; 52] = [
     "gtraidparticipantsyesterday",
 ];
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Game {
     url: String,
     entries: Vec<(String, String)>,

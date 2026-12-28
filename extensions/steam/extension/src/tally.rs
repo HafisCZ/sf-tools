@@ -32,9 +32,9 @@ impl Tally {
         tally
     }
 
-    pub fn add(&mut self, game: &Game, changed_items: &[String], time: u64) {
+    pub fn add(&mut self, game: &Game, changed_items: &[String], time: u64) -> bool {
         let Some(character) = game.character() else {
-            return;
+            return false;
         };
 
         let is_known = self
@@ -49,7 +49,7 @@ impl Tally {
         };
 
         if text.is_empty() {
-            return;
+            return false;
         }
 
         self.updates.push(Arc::new(Update {
@@ -64,6 +64,8 @@ impl Tally {
         if length > MAX_LENGTH {
             self.merge_oldest_updates();
         }
+
+        true
     }
 
     fn merge_oldest_updates(&mut self) {
