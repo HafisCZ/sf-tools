@@ -5,80 +5,152 @@
       <StatisticsIntegration v-if="!synchronization.isActive" type="players" :profile="SELF_PROFILE" :scope="listIdlePlayers" @select="load" />
     </template>
 
-    <div class="grid grid-cols-16 items-center gap-3.5">
+    <div class="fixed inset-0 -z-10 bg-[linear-gradient(rgb(15_15_16/0.25),rgb(15_15_16/0.45)),url(/res/backgrounds/arena.webp)] bg-cover bg-top" />
+
+    <div class="lg:hidden">
+      <div class="sticky top-[50px] z-5 -mx-4 -mt-5 border-b border-white/12 bg-page/90 px-4 py-2.5 backdrop-blur-[18px] backdrop-saturate-125">
+        <SFToggleGroup v-model="upgradeMode" :options="upgradeModeOptions" class="[&_button]:px-0! [&_button]:py-[11px] [&_button]:text-[13px]!" />
+      </div>
+      <div class="mt-3.5 grid grid-cols-2 gap-2.5">
+        <SFSelect v-model="suggestMode" :options="suggestOptions" class="[&_button]:py-[11px]" />
+        <SFSelect v-model="numberMode" :options="numberOptions" class="[&_button]:py-[11px]" />
+      </div>
+
+      <GlassPane class="mt-3.5">
+        <div class="grid grid-cols-2 gap-2.5 px-3 py-2 [&_label]:text-xs [&_label]:text-white/55">
+          <SFNumber v-model="runes" :label="localize('table.runes')" :min="0" :step="1" class="py-[11px]!" />
+          <SFNumber v-model="money" :min="0" :step="1" class="py-[11px]!">
+            <template #label>
+              <span class="flex justify-between">
+                {{ localize('table.money_current') }}
+                <span class="font-normal">{{ results.totals.money }}</span>
+              </span>
+            </template>
+          </SFNumber>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 px-3 pb-2.5">
+          <div v-for="income in incomes" :key="income.label" class="flex flex-col gap-1 whitespace-nowrap">
+            <span class="text-xs font-bold text-white/55">{{ income.label }}</span>
+            {{ income.text }}
+          </div>
+        </div>
+        <div class="flex items-center justify-between border-t border-line px-3 py-2.5">
+          <span class="text-xs font-bold text-white/55">{{ localize('table.money_spent') }}</span>
+          {{ results.totals.spent }}
+        </div>
+      </GlassPane>
+
+      <GlassPane class="mt-3.5 overflow-hidden">
+        <div class="flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-white/55">
+          <span class="flex-1">{{ localize('table.building') }}</span>
+          <span class="flex w-19.5 flex-col items-end">
+            <span>{{ localize('table.upgrade_money') }}</span>
+            <span>{{ localize('table.upgrade_estimation') }}</span>
+          </span>
+          <span class="w-19 text-center">{{ localize('table.level_next') }}</span>
+        </div>
+        <CompactBuildingRow
+          v-for="({ name }, index) in BUILDINGS"
+          :key="name"
+          v-model:level="levels[index]"
+          v-model:upgrade="upgrades[index]"
+          :name="localize.global(`general.idle_building.${name}`)"
+          :image="`/res/idle/${index + 1}.webp`"
+          :open="openBuilding === index"
+          :suggested="results.suggestedIndex === index"
+          :preview="upgradeMode !== null"
+          :upgrade-options="upgradeOptions"
+          :level-min="index === 0 ? 1 : 0"
+          :level-next="results.rows[index].levelNext"
+          :cost="results.rows[index].upgradeMoney"
+          :estimation="results.rows[index].upgradeEstimationShort"
+          :cycle-duration="results.rows[index].cycleDuration"
+          :cycle-money="results.rows[index].cycleMoney"
+          :money-share="results.rows[index].moneyShare"
+          @toggle="toggleBuilding(index)"
+          @apply="applyNextLevel(index)"
+        />
+      </GlassPane>
+    </div>
+
+    <div class="grid grid-cols-16 items-center gap-3.5 max-lg:hidden">
       <SFToggleGroup v-model="upgradeMode" :options="upgradeModeOptions" class="col-span-8" />
       <SFSelect v-model="suggestMode" :options="suggestOptions" class="col-span-4" />
       <SFSelect v-model="numberMode" :options="numberOptions" class="col-span-4" />
     </div>
 
-    <SFTable fixed dense class="mt-3.5">
-      <template #header>
+    <GlassPane class="mt-3.5 px-1.5 pt-0.5 pb-1 max-lg:hidden">
+      <SFTable fixed dense plain>
+        <template #header>
+          <SFTableRow>
+            <SFTableHeader>{{ localize('table.runes') }}</SFTableHeader>
+            <SFTableHeader />
+            <SFTableHeader>{{ localize('table.money_current') }}</SFTableHeader>
+            <SFTableHeader />
+            <SFTableHeader>{{ localize('table.money_spent') }}</SFTableHeader>
+            <SFTableHeader>{{ localize('table.money_1h') }}</SFTableHeader>
+            <SFTableHeader>{{ localize('table.money_8h') }}</SFTableHeader>
+            <SFTableHeader>{{ localize('table.money_1d') }}</SFTableHeader>
+            <SFTableHeader>{{ localize('table.money_7d') }}</SFTableHeader>
+          </SFTableRow>
+        </template>
         <SFTableRow>
-          <SFTableHeader>{{ localize('table.runes') }}</SFTableHeader>
-          <SFTableHeader />
-          <SFTableHeader>{{ localize('table.money_current') }}</SFTableHeader>
-          <SFTableHeader />
-          <SFTableHeader>{{ localize('table.money_spent') }}</SFTableHeader>
-          <SFTableHeader>{{ localize('table.money_1h') }}</SFTableHeader>
-          <SFTableHeader>{{ localize('table.money_8h') }}</SFTableHeader>
-          <SFTableHeader>{{ localize('table.money_1d') }}</SFTableHeader>
-          <SFTableHeader>{{ localize('table.money_7d') }}</SFTableHeader>
+          <SFTableCell>
+            <SFNumber v-model="runes" :placeholder="localize('table.runes')" :min="0" :step="1" />
+          </SFTableCell>
+          <SFTableCell>{{ results.totals.runes }}</SFTableCell>
+          <SFTableCell>
+            <SFNumber v-model="money" :placeholder="localize('table.money_current')" :min="0" :step="1" />
+          </SFTableCell>
+          <SFTableCell>{{ results.totals.money }}</SFTableCell>
+          <SFTableCell>{{ results.totals.spent }}</SFTableCell>
+          <SFTableCell>{{ results.totals.hour }}</SFTableCell>
+          <SFTableCell>{{ results.totals.eightHours }}</SFTableCell>
+          <SFTableCell>{{ results.totals.day }}</SFTableCell>
+          <SFTableCell>{{ results.totals.week }}</SFTableCell>
         </SFTableRow>
-      </template>
-      <SFTableRow>
-        <SFTableCell>
-          <SFNumber v-model="runes" :placeholder="localize('table.runes')" :min="0" :step="1" />
-        </SFTableCell>
-        <SFTableCell>{{ results.totals.runes }}</SFTableCell>
-        <SFTableCell>
-          <SFNumber v-model="money" :placeholder="localize('table.money_current')" :min="0" :step="1" />
-        </SFTableCell>
-        <SFTableCell>{{ results.totals.money }}</SFTableCell>
-        <SFTableCell>{{ results.totals.spent }}</SFTableCell>
-        <SFTableCell>{{ results.totals.hour }}</SFTableCell>
-        <SFTableCell>{{ results.totals.eightHours }}</SFTableCell>
-        <SFTableCell>{{ results.totals.day }}</SFTableCell>
-        <SFTableCell>{{ results.totals.week }}</SFTableCell>
-      </SFTableRow>
-    </SFTable>
+      </SFTable>
+    </GlassPane>
 
-    <SFTable fixed dense class="mt-3.5">
-      <template #header>
-        <SFTableRow>
-          <SFTableHeader class="w-[18%]">{{ localize('table.building') }}</SFTableHeader>
-          <SFTableHeader>{{ localize.global('general.upgrades') }}</SFTableHeader>
-          <SFTableHeader class="w-[8%]">{{ localize.global('general.level') }}</SFTableHeader>
-          <SFTableHeader class="w-[8%]">{{ localize('table.level_next') }}</SFTableHeader>
-          <SFTableHeader>{{ localize('table.cycle_duration') }}</SFTableHeader>
-          <SFTableHeader>{{ localize('table.cycle_money') }}</SFTableHeader>
-          <SFTableHeader>{{ localize('table.money_share') }}</SFTableHeader>
-          <SFTableHeader>{{ localize('table.upgrade_money') }}</SFTableHeader>
-          <SFTableHeader>{{ localize('table.upgrade_estimation') }}</SFTableHeader>
+    <GlassPane class="mt-3.5 px-1.5 pt-0.5 pb-1 max-lg:hidden">
+      <SFTable fixed dense plain>
+        <template #header>
+          <SFTableRow>
+            <SFTableHeader class="w-[18%]">{{ localize('table.building') }}</SFTableHeader>
+            <SFTableHeader>{{ localize.global('general.upgrades') }}</SFTableHeader>
+            <SFTableHeader class="w-[8%]">{{ localize.global('general.level') }}</SFTableHeader>
+            <SFTableHeader class="w-[8%]">{{ localize('table.level_next') }}</SFTableHeader>
+            <SFTableHeader>{{ localize('table.cycle_duration') }}</SFTableHeader>
+            <SFTableHeader>{{ localize('table.cycle_money') }}</SFTableHeader>
+            <SFTableHeader>{{ localize('table.money_share') }}</SFTableHeader>
+            <SFTableHeader>{{ localize('table.upgrade_money') }}</SFTableHeader>
+            <SFTableHeader>{{ localize('table.upgrade_estimation') }}</SFTableHeader>
+          </SFTableRow>
+        </template>
+        <SFTableRow v-for="({ name }, index) in BUILDINGS" :key="name">
+          <SFTableCell class="text-sm font-bold" :class="{ 'text-accent': results.suggestedIndex === index }">
+            <div class="flex items-center gap-5">
+              <BuildingPicture :image="`/res/idle/${index + 1}.webp`" :upgrade="Number(upgrades[index])" />
+              {{ localize.global(`general.idle_building.${name}`) }}
+            </div>
+          </SFTableCell>
+          <SFTableCell>
+            <SFSelect v-model="upgrades[index]" :options="upgradeOptions" />
+          </SFTableCell>
+          <SFTableCell>
+            <SFNumber v-model="levels[index]" :required="index === 0" :min="index === 0 ? 1 : 0" :max="25000" :step="1" />
+          </SFTableCell>
+          <SFTableCell>
+            <SFButton block :disabled="results.rows[index].levelNext === levels[index]" @click="applyNextLevel(index)">{{ results.rows[index].levelNext }}</SFButton>
+          </SFTableCell>
+          <SFTableCell :class="outputClasses">{{ results.rows[index].cycleDuration }}</SFTableCell>
+          <SFTableCell :class="outputClasses">{{ results.rows[index].cycleMoney }}</SFTableCell>
+          <SFTableCell :class="outputClasses">{{ results.rows[index].moneyShare }}</SFTableCell>
+          <SFTableCell :class="outputClasses">{{ results.rows[index].upgradeMoney }}</SFTableCell>
+          <SFTableCell :class="outputClasses">{{ results.rows[index].upgradeEstimation }}</SFTableCell>
         </SFTableRow>
-      </template>
-      <SFTableRow v-for="({ name }, index) in BUILDINGS" :key="name">
-        <SFTableCell class="text-sm font-bold" :class="{ 'text-accent': results.suggestedIndex === index }">
-          <div class="flex items-center gap-5">
-            <BuildingPicture :image="`/res/idle/${index + 1}.webp`" :upgrade="Number(upgrades[index])" />
-            {{ localize.global(`general.idle_building.${name}`) }}
-          </div>
-        </SFTableCell>
-        <SFTableCell>
-          <SFSelect v-model="upgrades[index]" :options="upgradeOptions" />
-        </SFTableCell>
-        <SFTableCell>
-          <SFNumber v-model="levels[index]" :required="index === 0" :min="index === 0 ? 1 : 0" :max="25000" :step="1" />
-        </SFTableCell>
-        <SFTableCell>
-          <SFButton block :disabled="results.rows[index].levelNext === levels[index]" @click="applyNextLevel(index)">{{ results.rows[index].levelNext }}</SFButton>
-        </SFTableCell>
-        <SFTableCell :class="outputClasses">{{ results.rows[index].cycleDuration }}</SFTableCell>
-        <SFTableCell :class="outputClasses">{{ results.rows[index].cycleMoney }}</SFTableCell>
-        <SFTableCell :class="outputClasses">{{ results.rows[index].moneyShare }}</SFTableCell>
-        <SFTableCell :class="outputClasses">{{ results.rows[index].upgradeMoney }}</SFTableCell>
-        <SFTableCell :class="outputClasses">{{ results.rows[index].upgradeEstimation }}</SFTableCell>
-      </SFTableRow>
-    </SFTable>
+      </SFTable>
+    </GlassPane>
   </Page>
 </template>
 
@@ -100,7 +172,9 @@ import { SELF_PROFILE } from '~/core/profiles'
 import { DatabaseManager } from '~/data/database-manager'
 import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
+import GlassPane from '~/pages/components/GlassPane.vue'
 import BuildingPicture from '~/pages/idle/BuildingPicture.vue'
+import CompactBuildingRow from '~/pages/idle/CompactBuildingRow.vue'
 import Page from '~/pages/Page.vue'
 import { BUILDINGS, Building, MAX_LEVEL, MULTIPLIERS } from '~/playa/idle'
 
@@ -118,6 +192,8 @@ const runes = ref<number | null>(0)
 const money = ref<number | null>(0)
 const levels = ref<(number | null)[]>(BUILDINGS.map((_, index) => (index === 0 ? 1 : 0)))
 const upgrades = ref(BUILDINGS.map(() => '0'))
+
+const openBuilding = ref<number | null>(null)
 
 const synchronization = useGameSynchronization({
   snapshot: (player) => [player.Identifier, readValues(player)],
@@ -255,6 +331,7 @@ const results = computed(() => {
     let upgradeCost = 0
     let upgradeMoney = ''
     let upgradeEstimation = ''
+    let upgradeEstimationShort = ''
 
     if (level < MAX_LEVEL) {
       upgradeCost = building.getUpgradePrice(level, target > level ? target - level : 1)
@@ -262,14 +339,14 @@ const results = computed(() => {
 
       const missingMoney = Math.max(0, upgradeCost - currentMoney)
       const estimationPrecise = productionCurve.findIndex((value) => value >= missingMoney)
-      const estimationApproximate = missingMoney / productionApproximate
+      const estimation = estimationPrecise === -1 ? missingMoney / productionApproximate : estimationPrecise
 
-      if (estimationPrecise !== -1) {
-        upgradeEstimation = getFormattedDuration(estimationPrecise)
-      } else if (estimationApproximate < 604800) {
-        upgradeEstimation = getFormattedDuration(estimationApproximate)
+      if (estimation < 604800) {
+        upgradeEstimation = getFormattedDuration(estimation)
+        upgradeEstimationShort = getFormattedDuration(estimation, 2)
       } else {
         upgradeEstimation = '> 7D'
+        upgradeEstimationShort = '> 7D'
       }
     }
 
@@ -280,7 +357,8 @@ const results = computed(() => {
       moneyShare,
       upgradeCost,
       upgradeMoney,
-      upgradeEstimation
+      upgradeEstimation,
+      upgradeEstimationShort
     }
   })
 
@@ -299,7 +377,26 @@ const results = computed(() => {
   }
 })
 
-function getFormattedDuration(duration: number) {
+const incomes = computed(() => [
+  {
+    label: localize('table.money_1h'),
+    text: results.value.totals.hour
+  },
+  {
+    label: localize('table.money_8h'),
+    text: results.value.totals.eightHours
+  },
+  {
+    label: localize('table.money_1d'),
+    text: results.value.totals.day
+  },
+  {
+    label: localize('table.money_7d'),
+    text: results.value.totals.week
+  }
+])
+
+function getFormattedDuration(duration: number, unitLimit = 4) {
   const seconds = Math.trunc(duration)
 
   const s = seconds % 60
@@ -307,15 +404,10 @@ function getFormattedDuration(duration: number) {
   const h = ((seconds - (seconds % 3600)) / 3600) % 24
   const d = (seconds - (seconds % 86400)) / 86400
 
-  if (d) {
-    return `${d}D ${h}H ${m}M ${s}S`
-  } else if (h) {
-    return `${h}H ${m}M ${s}S`
-  } else if (m) {
-    return `${m}M ${s}S`
-  } else {
-    return `${s}S`
-  }
+  const units = [`${d}D`, `${h}H`, `${m}M`, `${s}S`]
+  const first = d ? 0 : h ? 1 : m ? 2 : 3
+
+  return units.slice(first, first + unitLimit).join(' ')
 }
 
 function formatNumber(value: number) {
@@ -333,6 +425,10 @@ function upgradeToModifiers(upgrade: number) {
     duration: upgrade === 1 || upgrade > 2 ? 0.5 : 1,
     money: upgrade === 4 ? 4 : upgrade > 1 ? 2 : 1
   }
+}
+
+function toggleBuilding(index: number) {
+  openBuilding.value = openBuilding.value === index ? null : index
 }
 
 function applyNextLevel(index: number) {
