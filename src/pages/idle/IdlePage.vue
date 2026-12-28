@@ -6,10 +6,9 @@
     </template>
 
     <div class="grid grid-cols-16 items-center gap-3.5">
-      <SFToggleGroup v-model="upgradeMode" :options="upgradeModeOptions" class="col-span-5" />
-      <SFHeading level="1" class="col-span-6 text-center">{{ localize('title') }}</SFHeading>
-      <SFSelect v-model="suggestMode" :options="suggestOptions" class="col-span-3" />
-      <SFSelect v-model="numberMode" :options="numberOptions" class="col-span-2" />
+      <SFToggleGroup v-model="upgradeMode" :options="upgradeModeOptions" class="col-span-8" />
+      <SFSelect v-model="suggestMode" :options="suggestOptions" class="col-span-4" />
+      <SFSelect v-model="numberMode" :options="numberOptions" class="col-span-4" />
     </div>
 
     <SFTable fixed dense class="mt-3.5">
@@ -86,7 +85,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import SFButton from '@library/SFButton.vue'
-import SFHeading from '@library/SFHeading.vue'
 import SFNumber from '@library/SFNumber.vue'
 import SFSelect from '@library/SFSelect.vue'
 import SFTable from '@library/SFTable.vue'
