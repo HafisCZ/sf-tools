@@ -26,9 +26,28 @@ export function onSettingsChange(listener: (settings: Settings) => void) {
   onStorageChange('settings', (settings) => listener(Object.assign({}, DEFAULT_SETTINGS, settings)))
 }
 
-// The site that gets the game data, null while the extension is off
 export async function getSynchronizationOrigin() {
   const settings = await readSettings()
 
   return settings.enabled ? getOrigin(settings) : null
+}
+
+export async function getOriginFor(sender: ChromeSender) {
+  const origin = await getSynchronizationOrigin()
+
+  return origin && sender.url && new URL(sender.url).origin === origin ? origin : null
+}
+
+export async function findSynchronizationTabs(origin: string) {
+  const target = new URL(origin)
+
+  const tabs = await chrome.tabs.query({ url: `${target.protocol}//${target.hostname}/*` })
+
+  return tabs.filter((tab) => {
+    if (!tab.url) return false
+
+    const url = new URL(tab.url)
+
+    return url.origin === origin && url.searchParams.has('sync')
+  })
 }

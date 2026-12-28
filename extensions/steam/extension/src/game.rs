@@ -1,4 +1,4 @@
-// Keep in step with KEPT_KEYS in extensions/browser/src/background.ts
+// Keep in step with KEPT_KEYS in extensions/browser/src/games.ts
 const KEPT_KEYS: [&str; 52] = [
     "serverversion",
     "ownplayername",

@@ -1,12 +1,75 @@
-import { getResponseKey, type TallyRecording, type TallyUpdate } from '../../../src/utils/extension'
-import { readStorage, removeStorage, writeStorage } from './storage'
+import { getResponseKey, type TallyRecording, type TallyRequest, type TallyStatus, type TallyUpdate } from '../../../src/utils/extension'
+import { onGamesClear, onGameUpdate, readGames, readOpenGames } from './games'
+import { useExtensionMessage } from './messages'
+import { findSynchronizationTabs, getOriginFor } from './sites'
+import { enqueue, readStorage, removeStorage, writeStorage } from './storage'
 import { type GameState } from './types'
 
-export async function readTally() {
+const tallyMessage = useExtensionMessage('tally')
+const tallyLookMessage = useExtensionMessage('tally-look')
+
+useExtensionMessage('tally-request').receive((request, sender) => enqueue(() => answerRequest(request, sender)))
+
+useExtensionMessage('tally-look-request').receive(async () => ({ isRunning: (await readTally()) !== null }))
+
+onGameUpdate(async (update) => {
+  const recording = await addToTally(update.game, update.changedItems)
+
+  if (recording) {
+    await sendTally(update.origin, { recording })
+  }
+})
+
+onGamesClear(async (origin) => {
+  if (!(await readTally())) return
+
+  await endTally()
+  await sendTally(origin, { recording: null })
+  await sendTallyLook(false)
+})
+
+async function answerRequest(request: TallyRequest, sender: ChromeSender): Promise<TallyStatus | null> {
+  const origin = await getOriginFor(sender)
+  if (!origin) return null
+
+  if (request.action === 'read') return { recording: await readTally() }
+
+  const status: TallyStatus = { recording: null }
+
+  if (request.action === 'start') {
+    status.recording = await startTally(await readOpenGames())
+  } else {
+    await endTally()
+  }
+
+  await sendTally(origin, status)
+  await sendTallyLook(status.recording !== null)
+
+  return status
+}
+
+async function sendTally(origin: string, status: TallyStatus) {
+  const tabs = await findSynchronizationTabs(origin)
+  const games = await readGames()
+
+  for (const tabId of [...tabs.flatMap((tab) => tab.id ?? []), ...Object.keys(games).map(Number)]) {
+    void tallyMessage.send(status, tabId)
+  }
+}
+
+async function sendTallyLook(isRunning: boolean) {
+  for (const tab of await chrome.tabs.query({})) {
+    if (tab.id !== undefined) {
+      void tallyLookMessage.send({ isRunning }, tab.id)
+    }
+  }
+}
+
+async function readTally() {
   return readStorage('tally')
 }
 
-export async function startTally(games: GameState[]) {
+async function startTally(games: GameState[]) {
   const startedAt = Date.now()
   const updates: TallyUpdate[] = []
 
@@ -26,11 +89,11 @@ export async function startTally(games: GameState[]) {
   return recording
 }
 
-export async function endTally() {
+async function endTally() {
   await removeStorage('tally')
 }
 
-export async function addToTally(game: GameState, changedItems: string[]) {
+async function addToTally(game: GameState, changedItems: string[]) {
   const recording = await readTally()
   if (!recording) return null
 
