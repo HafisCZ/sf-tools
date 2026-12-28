@@ -2293,6 +2293,8 @@
         "footer#": "Special thanks to Milado"
     },
     "rune_bonuses": {
+        "normal": "Normal",
+        "epic": "Epic",
         "normal_max": "Normal items can reach maximum runes",
         "normal_min": "Normal items always at maximum runes",
         "runes": "Runes",

@@ -14,6 +14,59 @@ const RUNE_CAPS: Record<RuneKey, number> = {
 export const RUNE_POWER_MIN = 3
 export const RUNE_POWER_MAX = 150
 
+type RuneType = {
+  key: RuneKey
+  label: string
+  icons: number[]
+}
+
+export const RUNE_TYPES: RuneType[] = [
+  {
+    key: 'ELEMENTAL_DAMAGE',
+    label: 'rune_bonuses.elemental_damage',
+    icons: [10, 11, 12]
+  },
+  {
+    key: 'EPIC_FIND',
+    label: 'general.rune2',
+    icons: [2]
+  },
+  {
+    key: 'GOLD',
+    label: 'general.rune1',
+    icons: [1]
+  },
+  {
+    key: 'SINGLE_RESISTANCE',
+    label: 'rune_bonuses.single_resistance',
+    icons: [6, 7, 8]
+  },
+  {
+    key: 'TOTAL_RESISTANCE',
+    label: 'general.rune9',
+    icons: [9]
+  },
+  {
+    key: 'HEALTH',
+    label: 'general.rune5',
+    icons: [5]
+  },
+  {
+    key: 'XP',
+    label: 'general.rune4',
+    icons: [4]
+  },
+  {
+    key: 'ITEM_QUALITY',
+    label: 'general.rune3',
+    icons: [3]
+  }
+]
+
+export function formatRuneValue(key: RuneKey, value: number) {
+  return key === 'ITEM_QUALITY' ? `+${value}` : `${value}%`
+}
+
 export function getRuneRange(key: RuneKey, power: number, epic: boolean) {
   const cap = RUNE_CAPS[key]
   const normalCap = key === 'ITEM_QUALITY' ? Math.ceil(cap / 2) : cap / 2

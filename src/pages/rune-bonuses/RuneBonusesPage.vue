@@ -61,7 +61,7 @@ import { useLocalize } from '@utils/localization'
 import GlassPane from '~/pages/components/GlassPane.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
-import { getRuneRange, RUNE_POWER_MAX, RUNE_POWER_MIN, type RuneKey } from '~/playa/runes'
+import { formatRuneValue, getRuneRange, RUNE_POWER_MAX, RUNE_POWER_MIN, RUNE_TYPES, type RuneKey } from '~/playa/runes'
 
 defineOptions({
   name: 'RuneBonusesPage'
@@ -124,16 +124,14 @@ const NORMAL_CAP_POWERS = { min: 75, max: 50 }
 
 const localize = useLocalize('rune_bonuses')
 
-const columns = computed(() => [
-  createColumn('ELEMENTAL_DAMAGE', localize('elemental_damage'), [10, 11, 12]),
-  createColumn('EPIC_FIND', localize.global('general.rune2'), [2]),
-  createColumn('GOLD', localize.global('general.rune1'), [1]),
-  createColumn('SINGLE_RESISTANCE', localize('single_resistance'), [6, 7, 8]),
-  createColumn('TOTAL_RESISTANCE', localize.global('general.rune9'), [9]),
-  createColumn('HEALTH', localize.global('general.rune5'), [5]),
-  createColumn('XP', localize.global('general.rune4'), [4]),
-  createColumn('ITEM_QUALITY', localize.global('general.rune3'), [3])
-])
+const columns = computed(() =>
+  RUNE_TYPES.map((type) => ({
+    key: type.key,
+    label: localize.global(type.label),
+    icons: type.icons,
+    cap: formatRuneValue(type.key, getRuneRange(type.key, RUNE_POWER_MAX, true).max)
+  }))
+)
 
 const rows = computed(() =>
   Array.from({ length: RUNE_POWER_MAX - RUNE_POWER_MIN + 1 }, (_, index) => {
@@ -159,21 +157,13 @@ function getNote(power: number) {
   return undefined
 }
 
-function createColumn(key: RuneKey, label: string, icons: number[]) {
-  return { key, label, icons, cap: formatValue(key, getRuneRange(key, RUNE_POWER_MAX, true).max) }
-}
-
 function createCell(key: RuneKey, power: number, bound: 'min' | 'max') {
   const value = getRuneRange(key, power, true)[bound]
   const isChanged = power === RUNE_POWER_MIN || getRuneRange(key, power - 1, true)[bound] !== value
 
   return {
     key: `${key}_${bound}`,
-    text: isChanged || power === NORMAL_CAP_POWERS[bound] ? formatValue(key, value) : ''
+    text: isChanged || power === NORMAL_CAP_POWERS[bound] ? formatRuneValue(key, value) : ''
   }
-}
-
-function formatValue(key: RuneKey, value: number) {
-  return key === 'ITEM_QUALITY' ? `+${value}` : `${value}%`
 }
 </script>

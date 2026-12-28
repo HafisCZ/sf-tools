@@ -11,9 +11,10 @@
       <div class="sticky top-[50px] z-5 -mx-4 -mt-5 border-b border-white/12 bg-page/90 px-4 py-2.5 backdrop-blur-[18px] backdrop-saturate-125">
         <SFToggleGroup v-model="upgradeMode" :options="upgradeModeOptions" class="[&_button]:px-0! [&_button]:py-[11px] [&_button]:text-[13px]!" />
       </div>
-      <div class="mt-3.5 grid grid-cols-2 gap-2.5">
+      <div class="mt-3.5 grid grid-cols-[1fr_1fr_auto] gap-2.5">
         <SFSelect v-model="suggestMode" :options="suggestOptions" class="[&_button]:py-[11px]" />
         <SFSelect v-model="numberMode" :options="numberOptions" class="[&_button]:py-[11px]" />
+        <RuneRanges :runes="runes ?? 0" size="lg" />
       </div>
 
       <GlassPane class="mt-3.5">
@@ -73,10 +74,11 @@
       </GlassPane>
     </div>
 
-    <div class="grid grid-cols-16 items-center gap-3.5 max-lg:hidden">
-      <SFToggleGroup v-model="upgradeMode" :options="upgradeModeOptions" class="col-span-8" />
-      <SFSelect v-model="suggestMode" :options="suggestOptions" class="col-span-4" />
-      <SFSelect v-model="numberMode" :options="numberOptions" class="col-span-4" />
+    <div class="grid grid-cols-[2fr_1fr_1fr_auto] items-center gap-3.5 max-lg:hidden">
+      <SFToggleGroup v-model="upgradeMode" :options="upgradeModeOptions" />
+      <SFSelect v-model="suggestMode" :options="suggestOptions" />
+      <SFSelect v-model="numberMode" :options="numberOptions" />
+      <RuneRanges :runes="runes ?? 0" size="md" />
     </div>
 
     <GlassPane class="mt-3.5 px-1.5 pt-0.5 pb-1 max-lg:hidden">
@@ -175,6 +177,7 @@ import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
 import GlassPane from '~/pages/components/GlassPane.vue'
 import BuildingPicture from '~/pages/idle/BuildingPicture.vue'
 import CompactBuildingRow from '~/pages/idle/CompactBuildingRow.vue'
+import RuneRanges from '~/pages/idle/RuneRanges.vue'
 import Page from '~/pages/Page.vue'
 import { BUILDINGS, Building, MAX_LEVEL, MULTIPLIERS } from '~/playa/idle'
 
