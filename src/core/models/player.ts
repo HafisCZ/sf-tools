@@ -2565,12 +2565,12 @@ export class CompanionModel extends PlayerModel {
       DamageFire: 0,
       DamageCold: 0,
       DamageLightning: 0,
-      Resistance: 0
+      Resistance: 0,
+      Runes: 0
     }
 
     this.Runes = runes
 
-    // runes.Runes is never set here, so every comparison below is false like in the legacy code
     for (const item of this.ItemsArray) {
       if (item.HasRune) {
         const rune = item.AttributeTypes[2]

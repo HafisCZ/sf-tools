@@ -102,7 +102,7 @@ type IndexTool = {
   icon?: string
   wip?: boolean
   group: string
-  external: boolean
+  external?: boolean
 }
 
 type IndexEntry = {
@@ -143,24 +143,18 @@ const managing = ref(false)
 const favorites = ref(Site.options.favorite_tools)
 
 const tools = computed<IndexTool[]>(() =>
-  TOOLS.filter((tool) => !tool.hidden).map((tool) => {
-    if (tool.group === 'community') {
-      return { key: tool.key, href: tool.href, title: localize(`${tool.key}.title`), author: tool.author, description: localize(`${tool.key}.desc`), icon: tool.icon, group: tool.group, external: true }
-    } else {
-      return {
-        key: tool.key,
-        href: tool.href,
-        title: localize(`${tool.key}.title`),
-        author: tool.author,
-        description: localize(`${tool.key}.desc`),
-        picture: tool.icon ? undefined : `/res/tools/${tool.key}.webp`,
-        icon: tool.icon,
-        wip: tool.wip,
-        group: tool.group,
-        external: tool.external === true || tool.href.startsWith('https://')
-      }
-    }
-  })
+  TOOLS.filter((tool) => !tool.hidden).map((tool) => ({
+    key: tool.key,
+    href: tool.href,
+    title: localize(`${tool.key}.title`),
+    author: tool.author,
+    description: localize(`${tool.key}.desc`),
+    picture: tool.icon ? undefined : `/res/tools/${tool.key}.webp`,
+    icon: tool.icon,
+    wip: tool.wip,
+    group: tool.group,
+    external: tool.external
+  }))
 )
 
 const favoriteTools = computed(() => favorites.value.map((href) => tools.value.find((tool) => tool.href === href)).filter((tool) => tool !== undefined))

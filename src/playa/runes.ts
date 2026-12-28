@@ -1,106 +1,48 @@
-/*
-  Item rune to runes conversions
-*/
+export type RuneKey = 'GOLD' | 'EPIC_FIND' | 'ITEM_QUALITY' | 'XP' | 'HEALTH' | 'SINGLE_RESISTANCE' | 'TOTAL_RESISTANCE' | 'ELEMENTAL_DAMAGE'
+
+const RUNE_CAPS: Record<RuneKey, number> = {
+  GOLD: 50,
+  EPIC_FIND: 50,
+  ITEM_QUALITY: 5,
+  XP: 10,
+  HEALTH: 15,
+  SINGLE_RESISTANCE: 75,
+  TOTAL_RESISTANCE: 25,
+  ELEMENTAL_DAMAGE: 60
+}
+
+export const RUNE_POWER_MIN = 3
+export const RUNE_POWER_MAX = 150
+
+export function getRuneRange(key: RuneKey, power: number, epic: boolean) {
+  const cap = RUNE_CAPS[key]
+  const normalCap = key === 'ITEM_QUALITY' ? Math.ceil(cap / 2) : cap / 2
+  const limit = epic ? cap : normalCap
+
+  const min = Math.round(Math.min(limit, 1 + ((normalCap - 1) * power) / 75))
+  const max = Math.round(Math.min(limit, (cap * power) / 100))
+
+  return { min, max: Math.max(min, max) }
+}
+
+function getLowestPower(key: RuneKey, value: number) {
+  if (value < 1) return 0
+
+  const target = Math.min(value, RUNE_CAPS[key])
+
+  let power = RUNE_POWER_MIN
+  while (getRuneRange(key, power, true).max < target) power++
+
+  return power
+}
+
 export const RUNE_VALUE = {
-  GOLD: function (rune: number) {
-    return rune < 2 ? 0 : 3 + 2 * (rune - 2)
-  },
-  EPIC_FIND: function (rune: number) {
-    return rune < 2 ? 0 : 3 + 2 * (rune - 2)
-  },
-  ITEM_QUALITY: function (rune: number) {
-    switch (rune) {
-      case 1:
-        return 3
-      case 2:
-        return 19
-      case 3:
-        return 50
-      case 4:
-        return 75
-      case 5:
-        return 99
-      default:
-        return 0
-    }
-  },
-  XP: function (rune: number) {
-    switch (rune) {
-      case 1:
-        return 3
-      case 2:
-        return 9
-      case 3:
-        return 25
-      case 4:
-        return 35
-      case 5:
-        return 45
-      case 6:
-        return 55
-      case 7:
-        return 65
-      case 8:
-        return 75
-      case 9:
-        return 85
-      case 10:
-        return 95
-      default:
-        return 0
-    }
-  },
-  HEALTH: function (rune: number) {
-    switch (rune) {
-      case 1:
-        return 3
-      case 2:
-        return 6
-      case 3:
-        return 17
-      case 4:
-        return 23
-      case 5:
-        return 30
-      case 6:
-        return 36
-      case 7:
-        return 43
-      case 8:
-        return 50
-      case 9:
-        return 56
-      case 10:
-        return 64
-      case 11:
-        return 72
-      case 12:
-        return 80
-      case 13:
-        return 88
-      case 14:
-        return 94
-      case 15:
-        return 99
-      default:
-        return 0
-    }
-  },
-  SINGLE_RESISTANCE: function (rune: number) {
-    if (rune < 2) {
-      return 0
-    } else {
-      return Math.floor((rune - 0.4) / 0.75)
-    }
-  },
-  TOTAL_RESISTANCE: function (rune: number): number {
-    return RUNE_VALUE.SINGLE_RESISTANCE(rune * 3)
-  },
-  ELEMENTAL_DAMAGE: function (rune: number) {
-    if (rune < 2) {
-      return 0
-    } else {
-      return Math.floor((rune - 0.3) / 0.6)
-    }
-  }
+  GOLD: (rune: number) => getLowestPower('GOLD', rune),
+  EPIC_FIND: (rune: number) => getLowestPower('EPIC_FIND', rune),
+  ITEM_QUALITY: (rune: number) => getLowestPower('ITEM_QUALITY', rune),
+  XP: (rune: number) => getLowestPower('XP', rune),
+  HEALTH: (rune: number) => getLowestPower('HEALTH', rune),
+  SINGLE_RESISTANCE: (rune: number) => getLowestPower('SINGLE_RESISTANCE', rune),
+  TOTAL_RESISTANCE: (rune: number) => getLowestPower('TOTAL_RESISTANCE', rune),
+  ELEMENTAL_DAMAGE: (rune: number) => getLowestPower('ELEMENTAL_DAMAGE', rune)
 }

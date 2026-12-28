@@ -2292,6 +2292,16 @@
         "experience": "XP",
         "footer#": "Special thanks to Milado"
     },
+    "rune_bonuses": {
+        "normal_max": "Normal items can reach maximum runes",
+        "normal_min": "Normal items always at maximum runes",
+        "runes": "Runes",
+        "min": "Min",
+        "max": "Max",
+        "cap": "max. #{value}",
+        "single_resistance": "Single Resist",
+        "elemental_damage": "Elemental Damage"
+    },
     "tables": {
         "types": {
             "guild": "Guild",
