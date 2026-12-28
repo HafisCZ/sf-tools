@@ -165,7 +165,7 @@ const tools = computed<IndexTool[]>(() =>
 
 const favoriteTools = computed(() => favorites.value.map((href) => tools.value.find((tool) => tool.href === href)).filter((tool) => tool !== undefined))
 
-const GROUPS = ['simulators', 'planning', 'community', 'info']
+const GROUPS = ['simulators', 'planning', 'community', 'info', 'extensions']
 
 const entries = computed<IndexEntry[]>(() => [...favoriteTools.value.map((tool) => ({ key: `favorite-${tool.href}`, tool, top: true })), ...GROUPS.flatMap((group) => [{ key: `heading-${group}`, group }, ...tools.value.filter((tool) => tool.group === group).map((tool) => ({ key: tool.href, tool }))])])
 

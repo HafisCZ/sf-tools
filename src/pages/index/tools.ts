@@ -40,5 +40,8 @@ export const TOOLS = [
   { key: 'analyzer', href: 'analyzer.html', group: 'planning' },
   { key: 'changelog', href: 'changelog.html', group: 'info' },
   { key: 'sf_tavern', href: 'https://discord.gg/sftavern', icon: '/res/tools/sf-tavern.webp', group: 'info', external: true },
-  { key: 'sf_discord', href: 'https://discord.gg/shakesandfidget', icon: '/res/tools/sf-discord.webp', group: 'info', external: true }
+  { key: 'sf_discord', href: 'https://discord.gg/shakesandfidget', icon: '/res/tools/sf-discord.webp', group: 'info', external: true },
+  { key: 'extension_chrome', href: 'https://chromewebstore.google.com/detail/sftools/nfbjinbecipijbnflmalnmbdnfmomjfb', group: 'extensions' },
+  { key: 'extension_firefox', href: 'https://addons.mozilla.org/en-US/firefox/addon/sftools/', group: 'extensions' },
+  { key: 'extension_steam', href: 'https://apps.microsoft.com/detail/9pk8d7jhbjkv', group: 'extensions' }
 ]

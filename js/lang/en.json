@@ -164,7 +164,8 @@
             "simulators": "Game simulators",
             "planning": "Planning & management",
             "community": "Community tools",
-            "info": "Info"
+            "info": "Info",
+            "extensions": "Extensions"
         },
         "roles": {
             "admin": "Someone with a lot of free time",
@@ -291,6 +292,18 @@
         "sf_tavern": {
             "title": "S&F's Tavern",
             "desc": "See a huge library of guides and chat with other players"
+        },
+        "extension_chrome": {
+            "title": "Chrome Extension",
+            "desc": "Use SFTools inside of the game without having to log in"
+        },
+        "extension_firefox": {
+            "title": "Firefox Extension",
+            "desc": "Use SFTools inside of the game without having to log in"
+        },
+        "extension_steam": {
+            "title": "Steam Extension",
+            "desc": "Use SFTools inside of the game without having to log in"
         },
         "hellevator": {
             "title": "Hellevator Simulator",
