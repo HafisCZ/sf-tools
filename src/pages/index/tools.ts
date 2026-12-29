@@ -20,6 +20,7 @@ export const TOOLS = [
   { key: 'dungeon_break', href: 'dungeon-break.html', author: 'Borro', group: 'planning', synchronization: true },
   { key: 'hell_raids', href: 'hell-raids.html', group: 'planning' },
   { key: 'portal', href: 'portal.html', group: 'simulators', synchronization: true },
+  { key: 'guild_portal', href: 'guild-portal.html', group: 'simulators', wip: true },
   { key: 'guild_activity', href: 'guild-activity.html', group: 'planning', wip: true },
   { key: 'deeds', href: 'deeds.html', group: 'planning' },
   { key: 'tally', href: 'tally.html', group: 'planning', synchronization: true, wip: true },

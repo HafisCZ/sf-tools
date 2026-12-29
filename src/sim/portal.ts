@@ -1,117 +1,178 @@
-import { sequence } from '@utils/utils'
+import { average, sequence, sum } from '@utils/utils'
 import { isLegacyEngine, saveSimulatorLog, simulatorConfig, type SimulatorLogTarget } from './debug'
 import { type FightLog, type SimulatorPlayerInput, type SimulatorRun } from './types'
 import { WorkerBatch } from './workers'
 import type { DungeonsMessage, DungeonsResponse } from './workers/dungeons'
 
-export type PortalFight = {
+export type PortalMember = {
   player: SimulatorPlayerInput
+  attackedToday: boolean
+}
+
+export type PortalFight = {
+  members: PortalMember[]
   boss: SimulatorPlayerInput
-  health: number
-  healFirst: boolean
+  bossHealth: number
+}
+
+export type PortalRange = {
+  min: number
+  max: number
+  average: number
+}
+
+export type PortalResult = {
+  firstDay: Date
+  iterations: number
+  winsPerDay: number[]
+  bossHealthPerDay: PortalRange[]
+  dailyDamage: PortalRange
+  memberDamages: number[]
+}
+
+type SimulatedMember = {
+  attackedToday: boolean
+  damages: number[]
 }
 
 export function usePortalSimulator() {
   async function simulate(fight: PortalFight, run: SimulatorRun, log?: SimulatorLogTarget) {
-    let healths: number[] = []
+    const members = fight.members.map((member): SimulatedMember => ({
+      attackedToday: member.attackedToday,
+      damages: []
+    }))
+
     let logs: FightLog[] = []
 
     const batch = new WorkerBatch<DungeonsResponse, DungeonsMessage>('dungeons')
 
     sequence(run.instances).forEach(() => {
-      batch.add(
-        (data) => {
-          healths = healths.concat(data.results.enemyHealths)
+      fight.members.forEach((member, index) => {
+        batch.add(
+          (data) => {
+            members[index].damages = members[index].damages.concat(data.results.enemyHealths.map((health) => 1 - health))
 
-          if (log) {
-            logs = logs.concat(data.logs)
+            if (log) {
+              logs = logs.concat(data.logs)
+            }
+          },
+          {
+            players: [member.player],
+            boss: fight.boss,
+            iterations: run.iterations,
+            hpcap: run.iterations,
+            config: simulatorConfig.value,
+            log: !!log,
+            legacy: isLegacyEngine
           }
-        },
-        {
-          players: [fight.player],
-          boss: fight.boss,
-          iterations: run.iterations,
-          hpcap: run.iterations,
-          config: simulatorConfig.value,
-          log: !!log,
-          legacy: isLegacyEngine
-        }
-      )
+        )
+      })
     })
 
     const duration = await batch.run(run.instances)
     if (duration === null) return null
 
     if (log && logs.length > 0) {
-      saveSimulatorLog(log, { fights: logs, players: [fight.player, fight.boss], config: simulatorConfig.value })
+      saveSimulatorLog(log, {
+        fights: logs,
+        players: [...fight.members.map((member) => member.player), fight.boss],
+        config: simulatorConfig.value
+      })
     }
 
-    const attacks = simulateAttacks(healths, fight)
-
-    return { wins: attacks.wins, bossHealths: attacks.bossHealths, damage: getDamageRange(healths), iterations: healths.length, duration }
+    return {
+      result: createResult(members, fight.bossHealth, run.instances * run.iterations),
+      duration
+    }
   }
 
   return { simulate }
 }
 
-function simulateAttacks(healths: number[], fight: PortalFight) {
-  const attacks = 28
-  const wins: number[] = new Array(attacks).fill(0)
-  const healthSums: number[] = new Array(attacks).fill(0)
-  const healthMins: number[] = new Array(attacks).fill(1)
-  const healthMaxes: number[] = new Array(attacks).fill(0)
+function createResult(members: SimulatedMember[], bossHealth: number, iterations: number): PortalResult {
+  const startsTomorrow = members.every((member) => member.attackedToday)
+  const today = new Date()
 
-  for (let i = 0; i < healths.length; i++) {
-    let health = fight.health
+  const days = simulateDays(members, bossHealth, startsTomorrow, iterations)
+  const dailyDamages = sequence(iterations).map(() => sum(members.map((member) => getRandomDamage(member))))
 
-    for (let attack = 0; attack < attacks; attack++) {
-      if (attack > 0 || fight.healFirst) {
+  return {
+    firstDay: new Date(today.getFullYear(), today.getMonth(), today.getDate() + (startsTomorrow ? 1 : 0)),
+    iterations,
+    winsPerDay: days.winsPerDay,
+    bossHealthPerDay: days.bossHealthPerDay,
+    dailyDamage: getRange(dailyDamages),
+    memberDamages: members.map((member) => average(member.damages))
+  }
+}
+
+function getRandomDamage(member: SimulatedMember) {
+  return member.damages[Math.floor(Math.random() * member.damages.length)]
+}
+
+function simulateDays(members: SimulatedMember[], bossHealth: number, startsTomorrow: boolean, iterations: number) {
+  const dayCount = 28
+  const winsPerDay: number[] = new Array(dayCount).fill(0)
+  const healthSums: number[] = new Array(dayCount).fill(0)
+  const healthMins: number[] = new Array(dayCount).fill(1)
+  const healthMaxes: number[] = new Array(dayCount).fill(0)
+
+  for (let iteration = 0; iteration < iterations; iteration++) {
+    let health = bossHealth
+
+    for (let day = 0; day < dayCount; day++) {
+      const isToday = day === 0 && !startsTomorrow
+
+      if (!isToday) {
         health = Math.min(health + 0.1, 1)
       }
 
-      const damage = 1 - healths[Math.floor(Math.random() * healths.length)]
+      for (const member of members) {
+        if (isToday && member.attackedToday) continue
 
-      if (damage >= health) {
-        wins[attack]++
+        health -= getRandomDamage(member)
+
+        if (health <= 0) break
+      }
+
+      if (health <= 0) {
+        winsPerDay[day]++
         break
       }
 
-      health -= damage
-
-      healthSums[attack] += health
-      healthMins[attack] = Math.min(healthMins[attack], health)
-      healthMaxes[attack] = Math.max(healthMaxes[attack], health)
+      healthSums[day] += health
+      healthMins[day] = Math.min(healthMins[day], health)
+      healthMaxes[day] = Math.max(healthMaxes[day], health)
     }
   }
 
-  let won = 0
+  let totalWins = 0
 
-  const bossHealths = wins.map((count, attack) => {
-    won += count
+  const bossHealthPerDay = winsPerDay.map((wins, day): PortalRange => {
+    totalWins += wins
 
     return {
-      average: healthSums[attack] / healths.length,
-      min: won > 0 ? 0 : healthMins[attack],
-      max: won < healths.length ? healthMaxes[attack] : 0
+      min: totalWins > 0 ? 0 : healthMins[day],
+      max: totalWins < iterations ? healthMaxes[day] : 0,
+      average: healthSums[day] / iterations
     }
   })
 
-  return { wins, bossHealths }
+  return { winsPerDay, bossHealthPerDay }
 }
 
-function getDamageRange(healths: number[]) {
-  let min = 1
+function getRange(values: number[]): PortalRange {
+  let min = Infinity
   let max = 0
-  let total = 0
 
-  for (const health of healths) {
-    const damage = 1 - health
-
-    min = Math.min(min, damage)
-    max = Math.max(max, damage)
-
-    total += damage
+  for (const value of values) {
+    min = Math.min(min, value)
+    max = Math.max(max, value)
   }
 
-  return { min, max, average: total / healths.length }
+  return {
+    min,
+    max,
+    average: average(values)
+  }
 }
