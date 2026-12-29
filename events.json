@@ -1,254 +1,318 @@
 [
   {
-    "name": "Six Times the Fun",
+    "start": "2026-02-19",
+    "end": "2026-03-01",
+    "events": ["hellevator"]
+  },
+  {
     "start": "2026-03-06",
     "end": "2026-03-08",
     "events": ["experience", "hourglasses", "epics_expeditions", "gold_arena", "gold", "fortress"]
   },
   {
-    "name": "St. Patrick's Day",
     "start": "2026-03-13",
     "end": "2026-03-17",
     "events": ["gold", "blacksmith", "lucky_coins", "epics_dice_wheel", "epics_shops"]
   },
   {
-    "name": "Colorful Hustle",
     "start": "2026-03-20",
     "end": "2026-03-22",
     "events": ["gold", "witch", "pets", "souls", "gold_arena"]
   },
   {
-    "name": "Easter + Legendary Dungeon Start",
     "start": "2026-03-27",
-    "end": "2026-03-29",
-    "events": ["legendary_dungeon","witch", "fortress", "toilet", "lucky_coins", "blacksmith", "gold_arena"]
+    "end": "2026-04-06",
+    "events": ["legendary_dungeon"]
   },
   {
-    "name": "Big Bang Party and Mushrooms",
+    "start": "2026-03-27",
+    "end": "2026-03-29",
+    "events": ["witch", "fortress", "toilet", "lucky_coins", "blacksmith", "gold_arena"]
+  },
+  {
     "start": "2026-04-03",
     "end": "2026-04-06",
     "events": ["experience", "fortress", "blacksmith", "toilet", "pets", "witch", "gold"]
   },
   {
-    "name": "Four Times the Fun",
     "start": "2026-04-10",
     "end": "2026-04-12",
     "events": ["toilet", "epics_shops", "epics_dice_wheel", "blacksmith"]
   },
   {
-    "name": "Colorful Hustle",
     "start": "2026-04-17",
     "end": "2026-04-19",
     "events": ["gold", "witch", "pets", "souls", "gold_arena", "fortress"]
   },
   {
-    "name": "World Boss Event",
     "start": "2026-04-23",
     "end": "2026-04-26",
-    "events": ["world_boss","epics_shops", "blacksmith", "gold", "witch", "pets", "souls", "gold_arena"]
+    "events": ["world_boss", "epics_shops", "blacksmith", "gold", "witch", "pets", "souls", "gold_arena"]
   },
   {
-    "name": "Labour Day + Walpurgis Night",
     "start": "2026-04-30",
     "end": "2026-05-03",
     "events": ["expeditions_free_skip", "witch", "fortress", "toilet", "epics_shops", "blacksmith", "pets", "experience"]
   },
   {
-    "name": "Four Times the Fun",
     "start": "2026-05-08",
     "end": "2026-05-10",
     "events": ["toilet", "epics_shops", "blacksmith", "epics_dice_wheel"]
   },
   {
-    "name": "Colorful Hustle + Lucky Day",
     "start": "2026-05-14",
     "end": "2026-05-17",
     "events": ["gold", "witch", "pets", "souls", "gold_arena", "lucky_coins"]
   },
   {
-    "name": "Whitsun",
+    "start": "2026-05-21",
+    "end": "2026-05-31",
+    "events": ["hellevator"]
+  },
+  {
     "start": "2026-05-22",
     "end": "2026-05-25",
     "events": ["souls", "epics_shops", "gold", "fortress", "blacksmith", "toilet", "pets", "experience"]
   },
   {
-    "name": "Hellish Sunny Days",
     "start": "2026-05-29",
     "end": "2026-05-31",
-    "events": ["experience", "hourglasses", "epics_expeditions", "epics_shops", "toilet"]
+    "events": ["experience", "hourglasses", "epics_expeditions", "epics_shops", "toilet", "mushrooms"]
   },
   {
-    "name": "Seven Times the Fun",
     "start": "2026-06-04",
     "end": "2026-06-07",
     "events": ["experience", "hourglasses", "epics_expeditions", "gold_arena", "gold", "epics_shops", "fortress"]
   },
   {
-    "name": "Five Times the Fun",
     "start": "2026-06-12",
     "end": "2026-06-14",
     "events": ["toilet", "epics_shops", "fortress", "blacksmith", "epics_dice_wheel"]
   },
   {
-    "name": "Birthday Events",
-    "start": "2026-06-19",
-    "end": "2026-06-21",
-    "events": ["toilet", "experience", "lucky_coins", "hourglasses", "blacksmith", "witch", "fortress"]
-  },
-  {
-    "name": "Legendary Dungeon",
     "start": "2026-06-19",
     "end": "2026-06-28",
     "events": ["legendary_dungeon", "legendary_dungeon_birthday"]
   },
   {
-    "name": "Legendary end-of-summer sprint",
+    "start": "2026-06-19",
+    "end": "2026-06-21",
+    "events": ["toilet", "experience", "lucky_coins", "hourglasses", "blacksmith", "witch", "fortress"]
+  },
+  {
+    "start": "2026-06-23",
+    "end": "2026-06-25",
+    "events": ["witch"]
+  },
+  {
     "start": "2026-06-26",
     "end": "2026-06-28",
     "events": ["fortress", "toilet", "lucky_coins", "pets", "blacksmith", "gold", "souls", "witch"]
   },
   {
-    "name": "Festive Variety",
     "start": "2026-07-03",
     "end": "2026-07-05",
     "events": ["experience", "hourglasses", "epics_expeditions", "gold_arena", "gold"]
   },
   {
-    "name": "Six Times the Fun",
     "start": "2026-07-10",
     "end": "2026-07-12",
-    "events": ["toilet", "epics_shops", "blacksmith", "epics_dice_wheel", "fortress", "souls"]
+    "events": ["toilet", "epics_shops", "blacksmith", "epics_dice_wheel", "fortress", "lucky_coins", "souls"]
   },
   {
-    "name": "Barbecuing Weekend",
+    "start": "2026-07-13",
+    "end": "2026-07-19",
+    "events": ["epics_bbq"]
+  },
+  {
     "start": "2026-07-17",
     "end": "2026-07-19",
-    "events": ["epics_shops", "epics_dice_wheel", "epics_expeditions", "gold", "witch", "pets", "souls", "gold_arena"]
+    "events": ["epics_shops", "epics_dice_wheel", "epics_expeditions", "gold", "witch", "pets", "souls", "gold_arena", "mushrooms"]
   },
   {
-    "name": "Cataclysm Commotion + World Boss",
     "start": "2026-07-23",
     "end": "2026-07-26",
-    "events": ["epics_shops", "blacksmith", "gold", "witch", "pets", "souls", "gold_arena", "world_boss", "world_boss_catalysts"]
+    "events": ["world_boss", "world_boss_catalysts", "epics_shops", "epics_expeditions", "blacksmith", "gold", "witch", "pets", "souls", "mushrooms"]
   },
   {
-    "name": "Cheerful Potpourri",
     "start": "2026-07-31",
     "end": "2026-08-02",
-    "events": ["fortress", "toilet", "epics_shops", "blacksmith", "pets"]
+    "events": ["fortress", "toilet", "epics_shops", "blacksmith", "pets", "mushrooms"]
   },
   {
-    "name": "Summer Sale",
+    "start": "2026-08-07",
+    "end": "2026-08-09",
+    "events": ["experience", "hourglasses", "epics_expeditions", "gold_arena", "gold"]
+  },
+  {
+    "start": "2026-08-14",
+    "end": "2026-08-16",
+    "events": ["toilet", "epics_shops", "blacksmith", "epics_dice_wheel", "mushrooms"]
+  },
+  {
+    "start": "2026-08-20",
+    "end": "2026-08-30",
+    "events": ["hellevator"]
+  },
+  {
+    "start": "2026-08-21",
+    "end": "2026-08-23",
+    "events": ["gold", "witch", "pets", "blacksmith", "experience", "epics_expeditions", "epics_dice_wheel", "mushrooms"]
+  },
+  {
     "start": "2026-08-28",
     "end": "2026-08-30",
-    "events": ["fortress", "toilet", "expeditions_free_skip", "experience", "souls", "gold", "epics_shops"]
+    "events": ["fortress", "toilet", "expeditions_free_skip", "experience", "gold"]
   },
   {
-    "name": "Far East Days",
     "start": "2026-08-31",
     "end": "2026-09-06",
-    "events": ["epics_far_east","epics_shops"]
+    "events": ["epics_far_east", "epics_shops"]
   },
   {
-    "name": "Far Eastern Weekend",
     "start": "2026-09-04",
     "end": "2026-09-06",
     "events": ["epics_shops", "epics_expeditions", "epics_dice_wheel", "experience", "gold_arena", "gold", "hourglasses"]
   },
   {
-    "name": "Four Times the Fun",
     "start": "2026-09-11",
     "end": "2026-09-13",
     "events": ["epics_dice_wheel", "toilet", "epics_shops", "blacksmith"]
   },
   {
-    "name": "Oktoberfest",
+    "start": "2026-09-18",
+    "end": "2026-09-27",
+    "events": ["legendary_dungeon", "mushrooms"]
+  },
+  {
     "start": "2026-09-18",
     "end": "2026-09-20",
     "events": ["gold", "witch", "pets", "souls", "toilet", "expeditions_free_beer", "blacksmith", "fortress"]
   },
   {
-    "name": "Legendary Dungeon",
-    "start": "2026-09-18",
-    "end": "2026-09-27",
-    "events": ["legendary_dungeon"]
-  },
-  {
-    "name": "Legendary Spooky Finish",
     "start": "2026-09-25",
     "end": "2026-09-27",
     "events": ["experience", "hourglasses", "toilet", "fortress", "witch", "blacksmith"]
   },
   {
-    "name": "Winter Wonderland",
+    "start": "2026-10-02",
+    "end": "2026-10-04",
+    "events": ["witch", "fortress", "blacksmith", "pets", "toilet", "gold_arena", "experience", "mushrooms"]
+  },
+  {
+    "start": "2026-10-09",
+    "end": "2026-10-11",
+    "events": ["toilet", "epics_shops", "blacksmith", "epics_dice_wheel", "fortress"]
+  },
+  {
+    "start": "2026-10-12",
+    "end": "2026-10-18",
+    "events": ["epics_gloom"]
+  },
+  {
+    "start": "2026-10-16",
+    "end": "2026-10-18",
+    "events": ["epics_shops", "epics_expeditions", "epics_dice_wheel", "gold", "witch", "pets", "souls", "gold_arena", "fortress", "experience", "mushrooms"]
+  },
+  {
+    "start": "2026-10-23",
+    "end": "2026-10-25",
+    "events": ["fortress", "toilet", "epics_shops", "blacksmith", "pets", "mushrooms"]
+  },
+  {
+    "start": "2026-10-30",
+    "end": "2026-11-01",
+    "events": ["fortress", "toilet", "epics_shops", "blacksmith", "pets", "witch", "souls", "black_gems", "mushrooms"]
+  },
+  {
+    "start": "2026-11-06",
+    "end": "2026-11-08",
+    "events": ["lucky_coins", "toilet", "epics_shops", "blacksmith", "epics_dice_wheel", "experience", "mushrooms"]
+  },
+  {
+    "start": "2026-11-13",
+    "end": "2026-11-15",
+    "events": ["toilet", "epics_shops", "blacksmith", "epics_dice_wheel"]
+  },
+  {
+    "start": "2026-11-19",
+    "end": "2026-11-29",
+    "events": ["hellevator"]
+  },
+  {
+    "start": "2026-11-20",
+    "end": "2026-11-22",
+    "events": ["epics_shops", "blacksmith", "gold", "witch", "pets", "souls", "black_gems", "mushrooms"]
+  },
+  {
     "start": "2026-11-27",
-    "end": "2027-01-06",
+    "end": "2026-12-29",
     "events": ["winter_wonderland"]
   },
   {
-    "name": "Festive Variety",
-    "start": "2026-12-04",
-    "end": "2026-12-06",
-    "events": ["experience", "hourglasses", "epics_expeditions", "gold_arena", "gold"]
+    "start": "2026-11-27",
+    "end": "2026-11-30",
+    "events": ["black_friday", "black_gems", "epics_shops", "fortress", "toilet", "expeditions_free_skip", "experience", "gold", "souls"]
   },
   {
-    "name": "Nordic Weekend",
+    "start": "2026-12-01",
+    "end": "2026-12-24",
+    "events": ["advent_calendar"]
+  },
+  {
+    "start": "2026-12-04",
+    "end": "2026-12-06",
+    "events": ["experience", "hourglasses", "epics_expeditions", "gold_arena", "gold", "mushrooms"]
+  },
+  {
+    "start": "2026-12-07",
+    "end": "2026-12-13",
+    "events": ["epics_viking"]
+  },
+  {
     "start": "2026-12-11",
     "end": "2026-12-13",
     "events": ["epics_expeditions", "epics_dice_wheel", "epics_shops", "toilet", "witch", "blacksmith"]
   },
   {
-    "name": "Legendary Dungeon",
     "start": "2026-12-18",
     "end": "2026-12-27",
-    "events": ["legendary_dungeon","witch"]
+    "events": ["legendary_dungeon", "witch", "mushrooms"]
   },
   {
-    "name": "Legendary Winter Start",
     "start": "2026-12-18",
     "end": "2026-12-20",
     "events": ["toilet", "blacksmith", "witch", "gold", "pets", "souls", "fortress"]
   },
   {
-    "name": "Legendary Winter Finish",
     "start": "2026-12-24",
     "end": "2026-12-27",
     "events": ["toilet", "blacksmith", "witch", "fortress", "lucky_coins", "gold"]
   },
   {
-    "name": "New Year",
     "start": "2026-12-31",
     "end": "2027-01-03",
-    "events": ["experience", "epics_shops", "hourglasses", "epics_expeditions", "lucky_coins", "epics_dice_wheel", "fortress"]
+    "events": ["experience", "epics_shops", "hourglasses", "epics_expeditions", "lucky_coins", "epics_dice_wheel", "fortress", "mushrooms"]
   },
   {
-    "name": "Colorful Hustle",
     "start": "2027-01-08",
     "end": "2027-01-10",
     "events": ["gold", "witch", "pets", "souls", "gold_arena"]
   },
   {
-    "name": "Festive Variety",
     "start": "2027-01-15",
     "end": "2027-01-17",
     "events": ["experience", "hourglasses", "epics_expeditions", "gold_arena", "gold", "fortress", "souls", "epics_shops"]
   },
   {
-    "name": "Revolution Days",
     "start": "2027-01-18",
     "end": "2027-01-21",
-    "events": ["epics_shops"],
-    "note": "Revolution Set (new epics)"
-  },
+    "events": ["epics_shops"]  },
   {
-    "name": "Revolutionary Weekend",
     "start": "2027-01-22",
     "end": "2027-01-24",
-    "events": ["epics_shops", "gold", "blacksmith", "lucky_coins", "fortress", "souls", "pets"],
-    "note": "Revolution Set (new epics)"
-  },
+    "events": ["epics_shops", "gold", "blacksmith", "lucky_coins", "fortress", "souls", "pets"]  },
   {
-    "name": "Cheerful Potpourri",
     "start": "2027-01-29",
     "end": "2027-01-31",
     "events": ["fortress", "toilet", "epics_shops", "blacksmith", "pets"]
