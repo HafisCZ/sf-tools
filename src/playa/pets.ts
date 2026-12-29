@@ -1,4 +1,5 @@
 import { type PlayerModel } from '~/core/models/player'
+import { yieldDatesWithEvent, type EventType } from './events'
 
 type PetTimeRange = {
   start: [number, number, number]
@@ -12,6 +13,7 @@ export type Pet = {
   next: () => [Date, Date] | undefined
   time: 'any' | 'day' | 'night' | 'witch'
   condition: true | ((player: PlayerModel) => unknown)
+  event?: EventType
 }
 
 export const PetLocation = {
@@ -127,27 +129,6 @@ const PetDateUtils = {
       }
     }
   },
-  weekend: function (type: number | null = null, start?: Date): PetDateGenerator {
-    return function* () {
-      const date = start ?? new Date()
-      date.setDate(date.getDate() - date.getDay() + (date.getDay() ? 1 : -6))
-      date.setHours(0, 0, 0)
-
-      let week = (Math.trunc(date.getTime() / (7 * 24 * 3600 * 1000)) - 1) % 4
-      while (type !== null && week != type) {
-        date.setDate(date.getDate() + 7)
-        week = (week + 1) % 4
-      }
-
-      date.setDate(date.getDate() + 5)
-      date.setHours(0, 0, 0)
-
-      for (let i = 0; i < 3; i++) {
-        yield date
-        date.setDate(date.getDate() + 1)
-      }
-    }
-  },
   easterDay: function (year: number) {
     const b = Math.floor(year / 100)
     const h = (19 * (year % 19) + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30
@@ -225,17 +206,12 @@ const PetDate = {
       yield PetDateUtils.whitsunDay(year + i)
     }
   },
-  special_birthday: function* () {
-    const year = new Date().getFullYear()
-
-    yield* PetDateUtils.weekend(null, new Date(year, 5, 22))()
-    yield* PetDateUtils.weekend(null, new Date(year + 1, 5, 22))()
-  },
   // Events
-  event_experience: PetDateUtils.weekend(0),
-  event_epic: PetDateUtils.weekend(1),
-  event_gold: PetDateUtils.weekend(2),
-  event_forest: PetDateUtils.weekend(3)
+  event_experience: () => yieldDatesWithEvent('experience'),
+  event_epic: () => yieldDatesWithEvent('epic_shopping'),
+  event_gold: () => yieldDatesWithEvent('gold'),
+  event_toilet: () => yieldDatesWithEvent('toilet'),
+  event_birthday: () => yieldDatesWithEvent('birthday')
 }
 
 function isPetAvailable(hours: PetTimeRange[], generator: PetDateGenerator): Pet['next'] {
@@ -366,7 +342,8 @@ export const PetData: Pet[] = [
     location: PetLocation.ShadowrockMountain,
     next: isPetAvailable(PetTime.any, PetDate.event_experience),
     time: 'any',
-    condition: true
+    condition: true,
+    event: 'experience'
   },
   {
     location: PetLocation.RottenLands,
@@ -495,7 +472,8 @@ export const PetData: Pet[] = [
     location: PetLocation.PlainsOfOzkorr,
     next: isPetAvailable(PetTime.any, PetDate.event_epic),
     time: 'any',
-    condition: true
+    condition: true,
+    event: 'epic_shopping'
   },
   {
     location: PetLocation.Maerwyn,
@@ -609,7 +587,8 @@ export const PetData: Pet[] = [
     location: PetLocation.PlainsOfOzkorr,
     next: isPetAvailable(PetTime.any, PetDate.event_gold),
     time: 'any',
-    condition: true
+    condition: true,
+    event: 'gold'
   },
   {
     location: PetLocation.Gnarogrim,
@@ -727,9 +706,10 @@ export const PetData: Pet[] = [
   },
   {
     location: PetLocation.SunburnDesert,
-    next: isPetAvailable(PetTime.any, PetDate.event_forest),
+    next: isPetAvailable(PetTime.any, PetDate.event_toilet),
     time: 'any',
-    condition: true
+    condition: true,
+    event: 'toilet'
   },
   {
     location: PetLocation.Magmaron,
@@ -856,9 +836,10 @@ export const PetData: Pet[] = [
   },
   {
     location: PetLocation.SkullIsland,
-    next: isPetAvailable(PetTime.any, PetDate.special_birthday),
+    next: isPetAvailable(PetTime.any, PetDate.event_birthday),
     time: 'any',
-    condition: true
+    condition: true,
+    event: 'birthday'
   },
   {
     location: PetLocation.Toilet,
@@ -884,7 +865,15 @@ export const PetData: Pet[] = [
 ]
 
 export function getPetAvailability(index: number, now: number) {
-  const [start, end] = PetData[index].next() as [Date, Date]
+  const next = PetData[index].next()
+  if (!next) {
+    return {
+      available: false,
+      waitTime: null
+    }
+  }
+
+  const [start, end] = next
 
   return {
     available: start.getTime() <= now && now <= end.getTime(),

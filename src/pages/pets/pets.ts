@@ -27,7 +27,7 @@ export type PetChange = {
 export type HabitatStatus = {
   owned: boolean
   available: boolean
-  waitTime: number
+  waitTime: number | null
 }
 
 export const PET_ELEMENTS = [

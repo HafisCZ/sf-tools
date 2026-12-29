@@ -45,7 +45,7 @@ const VITE_PAGES = [
 ]
 
 const LEGACY_DIRECTORIES = ['js', 'res', 'vendor', 'endpoint']
-const LEGACY_FILES = ['CNAME', 'sitemap.txt']
+const LEGACY_FILES = ['CNAME', 'sitemap.txt', 'events.json']
 
 const ROOT_DIRECTORY = fileURLToPath(new URL('.', import.meta.url))
 const LEGACY_PAGES = fs.readdirSync(ROOT_DIRECTORY).filter((file) => file.endsWith('.html') && !VITE_PAGES.includes(path.basename(file, '.html')))

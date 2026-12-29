@@ -55,9 +55,10 @@ const localize = useLocalize('pets.calendar')
 const player = shallowRef<PlayerModel | null>(null)
 const ownedPets = ref(PetData.map(() => false))
 
-// Sort offsets that put collected pets last, then locked ones
+// Sort offsets that put collected pets last, then locked ones, then those without a known date
 const COLLECTED_ORDER = 3156000000000
 const LOCKED_ORDER = 315600000000
+const UNKNOWN_ORDER = 157800000000
 
 const now = ref(Date.now())
 
@@ -82,7 +83,7 @@ const pets = computed(() => {
       owned,
       locked,
       ...availability,
-      order: owned ? COLLECTED_ORDER + index : locked ? LOCKED_ORDER + index : availability.waitTime
+      order: owned ? COLLECTED_ORDER + index : locked ? LOCKED_ORDER + index : (availability.waitTime ?? UNKNOWN_ORDER + index)
     }
   })
 

@@ -74,6 +74,8 @@ const statusText = computed((): { icon: IconName; label: string } => {
     return { icon: 'check', label: localize('collected') }
   } else if (props.status.available) {
     return { icon: 'exclamation', label: localize('available') }
+  } else if (props.status.waitTime === null) {
+    return { icon: 'clock', label: localize.global(`events.${pet.value.event}`) }
   }
 
   return { icon: 'clock', label: formatDuration(props.status.waitTime, 2) }

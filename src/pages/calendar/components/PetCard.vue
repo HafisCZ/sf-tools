@@ -65,9 +65,9 @@ const props = defineProps<{
    */
   available: boolean
   /**
-   * Milliseconds until the pet can be found
+   * Milliseconds until the pet can be found, null when its event has no known date
    */
-  waitTime: number
+  waitTime: number | null
 }>()
 
 const ELEMENT_CLASSES = ['bg-[#a596ce]', 'bg-[#e9d067]', 'bg-[#adc35a]', 'bg-[#fda700]', 'bg-[#60cdef]']
@@ -89,5 +89,5 @@ const TIME_ICONS: Record<Pet['time'], IconName | undefined> = {
 
 const timeIcon = computed(() => TIME_ICONS[pet.value.time])
 
-const waitTimeText = computed(() => formatDuration(props.waitTime, 2))
+const waitTimeText = computed(() => (props.waitTime === null ? localize.global(`events.${pet.value.event}`) : formatDuration(props.waitTime, 2)))
 </script>
