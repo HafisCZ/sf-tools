@@ -2215,7 +2215,7 @@
         "changes": "Changes",
         "all_changes": "All changes",
         "epics": "Epics",
-        "extension_required": "Synchronization with the game is required. Open Tally from the SFTools extension.",
+        "extension_required": "Tally must be opened through the extension",
         "extension_unanswered": "The SFTools extension does not answer. Make sure it is updated and turned on.",
         "categories": {
             "character": "Character",

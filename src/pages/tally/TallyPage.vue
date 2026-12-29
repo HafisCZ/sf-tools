@@ -1,9 +1,30 @@
 <template>
   <Page width="1280px">
-    <div class="flex flex-col gap-3.5">
+    <div v-if="isUnavailable" class="pointer-events-none fixed inset-0 flex items-center justify-center p-4">
+      <div role="alert" class="pointer-events-auto flex max-w-[400px] flex-col items-center gap-6 text-center text-body">
+        {{ localize(synchronization.isActive ? 'extension_unanswered' : 'extension_required') }}
+        <div class="flex gap-4">
+          <SFTooltip :content="localize.global('index.extension_chrome.title')">
+            <a href="https://chromewebstore.google.com/detail/sftools/nfbjinbecipijbnflmalnmbdnfmomjfb" target="_blank" :aria-label="localize.global('index.extension_chrome.title')" class="transition hover:brightness-125">
+              <img src="/res/tools/extension_chrome.webp" alt="" class="size-11" />
+            </a>
+          </SFTooltip>
+          <SFTooltip :content="localize.global('index.extension_firefox.title')">
+            <a href="https://addons.mozilla.org/en-US/firefox/addon/sftools/" target="_blank" :aria-label="localize.global('index.extension_firefox.title')" class="transition hover:brightness-125">
+              <img src="/res/tools/extension_firefox.webp" alt="" class="size-11" />
+            </a>
+          </SFTooltip>
+          <SFTooltip :content="localize.global('index.extension_steam.title')">
+            <a href="https://apps.microsoft.com/detail/9pk8d7jhbjkv" target="_blank" :aria-label="localize.global('index.extension_steam.title')" class="transition hover:brightness-125">
+              <img src="/res/tools/extension_steam.webp" alt="" class="size-11" />
+            </a>
+          </SFTooltip>
+        </div>
+      </div>
+    </div>
+    <div v-else class="flex flex-col gap-3.5">
       <div class="grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 rounded bg-surface py-3 pr-4 pl-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-        <span v-if="!synchronization.isActive" class="col-span-full pl-1 text-muted">{{ localize('extension_required') }}</span>
-        <span v-else-if="recording.isUnanswered" class="col-span-full pl-1 text-muted">{{ localize('extension_unanswered') }}</span>
+        <span v-if="recording.isUnanswered" class="col-span-full pl-1 text-muted">{{ localize('extension_unanswered') }}</span>
         <template v-else>
           <div class="grid grid-cols-3 gap-2 max-md:col-span-full md:grid-cols-[repeat(auto-fill,144px)]">
             <CharacterTile
@@ -50,6 +71,10 @@
 
       <ChangesTable v-model:filter="filter" :changes="changes" />
     </div>
+
+    <template #footer-right>
+      <PageFooterLinks />
+    </template>
   </Page>
 </template>
 
@@ -65,6 +90,7 @@ import { useInterval } from '@utils/utils'
 import CharacterTile from '~/components/CharacterTile.vue'
 import { Exporter } from '~/core/exporter'
 import { type PlayerModel } from '~/core/models/player'
+import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
 import ChangesTable from './ChangesTable.vue'
 import { useTallyRecording } from './recording'
@@ -95,6 +121,8 @@ const now = ref(Date.now())
 useInterval(() => {
   now.value = Date.now()
 }, 1000)
+
+const isUnavailable = computed(() => !synchronization.isActive || (recording.isUnanswered && recording.startedAt === null))
 
 const tabs = computed((): CharacterTab[] => {
   if (recording.startedAt !== null) return recording.characters
