@@ -1,5 +1,5 @@
 <template>
-  <div :class="{ 'rounded-lg bg-surface': props.size === 'lg' }">
+  <div>
     <button ref="trigger-ref" type="button" class="flex w-full cursor-pointer items-center text-left text-body outline-none" :class="TRIGGER_CLASSES[props.size]" :aria-label="`${localize('picker.change')}: ${getPetName(pet)}`" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
       <img :src="getPetImageUrl(pet)" alt="" class="shrink-0 object-contain" :class="IMAGE_CLASSES[props.size]" />
       <span class="flex min-w-0 flex-auto flex-col">

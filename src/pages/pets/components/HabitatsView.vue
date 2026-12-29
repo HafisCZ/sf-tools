@@ -3,12 +3,12 @@
     <ElementStrip v-model="type" :elements="elements" />
 
     <div class="grid grid-cols-[372px_minmax(0,1fr)] items-start gap-5 max-[820px]:grid-cols-[minmax(0,1fr)]">
-      <section class="rounded-lg bg-surface" :aria-label="localize('habitats.stats')">
+      <GlassPane :aria-label="localize('habitats.stats')">
         <div v-if="!props.player" class="border-b border-line p-4">
           <SFSelect ref="next-ref" :model-value="plan.next" :label="localize('habitats.next')" :options="nextOptions" @update:model-value="pickNextHabitat" />
         </div>
         <PetStats class="px-4 pt-3.5 pb-4" :pet-name="getPetName(activePet)" :habitat-name="getPetName(activeHabitat)" :pet="stats.pet" :habitat="stats.habitat" />
-      </section>
+      </GlassPane>
 
       <div class="flex min-w-0 flex-col gap-1.5">
         <section v-if="defeated.length > 0" class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-1.5" :aria-label="localize('habitats.defeated')">
@@ -31,10 +31,12 @@
           >
             <HabitatChange ref="changeRows" v-model="plan.changes[row.step]" :type="type" :habitat="row.habitat" :levels="savedLevels" :values="getValues(type, row.step + 1)" />
           </HabitatCard>
-          <button v-if="plan.next + plan.changes.length < 20" type="button" class="flex h-9.5 cursor-pointer items-center justify-center gap-2 rounded-md bg-surface text-white/75 transition outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent" @click="addHabitat">
-            {{ localize('habitats.show_next') }}
-            <SFIcon name="chevron-down" />
-          </button>
+          <GlassPane v-if="plan.next + plan.changes.length < 20">
+            <button type="button" class="flex h-9.5 w-full cursor-pointer items-center justify-center gap-2 rounded-lg text-white/75 transition outline-none hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-accent" @click="addHabitat">
+              {{ localize('habitats.show_next') }}
+              <SFIcon name="chevron-down" />
+            </button>
+          </GlassPane>
         </section>
       </div>
     </div>
@@ -49,6 +51,7 @@ import { useLocalize } from '@utils/localization'
 import { clamp, sequence, useInterval } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
 import { type PlayerModel } from '~/core/models/player'
+import GlassPane from '~/pages/components/GlassPane.vue'
 import { getPetAvailability } from '~/playa/pets'
 import { simulatorConfig, type SimulatorLogTarget } from '~/sim/debug'
 import { type PetMatch, usePetSimulator } from '~/sim/pets'

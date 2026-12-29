@@ -1,5 +1,5 @@
 <template>
-  <div class="rounded-lg bg-surface">
+  <GlassPane>
     <div class="grid grid-cols-3 gap-3.5 p-4">
       <SFNumber ref="level-ref" v-model="level" :label="localize.global('general.level')" placeholder="1 - 200" required :min="1" :max="200" :step="1" centered />
       <SFNumber ref="pack-ref" v-model="pack" :label="localize('editor.pack.title')" placeholder="0 - 20" :min="0" :max="20" :step="1" centered />
@@ -12,7 +12,7 @@
     <div v-show="props.model" class="grid grid-cols-3 gap-3.5 border-t border-line p-4">
       <SFInput v-for="stat in stats" :key="stat.label" :model-value="stat.value" :label="stat.label" readonly class="bg-transparent! text-center text-white/75!" />
     </div>
-  </div>
+  </GlassPane>
 </template>
 
 <script setup lang="ts">
@@ -24,6 +24,7 @@ import { useEditDetection } from '@utils/edits'
 import { useLocalize } from '@utils/localization'
 import { sequence } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
+import GlassPane from '~/pages/components/GlassPane.vue'
 import { CONFIG, type SimulatorModel } from '~/sim/workers/base'
 import { type SimulatorPet } from '~/sim/workers/pets'
 import { formatPetStats, getPetName, type PetPick } from '../pets'

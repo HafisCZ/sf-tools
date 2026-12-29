@@ -1,11 +1,11 @@
 <template>
-  <div role="group" :aria-label="localize('habitats.elements')" class="grid grid-cols-5 gap-px overflow-hidden rounded-lg border border-line bg-line max-[820px]:-mx-4 max-[820px]:flex max-[820px]:overflow-x-auto max-[820px]:rounded-none max-[820px]:border-x-0">
+  <GlassPane role="group" :aria-label="localize('habitats.elements')" class="grid grid-cols-5 divide-x divide-white/12 overflow-hidden max-[820px]:-mx-4 max-[820px]:flex max-[820px]:overflow-x-auto max-[820px]:rounded-none max-[820px]:border-x-0">
     <button
       v-for="element in props.elements"
       :key="element.type"
       type="button"
       class="flex min-w-0 cursor-pointer flex-col items-stretch px-2.5 pt-2.5 pb-2.5 text-center outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent max-[820px]:w-52 max-[820px]:shrink-0"
-      :class="element.type === selected ? 'bg-[#26282a]' : 'bg-surface transition hover:bg-surface-hover'"
+      :class="element.type === selected ? 'bg-white/10' : 'transition hover:bg-white/5'"
       :style="{ boxShadow: element.type === selected ? `inset 0 -3px ${PET_ELEMENTS[element.type].color}` : undefined }"
       :aria-pressed="element.type === selected"
       @click="selected = element.type"
@@ -31,12 +31,13 @@
         </span>
       </span>
     </button>
-  </div>
+  </GlassPane>
 </template>
 
 <script setup lang="ts">
 import SFIcon from '@library/SFIcon.vue'
 import { useLocalize } from '@utils/localization'
+import GlassPane from '~/pages/components/GlassPane.vue'
 import { formatPetChance, getPetImageUrl, getPetName, PET_ELEMENTS } from '../pets'
 
 defineOptions({

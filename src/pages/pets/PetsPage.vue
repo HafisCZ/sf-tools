@@ -16,7 +16,9 @@
 
     <SFHeading level="1" class="sr-only">Pet Simulator</SFHeading>
 
-    <div class="-mt-1.5 mb-5 flex min-h-12.5 items-stretch gap-6 border-b border-line max-[820px]:flex-wrap max-[820px]:gap-y-0">
+    <div class="fixed inset-0 -z-10 bg-[url(/res/backgrounds/pets.webp)] bg-cover bg-center" />
+
+    <div class="-mt-1.5 mb-5 flex min-h-12.5 items-stretch gap-6 border-b border-white/12 max-[820px]:flex-wrap max-[820px]:gap-y-0">
       <SFTabs v-model="tab" :options="tabOptions" class="min-h-12.5 text-base" />
       <SimulatorSettings ref="settings-ref" storage-key="pet_sim" :default-threads="4" :default-iterations="2500000" class="ml-auto w-52 max-[820px]:my-3 max-[820px]:w-full" />
     </div>

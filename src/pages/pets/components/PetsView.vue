@@ -1,12 +1,16 @@
 <template>
   <div>
     <div class="grid grid-cols-[minmax(0,1fr)_130px_minmax(0,1fr)] items-center gap-5 max-[820px]:grid-cols-[minmax(0,1fr)]">
-      <PetSelector :model-value="picks[0]" size="lg" @update:model-value="pickPet" />
+      <GlassPane>
+        <PetSelector :model-value="picks[0]" size="lg" @update:model-value="pickPet" />
+      </GlassPane>
       <div class="flex flex-col items-center transition-opacity max-[820px]:-order-1" :class="{ 'opacity-45': result.isOutdated }">
         <span class="text-[28px] leading-8.5 font-bold tabular-nums" :class="result.chance === null ? 'text-muted' : 'text-white'">{{ result.chance === null ? '-' : formatPetChance(result.chance) }}</span>
-        <span class="text-muted">{{ localize.global('general.win_chance') }}</span>
+        <span class="text-white/75">{{ localize.global('general.win_chance') }}</span>
       </div>
-      <PetSelector v-model="picks[1]" size="lg" />
+      <GlassPane>
+        <PetSelector v-model="picks[1]" size="lg" />
+      </GlassPane>
     </div>
 
     <div class="mt-3.5 grid grid-cols-2 gap-5 max-[820px]:grid-cols-[minmax(0,1fr)]">
@@ -20,6 +24,7 @@
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useLocalize } from '@utils/localization'
 import { type PlayerModel } from '~/core/models/player'
+import GlassPane from '~/pages/components/GlassPane.vue'
 import { simulatorConfig, type SimulatorLogTarget } from '~/sim/debug'
 import { type PetMatch, usePetSimulator } from '~/sim/pets'
 import { type SimulatorRun } from '~/sim/types'
