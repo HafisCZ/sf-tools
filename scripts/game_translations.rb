@@ -84,6 +84,54 @@ module Synchronize
     'black_friday' => 'event_comb_14'
   }.freeze
 
+  EVENT_DESCRIPTIONS = {
+    'epics_shops' => 'event_description_epic_shop',
+    'epics_expeditions' => 'event_description_epic_adventure',
+    'epics_dice_wheel' => 'event_description_epic_gamble',
+    'epics_bbq' => 'event_description_grillmaster',
+    'epics_far_east' => 'event_description_samurai',
+    'epics_gloom' => 'event_description_edgelord',
+    'epics_valentine' => 'event_description_valentine',
+    'epics_viking' => 'event_description_viking',
+    'experience' => 'event_description_xp',
+    'gold' => 'event_description_gold',
+    'gold_arena' => 'event_description_arenagold',
+    'souls' => 'event_description_underworld',
+    'pets' => 'event_description_petday',
+    'hourglasses' => 'event_description_hourglass',
+    'lucky_coins' => 'event_description_luckyday',
+    'mushrooms' => 'event_description_sale',
+    'fortress' => 'event_description_fortress',
+    'black_gems' => 'event_description_blackgems',
+    'blacksmith' => 'event_description_blacksmith_new',
+    'toilet' => 'event_description_cleaning_new',
+    'witch' => 'event_description_witch',
+    'expeditions_free_skip' => 'event_description_work',
+    'expeditions_free_beer' => 'event_description_free_beer',
+    'legendary_dungeon' => 'event_description_dot',
+    'legendary_dungeon_birthday' => 'event_description_dot',
+    'hellevator' => 'event_description_gt',
+    'circus' => 'event_description_circus',
+    'world_boss' => 'wb_event_description',
+    'world_boss_catalysts' => 'event_description_wb_catalysts',
+    'black_friday' => 'event_description_blackfriday'
+  }.freeze
+
+  # Values of %1, %2 and so on, a text is the key of another string
+  EVENT_DESCRIPTION_VALUES = {
+    'epics_shops' => ['monster_name_837'],
+    'experience' => [2, 2, 2, 2, 2, 'monster_name_816'],
+    'gold' => [5, 5, 50, 5, 5, 'monster_name_856'],
+    'souls' => [2, 2, 2, 2],
+    'pets' => [3, 9, 3],
+    'hourglasses' => [2],
+    'lucky_coins' => [40, 20, 20, 10],
+    'mushrooms' => [20],
+    'fortress' => [2, 2],
+    'blacksmith' => [15, 5, 2, 2, 2],
+    'toilet' => ['monster_name_875']
+  }.freeze
+
   LOCATION_NAMES = {
     201 => 'fort_building_name_05',
     202 => 'weapon_shop',
@@ -255,6 +303,7 @@ module Synchronize
       general['buildings'] = BUILDING_NAMES.transform_values { |key| strings[key] }
       general['idle_building'] = IDLE_BUILDING_NAMES.transform_values { |key| strings[key].split('<br>').first }
       general['events'] = EVENT_NAMES.transform_values { |key| strings[key] }
+      general['event_descriptions'] = EVENT_DESCRIPTIONS.to_h { |type, key| [type, format_event_description(strings, strings[key], EVENT_DESCRIPTION_VALUES[type] || [])] }
 
       File.write("#{LANG_DIR}/#{sftools_language}/general.json", JSON.pretty_generate(general))
 
@@ -301,6 +350,20 @@ module Synchronize
       File.write("#{LANG_DIR}/#{sftools_language}/dungeons.json", JSON.pretty_generate(dungeons.sort.to_h))
     end
   end
+
+  # One line per list item, items with a value that is not known are left out
+  def format_event_description(strings, text, values)
+    lines = text.scan(%r{<li>(.*?)</li>}m).flatten.map do |line|
+      line.gsub(/%(\d)/) do |placeholder|
+        value = values[Regexp.last_match(1).to_i - 1]
+
+        value.is_a?(String) ? strings[value].split('|').first : value || placeholder
+      end
+    end
+
+    lines.grep_v(/%\d/).map { |line| line.gsub(/<[^>]+>/, '').strip }.join("\n")
+  end
+  private_class_method :format_event_description
 
   def decode(text)
     bytes = text.bytes

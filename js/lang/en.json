@@ -233,6 +233,10 @@
             "title": "Tally",
             "desc": "Track what you gain and spend while you play"
         },
+        "events": {
+            "title": "Events",
+            "desc": "See which events run now and which come next"
+        },
         "idle": {
             "title": "Arena Manager",
             "desc": "See how to optimize your Arena Manager progress"
@@ -2200,6 +2204,14 @@
             "name": "Name"
         },
         "completed": "Completed"
+    },
+    "events": {
+        "descriptions": {
+            "winter_wonderland": "Collect snowflakes and exchange them for spins of the Winter Wheel",
+            "advent_calendar": "A special calendar replaces the normal monthly calendar",
+            "egg_hunt": "Hunt for eggs, pets must be unlocked",
+            "summer": "New tasks every day"
+        }
     },
     "tally": {
         "start": "Start",

@@ -22,6 +22,7 @@ https://sftools.mar21.eu/build-planner.html
 https://sftools.mar21.eu/bestiary.html
 https://sftools.mar21.eu/deeds.html
 https://sftools.mar21.eu/tally.html
+https://sftools.mar21.eu/events.html
 https://sftools.mar21.eu/rune-bonuses.html
 https://sftools.mar21.eu/privacy.html
 https://sftools.mar21.eu/terms.html

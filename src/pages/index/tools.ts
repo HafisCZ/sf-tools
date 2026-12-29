@@ -23,6 +23,7 @@ export const TOOLS = [
   { key: 'guild_activity', href: 'guild-activity.html', group: 'planning', wip: true },
   { key: 'deeds', href: 'deeds.html', group: 'planning' },
   { key: 'tally', href: 'tally.html', group: 'planning', synchronization: true, wip: true },
+  { key: 'events', href: 'events.html', group: 'planning' },
   { key: 'hellevator_rewards', href: 'https://hellevatorrewards.12hp.de/', author: 'ÐonMuErte', icon: '/res/tools/hellevator-rewards.webp', group: 'community', external: true },
   { key: 'smith_simulator', href: 'https://snfsmithsim.12hp.de/', author: 'ÐonMuErte', icon: '/res/tools/smith-simulator.webp', group: 'community', external: true },
   { key: 'portrait_maker', href: 'https://sfportrait.12hp.de/', author: 'ÐonMuErte', icon: '/res/tools/portrait-maker.webp', group: 'community', external: true },

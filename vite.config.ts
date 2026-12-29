@@ -38,6 +38,7 @@ const VITE_PAGES = [
   'guild-activity',
   'deeds',
   'tally',
+  'events',
   'rune-bonuses',
   'privacy',
   'terms',
