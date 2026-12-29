@@ -164,7 +164,8 @@
             "simulators": "Game simulators",
             "planning": "Planning & management",
             "community": "Narzędzia społeczności",
-            "info": "Info"
+            "info": "Info",
+            "extensions": "Extensions"
         },
         "roles": {
             "admin": "Osoba z dużą ilością czasu",
@@ -220,9 +221,25 @@
             "title": "Solo Portal Simulator",
             "desc": "See how many days you need to beat a portal"
         },
+        "guild_portal": {
+            "title": "Guild Portal Simulator",
+            "desc": "See how many days your guild needs to beat a portal"
+        },
         "guild_activity": {
             "title": "Guild Activity",
             "desc": "See who joined guild fights and Hellevator attacks, day by day"
+        },
+        "deeds": {
+            "title": "Deeds",
+            "desc": "See your deeds and their progress"
+        },
+        "tally": {
+            "title": "Tally",
+            "desc": "Track what you gain and spend while you play"
+        },
+        "events": {
+            "title": "Events",
+            "desc": "See which events run now and which come next"
         },
         "idle": {
             "title": "Manager Areny",
@@ -283,6 +300,18 @@
         "sf_tavern": {
             "title": "S&F's Tavern",
             "desc": "See a huge library of guides and chat with other players"
+        },
+        "extension_chrome": {
+            "title": "Chrome Extension",
+            "desc": "Use SFTools inside of the game without having to log in"
+        },
+        "extension_firefox": {
+            "title": "Firefox Extension",
+            "desc": "Use SFTools inside of the game without having to log in"
+        },
+        "extension_steam": {
+            "title": "Steam Extension",
+            "desc": "Use SFTools inside of the game without having to log in"
         },
         "hellevator": {
             "title": "Symulator Windy Piekieł",
@@ -749,20 +778,26 @@
         }
     },
     "pets": {
-        "generate": {
-            "iterations": "Ilość iteracji na wątek podczas generowania mapy pupili.",
-            "one": "Generuj",
-            "five": "Generuj następne 5",
-            "ten": "Generuj następne 10"
+        "tabs": {
+            "habitats": "Habitats",
+            "pets": "Pets"
         },
-        "simulate_dungeons": "Symuluj wszystkie pozostałe lochy",
-        "results": "Wyniki",
-        "details": {
-            "boss": "Habitat boss #{position}"
+        "habitats": {
+            "elements": "Elements",
+            "versus": "vs",
+            "stats": "Stats",
+            "list": "Habitats",
+            "next": "Next habitat",
+            "show_next": "Show next habitat",
+            "fight_with": "Fight with",
+            "remove": "Remove habitat",
+            "defeated": "Defeated habitats"
         },
         "picker": {
+            "change": "Change pet",
             "search": "Search pets",
-            "empty": "No pets found"
+            "empty": "No pets found",
+            "not_found": "Not found"
         },
         "calendar": {
             "collected": "Zebrane",
@@ -770,50 +805,28 @@
             "locked": "Zablokowane",
             "footer#": "Czas eventów może nie być dokładny. Proszę, zweryfikuj w grze."
         },
-        "map": {
-            "gladiator": "Trener",
-            "description": "#{pet}, Poziom #{level}",
-            "versus": "vs",
-            "legend": {
-                "zero": "0%",
-                "low": "Poniżej 5%",
-                "medium": "5 - 10%",
-                "high": "",
-                "top": "25 % i więcej"
-            }
-        },
         "bulk": {
-            "not_possible": "Niemożliwe",
-            "toast": {
-                "title": "Startowanie symulacji",
-                "matches": "Dopasowania:"
-            }
+            "not_possible": "Niemożliwe"
         },
         "editor": {
-            "type": "Typ",
             "pet": "Pupil",
-            "habitat": "Środowisko",
-            "habitat_boss": "Habitat boss",
+            "pets_at_100": "Pets at 100",
             "attribute": "Statystyki",
             "defense": "Obrona",
             "skip": "Unik/Blok",
             "crit": "Szansa na kryta",
             "critical_bonus": "Kryt",
             "at100": {
-                "title": "Na 100 - 149",
-                "placeholder": "Pupile na 100 - 149"
+                "title": "Na 100 - 149"
             },
             "at150": {
-                "title": "Na 150 - 199",
-                "placeholder": "Pupile na 150 - 199"
+                "title": "Na 150 - 199"
             },
             "at200": {
-                "title": "Na 200",
-                "placeholder": "Pupile na 200"
+                "title": "Na 200"
             },
             "pack": {
-                "title": "Stadko",
-                "placeholder": "Złapane pupile"
+                "title": "Found pets"
             }
         }
     },
@@ -1097,6 +1110,7 @@
             "chances": {
                 "first_strike": "First strike",
                 "critical": "Critical chance",
+                "critical_secondary": "Critical chance (secondary)",
                 "skip": "Block / evade chance",
                 "chain": "Extra attack chance",
                 "revive": "Revive chance",
@@ -1775,7 +1789,29 @@
             "arena": "Arena Max",
             "reroll": "Reroll w Twierdzy",
             "tower_reward": "Wieża (Poziom to poziom przeciwnika)",
-            "twister_reward": "Tornado (Poziom to poziom przeciwnika)"
+            "twister_reward": "Tornado (Poziom to poziom przeciwnika)",
+            "event": "Gold event",
+            "arena_scroll": "Arena Max (Enchantment)",
+            "daily_tasks": "Daily tasks",
+            "event_tasks_large": "Event tasks (Large)",
+            "event_tasks_small": "Event tasks (Small)",
+            "event_tasks_christmas": "Event tasks (Christmas)",
+            "pet_food": "Sold pet fruit"
+        },
+        "rewards": {
+            "title": "Dice and Wheel",
+            "event_fortress": "Fortress event",
+            "event_forge": "Forge event",
+            "arcane_magnet": "Arcane magnet (Enchantment)",
+            "dice_wood": "Dice Wood (#{count} of a kind)",
+            "dice_stone": "Dice Stone (#{count} of a kind)",
+            "dice_arcane": "Dice Arcane splinters (#{count} of a kind)",
+            "dice_souls": "Dice Souls (#{count} of a kind)",
+            "dice_glass": "Dice Hourglasses (#{count} of a kind)",
+            "wheel_wood": "Wheel Wood",
+            "wheel_stone": "Wheel Stone",
+            "wheel_arcane": "Wheel Arcane splinters",
+            "wheel_souls": "Wheel Souls"
         },
         "experience": {
             "title": "Doświadczenie",
@@ -1793,7 +1829,10 @@
             "calendar_1": "1 ksiązka (kalendarz)",
             "calendar_2": "2 ksiązki (kalendarz)",
             "calendar_3": "3 ksiązki (kalendarz)",
-            "habitat": "Boss Środowiska"
+            "habitat": "Boss Środowiska",
+            "event": "Experience event",
+            "guild_fight": "Guild fight",
+            "daily_tasks": "Daily tasks"
         },
         "quests": {
             "title": "Zadania (Eksperymentalne)",
@@ -1812,7 +1851,7 @@
         },
         "expeditions": {
             "title": "Wyprawy (eksperymentalnie)",
-            "notice": "* Wartości reprezentują nagrody za wyprawy za 25 awanturniczości",
+            "thirst": "Thirst",
             "album": "% Klasera",
             "group_exp": "Bonus Gildii (XP %)",
             "group_gold": "Złoto (Bonus Gildii %)",
@@ -1906,11 +1945,21 @@
         "attacked_today": "Attacked today",
         "not_beatable": "Not beatable within 4 weeks",
         "damage": "Damage per attack: #{min}% - #{max}%, #{average}% on average",
+        "damage_guild": "Damage per day: #{min}% - #{max}%, #{average}% on average",
         "empty": "Load a character and press Simulate"
+    },
+    "guild_portal": {
+        "damage": "Damage",
+        "level_inactive": "Level #{level}, inactive",
+        "no_members": "No members",
+        "empty": "Load a guild and press Simulate"
     },
     "idle": {
         "title": "Manager Areny",
         "topbar": {
+            "upgrade": {
+                "max": "Max"
+            },
             "suggest": {
                 "0": "Następny 1 + punkt przełomowy",
                 "1": "Tylko następny 1",
@@ -1929,6 +1978,7 @@
             "money_share": "Udział",
             "upgrade_money": "Koszt",
             "upgrade_estimation": "Szacowanie",
+            "money_current": "Money",
             "money_spent": "Wydano pieniędzy",
             "money_1h": "1 Godzina",
             "money_8h": "8 Godzin",
@@ -2153,6 +2203,73 @@
             "defense": "Defense"
         }
     },
+    "deeds": {
+        "sort": {
+            "progress": "Closest to next trophy",
+            "name": "Name"
+        },
+        "completed": "Completed"
+    },
+    "events": {
+        "descriptions": {
+            "winter_wonderland": "Collect snowflakes and exchange them for spins of the Winter Wheel",
+            "advent_calendar": "A special calendar replaces the normal monthly calendar",
+            "egg_hunt": "Hunt for eggs, pets must be unlocked",
+            "summer": "New tasks every day"
+        }
+    },
+    "tally": {
+        "start": "Start",
+        "end": "End",
+        "not_started": "Not started",
+        "started": "Started #{time}",
+        "period": "#{start} to #{end}",
+        "resource": "Resource",
+        "start_amount": "Start",
+        "difference": "Difference",
+        "current_amount": "Current",
+        "time": "Time",
+        "changes": "Changes",
+        "all_changes": "All changes",
+        "epics": "Epics",
+        "extension_required": "Tally must be opened through the extension",
+        "extension_unanswered": "The SFTools extension does not answer. Make sure it is updated and turned on.",
+        "categories": {
+            "character": "Character",
+            "attributes": "Attributes",
+            "pets": "Pet food",
+            "blacksmith": "Blacksmith",
+            "fortress": "Fortress and Underworld",
+            "found_items": "Items found",
+            "sold_items": "Found items sold or dismantled"
+        },
+        "csv": {
+            "plus": "Plus",
+            "minus": "Minus",
+            "items_gained": "Items gained",
+            "items_lost": "Items lost"
+        },
+        "resources": {
+            "items": "Items",
+            "gold": "Gold",
+            "mushrooms": "Mushrooms",
+            "lucky_coins": "Lucky coins",
+            "hourglasses": "Hourglasses",
+            "experience": "Experience",
+            "honor": "Honor",
+            "wood": "Wood",
+            "stone": "Stone",
+            "metal": "Metal",
+            "arcane": "Arcane splinters",
+            "souls": "Souls",
+            "shadow_food": "Shadow food",
+            "light_food": "Light food",
+            "earth_food": "Earth food",
+            "fire_food": "Fire food",
+            "water_food": "Water food",
+            "runes": "Arena Manager runes"
+        }
+    },
     "bestiary": {
         "groups": {
             "light": "Strefa Światła",
@@ -2169,6 +2286,13 @@
         "switch_shadow": "Przełącz do Strefy Mroku",
         "switch_light": "Przełącz do Strefy Mroku",
         "search_placeholder": "Search #{name}",
+        "unlock": {
+            "cleared": "Cleared",
+            "floor_cleared": "Floor #{floor} cleared",
+            "unlocked": "Unlocked",
+            "key": "Key",
+            "quests": "Quests"
+        },
         "weapon_range": "Weapon Range",
         "rewards": {
             "gold": "Złoto",
@@ -2184,6 +2308,18 @@
         },
         "experience": "PD",
         "footer#": "Specjalne podziękowania dla Milado"
+    },
+    "rune_bonuses": {
+        "normal": "Normal",
+        "epic": "Epic",
+        "normal_max": "Normal items can reach maximum runes",
+        "normal_min": "Normal items always at maximum runes",
+        "runes": "Runes",
+        "min": "Min",
+        "max": "Max",
+        "cap": "max. #{value}",
+        "single_resistance": "Single Resist",
+        "elemental_damage": "Elemental Damage"
     },
     "tables": {
         "types": {
