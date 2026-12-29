@@ -208,10 +208,10 @@ const PetDate = {
   },
   // Events
   event_experience: () => yieldDatesWithEvent('experience'),
-  event_epic: () => yieldDatesWithEvent('epic_shopping'),
+  event_epics_shops: () => yieldDatesWithEvent('epics_shops'),
   event_gold: () => yieldDatesWithEvent('gold'),
   event_toilet: () => yieldDatesWithEvent('toilet'),
-  event_birthday: () => yieldDatesWithEvent('birthday')
+  event_legendary_dungeon_birthday: () => yieldDatesWithEvent('legendary_dungeon_birthday')
 }
 
 function isPetAvailable(hours: PetTimeRange[], generator: PetDateGenerator): Pet['next'] {
@@ -470,10 +470,10 @@ export const PetData: Pet[] = [
   },
   {
     location: PetLocation.PlainsOfOzkorr,
-    next: isPetAvailable(PetTime.any, PetDate.event_epic),
+    next: isPetAvailable(PetTime.any, PetDate.event_epics_shops),
     time: 'any',
     condition: true,
-    event: 'epic_shopping'
+    event: 'epics_shops'
   },
   {
     location: PetLocation.Maerwyn,
@@ -836,10 +836,10 @@ export const PetData: Pet[] = [
   },
   {
     location: PetLocation.SkullIsland,
-    next: isPetAvailable(PetTime.any, PetDate.event_birthday),
+    next: isPetAvailable(PetTime.any, PetDate.event_legendary_dungeon_birthday),
     time: 'any',
     condition: true,
-    event: 'birthday'
+    event: 'legendary_dungeon_birthday'
   },
   {
     location: PetLocation.Toilet,

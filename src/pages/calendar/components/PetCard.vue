@@ -89,5 +89,5 @@ const TIME_ICONS: Record<Pet['time'], IconName | undefined> = {
 
 const timeIcon = computed(() => TIME_ICONS[pet.value.time])
 
-const waitTimeText = computed(() => (props.waitTime === null ? localize.global(`events.${pet.value.event}`) : formatDuration(props.waitTime, 2)))
+const waitTimeText = computed(() => (props.waitTime === null ? localize.global(`general.events.${pet.value.event}`) : formatDuration(props.waitTime, 2)))
 </script>

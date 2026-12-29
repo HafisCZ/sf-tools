@@ -47,6 +47,43 @@ module Synchronize
     'toilet' => 'toilet_still_locked_title'
   }.freeze
 
+  EVENT_NAMES = {
+    'epics_shops' => 'event_name_epic_shop',
+    'epics_expeditions' => 'event_name_epic_adventure',
+    'epics_dice_wheel' => 'event_name_epic_gamble',
+    'epics_bbq' => 'event_name_grillmaster',
+    'epics_far_east' => 'event_name_samurai',
+    'epics_gloom' => 'event_name_edgelord',
+    'epics_valentine' => 'event_name_valentine',
+    'epics_viking' => 'event_name_viking',
+    'experience' => 'event_name_xp',
+    'gold' => 'event_name_gold',
+    'gold_arena' => 'event_name_arenagold',
+    'souls' => 'event_name_underworld',
+    'pets' => 'event_name_petday',
+    'hourglasses' => 'event_name_hourglass',
+    'lucky_coins' => 'event_name_luckyday',
+    'mushrooms' => 'event_name_dealer',
+    'fortress' => 'event_name_fortress',
+    'black_gems' => 'event_name_blackgems',
+    'blacksmith' => 'event_name_blacksmith',
+    'toilet' => 'event_name_cleaning',
+    'witch' => 'event_name_witch',
+    'expeditions_free_skip' => 'event_name_work',
+    'expeditions_free_beer' => 'event_name_free_beer',
+    'legendary_dungeon' => 'event_name_dot',
+    'legendary_dungeon_birthday' => 'event_name_dot',
+    'hellevator' => 'event_name_gt',
+    'circus' => 'circus_event_name',
+    'world_boss' => 'wb_event_name',
+    'world_boss_catalysts' => 'event_name_wb_catalysts',
+    'winter_wonderland' => 'ww_event_name',
+    'advent_calendar' => 'event_name_adventscalendar',
+    'egg_hunt' => 'event_name_egghunt',
+    'summer' => 'event_name_summer',
+    'black_friday' => 'event_comb_14'
+  }.freeze
+
   LOCATION_NAMES = {
     201 => 'fort_building_name_05',
     202 => 'weapon_shop',
@@ -217,6 +254,7 @@ module Synchronize
       general.merge!(NAMES.transform_values { |key| strings[key] })
       general['buildings'] = BUILDING_NAMES.transform_values { |key| strings[key] }
       general['idle_building'] = IDLE_BUILDING_NAMES.transform_values { |key| strings[key].split('<br>').first }
+      general['events'] = EVENT_NAMES.transform_values { |key| strings[key] }
 
       File.write("#{LANG_DIR}/#{sftools_language}/general.json", JSON.pretty_generate(general))
 
