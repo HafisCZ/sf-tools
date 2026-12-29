@@ -19,6 +19,12 @@ export type ChangelogSectionKey =
   | 'dungeon_break'
   | 'hell_raids'
   | 'portal'
+  | 'guild_portal'
+  | 'guild_activity'
+  | 'deeds'
+  | 'tally'
+  | 'events'
+  | 'rune_bonuses'
   | 'bestiary'
   | 'analyzer'
   | 'simulators'
@@ -119,6 +125,30 @@ export const SECTIONS: Record<
     name: 'Solo Portal Simulator',
     icons: ['/res/tools/portal.webp']
   },
+  guild_portal: {
+    name: 'Guild Portal Simulator',
+    icons: ['/res/tools/guild_portal.webp']
+  },
+  guild_activity: {
+    name: 'Guild Activity',
+    icons: ['/res/tools/guild_activity.webp']
+  },
+  deeds: {
+    name: 'Deeds',
+    icons: ['/res/tools/deeds.webp']
+  },
+  tally: {
+    name: 'Tally',
+    icons: ['/res/tools/tally.webp']
+  },
+  events: {
+    name: 'Events',
+    icons: ['/res/tools/events.webp']
+  },
+  rune_bonuses: {
+    name: 'Rune Bonuses',
+    icons: ['/res/tools/rune-bonuses.webp']
+  },
   bestiary: {
     name: 'Bestiary',
     icons: ['/res/tools/bestiary.webp']
@@ -154,6 +184,59 @@ export const SECTIONS: Record<
 }
 
 export const CHANGELOG: Record<string, ChangelogRelease> = {
+  'v8.XXXX': {
+    guild_portal: [
+      'Added new tool that shows how many days your guild needs to beat a portal'
+    ],
+    deeds: [
+      'Added new tool that shows your deeds and their progress'
+    ],
+    events: [
+      'Added new tool that shows current and upcoming events',
+      'You may use /events.json to get the list of events in machine readable format'
+    ],
+    rune_bonuses: [
+      'Migrated the table from Excel to its own page'
+    ],
+    tally: [
+      'Added new tool that tracks what you gain and spend while you play (requires the browser or Steam extension)'
+    ],
+    guild_activity: [
+      'Added new tool that shows who joined guild fights and Hellevator attacks, day by day'
+    ],
+    extensions: [
+      'Added option to shrink the tools into a small window, so you can keep playing while they are open',
+      'Added F2 as a shortcut to open and close the tools'
+    ],
+    stats: [
+      'Added guild coats of arms'
+    ],
+    pets: [
+      'Redesigned tool from ground up with new layout and features'
+    ],
+    idle: [
+      'Added option to upgrade buildings by the maximum amount you can afford',
+      'Added preview for runes you can find on your items',
+      'Updated layout to better behave on smaller screens'
+    ],
+    attributes: [
+      'Added rewards from dice, wheel, tasks and guild fights',
+      'Added event options',
+      'Added thirst to expeditions',
+      'Added option to load a character'
+    ],
+    bestiary: [
+      'Added unlock conditions and key sources of dungeons'
+    ],
+    analyzer: [
+      'Added separate critical chance for the secondary weapon'
+    ],
+    simulators: [
+      'Added game bug that swaps the weapon runes of Assassin',
+      'Fixed fist damage',
+      'Fixed weapon damage of several dungeon enemies'
+    ]
+  },
   'v8.5409': {
     extensions: `
       SFTools now has extensions for <a href="https://addons.mozilla.org/en-US/firefox/addon/sftools/" target="_blank">Firefox</a>, <a href="https://chromewebstore.google.com/detail/sftools/nfbjinbecipijbnflmalnmbdnfmomjfb" target="_blank">Chrome</a> and <a href="https://apps.microsoft.com/detail/9pk8d7jhbjkv" target="_blank">Steam</a>. They synchronize your character from the game to the tools while you play, so simulators and planners always work with your current character without the need to repeatedly import anything.
