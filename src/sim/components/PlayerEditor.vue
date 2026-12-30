@@ -17,7 +17,7 @@
       </button>
     </div>
 
-    <div class="flex flex-col gap-3.5 rounded-md border border-line bg-surface p-3" :class="{ 'rounded-t-none': props.fighters?.length }">
+    <div class="flex flex-col gap-3.5" :class="[props.plain ? 'p-4 max-sm:p-3' : 'rounded-md border border-line bg-surface p-3', { 'rounded-t-none': props.fighters?.length }]">
       <div v-if="!props.nameHidden || slots.equipment" class="-mt-1.5 flex min-h-8 items-center gap-1 border-b border-line pb-1.5">
         <SFTabs v-if="slots.equipment" v-model="mode" :options="modeOptions" />
         <div v-if="!props.nameHidden" class="ml-auto flex items-center gap-1">
@@ -154,6 +154,10 @@ const props = defineProps<{
    * Fighters shown as tabs above the editor, index 0 is the player and 1 to 3 the companions
    */
   fighters?: { index: number; name: string }[]
+  /**
+   * Drops the border and background, for use on a glass pane
+   */
+  plain?: boolean
 }>()
 
 const emit = defineEmits<{

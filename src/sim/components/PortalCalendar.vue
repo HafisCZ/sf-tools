@@ -3,22 +3,24 @@
     <SFParagraph class="font-bold text-danger">{{ localize('not_beatable') }}</SFParagraph>
     <SFParagraph type="muted" size="sm">{{ localize(props.guild ? 'damage_guild' : 'damage', { min: formatDamage(props.result.dailyDamage.min), max: formatDamage(props.result.dailyDamage.max), average: formatDamage(props.result.dailyDamage.average) }) }}</SFParagraph>
   </div>
-  <div v-else class="grid grid-cols-7 gap-px overflow-hidden rounded-md border border-line bg-line">
-    <div v-for="name in weekdays" :key="name" class="bg-black/15 py-1.5 text-center text-xs font-bold text-muted">{{ name }}</div>
-    <template v-for="cell in summary.cells" :key="cell.key">
-      <div v-if="cell.type === 'filler'" class="h-[58px] bg-surface px-2 py-1.5 text-xs font-bold text-faint max-sm:h-12">{{ cell.label }}</div>
-      <div v-else class="relative flex h-[58px] flex-col justify-between bg-surface px-2 py-1.5 max-sm:h-12" :style="{ backgroundImage: `linear-gradient(rgb(255 165 0 / ${0.06 + 0.5 * cell.chance}), rgb(255 165 0 / ${0.06 + 0.5 * cell.chance}))` }">
-        <span class="flex justify-between gap-1 text-xs font-bold">
-          <span class="whitespace-nowrap text-body">{{ cell.label }}</span>
-          <span class="text-2xs text-danger max-sm:hidden">{{ Math.round(100 * cell.health.average) }}%</span>
-        </span>
-        <span class="text-right text-sm font-bold text-white max-sm:text-xs">{{ formatChance(cell.chance) }}</span>
-        <span class="absolute inset-x-0 bottom-0 h-[3px] bg-black/35">
-          <span class="absolute inset-y-0 left-0 bg-[#dc2626]/50" :style="{ width: `${100 * cell.health.max}%` }" />
-          <span class="absolute inset-y-0 left-0 bg-[#dc2626]" :style="{ width: `${100 * cell.health.min}%` }" />
-        </span>
+  <div v-else class="@container">
+    <div class="grid grid-cols-7">
+      <div v-for="name in weekdays" :key="name" class="px-2.5 py-2 text-right text-xs text-white/55 @max-[460px]:px-1.5">{{ name }}</div>
+      <div v-for="(cell, index) in summary.cells" :key="cell.key" class="relative h-17 border-t border-white/10 px-2.5 py-2 text-right tabular-nums @max-[460px]:h-14 @max-[460px]:px-1.5" :class="{ 'border-l': index % 7 !== 0 }">
+        <div v-if="cell.type === 'filler'" class="text-xs text-white/35">{{ cell.label }}</div>
+        <template v-else>
+          <div class="flex justify-between gap-1 text-xs whitespace-nowrap">
+            <span class="text-danger @max-[460px]:hidden">{{ Math.round(100 * cell.health.average) }}%</span>
+            <span class="ml-auto text-white/75">{{ cell.label }}</span>
+          </div>
+          <div class="mt-1.5 text-base leading-5 font-bold @max-[460px]:text-xs" :class="cell.chance >= 0.5 ? 'text-accent' : 'text-white'">{{ formatChance(cell.chance) }}</div>
+          <div class="absolute inset-x-0 bottom-0 h-0.5">
+            <div class="absolute inset-y-0 left-0 bg-[#dc2626]/50" :style="{ width: `${100 * cell.health.max}%` }" />
+            <div class="absolute inset-y-0 left-0 bg-[#dc2626]" :style="{ width: `${100 * cell.health.min}%` }" />
+          </div>
+        </template>
       </div>
-    </template>
+    </div>
   </div>
 </template>
 

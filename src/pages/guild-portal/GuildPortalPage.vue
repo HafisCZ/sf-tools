@@ -6,11 +6,13 @@
       <SimulatorDebug logs @log="runLogged" />
     </template>
 
+    <div class="fixed inset-0 -z-10 bg-[url(/res/backgrounds/guild_portal.webp)] bg-cover bg-center" />
+
     <SimulatorPasteTarget use-drag-drop class="invisible" @paste="handlePaste" />
 
-    <div class="grid gap-7 md:grid-cols-2 md:max-xl:grid-rows-[auto_1fr] xl:grid-cols-3">
-      <div>
-        <div class="grid grid-cols-16 items-center gap-3.5">
+    <div class="grid items-start gap-5 md:grid-cols-2 md:max-xl:grid-rows-[auto_1fr] xl:grid-cols-3">
+      <GlassPane>
+        <div class="grid grid-cols-16 items-center gap-3.5 border-b border-line p-4 max-sm:p-3">
           <SFButton variant="outline" block class="col-span-5" :disabled="!isEditorValid" @click="addPlayer">
             {{ localize.global('simulator.add') }}
           </SFButton>
@@ -33,78 +35,82 @@
           </div>
         </div>
 
-        <PlayerEditor ref="editor-ref" class="mt-3.5" @copy="copyPlayer" />
-      </div>
+        <PlayerEditor ref="editor-ref" plain @copy="copyPlayer" />
+      </GlassPane>
 
-      <SFTable dense class="self-start max-md:order-last md:max-h-[calc(100dvh-134px)] md:overflow-y-auto md:[scrollbar-gutter:stable] md:max-xl:row-span-2">
-        <template #header>
-          <SFTableRow>
-            <SFTableHeader align="center" class="w-12 min-w-12 max-sm:hidden">#</SFTableHeader>
-            <SFTableHeader class="w-full">{{ localize.global('general.player') }}</SFTableHeader>
-            <SFTableHeader align="right">{{ localize('damage') }}</SFTableHeader>
-            <SFTableHeader align="center">
-              <SFCheckbox v-model="allAttacked" class="items-center" :aria-label="localize.global('portal.attacked_today')" :indeterminate="someAttacked" />
-            </SFTableHeader>
-            <SFTableHeader />
-          </SFTableRow>
-        </template>
-        <SFTableRow
-          v-for="(entry, position) in players"
-          :key="entry.index"
-          tabindex="0"
-          class="cursor-pointer outline-none"
-          :class="[entry.index === selectedIndex ? 'bg-tint-strong' : 'hover:bg-tint focus-visible:bg-tint', { 'opacity-50': entry.inactive }]"
-          @click="(event: MouseEvent) => handleRowClick(event, entry)"
-          @keydown="(event: KeyboardEvent) => handleRowKeydown(event, entry)"
-        >
-          <SFTableCell align="center" class="max-sm:hidden">{{ position + 1 }}</SFTableCell>
-          <SFTableCell class="w-full max-w-0">
-            <div class="flex items-center gap-2.5">
-              <img :src="getClassImageUrl(entry.player.Class)" :alt="localize.global(`general.class${entry.player.Class}`)" class="size-8 shrink-0" />
-              <div class="min-w-0">
-                <div class="truncate font-bold">{{ entry.player.Name }}</div>
-                <div class="text-xs text-muted sm:truncate">{{ entry.inactive ? localize('level_inactive', { level: entry.player.Level }) : localize.global('general.level_value', { level: entry.player.Level }) }}</div>
+      <GlassPane class="overflow-hidden max-md:order-last md:max-xl:row-span-2">
+        <SFTable dense plain class="px-1.5 md:max-h-[calc(100dvh-134px)] md:overflow-y-auto md:[scrollbar-gutter:stable]">
+          <template #header>
+            <SFTableRow>
+              <SFTableHeader align="center" class="w-12 min-w-12 max-sm:hidden">#</SFTableHeader>
+              <SFTableHeader class="w-full">{{ localize.global('general.player') }}</SFTableHeader>
+              <SFTableHeader align="right">{{ localize('damage') }}</SFTableHeader>
+              <SFTableHeader align="center">
+                <SFCheckbox v-model="allAttacked" class="items-center" :aria-label="localize.global('portal.attacked_today')" :indeterminate="someAttacked" />
+              </SFTableHeader>
+              <SFTableHeader />
+            </SFTableRow>
+          </template>
+          <SFTableRow
+            v-for="(entry, position) in players"
+            :key="entry.index"
+            tabindex="0"
+            class="cursor-pointer outline-none"
+            :class="[entry.index === selectedIndex ? 'bg-tint-strong' : 'hover:bg-tint focus-visible:bg-tint', { 'opacity-50': entry.inactive }]"
+            @click="(event: MouseEvent) => handleRowClick(event, entry)"
+            @keydown="(event: KeyboardEvent) => handleRowKeydown(event, entry)"
+          >
+            <SFTableCell align="center" class="max-sm:hidden">{{ position + 1 }}</SFTableCell>
+            <SFTableCell class="w-full max-w-0">
+              <div class="flex items-center gap-2.5">
+                <img :src="getClassImageUrl(entry.player.Class)" :alt="localize.global(`general.class${entry.player.Class}`)" class="size-8 shrink-0" />
+                <div class="min-w-0">
+                  <div class="truncate font-bold">{{ entry.player.Name }}</div>
+                  <div class="text-xs text-muted sm:truncate">{{ entry.inactive ? localize('level_inactive', { level: entry.player.Level }) : localize.global('general.level_value', { level: entry.player.Level }) }}</div>
+                </div>
               </div>
-            </div>
-          </SFTableCell>
-          <SFTableCell align="right" :class="{ 'text-muted': isOutdated || !hasDamage(entry) }">{{ formatDamage(entry) }}</SFTableCell>
-          <SFTableCell align="center">
-            <SFCheckbox class="items-center" :aria-label="localize.global('portal.attacked_today')" :model-value="entry.attackedToday" :inert="entry.inactive" @update:model-value="(attackedToday: boolean) => updatePlayer(entry, { attackedToday })" />
-          </SFTableCell>
-          <SFTableCell align="center">
-            <div class="flex">
-              <SFButton variant="ghost" size="sm" icon class="hover:text-accent focus-visible:text-accent" :aria-pressed="entry.inactive" @click="updatePlayer(entry, { inactive: !entry.inactive })">
-                <SFIcon name="calendar-xmark" />
-              </SFButton>
-              <SFButton variant="ghost" size="sm" icon class="hover:text-danger focus-visible:text-danger" @click="removePlayer(entry)">
-                <SFIcon name="trash-can" />
-              </SFButton>
-            </div>
-          </SFTableCell>
-        </SFTableRow>
-        <SFTableRow v-if="players.length === 0">
-          <SFTableCell colspan="5">
-            <div class="flex h-9 items-center justify-center rounded border border-dashed border-line text-xs text-muted">{{ localize('no_members') }}</div>
-          </SFTableCell>
-        </SFTableRow>
-      </SFTable>
+            </SFTableCell>
+            <SFTableCell align="right" :class="{ 'text-muted': isOutdated || !hasDamage(entry) }">{{ formatDamage(entry) }}</SFTableCell>
+            <SFTableCell align="center">
+              <SFCheckbox class="items-center" :aria-label="localize.global('portal.attacked_today')" :model-value="entry.attackedToday" :inert="entry.inactive" @update:model-value="(attackedToday: boolean) => updatePlayer(entry, { attackedToday })" />
+            </SFTableCell>
+            <SFTableCell align="center">
+              <div class="flex">
+                <SFButton variant="ghost" size="sm" icon class="hover:text-accent focus-visible:text-accent" :aria-pressed="entry.inactive" @click="updatePlayer(entry, { inactive: !entry.inactive })">
+                  <SFIcon name="calendar-xmark" />
+                </SFButton>
+                <SFButton variant="ghost" size="sm" icon class="hover:text-danger focus-visible:text-danger" @click="removePlayer(entry)">
+                  <SFIcon name="trash-can" />
+                </SFButton>
+              </div>
+            </SFTableCell>
+          </SFTableRow>
+          <SFTableRow v-if="players.length === 0">
+            <SFTableCell colspan="5">
+              <div class="flex h-9 items-center justify-center rounded border border-dashed border-line text-xs text-muted">{{ localize('no_members') }}</div>
+            </SFTableCell>
+          </SFTableRow>
+        </SFTable>
+      </GlassPane>
 
-      <div class="min-w-0">
-        <SimulatorSettings ref="settings-ref" storage-key="guild_portal_sim" :default-threads="4" :default-iterations="50000" />
+      <div class="flex min-w-0 flex-col gap-5">
+        <GlassPane class="p-4 max-sm:p-3">
+          <div class="grid grid-cols-3 gap-3.5">
+            <SFSelect ref="floor-ref" v-model="floor" :label="localize.global('portal.floor')" :options="floorOptions" search class="col-span-2" />
+            <SFNumber ref="health-ref" v-model="health" :label="localize.global('portal.health')" placeholder="1 - 100" required :min="1" :max="100" :step="1" suffix="%" centered />
+          </div>
+          <div class="mt-4 grid grid-cols-16 items-center gap-3.5 border-t border-line pt-4">
+            <SimulatorSettings ref="settings-ref" storage-key="guild_portal_sim" :default-threads="4" :default-iterations="50000" class="col-span-16 sm:col-span-7" />
+            <SFButton block :disabled="isSimulating ? 'loading' : isLogging || !canSimulate" class="col-span-16 sm:col-span-9" @click="simulate">
+              {{ localize.global('general.simulate') }}
+            </SFButton>
+          </div>
+        </GlassPane>
 
-        <div class="mt-3.5 grid grid-cols-3 gap-3.5">
-          <SFSelect ref="floor-ref" v-model="floor" :label="localize.global('portal.floor')" :options="floorOptions" search class="col-span-2" />
-          <SFNumber ref="health-ref" v-model="health" :label="localize.global('portal.health')" placeholder="1 - 100" required :min="1" :max="100" :step="1" suffix="%" centered />
-        </div>
-
-        <SFButton variant="outline" block class="mt-3.5" :disabled="isSimulating ? 'loading' : isLogging || !canSimulate" @click="simulate">
-          {{ localize.global('general.simulate') }}
-        </SFButton>
-
-        <div class="mt-7 border-t border-line pt-3.5 transition-opacity" :class="{ 'opacity-50': isOutdated }">
-          <SFParagraph v-if="!result" type="muted" class="py-5 text-center">{{ localize('empty') }}</SFParagraph>
-          <PortalCalendar v-else guild :result="result" />
-        </div>
+        <GlassPane class="overflow-hidden">
+          <SFParagraph v-if="!result" class="py-8 text-center text-white/75!">{{ localize('empty') }}</SFParagraph>
+          <PortalCalendar v-else guild :result="result" class="transition-opacity" :class="{ 'opacity-50': isOutdated }" />
+        </GlassPane>
       </div>
     </div>
 
@@ -142,6 +148,7 @@ import { ModelUtils, type SimulatorData } from '~/core/models/utils'
 import { HYDRA_PROFILE } from '~/core/profiles'
 import { DatabaseManager } from '~/data/database-manager'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
+import GlassPane from '~/pages/components/GlassPane.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
 import PlayerEditor from '~/sim/components/PlayerEditor.vue'

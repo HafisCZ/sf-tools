@@ -7,33 +7,38 @@
       <SimulatorDebug logs @log="runLogged" />
     </template>
 
-    <SimulatorPasteTarget @paste="fillFromPaste" />
+    <div class="fixed inset-0 -z-10 bg-[url(/res/backgrounds/solo_portal.webp)] bg-cover bg-center" />
 
-    <div class="grid gap-7 md:grid-cols-2">
-      <PlayerEditor ref="editor-ref" name-readonly :equipment="source !== null" @copy="copyPlayer" @change="synchronization.pause" @view="changeItemView">
-        <template #equipment>
-          <EquipmentEditor v-if="source" :source="source" :index="0" :swaps="swaps" :character="characterState" @change="changeEquipment" />
-        </template>
-      </PlayerEditor>
+    <SimulatorPasteTarget class="bg-page/66 text-[#a9d1ce]!" @paste="fillFromPaste" />
 
-      <div class="min-w-0">
-        <div class="grid grid-cols-16 items-center gap-3.5">
-          <SimulatorSettings ref="settings-ref" storage-key="portal_sim" :default-threads="4" :default-iterations="10000" class="col-span-16 sm:col-span-6" />
-          <SFButton variant="outline" block :disabled="isSimulating ? 'loading' : isLogging || !isValid" class="col-span-16 sm:col-span-10" @click="simulate">
-            {{ localize.global('general.simulate') }}
-          </SFButton>
-        </div>
+    <div class="grid items-start gap-5 md:grid-cols-2">
+      <GlassPane>
+        <PlayerEditor ref="editor-ref" plain name-readonly :equipment="source !== null" @copy="copyPlayer" @change="synchronization.pause" @view="changeItemView">
+          <template #equipment>
+            <EquipmentEditor v-if="source" :source="source" :index="0" :swaps="swaps" :character="characterState" @change="changeEquipment" />
+          </template>
+        </PlayerEditor>
+      </GlassPane>
 
-        <div class="mt-5 grid grid-cols-3 gap-3.5">
-          <SFSelect ref="floor-ref" v-model="floor" :label="localize('floor')" :options="floorOptions" search class="col-span-2" />
-          <SFNumber ref="health-ref" v-model="health" :label="localize('health')" placeholder="1 - 100" required :min="1" :max="100" :step="1" suffix="%" centered />
-        </div>
-        <SFCheckbox ref="attacked-ref" v-model="attackedToday" :label="localize('attacked_today')" class="mt-3.5" />
+      <div class="flex min-w-0 flex-col gap-5">
+        <GlassPane class="p-4 max-sm:p-3">
+          <div class="grid grid-cols-3 gap-3.5">
+            <SFSelect ref="floor-ref" v-model="floor" :label="localize('floor')" :options="floorOptions" search class="col-span-2" />
+            <SFNumber ref="health-ref" v-model="health" :label="localize('health')" placeholder="1 - 100" required :min="1" :max="100" :step="1" suffix="%" centered />
+          </div>
+          <SFCheckbox ref="attacked-ref" v-model="attackedToday" :label="localize('attacked_today')" class="mt-3.5" />
+          <div class="mt-4 grid grid-cols-16 items-center gap-3.5 border-t border-line pt-4">
+            <SimulatorSettings ref="settings-ref" storage-key="portal_sim" :default-threads="4" :default-iterations="10000" class="col-span-16 sm:col-span-7" />
+            <SFButton block :disabled="isSimulating ? 'loading' : isLogging || !isValid" class="col-span-16 sm:col-span-9" @click="simulate">
+              {{ localize.global('general.simulate') }}
+            </SFButton>
+          </div>
+        </GlassPane>
 
-        <div class="mt-7 border-t border-line pt-3.5 transition-opacity" :class="{ 'opacity-50': isOutdated }">
-          <SFParagraph v-if="!result" type="muted" class="py-5 text-center">{{ localize('empty') }}</SFParagraph>
-          <PortalCalendar v-else :result="result" />
-        </div>
+        <GlassPane class="overflow-hidden">
+          <SFParagraph v-if="!result" class="py-8 text-center text-white/75!">{{ localize('empty') }}</SFParagraph>
+          <PortalCalendar v-else :result="result" class="transition-opacity" :class="{ 'opacity-50': isOutdated }" />
+        </GlassPane>
       </div>
     </div>
 
@@ -68,6 +73,7 @@ import { type PlayerPortalState } from '~/data/dungeon-helper'
 import { type Cheats } from '~/integration/cheats'
 import CharacterSynchronization from '~/integration/CharacterSynchronization.vue'
 import StatisticsIntegration from '~/integration/StatisticsIntegration.vue'
+import GlassPane from '~/pages/components/GlassPane.vue'
 import PageFooterLinks from '~/pages/components/PageFooterLinks.vue'
 import Page from '~/pages/Page.vue'
 import EquipmentEditor from '~/sim/components/EquipmentEditor.vue'

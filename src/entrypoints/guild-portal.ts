@@ -1,5 +1,6 @@
 import '~/core/sentry'
 import '~/styles/main.css'
+import '~/styles/redesign.css'
 import GuildPortalPage from '~/pages/guild-portal/GuildPortalPage.vue'
 import { createPage } from '~/pages/pages'
 
