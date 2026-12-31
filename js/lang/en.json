@@ -787,11 +787,8 @@
             "versus": "vs",
             "stats": "Stats",
             "list": "Habitats",
-            "choose": "Choose a habitat to fight",
-            "show_next": "Show next habitat",
-            "fight_with": "Fight with",
-            "remove": "Remove habitat",
-            "defeated": "Defeated habitats"
+            "hint": "Click a habitat to simulate its fight. Click it again to close it.",
+            "fight_with": "Fight with"
         },
         "picker": {
             "change": "Change pet",

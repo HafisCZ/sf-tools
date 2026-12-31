@@ -1,27 +1,28 @@
 <template>
   <div
-    tabindex="0"
+    :tabindex="props.clickable ? undefined : 0"
     role="group"
     class="group relative h-30 rounded px-0.5 py-2 text-center text-[11px] leading-4 text-black outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     :class="{ 'opacity-60': props.status.owned }"
     :style="{ backgroundColor: PET_ELEMENTS[props.type].color }"
     :aria-labelledby="nameId"
   >
-    <div class="flex h-full flex-col items-center justify-between transition-opacity duration-100 ease-linear group-hover:opacity-0 group-focus-visible:opacity-0">
+    <div class="flex h-full flex-col items-center justify-between transition-opacity duration-100 ease-linear group-hover:opacity-0 group-focus-visible:opacity-0 group-has-focus-visible:opacity-0">
       <span class="font-bold">
         <SFIcon :name="statusText.icon" class="mr-1 align-[-0.125em]" />
         {{ statusText.label }}
       </span>
       <img :src="getPetImageUrl(pick)" alt="" class="size-10" />
-      <SFHeading :id="nameId" level="3" type="inherit" class="text-[13px]! leading-4!">{{ props.numbered ? `${props.habitat + 1}. ` : '' }}{{ getPetName(pick) }}</SFHeading>
+      <SFHeading :id="nameId" level="3" type="inherit" class="text-[13px]! leading-4!">{{ props.habitat + 1 }}. {{ getPetName(pick) }}</SFHeading>
       <span class="max-w-full truncate">
         <SFIcon v-if="timeIcon" :name="timeIcon" class="mr-1 align-[-0.125em]" />
         {{ localize.global(`general.location_${pet.location}`) }}
       </span>
     </div>
-    <SFParagraph class="absolute inset-[7px] flex items-center justify-center text-[11px] leading-3.5 opacity-0 transition-opacity duration-100 ease-linear group-hover:opacity-100 group-focus-visible:opacity-100">
+    <SFParagraph class="absolute inset-[7px] flex items-center justify-center text-[11px] leading-3.5 opacity-0 transition-opacity duration-100 ease-linear group-hover:opacity-100 group-focus-visible:opacity-100 group-has-focus-visible:opacity-100">
       {{ localize.global(`general.pet_requirement_${index}`) }}
     </SFParagraph>
+    <button v-if="props.clickable" type="button" class="absolute inset-0 cursor-pointer rounded outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" :aria-labelledby="nameId" @click="emit('pick')" />
   </div>
 </template>
 
@@ -54,9 +55,16 @@ const props = defineProps<{
    */
   status: HabitatStatus
   /**
-   * Shows the position before the name
+   * Makes the whole card a button
    */
-  numbered?: boolean
+  clickable?: boolean
+}>()
+
+const emit = defineEmits<{
+  /**
+   * The clickable card was clicked
+   */
+  pick: []
 }>()
 
 const localize = useLocalize('pets.calendar')

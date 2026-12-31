@@ -1,8 +1,8 @@
 <template>
   <GlassPane>
-    <article class="@container relative rounded-lg" :class="{ 'bg-white/10': props.active }" @mouseenter="emit('activate')" @focusin="emit('activate')">
+    <article class="@container rounded-lg" :class="{ 'bg-white/10': props.active }" @mouseenter="emit('activate')" @focusin="emit('activate')">
       <div class="grid grid-cols-[143px_minmax(0,1fr)_auto] items-center @max-[680px]:grid-cols-[143px_minmax(0,1fr)]">
-        <HabitatTile :type="props.type" :habitat="props.habitat" :status="props.status" numbered />
+        <HabitatTile :type="props.type" :habitat="props.habitat" :status="props.status" :clickable="props.removable" @pick="emit('remove')" />
         <div class="min-w-0 self-end @max-[680px]:order-last @max-[680px]:col-span-2">
           <slot />
         </div>
@@ -10,17 +10,11 @@
           {{ props.chance === null ? '-' : formatPetChance(props.chance) }}
         </span>
       </div>
-      <SFButton v-if="props.removable" variant="ghost" size="sm" icon class="absolute! top-1 right-1" :aria-label="localize('habitats.remove')" @click="emit('remove')">
-        <SFIcon name="xmark" class="text-muted" />
-      </SFButton>
     </article>
   </GlassPane>
 </template>
 
 <script setup lang="ts">
-import SFButton from '@library/SFButton.vue'
-import SFIcon from '@library/SFIcon.vue'
-import { useLocalize } from '@utils/localization'
 import GlassPane from '~/pages/components/GlassPane.vue'
 import { formatPetChance, type HabitatStatus } from '../pets'
 import HabitatTile from './HabitatTile.vue'
@@ -55,7 +49,7 @@ const props = defineProps<{
    */
   active: boolean
   /**
-   * Shows the remove button
+   * Makes the habitat clickable to close the fight
    */
   removable: boolean
 }>()
@@ -66,7 +60,7 @@ const emit = defineEmits<{
    */
   activate: []
   /**
-   * The remove button was clicked
+   * The habitat was clicked
    */
   remove: []
 }>()
@@ -77,6 +71,4 @@ defineSlots<{
    */
   default?(): unknown
 }>()
-
-const localize = useLocalize('pets')
 </script>

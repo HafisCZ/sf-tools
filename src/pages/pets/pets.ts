@@ -17,6 +17,7 @@ export type PetValues = {
 }
 
 export type PetChange = {
+  habitat: number
   pet: number
   level: number | null
   pack: number | null
@@ -125,10 +126,30 @@ export function applyPetChanges(base: PetValues, changes: PetChange[], savedLeve
   return values
 }
 
+// Later fights take over the typed values, so their numbers stay the same
+export function removePetChange(changes: PetChange[], habitat: number) {
+  const removed = changes.find((change) => change.habitat === habitat)
+  const later = changes.filter((change) => change.habitat > habitat)
+  const samePet = later.find((change) => change.pet === removed?.pet)
+
+  if (removed && samePet) {
+    samePet.level ??= removed.level
+  }
+
+  if (removed && later.length > 0) {
+    later[0].pack ??= removed.pack
+    later[0].at100 ??= removed.at100
+    later[0].gladiator ??= removed.gladiator
+  }
+
+  return changes.filter((change) => change.habitat !== habitat)
+}
+
 export function dropReachedValues(change: PetChange, saved: SimulatorPet | undefined): PetChange {
   if (!saved) return change
 
   return {
+    habitat: change.habitat,
     pet: change.pet,
     level: keepHigher(change.level, saved.Level),
     pack: keepHigher(change.pack, saved.Pack),

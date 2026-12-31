@@ -7,43 +7,34 @@
         <PetStats class="px-4 pt-3.5 pb-4" :pet-name="getPetName(activePet)" :habitat-name="getPetName(activeHabitat)" :pet="stats.pet" :habitat="stats.habitat" />
       </GlassPane>
 
-      <div class="flex min-w-0 flex-col gap-1.5">
-        <HabitatPicker v-if="!props.player" :model-value="plan.next" :type="type" @update:model-value="pickNextHabitat" />
-        <section v-else-if="defeated.length > 0" class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-1.5" :aria-label="localize('habitats.defeated')">
-          <HabitatTile v-for="entry in defeated" :key="`${type}-${entry.habitat}`" :type="type" :habitat="entry.habitat" :status="entry.status" />
-        </section>
-
-        <section v-if="rows.length > 0" class="flex flex-col gap-1.5" :aria-label="localize('habitats.list')">
+      <section class="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-1.5" :aria-label="localize('habitats.list')">
+        <SFParagraph v-if="!props.player || plan.next < 19" class="col-span-full mb-1 text-white/75">{{ localize('habitats.hint') }}</SFParagraph>
+        <template v-for="entry in habitats" :key="`${type}-${entry.habitat}`">
           <HabitatCard
-            v-for="row in rows"
-            :key="`${type}-${row.habitat}`"
+            v-if="entry.fight"
+            class="col-span-full"
             :type="type"
-            :habitat="row.habitat"
-            :status="row.status"
-            :chance="row.chance"
-            :outdated="row.isOutdated"
-            :active="row.habitat === activeHabitat.Pet"
-            :removable="row.step > 0 && row.step === plan.changes.length - 1"
-            @activate="hoveredHabitat = row.habitat"
-            @remove="removeHabitat"
+            :habitat="entry.habitat"
+            :status="entry.status"
+            :chance="entry.fight.chance"
+            :outdated="entry.fight.isOutdated"
+            :active="entry.habitat === activeHabitat.Pet"
+            :removable="isRemovable(entry.habitat)"
+            @activate="hoveredHabitat = entry.habitat"
+            @remove="removeHabitat(entry.habitat)"
           >
-            <HabitatChange ref="changeRows" v-model="plan.changes[row.step]" :type="type" :habitat="row.habitat" :levels="savedLevels" :values="getValues(type, row.step + 1)" />
+            <HabitatChange ref="changeRows" v-model="plan.changes[entry.fight.step]" :type="type" :habitat="entry.habitat" :levels="savedLevels" :values="getValues(type, entry.habitat)" />
           </HabitatCard>
-          <GlassPane v-if="plan.next + plan.changes.length < 20">
-            <button type="button" class="flex h-9.5 w-full cursor-pointer items-center justify-center gap-2 rounded-lg text-white/75 transition outline-none hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-accent" @click="addHabitat">
-              {{ localize('habitats.show_next') }}
-              <SFIcon name="chevron-down" />
-            </button>
-          </GlassPane>
-        </section>
-      </div>
+          <HabitatTile v-else :type="type" :habitat="entry.habitat" :status="entry.status" :clickable="!props.player || entry.habitat > plan.next" @pick="addHabitat(entry.habitat)" />
+        </template>
+      </section>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
-import SFIcon from '@library/SFIcon.vue'
+import SFParagraph from '@library/SFParagraph.vue'
 import { useLocalize } from '@utils/localization'
 import { clamp, sequence, useInterval } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
@@ -55,11 +46,10 @@ import { type PetMatch, usePetSimulator } from '~/sim/pets'
 import { type SimulatorRun } from '~/sim/types'
 import { CONFIG } from '~/sim/workers/base'
 import { PetModel, type SimulatorPet } from '~/sim/workers/pets'
-import { applyPetChanges, createHabitat, dropReachedValues, formatPetStats, getHabitatPets, getPetName, getStrongestPet, getUnlockedPetCount, type HabitatStatus, type PetChange, type PetStatsText } from '../pets'
+import { applyPetChanges, createHabitat, dropReachedValues, formatPetStats, getHabitatPets, getPetName, getStrongestPet, removePetChange, type HabitatStatus, type PetChange, type PetStatsText } from '../pets'
 import ElementStrip from './ElementStrip.vue'
 import HabitatCard from './HabitatCard.vue'
 import HabitatChange from './HabitatChange.vue'
-import HabitatPicker from './HabitatPicker.vue'
 import HabitatTile from './HabitatTile.vue'
 import PetStats from './PetStats.vue'
 
@@ -121,36 +111,38 @@ const petSimulator = usePetSimulator({
 })
 
 const elements = computed(() =>
-  plans.value.map((entry, index) => ({
-    type: index,
-    pet: getFighter(index, Math.min(entry.next, 19)).Pet,
-    habitat: entry.next,
-    ...petSimulator.getResult(`${index}-${entry.next}`)
+  plans.value.map((entry, index) => {
+    const habitat = entry.changes.at(0)?.habitat ?? entry.next
+
+    return {
+      type: index,
+      pet: getFighter(index, habitat).Pet,
+      habitat,
+      ...petSimulator.getResult(`${index}-${habitat}`)
+    }
+  })
+)
+
+const fights = computed(() =>
+  plan.value.changes.map((change, step) => ({
+    step,
+    habitat: change.habitat,
+    ...petSimulator.getResult(`${type.value}-${change.habitat}`)
   }))
 )
 
-const rows = computed(() => {
-  const count = plan.value.next < 20 ? plan.value.changes.length : 0
-
-  return sequence(count).map((step) => ({
-    step,
-    habitat: plan.value.next + step,
-    status: getStatus(plan.value.next + step),
-    ...petSimulator.getResult(`${type.value}-${plan.value.next + step}`)
-  }))
-})
-
-const defeated = computed(() =>
-  sequence(plan.value.next).map((habitat) => ({
+const habitats = computed(() =>
+  sequence(20).map((habitat) => ({
     habitat,
-    status: getStatus(habitat)
+    status: getStatus(habitat),
+    fight: fights.value.find((fight) => fight.habitat === habitat)
   }))
 )
 
 const activeHabitat = computed(() => {
-  const hovered = rows.value.find((row) => row.habitat === hoveredHabitat.value)
+  const hovered = fights.value.find((fight) => fight.habitat === hoveredHabitat.value)
 
-  return createHabitat({ Type: type.value, Pet: hovered?.habitat ?? Math.min(plan.value.next, 19) })
+  return createHabitat({ Type: type.value, Pet: hovered?.habitat ?? plan.value.changes.at(0)?.habitat ?? Math.min(plan.value.next, 19) })
 })
 
 const activePet = computed(() => getFighter(type.value, activeHabitat.value.Pet))
@@ -169,12 +161,13 @@ function createPlan(): ElementPlan {
   return {
     pet: 0,
     next: 0,
-    changes: [createChange(0)]
+    changes: []
   }
 }
 
-function createChange(pet: number): PetChange {
+function createChange(habitat: number, pet: number): PetChange {
   return {
+    habitat,
     pet,
     level: null,
     pack: null,
@@ -190,7 +183,7 @@ function getStatus(habitat: number): HabitatStatus {
   }
 }
 
-function getValues(index: number, count: number) {
+function getValues(index: number, habitat: number) {
   const entry = plans.value[index]
   const pets = savedPets.value[index]
   const saved = pets.at(entry.pet)
@@ -205,13 +198,13 @@ function getValues(index: number, count: number) {
 
   return applyPetChanges(
     base,
-    entry.changes.slice(0, count),
+    entry.changes.filter((change) => change.habitat <= habitat),
     pets.map((pet) => pet.Level)
   )
 }
 
 function getFighter(index: number, habitat: number): SimulatorPet {
-  const values = getValues(index, habitat - plans.value[index].next + 1)
+  const values = getValues(index, habitat)
   const saved = savedPets.value[index].at(0)
 
   return {
@@ -235,9 +228,9 @@ function isReady(fighter: SimulatorPet) {
 function listMatches() {
   return plans.value
     .flatMap((entry, index) => {
-      const count = index === type.value ? entry.changes.length : 1
+      const changes = index === type.value ? entry.changes : entry.changes.slice(0, 1)
 
-      return sequence(entry.next < 20 ? count : 0).map((step) => createMatch(index, entry.next + step))
+      return changes.map((change) => createMatch(index, change.habitat))
     })
     .filter((match) => isReady(match.pet))
 }
@@ -267,33 +260,19 @@ function getStats() {
   }
 }
 
-function pickNextHabitat(habitat: number) {
-  plan.value.next = habitat
-  plan.value.changes = plan.value.changes.slice(0, 1)
-
-  const change = plan.value.changes[0]
-  const unlocked = getUnlockedPetCount(habitat)
-
-  if (change.pet >= unlocked) {
-    change.pet = 0
-    change.level = null
-  }
-
-  if (change.pack !== null) {
-    change.pack = Math.min(change.pack, unlocked)
-  }
-
-  if (change.at100 !== null) {
-    change.at100 = Math.min(change.at100, unlocked)
-  }
+function isRemovable(habitat: number) {
+  return !props.player || habitat !== plan.value.next
 }
 
-function addHabitat() {
-  plan.value.changes.push(createChange(plan.value.changes.at(-1)?.pet ?? plan.value.pet))
+function removeHabitat(habitat: number) {
+  plan.value.changes = removePetChange(plan.value.changes, habitat)
 }
 
-function removeHabitat() {
-  plan.value.changes.pop()
+function addHabitat(habitat: number) {
+  const earlier = plan.value.changes.filter((change) => change.habitat < habitat)
+  const later = plan.value.changes.filter((change) => change.habitat > habitat)
+
+  plan.value.changes = [...earlier, createChange(habitat, earlier.at(-1)?.pet ?? plan.value.pet), ...later]
 }
 
 function getNextHabitat(player: PlayerModel, index: number) {
@@ -303,11 +282,12 @@ function getNextHabitat(player: PlayerModel, index: number) {
 function fill(player: PlayerModel) {
   plans.value = sequence(5).map((index) => {
     const pet = getStrongestPet(getHabitatPets(player, index))?.Pet ?? 0
+    const next = getNextHabitat(player, index)
 
     return {
       pet,
-      next: getNextHabitat(player, index),
-      changes: [createChange(pet)]
+      next,
+      changes: next < 20 ? [createChange(next, pet)] : []
     }
   })
 
@@ -319,14 +299,14 @@ function fill(player: PlayerModel) {
 function synchronize(player: PlayerModel) {
   for (const [index, entry] of plans.value.entries()) {
     const pets = getHabitatPets(player, index)
-    const pet = entry.changes.at(-1)?.pet ?? entry.pet
     const next = getNextHabitat(player, index)
+    const pet = entry.changes.filter((change) => change.habitat <= next).at(-1)?.pet ?? entry.pet
 
-    entry.changes = entry.changes.slice(Math.max(0, next - entry.next)).map((change) => dropReachedValues(change, pets[change.pet]))
+    entry.changes = entry.changes.filter((change) => change.habitat >= next).map((change) => dropReachedValues(change, pets[change.pet]))
     entry.next = next
 
-    if (entry.changes.length === 0) {
-      entry.changes.push(createChange(pet))
+    if (next < 20 && entry.changes.at(0)?.habitat !== next) {
+      entry.changes.unshift(createChange(next, pet))
     }
   }
 }
