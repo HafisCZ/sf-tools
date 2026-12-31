@@ -4,14 +4,12 @@
 
     <div class="grid grid-cols-[372px_minmax(0,1fr)] items-start gap-5 max-[820px]:grid-cols-[minmax(0,1fr)]">
       <GlassPane :aria-label="localize('habitats.stats')">
-        <div v-if="!props.player" class="border-b border-line p-4">
-          <SFSelect ref="next-ref" :model-value="plan.next" :label="localize('habitats.next')" :options="nextOptions" @update:model-value="pickNextHabitat" />
-        </div>
         <PetStats class="px-4 pt-3.5 pb-4" :pet-name="getPetName(activePet)" :habitat-name="getPetName(activeHabitat)" :pet="stats.pet" :habitat="stats.habitat" />
       </GlassPane>
 
       <div class="flex min-w-0 flex-col gap-1.5">
-        <section v-if="defeated.length > 0" class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-1.5" :aria-label="localize('habitats.defeated')">
+        <HabitatPicker v-if="!props.player" :model-value="plan.next" :type="type" @update:model-value="pickNextHabitat" />
+        <section v-else-if="defeated.length > 0" class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-1.5" :aria-label="localize('habitats.defeated')">
           <HabitatTile v-for="entry in defeated" :key="`${type}-${entry.habitat}`" :type="type" :habitat="entry.habitat" :status="entry.status" />
         </section>
 
@@ -44,9 +42,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import SFIcon from '@library/SFIcon.vue'
-import SFSelect from '@library/SFSelect.vue'
 import { useLocalize } from '@utils/localization'
 import { clamp, sequence, useInterval } from '@utils/utils'
 import { useComponentValidation } from '@utils/validations'
@@ -62,6 +59,7 @@ import { applyPetChanges, createHabitat, dropReachedValues, formatPetStats, getH
 import ElementStrip from './ElementStrip.vue'
 import HabitatCard from './HabitatCard.vue'
 import HabitatChange from './HabitatChange.vue'
+import HabitatPicker from './HabitatPicker.vue'
 import HabitatTile from './HabitatTile.vue'
 import PetStats from './PetStats.vue'
 
@@ -109,7 +107,7 @@ useInterval(() => {
 // Not useTemplateRef, it does not notice rows added later
 const changeRows = ref<{ isValid: boolean }[]>([])
 
-const isValid = useComponentValidation(useTemplateRef('next-ref'), changeRows)
+const isValid = useComponentValidation(changeRows)
 
 const plan = computed(() => plans.value[type.value])
 
@@ -121,8 +119,6 @@ const petSimulator = usePetSimulator({
   matches: listMatches,
   run: () => (isValid.value ? props.run : null)
 })
-
-const nextOptions = computed(() => sequence(20).map((index) => ({ value: index, label: `${index + 1}. ${getPetName({ Type: type.value, Pet: index })}` })))
 
 const elements = computed(() =>
   plans.value.map((entry, index) => ({
@@ -201,8 +197,8 @@ function getValues(index: number, count: number) {
 
   const base = {
     pet: entry.pet,
-    level: saved?.Level ?? 0,
-    pack: saved?.Pack ?? 0,
+    level: saved?.Level || 1,
+    pack: saved?.Pack || 1,
     at100: saved?.At100 ?? 0,
     gladiator: saved?.Gladiator ?? 0
   }
@@ -276,10 +272,19 @@ function pickNextHabitat(habitat: number) {
   plan.value.changes = plan.value.changes.slice(0, 1)
 
   const change = plan.value.changes[0]
+  const unlocked = getUnlockedPetCount(habitat)
 
-  if (change.pet >= getUnlockedPetCount(habitat)) {
+  if (change.pet >= unlocked) {
     change.pet = 0
     change.level = null
+  }
+
+  if (change.pack !== null) {
+    change.pack = Math.min(change.pack, unlocked)
+  }
+
+  if (change.at100 !== null) {
+    change.at100 = Math.min(change.at100, unlocked)
   }
 }
 

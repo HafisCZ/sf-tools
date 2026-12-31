@@ -109,7 +109,7 @@ export function applyPetChanges(base: PetValues, changes: PetChange[], savedLeve
   const levels = [...savedLevels]
 
   for (const change of changes) {
-    const previousLevel = levels[change.pet] ?? 0
+    const previousLevel = levels[change.pet] || 1
     const level = Math.min(100, change.level ?? previousLevel)
     const reached = previousLevel < 100 && level >= 100 ? 1 : 0
 
