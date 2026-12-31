@@ -465,6 +465,9 @@
   "pet_type2": "Země",
   "pet_type3": "Oheň",
   "pet_type4": "Voda",
+  "enchantment_gold": "Modlitba vykradače hrobů",
+  "enchantment_experience": "Dobrodruhova archeologická aura",
+  "enchantment_arcane": "Tajemný magnet",
   "buildings": {
     "fortress1": "Pevnost",
     "fortress2": "Dělnická ubikace",

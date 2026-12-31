@@ -465,6 +465,9 @@
   "pet_type2": "Terra",
   "pet_type3": "Fuoco",
   "pet_type4": "Acqua",
+  "enchantment_gold": "Preghiera dello sciacallo",
+  "enchantment_experience": "Aura dell'archeologo",
+  "enchantment_arcane": "Magnete arcano",
   "buildings": {
     "fortress1": "Fortezza",
     "fortress2": "Quartiere degli operai",

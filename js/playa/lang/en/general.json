@@ -465,6 +465,9 @@
   "pet_type2": "Earth",
   "pet_type3": "Fire",
   "pet_type4": "Water",
+  "enchantment_gold": "The Grave Robber's Prayer",
+  "enchantment_experience": "Adventurer's Archaeological Aura",
+  "enchantment_arcane": "Arcane magnet",
   "buildings": {
     "fortress1": "Fortress",
     "fortress2": "Laborers' Quarters",

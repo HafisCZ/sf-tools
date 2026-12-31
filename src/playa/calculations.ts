@@ -258,10 +258,13 @@ export class Calculations {
   }
 
   // Returns maximum gold gained from arena fight
-  static goldArena(level: number, scroll = false) {
-    const base = level > 95 ? this.goldTwisterEnemy(level) / this.goldArenaMultiplier(level) : level
+  static goldArena(level: number) {
+    return Math.trunc(level > 95 ? this.goldTwisterEnemy(level) / this.goldArenaMultiplier(level) : level)
+  }
 
-    return Math.trunc(base * (scroll ? 1.2 : 1))
+  // Returns the highest item level found in shops and on quests
+  static maximumItemLevel(level: number, aura: number, quality: number) {
+    return Math.floor((aura + level) * (1 + quality / 100) + 3)
   }
 
   // Returns multiplier for arena gold

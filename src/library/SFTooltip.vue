@@ -3,7 +3,7 @@
     <slot />
   </div>
   <Teleport to="body">
-    <div v-if="open" ref="tooltip-ref" role="tooltip" class="pointer-events-none fixed z-[1002] max-w-[380px] rounded-md border border-line bg-surface px-3 py-2 text-body shadow-xl" :class="{ invisible: !style }" :style="style">
+    <div v-if="open" ref="tooltip-ref" role="tooltip" class="pointer-events-none fixed z-[1002] rounded-md border border-line bg-surface px-3 py-2 text-body shadow-xl" :class="[props.fitContent ? 'w-max max-w-screen' : 'max-w-[380px]', { invisible: !style }]" :style="style">
       <slot name="content">{{ props.content }}</slot>
     </div>
   </Teleport>
@@ -27,10 +27,15 @@ const props = withDefaults(
      * Side of the element the tooltip opens on, `bottom left` opens below it with the left edges aligned. Opens on the opposite side when there is no room
      */
     position?: 'bottom left' | 'bottom' | 'bottom right' | 'top left' | 'top' | 'top right' | 'right' | 'left'
+    /**
+     * Grows with the content up to the width of the screen, instead of wrapping it at the default width
+     */
+    fitContent?: boolean
   }>(),
   {
     content: undefined,
-    position: 'bottom'
+    position: 'bottom',
+    fitContent: false
   }
 )
 

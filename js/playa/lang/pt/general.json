@@ -465,6 +465,9 @@
   "pet_type2": "Terra",
   "pet_type3": "Fogo",
   "pet_type4": "Água",
+  "enchantment_gold": "A Oração do Salteador de Túmulos",
+  "enchantment_experience": "Aura Arqueológica do Aventureiro",
+  "enchantment_arcane": "Íman arcano",
   "buildings": {
     "fortress1": "Fortaleza",
     "fortress2": "Alojamento dos Trabalhadores",

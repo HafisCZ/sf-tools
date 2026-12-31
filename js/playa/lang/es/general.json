@@ -465,6 +465,9 @@
   "pet_type2": "Tierra",
   "pet_type3": "Fuego",
   "pet_type4": "Agua",
+  "enchantment_gold": "El sueño del asaltatumbas",
+  "enchantment_experience": "Aura arqueológica del aventurero",
+  "enchantment_arcane": "Imán arcano",
   "buildings": {
     "fortress1": "Fortaleza",
     "fortress2": "Barrio de obreros",

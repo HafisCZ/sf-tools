@@ -465,6 +465,9 @@
   "pet_type2": "Erde",
   "pet_type3": "Feuer",
   "pet_type4": "Wasser",
+  "enchantment_gold": "Gebet des Grabräubers",
+  "enchantment_experience": "Abenteuerarchäologenaura",
+  "enchantment_arcane": "Arkaner Magnet",
   "buildings": {
     "fortress1": "Festung",
     "fortress2": "Arbeiterquartier",

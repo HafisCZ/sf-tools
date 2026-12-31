@@ -465,6 +465,9 @@
   "pet_type2": "Terre",
   "pet_type3": "Feu",
   "pet_type4": "Eau",
+  "enchantment_gold": "Prière du pilleur de tombe",
+  "enchantment_experience": "Aura archéologique de l'aventurier",
+  "enchantment_arcane": "Aimant arcanique",
   "buildings": {
     "fortress1": "Forteresse",
     "fortress2": "Quartier ouvrier",

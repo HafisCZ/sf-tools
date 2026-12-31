@@ -465,6 +465,9 @@
   "pet_type2": "Ziemia",
   "pet_type3": "Ogień",
   "pet_type4": "Woda",
+  "enchantment_gold": "Modlitwa Hieny Cmentarnej",
+  "enchantment_experience": "Aura Podróżnika",
+  "enchantment_arcane": "Tajemniczy Magnes",
   "buildings": {
     "fortress1": "Twierdza",
     "fortress2": "Kwatery robotników",

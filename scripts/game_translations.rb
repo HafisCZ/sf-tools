@@ -26,7 +26,10 @@ module Synchronize
     **(1..5).to_h { |id| ["gem#{id}", "attribute_#{id}"] },
     **(1..5).to_h { |id| ["potion#{id}", "attribute_#{id}"] },
     **(1..14).to_h { |id| ["snack#{id}", format('gt_snack_%02d_title', id)] },
-    **%w[shadow light earth fire water].each_with_index.to_h { |type, id| ["pet_type#{id}", "pets_tab_#{type}"] }
+    **%w[shadow light earth fire water].each_with_index.to_h { |type, id| ["pet_type#{id}", "pets_tab_#{type}"] },
+    'enchantment_gold' => 'enchantment_name_91',
+    'enchantment_experience' => 'enchantment_name_61',
+    'enchantment_arcane' => 'enchantment_name_101'
   }.freeze
 
   BUILDING_NAMES = {

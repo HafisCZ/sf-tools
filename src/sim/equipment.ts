@@ -2,6 +2,7 @@ import { globalLocalize } from '@utils/localization'
 import { ItemModel } from '~/core/models/item'
 import { CompanionModel, PlayerModel, type AnyEquipmentSlot, type PetHabitat, type PlayerInventory } from '~/core/models/player'
 import { ModelUtils } from '~/core/models/utils'
+import { Calculations } from '~/playa/calculations'
 import { CLASS_ITEMS, ItemGenerator, Loca, type ItemVariant } from '~/playa/items'
 import { ASSASSIN } from './workers/base'
 
@@ -336,7 +337,7 @@ export function getMaximumItemLevel(player: PlayerModel) {
   const aura = player.Toilet.Aura ?? player.Deeds?.Progress?.Aura
   if (aura === undefined) return null
 
-  return Math.floor((aura + player.Level) * (1 + player.Runes.Quality / 100) + 3)
+  return Calculations.maximumItemLevel(player.Level, aura, player.Runes.Quality)
 }
 
 export function isItemDated(item: ItemModel, maximumItemLevel: number) {

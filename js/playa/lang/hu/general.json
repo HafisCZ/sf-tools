@@ -465,6 +465,9 @@
   "pet_type2": "Föld",
   "pet_type3": "Tűz",
   "pet_type4": "Víz",
+  "enchantment_gold": "A sírrabló imája",
+  "enchantment_experience": "A kalandor régészaurája",
+  "enchantment_arcane": "Arkán mágnes",
   "buildings": {
     "fortress1": "Erőd",
     "fortress2": "Munkások negyede",
