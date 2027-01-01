@@ -147,8 +147,12 @@ const PET_FACTOR_MAP_LUCK = [7.5, 8.5, 9.0, 9.5, 10.5, 12.0, 13.5, 15.0, 19.0, 2
 const PET_HABITAT_MAP = [1, 3, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66, 70, 75]
 
 export class PetModel {
+  static getClass(type: number, pet: number) {
+    return (PET_CLASS_MAP[type][pet] + 1) as CharacterClass
+  }
+
   static _normalize(boss: boolean, name: string | undefined, type: number, pet: number, level: number, bonus: number, gladiator: number) {
-    const klass = (PET_CLASS_MAP[type][pet] + 1) as CharacterClass
+    const klass = PetModel.getClass(type, pet)
     const multiplier = (level + 1) * (1 + bonus / 100)
 
     const main = Math.trunc(PET_FACTOR_MAP[pet] * multiplier)

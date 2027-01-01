@@ -12,7 +12,7 @@
         <SFIcon :name="statusText.icon" class="mr-1 align-[-0.125em]" />
         {{ statusText.label }}
       </span>
-      <img :src="getPetImageUrl(pick)" alt="" class="size-10" />
+      <PetImage :pet="pick" size="md" />
       <SFHeading :id="nameId" level="3" type="inherit" class="text-[13px]! leading-4!">{{ props.habitat + 1 }}. {{ getPetName(pick) }}</SFHeading>
       <span class="max-w-full truncate">
         <SFIcon v-if="timeIcon" :name="timeIcon" class="mr-1 align-[-0.125em]" />
@@ -35,7 +35,8 @@ import { type IconName } from '@utils/icons'
 import { useLocalize } from '@utils/localization'
 import { formatDuration } from '@utils/utils'
 import { PetData, type Pet } from '~/playa/pets'
-import { getMonsterId, getPetImageUrl, getPetName, PET_ELEMENTS, type HabitatStatus } from '../pets'
+import { getMonsterId, getPetName, PET_ELEMENTS, type HabitatStatus } from '../pets'
+import PetImage from './PetImage.vue'
 
 defineOptions({
   name: 'HabitatTile'

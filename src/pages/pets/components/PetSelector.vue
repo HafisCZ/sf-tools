@@ -1,7 +1,7 @@
 <template>
   <div>
     <button ref="trigger-ref" type="button" class="flex w-full cursor-pointer items-center text-left text-body outline-none" :class="TRIGGER_CLASSES[props.size]" :aria-label="`${localize('picker.change')}: ${getPetName(pet)}`" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
-      <img :src="getPetImageUrl(pet)" alt="" class="shrink-0 object-contain" :class="IMAGE_CLASSES[props.size]" />
+      <PetImage :pet="pet" :size="props.size" :class="IMAGE_CLASSES[props.size]" />
       <span class="flex min-w-0 flex-auto flex-col">
         <span class="truncate" :class="NAME_CLASSES[props.size]">{{ getPetName(pet) }}</span>
         <span v-if="props.element === undefined" class="truncate font-bold" :class="PET_ELEMENTS[pet.Type].text">{{ localize.global(`general.pet_type${pet.Type}`) }}</span>
@@ -26,7 +26,7 @@
             :class="isPicked(entry) ? 'bg-tint-strong ring-1 ring-accent ring-inset' : 'bg-surface enabled:hover:bg-surface-hover focus-visible:bg-surface-hover'"
             @click="select(entry)"
           >
-            <img :src="getPetImageUrl(entry)" alt="" class="size-13 object-contain" :class="{ 'opacity-40 grayscale': props.levels && !props.levels[entry.Pet] }" />
+            <PetImage :pet="entry" size="xl" :missing="props.levels && !props.levels[entry.Pet]" />
             <span class="w-full truncate text-center font-bold">{{ entry.name }}</span>
             <span v-if="props.levels" class="w-full truncate text-center text-muted">{{ props.levels[entry.Pet] ? `${localize.global('general.level')} ${props.levels[entry.Pet]}` : localize('picker.not_found') }}</span>
           </button>
@@ -46,7 +46,8 @@ import SFTabs from '@library/SFTabs.vue'
 import { useDropdown } from '@utils/interactions'
 import { useLocalize } from '@utils/localization'
 import { sequence } from '@utils/utils'
-import { getPetImageUrl, getPetName, PET_ELEMENTS, type PetPick } from '../pets'
+import { getPetName, PET_ELEMENTS, type PetPick } from '../pets'
+import PetImage from './PetImage.vue'
 
 defineOptions({
   name: 'PetSelector'
@@ -76,8 +77,8 @@ const TRIGGER_CLASSES = {
 }
 
 const IMAGE_CLASSES = {
-  sm: 'size-7.5',
-  lg: 'size-12'
+  sm: 'mr-1.5',
+  lg: 'mr-2'
 }
 
 const NAME_CLASSES = {

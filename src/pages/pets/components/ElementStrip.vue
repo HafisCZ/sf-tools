@@ -12,12 +12,12 @@
     >
       <span v-if="element.habitat < 20" class="grid grid-cols-[minmax(0,1fr)_16px_minmax(0,1fr)] gap-1.5 text-xs text-muted">
         <span class="flex min-w-0 flex-col items-center gap-1">
-          <img :src="getPetImageUrl({ Type: element.type, Pet: element.pet })" alt="" class="size-12 object-contain" />
+          <PetImage :pet="{ Type: element.type, Pet: element.pet }" size="lg" />
           <span class="h-4 max-w-full truncate">{{ getPetName({ Type: element.type, Pet: element.pet }) }}</span>
         </span>
         <span class="leading-12">{{ localize('habitats.versus') }}</span>
         <span class="flex min-w-0 flex-col items-center gap-1">
-          <img :src="getPetImageUrl({ Type: element.type, Pet: element.habitat })" alt="" class="size-12 object-contain" />
+          <PetImage :pet="{ Type: element.type, Pet: element.habitat }" size="lg" />
           <span class="h-4 max-w-full truncate">{{ getPetName({ Type: element.type, Pet: element.habitat }) }}</span>
         </span>
       </span>
@@ -38,7 +38,8 @@
 import SFIcon from '@library/SFIcon.vue'
 import { useLocalize } from '@utils/localization'
 import GlassPane from '~/pages/components/GlassPane.vue'
-import { formatPetChance, getPetImageUrl, getPetName, PET_ELEMENTS } from '../pets'
+import { formatPetChance, getPetName, PET_ELEMENTS } from '../pets'
+import PetImage from './PetImage.vue'
 
 defineOptions({
   name: 'ElementStrip'
