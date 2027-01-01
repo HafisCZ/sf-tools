@@ -223,7 +223,10 @@ export const CHANGELOG: Record<string, ChangelogRelease> = {
       'Added rewards from dice, wheel, tasks and guild fights',
       'Added event options',
       'Added thirst to expeditions',
-      'Added option to load a character'
+      'Added option to load a character',
+      'Added tab with the best item values you can get at your level',
+      'Added formulas that show how rewards and item values are calculated',
+      'Updated layout, shared values are now entered only once'
     ],
     bestiary: [
       'Added unlock conditions and key sources of dungeons'
